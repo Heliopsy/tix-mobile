@@ -111,6 +111,11 @@ const bindings = <String, Binding>{
     action: 'remove-dependency',
     wave: 1,
   ),
+  'dependency.graph': Binding(
+    feature: 'tasks',
+    action: 'dependency-graph',
+    wave: 1,
+  ),
   'artifact.list': Binding(feature: 'tasks', action: 'artifacts', wave: 1),
   'artifact.put': Binding(feature: 'tasks', action: 'attach', wave: 1),
   'field.list': Binding(feature: 'tasks', action: 'custom-fields', wave: 1),
