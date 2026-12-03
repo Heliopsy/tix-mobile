@@ -51,7 +51,7 @@ void main() {
       });
       expect(o.passwordAllowed, isFalse);
       expect(o.appProviders, isEmpty);
-      expect(SignInOptions.none.passwordAllowed, isTrue);
+      expect(noSignInOptions.passwordAllowed, isTrue);
     });
   });
 

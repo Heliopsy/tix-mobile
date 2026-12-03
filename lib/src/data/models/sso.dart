@@ -4,72 +4,34 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:meta/meta.dart';
+import 'package:tix_mobile/src/data/api/gen/models.gen.dart';
 
-part 'sso.freezed.dart';
-part 'sso.g.dart';
-
-// Written by hand until the vendored OpenAPI document carries `app_sign_in`
-// and `sso.exchange`; `just gen` then produces both and these go.
+export 'package:tix_mobile/src/data/api/gen/models.gen.dart'
+    show SSOExchangeInput, SSOProviderOption, SignInOptions;
 
 /// One provider a tenant's sign-in screen offers.
-@freezed
-abstract class SsoProviderOption with _$SsoProviderOption {
-  /// Creates a provider option.
-  const factory SsoProviderOption({
-    required String key,
-    @Default('') String displayName,
-    @Default('') String kind,
-  }) = _SsoProviderOption;
+typedef SsoProviderOption = SSOProviderOption;
 
-  const SsoProviderOption._();
+/// The body of `POST /api/v1/auth/sso/exchange`.
+typedef SsoExchangeInput = SSOExchangeInput;
 
-  /// Reads `sso.options`' provider entry.
-  factory SsoProviderOption.fromJson(Map<String, dynamic> json) =>
-      _$SsoProviderOptionFromJson(json);
+/// What a server without `sso.options` offers: passwords and nothing else.
+const noSignInOptions = SignInOptions();
 
-  /// The name to show, the key when the server sent none.
+/// The name to show for a provider.
+extension SsoProviderLabel on SSOProviderOption {
+  /// The display name, the key when the server sent none.
   String get label => displayName.isEmpty ? key : displayName;
 }
 
-/// What a tenant's sign-in screen offers (`GET /api/v1/auth/sso/options`).
-@freezed
-abstract class SignInOptions with _$SignInOptions {
-  /// Creates options.
-  const factory SignInOptions({
-    @Default('allowed') String passwordLogin,
-    @Default(<SsoProviderOption>[]) List<SsoProviderOption> providers,
-    @Default(false) bool appSignIn,
-  }) = _SignInOptions;
-
-  const SignInOptions._();
-
-  /// Reads `sso.options`; a missing `app_sign_in` counts as false.
-  factory SignInOptions.fromJson(Map<String, dynamic> json) =>
-      _$SignInOptionsFromJson(json);
-
-  /// What a server without the route offers: passwords and nothing else.
-  static const none = SignInOptions();
-
+/// Reading what a tenant's sign-in screen offers.
+extension SignInChoices on SignInOptions {
   /// Whether the email and password form is offered.
   bool get passwordAllowed => passwordLogin != 'disabled';
 
   /// The providers an app may sign in with.
-  List<SsoProviderOption> get appProviders => appSignIn ? providers : const [];
-}
-
-/// The body of `POST /api/v1/auth/sso/exchange`.
-@freezed
-abstract class SsoExchangeInput with _$SsoExchangeInput {
-  /// Creates the body.
-  const factory SsoExchangeInput({
-    required String code,
-    required String codeVerifier,
-  }) = _SsoExchangeInput;
-
-  /// Reads the body.
-  factory SsoExchangeInput.fromJson(Map<String, dynamic> json) =>
-      _$SsoExchangeInputFromJson(json);
+  List<SSOProviderOption> get appProviders => appSignIn ? providers : const [];
 }
 
 /// The scheme the server redirects a native sign-in to.

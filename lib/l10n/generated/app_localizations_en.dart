@@ -4363,17 +4363,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peopleChangeRole => 'Change role';
 
   @override
-  String get peopleSignIn => 'Signs in with';
-
-  @override
-  String peopleSso(String provider) {
-    return 'Single sign-on ($provider)';
-  }
-
-  @override
-  String get peoplePasswordSignIn => 'A password';
-
-  @override
   String get peopleSecondFactor => 'Second factor';
 
   @override

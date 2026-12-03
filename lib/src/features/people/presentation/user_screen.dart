@@ -99,14 +99,6 @@ class _Details extends ConsumerWidget {
                 child: SelectableText(user.email, style: tixMono(context)),
               ),
               TixPropertyRow(
-                label: l10n.peopleSignIn,
-                child: Text(
-                  user.ssoProvider.isNotEmpty
-                      ? l10n.peopleSso(user.ssoProvider)
-                      : l10n.peoplePasswordSignIn,
-                ),
-              ),
-              TixPropertyRow(
                 label: l10n.peopleSecondFactor,
                 child: Text(
                   user.totpEnrolled ? l10n.peopleTotpOn : l10n.peopleTotpOff,

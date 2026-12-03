@@ -47,6 +47,9 @@ class TixClient {
   /// The `connection` operations.
   late final connection = ConnectionOps(transport);
 
+  /// The `dav` operations.
+  late final dav = DavOps(transport);
+
   /// The `dependency` operations.
   late final dependency = DependencyOps(transport);
 
@@ -86,6 +89,9 @@ class TixClient {
   /// The `retention` operations.
   late final retention = RetentionOps(transport);
 
+  /// The `scim` operations.
+  late final scim = ScimOps(transport);
+
   /// The `server` operations.
   late final server = ServerOps(transport);
 
@@ -97,6 +103,9 @@ class TixClient {
 
   /// The `sshkey` operations.
   late final sshkey = SshkeyOps(transport);
+
+  /// The `sso` operations.
+  late final sso = SsoOps(transport);
 
   /// The `stats` operations.
   late final stats = StatsOps(transport);
@@ -841,6 +850,72 @@ class ConnectionOps {
   }
 }
 
+/// The `dav` operations.
+class DavOps {
+  /// Sends through [_t].
+  const DavOps(this._t);
+
+  final TixTransport _t;
+
+  /// GetDAVInfo reports whether this server answers CalDAV, the address and
+  /// username a client is configured with, whether the caller's DAV requests may
+  /// change tasks, and the collection choices a password takes.
+  ///
+  /// `GET /api/v1/dav` (`dav.info`), scope `task:read`.
+  Future<DAVInfo> info() async {
+    return DAVInfo.fromJson(await _t.json('GET', '/api/v1/dav'));
+  }
+
+  /// CreateDAVPassword issues the caller an app password: an API token carrying
+  /// the caldav scope alone, for their own person actor, which signs a calendar
+  /// or reminders app in over HTTP Basic.
+  ///
+  /// `POST /api/v1/dav/passwords` (`dav.password.create`), scope `task:read`.
+  Future<IssuedDAVPassword> passwordCreate(
+    CreateDAVPasswordInput body, {
+    String? idempotencyKey,
+  }) async {
+    return IssuedDAVPassword.fromJson(
+      await _t.json(
+        'POST',
+        '/api/v1/dav/passwords',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
+  /// ListDAVPasswords lists the caller's app passwords, revoked ones included,
+  /// without their secrets.
+  ///
+  /// `GET /api/v1/dav/passwords` (`dav.password.list`), scope `task:read`.
+  Future<Page<DAVPassword>> passwordList() async {
+    return Page.fromJson(
+      await _t.json('GET', '/api/v1/dav/passwords'),
+      (e) => DAVPassword.fromJson(e! as Map<String, dynamic>),
+    );
+  }
+
+  /// ListDAVPasswords lists the caller's app passwords, revoked ones included,
+  /// without their secrets.
+  ///
+  /// `GET /api/v1/dav/passwords` (`dav.password.list`) as NDJSON, one item per line, scope `task:read`.
+  Stream<DAVPassword> passwordListStream() => _t
+      .ndjson('GET', '/api/v1/dav/passwords')
+      .map((e) => DAVPassword.fromJson(e! as Map<String, dynamic>));
+
+  /// RevokeDAVPassword revokes one of the caller's app passwords.
+  ///
+  /// `DELETE /api/v1/dav/passwords/{id}` (`dav.password.revoke`), scope `task:read`.
+  Future<void> passwordRevoke(String id, {String? idempotencyKey}) async {
+    await _t.empty(
+      'DELETE',
+      '/api/v1/dav/passwords/${_t.segment(id)}',
+      headers: {'Idempotency-Key': idempotencyKey},
+    );
+  }
+}
+
 /// The `dependency` operations.
 class DependencyOps {
   /// Sends through [_t].
@@ -861,6 +936,17 @@ class DependencyOps {
       '/api/v1/tasks/${_t.segment(ref)}/deps',
       body: body.toJson(),
       headers: {'Idempotency-Key': idempotencyKey},
+    );
+  }
+
+  /// DependencyGraph returns the dependency graph around a task: what it waits on
+  /// and what waits on it, both followed transitively, as tasks and the edges
+  /// between them.
+  ///
+  /// `GET /api/v1/tasks/{ref}/deps/graph` (`dependency.graph`), scope `task:read`.
+  Future<DependencyGraph> graph(String ref) async {
+    return DependencyGraph.fromJson(
+      await _t.json('GET', '/api/v1/tasks/${_t.segment(ref)}/deps/graph'),
     );
   }
 
@@ -1698,7 +1784,8 @@ class MemberOps {
       .ndjson('GET', '/api/v1/members')
       .map((e) => TenantMembership.fromJson(e! as Map<String, dynamic>));
 
-  /// RemoveMember revokes an actor's membership of the current tenant.
+  /// RemoveMember revokes an actor's membership of the current tenant, and the
+  /// SSH keys it holds there.
   ///
   /// `DELETE /api/v1/members/{actorID}` (`member.remove`), scope `tenant:admin`.
   Future<void> remove(String actorId, {String? idempotencyKey}) async {
@@ -1949,6 +2036,94 @@ class RetentionOps {
         'PUT',
         '/api/v1/retention',
         body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+}
+
+/// The `scim` operations.
+class ScimOps {
+  /// Sends through [_t].
+  const ScimOps(this._t);
+
+  final TixTransport _t;
+
+  /// DisableSCIM turns SCIM provisioning off: every SCIM endpoint answers 404
+  /// until it is enabled again.
+  ///
+  /// `POST /api/v1/scim/disable` (`scim.disable`), scope `tenant:admin`.
+  Future<SCIMSettings> disable({String? idempotencyKey}) async {
+    return SCIMSettings.fromJson(
+      await _t.json(
+        'POST',
+        '/api/v1/scim/disable',
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
+  /// EnableSCIM turns SCIM provisioning on.
+  ///
+  /// `POST /api/v1/scim/enable` (`scim.enable`), scope `tenant:admin`.
+  Future<SCIMSettings> enable({String? idempotencyKey}) async {
+    return SCIMSettings.fromJson(
+      await _t.json(
+        'POST',
+        '/api/v1/scim/enable',
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
+  /// GetSCIM reports whether SCIM provisioning is on for this tenant, its
+  /// endpoint, the provisioning agent's live tokens, how many users and groups a
+  /// provider has pushed, when it last changed anything, and the group to role
+  /// mappings.
+  ///
+  /// `GET /api/v1/scim` (`scim.get`), scope `tenant:admin`.
+  Future<SCIMSettings> get() async {
+    return SCIMSettings.fromJson(await _t.json('GET', '/api/v1/scim'));
+  }
+
+  /// MapSCIMGroup gives the members of the SCIM group with this display name,
+  /// ignoring case, a tenant role.
+  ///
+  /// `PUT /api/v1/scim/groups` (`scim.group.map`), scope `tenant:admin`.
+  Future<SCIMGroupRole> groupMap(
+    SCIMGroupRoleInput body, {
+    String? idempotencyKey,
+  }) async {
+    return SCIMGroupRole.fromJson(
+      await _t.json(
+        'PUT',
+        '/api/v1/scim/groups',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
+  /// UnmapSCIMGroup removes a group's role mapping.
+  ///
+  /// `DELETE /api/v1/scim/groups/{group}` (`scim.group.unmap`), scope `tenant:admin`.
+  Future<void> groupUnmap(String group, {String? idempotencyKey}) async {
+    await _t.empty(
+      'DELETE',
+      '/api/v1/scim/groups/${_t.segment(group)}',
+      headers: {'Idempotency-Key': idempotencyKey},
+    );
+  }
+
+  /// RotateSCIMToken revokes the provisioning agent's live tokens and mints a new
+  /// one, whose value the answer carries once.
+  ///
+  /// `POST /api/v1/scim/token` (`scim.token`), scope `tenant:admin`.
+  Future<SCIMSettings> token({String? idempotencyKey}) async {
+    return SCIMSettings.fromJson(
+      await _t.json(
+        'POST',
+        '/api/v1/scim/token',
         headers: {'Idempotency-Key': idempotencyKey},
       ),
     );
@@ -2210,6 +2385,156 @@ class SshkeyOps {
       'DELETE',
       '/api/v1/ssh-keys/${_t.segment(id)}',
       headers: {'Idempotency-Key': idempotencyKey},
+    );
+  }
+}
+
+/// The `sso` operations.
+class SsoOps {
+  /// Sends through [_t].
+  const SsoOps(this._t);
+
+  final TixTransport _t;
+
+  /// BeginSSOLogin starts a sign-in through one of the tenant's providers: it
+  /// answers the address to open and the sealed flow to complete it with.
+  ///
+  /// `POST /api/v1/auth/sso/begin` (`sso.begin`).
+  Future<SSOBegin> begin(BeginSSOInput body) async {
+    return SSOBegin.fromJson(
+      await _t.json('POST', '/api/v1/auth/sso/begin', body: body.toJson()),
+    );
+  }
+
+  /// CompleteSSOLogin finishes a sign-in with the code the provider returned, or
+  /// the response a SAML IdP posted.
+  ///
+  /// `POST /api/v1/auth/sso/complete` (`sso.complete`).
+  Future<LoginResult> complete(CompleteSSOInput body) async {
+    return LoginResult.fromJson(
+      await _t.json('POST', '/api/v1/auth/sso/complete', body: body.toJson()),
+    );
+  }
+
+  /// ExchangeSSOCode trades the one-time code a native app's sign-in handed the
+  /// app, with the PKCE verifier of the challenge it started with, for a session.
+  ///
+  /// `POST /api/v1/auth/sso/exchange` (`sso.exchange`).
+  Future<LoginResult> exchange(SSOExchangeInput body) async {
+    return LoginResult.fromJson(
+      await _t.json('POST', '/api/v1/auth/sso/exchange', body: body.toJson()),
+    );
+  }
+
+  /// SignInOptions reports, without a credential, whether this tenant takes
+  /// passwords and which providers its sign-in screen offers.
+  ///
+  /// `GET /api/v1/auth/sso/options` (`sso.options`).
+  Future<SignInOptions> options() async {
+    return SignInOptions.fromJson(
+      await _t.json('GET', '/api/v1/auth/sso/options'),
+    );
+  }
+
+  /// CreateSSOProvider adds a sign-in provider to the tenant.
+  ///
+  /// `POST /api/v1/sso/providers` (`sso.provider.create`), scope `sso:admin`.
+  Future<SSOProvider> providerCreate(
+    CreateSSOProviderInput body, {
+    String? idempotencyKey,
+  }) async {
+    return SSOProvider.fromJson(
+      await _t.json(
+        'POST',
+        '/api/v1/sso/providers',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
+  /// DeleteSSOProvider removes a provider and every identity linked through it.
+  ///
+  /// `DELETE /api/v1/sso/providers/{id}` (`sso.provider.delete`), scope `sso:admin`.
+  Future<void> providerDelete(String id, {String? idempotencyKey}) async {
+    await _t.empty(
+      'DELETE',
+      '/api/v1/sso/providers/${_t.segment(id)}',
+      headers: {'Idempotency-Key': idempotencyKey},
+    );
+  }
+
+  /// ListSSOProviders lists the tenant's sign-in providers.
+  ///
+  /// `GET /api/v1/sso/providers` (`sso.provider.list`), scope `sso:admin`.
+  Future<Page<SSOProvider>> providerList() async {
+    return Page.fromJson(
+      await _t.json('GET', '/api/v1/sso/providers'),
+      (e) => SSOProvider.fromJson(e! as Map<String, dynamic>),
+    );
+  }
+
+  /// ListSSOProviders lists the tenant's sign-in providers.
+  ///
+  /// `GET /api/v1/sso/providers` (`sso.provider.list`) as NDJSON, one item per line, scope `sso:admin`.
+  Stream<SSOProvider> providerListStream() => _t
+      .ndjson('GET', '/api/v1/sso/providers')
+      .map((e) => SSOProvider.fromJson(e! as Map<String, dynamic>));
+
+  /// RefreshSAMLMetadata reads a SAML provider's IdP metadata again from its
+  /// stored address, as the server does on a schedule.
+  ///
+  /// `POST /api/v1/sso/providers/{id}/refresh` (`sso.provider.refresh`), scope `sso:admin`.
+  Future<SSOProvider> providerRefresh(
+    String id, {
+    String? idempotencyKey,
+  }) async {
+    return SSOProvider.fromJson(
+      await _t.json(
+        'POST',
+        '/api/v1/sso/providers/${_t.segment(id)}/refresh',
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
+  /// GetSSOProvider returns one of the tenant's providers by key or identifier.
+  ///
+  /// `GET /api/v1/sso/providers/{id}` (`sso.provider.show`), scope `sso:admin`.
+  Future<SSOProvider> providerShow(String id) async {
+    return SSOProvider.fromJson(
+      await _t.json('GET', '/api/v1/sso/providers/${_t.segment(id)}'),
+    );
+  }
+
+  /// UpdateSSOProvider changes a provider by key or identifier.
+  ///
+  /// `PATCH /api/v1/sso/providers/{id}` (`sso.provider.update`), scope `sso:admin`.
+  Future<SSOProvider> providerUpdate(
+    String id,
+    UpdateSSOProviderInput body, {
+    String? idempotencyKey,
+  }) async {
+    return SSOProvider.fromJson(
+      await _t.json(
+        'PATCH',
+        '/api/v1/sso/providers/${_t.segment(id)}',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
+  /// SAMLMetadata answers, without a credential, a SAML provider's service
+  /// provider metadata: the entity id and assertion consumer service address to
+  /// register with the IdP, as the IdP imports them.
+  ///
+  /// `GET /api/v1/auth/sso/providers/{id}/saml-metadata` (`sso.saml.metadata`).
+  Future<String> samlMetadata(String id) async {
+    return _t.text(
+      'GET',
+      '/api/v1/auth/sso/providers/${_t.segment(id)}/saml-metadata',
+      accept: 'application/samlmetadata+xml',
     );
   }
 }

@@ -39,6 +39,10 @@ abstract class APIToken with _$APIToken {
     /// project the actor can reach.
     @JsonKey(name: 'project_id') @Default('') String projectId,
 
+    /// RequireClaim refuses a change to a task unless the token's actor holds a
+    /// live claim on it. Set when the token is minted; rotation keeps it.
+    @JsonKey(name: 'require_claim') @Default(false) bool requireClaim,
+
     /// RevokedAt is when the token was revoked, RFC 3339. A revoked token never
     /// authenticates again. A time still to come is a rotated token's grace window:
     /// it works until then.
@@ -559,6 +563,37 @@ abstract class AuditEntry with _$AuditEntry {
       _$AuditEntryFromJson(json);
 }
 
+/// BeginSSOInput starts a sign-in through a provider.
+@freezed
+abstract class BeginSSOInput with _$BeginSSOInput {
+  /// Creates a [BeginSSOInput].
+  const factory BeginSSOInput({
+    /// Next is the screen to return to, for a browser sign-in.
+    @JsonKey(name: 'next') String? next,
+
+    /// Provider is the provider's key.
+    @JsonKey(name: 'provider') String? provider,
+
+    /// RedirectURI is where the provider returns the code: the browser callback, or
+    /// a loopback address the command line listens on.
+    @JsonKey(name: 'redirect_uri') String? redirectUri,
+
+    /// Remember asks for a keep me signed in session.
+    @JsonKey(name: 'remember') bool? remember,
+
+    /// Surface is the sign-in path the session is for.
+    @JsonKey(
+      name: 'surface',
+      unknownEnumValue: JsonKey.nullForUndefinedEnumValue,
+    )
+    Surface? surface,
+  }) = _BeginSSOInput;
+
+  /// Reads a [BeginSSOInput] from its JSON object.
+  factory BeginSSOInput.fromJson(Map<String, dynamic> json) =>
+      _$BeginSSOInputFromJson(json);
+}
+
 /// BulkAction names what a bulk task request does to each task it names.
 enum BulkAction {
   @JsonValue('move')
@@ -609,6 +644,12 @@ abstract class BulkOutcome with _$BulkOutcome {
 
     /// MovedRef is the reference a task moved to another project now has.
     @JsonKey(name: 'moved_ref') @Default('') String movedRef,
+
+    /// OpenDependencies names the tasks a move into a state that completes work
+    /// left this one still waiting on.
+    @JsonKey(name: 'open_dependencies')
+    @Default(<OpenDependency>[])
+    List<OpenDependency> openDependencies,
 
     /// Ref is the task reference as given.
     @JsonKey(name: 'ref') @Default('') String ref,
@@ -761,6 +802,11 @@ abstract class CalendarFeed with _$CalendarFeed {
 
     /// CreatedAt is when this secret was issued, RFC 3339.
     @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
+
+    /// ExpiresAt is when the feed stops answering, RFC 3339, absent when it does
+    /// not expire. Only a feed minted with an expiring API token has one: it ends
+    /// with that token.
+    @JsonKey(name: 'expires_at') @TixDateTime() DateTime? expiresAt,
 
     /// Filter is the task filter expression the feed selects with. Empty means the
     /// tasks assigned to the owner that are not finished.
@@ -1077,6 +1123,42 @@ abstract class CommentRequest with _$CommentRequest {
       _$CommentRequestFromJson(json);
 }
 
+/// CompleteSSOInput finishes a sign-in with what the provider returned.
+@freezed
+abstract class CompleteSSOInput with _$CompleteSSOInput {
+  /// Creates a [CompleteSSOInput].
+  const factory CompleteSSOInput({
+    /// Code is the authorization code the provider returned.
+    @JsonKey(name: 'code') String? code,
+
+    /// Error is the error the provider returned instead of a code.
+    @JsonKey(name: 'error') String? error,
+
+    /// Flow is the sealed state the sign-in began with.
+    @JsonKey(name: 'flow') String? flow,
+
+    /// Provider is the SAML provider's key, from the address the response was
+    /// posted to. It names the provider of an IdP-initiated sign-in, which has no
+    /// flow.
+    @JsonKey(name: 'provider') String? provider,
+
+    /// RedirectURI is the assertion consumer service address the response was
+    /// posted to, which an IdP-initiated sign-in checks it against.
+    @JsonKey(name: 'redirect_uri') String? redirectUri,
+
+    /// SAMLResponse is the base64 SAMLResponse a SAML IdP posted, in place of a
+    /// code; State is then the RelayState.
+    @JsonKey(name: 'saml_response') String? samlResponse,
+
+    /// State is the state the provider returned.
+    @JsonKey(name: 'state') String? state,
+  }) = _CompleteSSOInput;
+
+  /// Reads a [CompleteSSOInput] from its JSON object.
+  factory CompleteSSOInput.fromJson(Map<String, dynamic> json) =>
+      _$CompleteSSOInputFromJson(json);
+}
+
 /// ComponentAction names what an import did, or would do, to one component.
 enum ComponentAction {
   @JsonValue('created')
@@ -1285,6 +1367,31 @@ abstract class CopyTaskInput with _$CopyTaskInput {
       _$CopyTaskInputFromJson(json);
 }
 
+/// CreateDAVPasswordInput names a new app password and what it exposes.
+@freezed
+abstract class CreateDAVPasswordInput with _$CreateDAVPasswordInput {
+  /// Creates a [CreateDAVPasswordInput].
+  const factory CreateDAVPasswordInput({
+    /// DAVCollections is which calendar collections an app password exposes.
+    @JsonKey(name: 'collections') String? collections,
+
+    /// ExpiresAt is when it stops working, an RFC 3339 timestamp; omitted means
+    /// never.
+    @JsonKey(name: 'expires_at') @TixDateTime() DateTime? expiresAt,
+
+    /// Name labels the app password, at most 64 characters, unique among the
+    /// caller's live ones. Required.
+    @JsonKey(name: 'name') String? name,
+
+    /// ReadOnly keeps the password from changing tasks, whatever the role allows.
+    @JsonKey(name: 'read_only') bool? readOnly,
+  }) = _CreateDAVPasswordInput;
+
+  /// Reads a [CreateDAVPasswordInput] from its JSON object.
+  factory CreateDAVPasswordInput.fromJson(Map<String, dynamic> json) =>
+      _$CreateDAVPasswordInputFromJson(json);
+}
+
 /// CreateInviteInput invites an email address to this tenant.
 @freezed
 abstract class CreateInviteInput with _$CreateInviteInput {
@@ -1359,6 +1466,108 @@ abstract class CreateProjectInput with _$CreateProjectInput {
   /// Reads a [CreateProjectInput] from its JSON object.
   factory CreateProjectInput.fromJson(Map<String, dynamic> json) =>
       _$CreateProjectInputFromJson(json);
+}
+
+/// CreateSSOProviderInput configures a new provider.
+@freezed
+abstract class CreateSSOProviderInput with _$CreateSSOProviderInput {
+  /// Creates a [CreateSSOProviderInput].
+  const factory CreateSSOProviderInput({
+    /// AllowIdPInitiated accepts SAML responses that answer no request.
+    @JsonKey(name: 'allow_idp_initiated') bool? allowIdpInitiated,
+
+    /// AllowedDomains restricts sign-in to emails at these domains.
+    @JsonKey(name: 'allowed_domains') List<String>? allowedDomains,
+
+    /// AllowedOrgs restricts a GitHub provider to these organisations.
+    @JsonKey(name: 'allowed_orgs') List<String>? allowedOrgs,
+
+    /// APIURL is a GitHub Enterprise Server API address.
+    @JsonKey(name: 'api_url') String? apiUrl,
+
+    /// AutoCreate creates an account for a verified email nobody holds.
+    @JsonKey(name: 'auto_create') bool? autoCreate,
+
+    /// ClientID is the client registered with an oidc or oauth_github provider.
+    @JsonKey(name: 'client_id') String? clientId,
+
+    /// ClientSecret is the client's secret. It is sealed and never returned.
+    @JsonKey(name: 'client_secret') String? clientSecret,
+
+    /// DefaultRole is the role a created person gets; empty is member.
+    @JsonKey(
+      name: 'default_role',
+      unknownEnumValue: JsonKey.nullForUndefinedEnumValue,
+    )
+    Role? defaultRole,
+
+    /// Disabled creates the provider switched off.
+    @JsonKey(name: 'disabled') bool? disabled,
+
+    /// DisplayName is the name on the sign-in button; empty is the key.
+    @JsonKey(name: 'display_name') String? displayName,
+
+    /// EmailClaim names the claim read as the email.
+    @JsonKey(name: 'email_claim') String? emailClaim,
+
+    /// GroupsClaim names the claim read as the groups.
+    @JsonKey(name: 'groups_claim') String? groupsClaim,
+
+    /// IdPCertificates are the IdP's PEM signing certificates.
+    @JsonKey(name: 'idp_certificates') List<String>? idpCertificates,
+
+    /// IdPEntityID is the SAML IdP's entity id; it wins over the metadata's.
+    @JsonKey(name: 'idp_entity_id') String? idpEntityId,
+
+    /// IdPMetadataURL is the SAML IdP's metadata address, read on save.
+    @JsonKey(name: 'idp_metadata_url') String? idpMetadataUrl,
+
+    /// IdPMetadataXML is the SAML IdP's metadata document, read and not kept.
+    @JsonKey(name: 'idp_metadata_xml') String? idpMetadataXml,
+
+    /// IdPSSOURL is the SAML IdP's HTTP-Redirect sign-in address.
+    @JsonKey(name: 'idp_sso_url') String? idpSsoUrl,
+
+    /// Issuer is the OIDC issuer.
+    @JsonKey(name: 'issuer') String? issuer,
+
+    /// Key is the provider's short name: lowercase letters, digits and dashes.
+    @JsonKey(name: 'key') String? key,
+
+    /// SSOKind is the protocol a sign-in provider speaks.
+    @JsonKey(name: 'kind') String? kind,
+
+    /// MFAValues are the amr or acr values trust_mfa accepts.
+    @JsonKey(name: 'mfa_values') List<String>? mfaValues,
+
+    /// NameClaim names the claim read as the display name.
+    @JsonKey(name: 'name_claim') String? nameClaim,
+
+    /// NameIDFormat is the SAML NameID format to request.
+    @JsonKey(name: 'name_id_format') String? nameIdFormat,
+
+    /// RoleMapping maps a group to a tenant role.
+    @JsonKey(name: 'role_mapping') Map<String, String>? roleMapping,
+
+    /// Scopes are the OAuth scopes requested.
+    @JsonKey(name: 'scopes') List<String>? scopes,
+
+    /// SPEntityID overrides tix's SAML entity id.
+    @JsonKey(name: 'sp_entity_id') String? spEntityId,
+
+    /// TrustMFA skips the tenant's second factor when the provider asserts one.
+    @JsonKey(name: 'trust_mfa') bool? trustMfa,
+
+    /// UsernameClaim names the claim read as the handle.
+    @JsonKey(name: 'username_claim') String? usernameClaim,
+
+    /// WebURL is a GitHub Enterprise Server address.
+    @JsonKey(name: 'web_url') String? webUrl,
+  }) = _CreateSSOProviderInput;
+
+  /// Reads a [CreateSSOProviderInput] from its JSON object.
+  factory CreateSSOProviderInput.fromJson(Map<String, dynamic> json) =>
+      _$CreateSSOProviderInputFromJson(json);
 }
 
 /// CreateTaskRequest is the body of a create. Parse reads Title as a quick-add
@@ -1464,6 +1673,11 @@ abstract class CreateTokenInput with _$CreateTokenInput {
 
     /// ProjectID confines the token to one project, by key or identifier.
     @JsonKey(name: 'project_id') String? projectId,
+
+    /// RequireClaim mints a token that changes a task only while its actor holds a
+    /// live claim on it: moves, edits, project moves and deletes are refused
+    /// otherwise. Claiming, creating, commenting and reading are not.
+    @JsonKey(name: 'require_claim') bool? requireClaim,
 
     /// Scopes are the permissions the token carries, each one the creator must
     /// hold. At least one is required.
@@ -1611,6 +1825,9 @@ abstract class CreatedTenant with _$CreatedTenant {
     /// Name is the tenant's display name.
     @JsonKey(name: 'name') @Default('') String name,
 
+    /// PasswordLogin is a tenant's password sign-in policy.
+    @JsonKey(name: 'password_login') @Default('') String passwordLogin,
+
     /// RequireTOTPCLI requires a second factor when signing in from the command
     /// line. Defaults to false.
     @JsonKey(name: 'require_totp_cli') @Default(false) bool requireTotpCli,
@@ -1670,6 +1887,87 @@ abstract class CreatedTenant with _$CreatedTenant {
       _$CreatedTenantFromJson(json);
 }
 
+/// DAVInfo tells a client whether CalDAV is served and what to configure.
+@freezed
+abstract class DAVInfo with _$DAVInfo {
+  /// Creates a [DAVInfo].
+  const factory DAVInfo({
+    /// Collections are the choices an app password may be created with.
+    @JsonKey(name: 'collections') @Default(<String>[]) List<String> collections,
+
+    /// Enabled reports whether the server answers CalDAV at all.
+    @JsonKey(name: 'enabled') @Default(false) bool enabled,
+
+    /// Path is the CalDAV context root, /dav/.
+    @JsonKey(name: 'path') @Default('') String path,
+
+    /// Reason says why CalDAV is off, when it is.
+    @JsonKey(name: 'reason') @Default('') String reason,
+
+    /// URL is Path made absolute, empty when the surface does not know its own
+    /// address.
+    @JsonKey(name: 'url') @Default('') String url,
+
+    /// Username is the exact Basic username: the caller's sign-in email, or their
+    /// handle when their account has no email.
+    @JsonKey(name: 'username') @Default('') String username,
+
+    /// Write reports whether the caller's DAV requests may change tasks: true when
+    /// their role holds task write and task transition. A read-only app password is
+    /// read-only whatever this says.
+    @JsonKey(name: 'write') @Default(false) bool write,
+  }) = _DAVInfo;
+
+  /// Reads a [DAVInfo] from its JSON object.
+  factory DAVInfo.fromJson(Map<String, dynamic> json) =>
+      _$DAVInfoFromJson(json);
+}
+
+/// DAVPassword is one of a person's app passwords, without its secret.
+@freezed
+abstract class DAVPassword with _$DAVPassword {
+  /// Creates a [DAVPassword].
+  const factory DAVPassword({
+    /// ActorID is its owner.
+    @JsonKey(name: 'actor_id') @Default('') String actorId,
+
+    /// DAVCollections is which calendar collections an app password exposes.
+    @JsonKey(name: 'collections') @Default('') String collections,
+
+    /// CreatedAt is when it was issued.
+    @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
+
+    /// ExpiresAt is when it stops working, absent when it does not expire.
+    @JsonKey(name: 'expires_at') @TixDateTime() DateTime? expiresAt,
+
+    /// ID identifies the app password; it is the identifier of the API token behind
+    /// it.
+    @JsonKey(name: 'id') @Default('') String id,
+
+    /// LastUsedAt is when a client last signed in with it.
+    @JsonKey(name: 'last_used_at') @TixDateTime() DateTime? lastUsedAt,
+
+    /// Name is the name its owner gave it, unique among their live app passwords.
+    @JsonKey(name: 'name') @Default('') String name,
+
+    /// ReadOnly keeps it from changing tasks, whatever its owner's role allows.
+    @JsonKey(name: 'read_only') @Default(false) bool readOnly,
+
+    /// RevokedAt is when it was revoked, absent while it is live.
+    @JsonKey(name: 'revoked_at') @TixDateTime() DateTime? revokedAt,
+
+    /// Scopes are the token's scopes, caldav alone.
+    @JsonKey(name: 'scopes') @Default(<String>[]) List<String> scopes,
+
+    /// TokenName is the name of the API token behind it, as tix token ls shows it.
+    @JsonKey(name: 'token_name') @Default('') String tokenName,
+  }) = _DAVPassword;
+
+  /// Reads a [DAVPassword] from its JSON object.
+  factory DAVPassword.fromJson(Map<String, dynamic> json) =>
+      _$DAVPasswordFromJson(json);
+}
+
 /// DeliveryStatus is the state of one webhook delivery attempt chain.
 enum DeliveryStatus {
   @JsonValue('pending')
@@ -1698,6 +1996,23 @@ abstract class Dependency with _$Dependency {
     /// state.
     @JsonKey(name: 'depends_on') @Default('') String dependsOn,
 
+    /// DependsOnOpen is true while the task waited for has neither finished nor
+    /// been deleted, so the edge still holds the waiting task back.
+    @JsonKey(name: 'depends_on_open') @Default(false) bool dependsOnOpen,
+
+    /// DependsOnRef is the human reference of the task waited for.
+    @JsonKey(name: 'depends_on_ref') @Default('') String dependsOnRef,
+
+    /// DependsOnStatus is the workflow status of the task waited for.
+    @JsonKey(name: 'depends_on_status') @Default('') String dependsOnStatus,
+
+    /// DependsOnTitle is the title of the task waited for.
+    @JsonKey(name: 'depends_on_title') @Default('') String dependsOnTitle,
+
+    /// Ref is the human reference of the task that waits. Filled when the
+    /// dependency is listed; empty in an export.
+    @JsonKey(name: 'ref') @Default('') String ref,
+
     /// TaskID is the ID of the task that waits.
     @JsonKey(name: 'task_id') @Default('') String taskId,
 
@@ -1708,6 +2023,92 @@ abstract class Dependency with _$Dependency {
   /// Reads a [Dependency] from its JSON object.
   factory Dependency.fromJson(Map<String, dynamic> json) =>
       _$DependencyFromJson(json);
+}
+
+/// DependencyEdge is one dependency between two tasks of a graph.
+@freezed
+abstract class DependencyEdge with _$DependencyEdge {
+  /// Creates a [DependencyEdge].
+  const factory DependencyEdge({
+    /// DependsOn is the reference of the task it waits on.
+    @JsonKey(name: 'depends_on') @Default('') String dependsOn,
+
+    /// Task is the reference of the task that waits.
+    @JsonKey(name: 'task') @Default('') String task,
+  }) = _DependencyEdge;
+
+  /// Reads a [DependencyEdge] from its JSON object.
+  factory DependencyEdge.fromJson(Map<String, dynamic> json) =>
+      _$DependencyEdgeFromJson(json);
+}
+
+/// DependencyGraph is the dependency graph around one task: every task it waits
+/// on, transitively, and every task that waits on it, transitively.
+@freezed
+abstract class DependencyGraph with _$DependencyGraph {
+  /// Creates a [DependencyGraph].
+  const factory DependencyGraph({
+    /// Edges are the dependencies between drawn tasks, ordered by the waiting task
+    /// and then by the task waited on.
+    @JsonKey(name: 'edges')
+    @Default(<DependencyEdge>[])
+    List<DependencyEdge> edges,
+
+    /// Nodes are the tasks drawn, ordered by layer and then by reference.
+    @JsonKey(name: 'nodes')
+    @Default(<DependencyNode>[])
+    List<DependencyNode> nodes,
+
+    /// Root is the reference of the task the graph was asked about.
+    @JsonKey(name: 'root') @Default('') String root,
+
+    /// Truncated reports that the walk stopped at MaxDependencyGraphNodes and more
+    /// tasks are connected than were drawn.
+    @JsonKey(name: 'truncated') @Default(false) bool truncated,
+  }) = _DependencyGraph;
+
+  /// Reads a [DependencyGraph] from its JSON object.
+  factory DependencyGraph.fromJson(Map<String, dynamic> json) =>
+      _$DependencyGraphFromJson(json);
+}
+
+/// DependencyNode is one task of a dependency graph.
+@freezed
+abstract class DependencyNode with _$DependencyNode {
+  /// Creates a [DependencyNode].
+  const factory DependencyNode({
+    /// Blocked reports that the task waits on at least one unfinished task.
+    @JsonKey(name: 'blocked') @Default(false) bool blocked,
+
+    /// Category is the category of that state in the task's own workflow.
+    @JsonKey(
+      name: 'category',
+      unknownEnumValue: JsonKey.nullForUndefinedEnumValue,
+    )
+    StateCategory? category,
+
+    /// Finished reports that the state is terminal, so the task no longer holds up
+    /// anything that waits on it.
+    @JsonKey(name: 'finished') @Default(false) bool finished,
+
+    /// Layer places the task relative to the root: negative for what the root waits
+    /// on, the longest chain of dependencies away; zero for the root; positive for
+    /// what waits on the root.
+    @JsonKey(name: 'layer') @Default(0) int layer,
+
+    /// Ref is the task's reference.
+    @JsonKey(name: 'ref') @Default('') String ref,
+
+    /// Status is the key of the task's state.
+    @JsonKey(name: 'status') @Default('') String status,
+
+    /// Title is the task's title.
+    @JsonKey(name: 'title') @Default('') String title,
+  }) = _DependencyNode;
+
+  /// Reads a [DependencyNode] from its JSON object.
+  factory DependencyNode.fromJson(Map<String, dynamic> json) =>
+      _$DependencyNodeFromJson(json);
 }
 
 /// DependencyRequest names the task a task waits for.
@@ -2789,6 +3190,11 @@ abstract class IssuedCalendarFeed with _$IssuedCalendarFeed {
     /// CreatedAt is when this secret was issued, RFC 3339.
     @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
 
+    /// ExpiresAt is when the feed stops answering, RFC 3339, absent when it does
+    /// not expire. Only a feed minted with an expiring API token has one: it ends
+    /// with that token.
+    @JsonKey(name: 'expires_at') @TixDateTime() DateTime? expiresAt,
+
     /// Filter is the task filter expression the feed selects with. Empty means the
     /// tasks assigned to the owner that are not finished.
     @JsonKey(name: 'filter') @Default('') String filter,
@@ -2819,6 +3225,65 @@ abstract class IssuedCalendarFeed with _$IssuedCalendarFeed {
   /// Reads a [IssuedCalendarFeed] from its JSON object.
   factory IssuedCalendarFeed.fromJson(Map<String, dynamic> json) =>
       _$IssuedCalendarFeedFromJson(json);
+}
+
+/// IssuedDAVPassword carries an app password with its secret, returned only by
+/// the call that minted it.
+@freezed
+abstract class IssuedDAVPassword with _$IssuedDAVPassword {
+  /// Creates a [IssuedDAVPassword].
+  const factory IssuedDAVPassword({
+    /// ActorID is its owner.
+    @JsonKey(name: 'actor_id') @Default('') String actorId,
+
+    /// DAVCollections is which calendar collections an app password exposes.
+    @JsonKey(name: 'collections') @Default('') String collections,
+
+    /// CreatedAt is when it was issued.
+    @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
+
+    /// ExpiresAt is when it stops working, absent when it does not expire.
+    @JsonKey(name: 'expires_at') @TixDateTime() DateTime? expiresAt,
+
+    /// ID identifies the app password; it is the identifier of the API token behind
+    /// it.
+    @JsonKey(name: 'id') @Default('') String id,
+
+    /// LastUsedAt is when a client last signed in with it.
+    @JsonKey(name: 'last_used_at') @TixDateTime() DateTime? lastUsedAt,
+
+    /// Name is the name its owner gave it, unique among their live app passwords.
+    @JsonKey(name: 'name') @Default('') String name,
+
+    /// Password is the secret a client signs in with, shown once.
+    @JsonKey(name: 'password') @Default('') String password,
+
+    /// Path is the CalDAV context root, /dav/.
+    @JsonKey(name: 'path') @Default('') String path,
+
+    /// ReadOnly keeps it from changing tasks, whatever its owner's role allows.
+    @JsonKey(name: 'read_only') @Default(false) bool readOnly,
+
+    /// RevokedAt is when it was revoked, absent while it is live.
+    @JsonKey(name: 'revoked_at') @TixDateTime() DateTime? revokedAt,
+
+    /// Scopes are the token's scopes, caldav alone.
+    @JsonKey(name: 'scopes') @Default(<String>[]) List<String> scopes,
+
+    /// TokenName is the name of the API token behind it, as tix token ls shows it.
+    @JsonKey(name: 'token_name') @Default('') String tokenName,
+
+    /// URL is Path made absolute, empty when the surface does not know its own
+    /// address.
+    @JsonKey(name: 'url') @Default('') String url,
+
+    /// Username is the Basic username to sign in with.
+    @JsonKey(name: 'username') @Default('') String username,
+  }) = _IssuedDAVPassword;
+
+  /// Reads a [IssuedDAVPassword] from its JSON object.
+  factory IssuedDAVPassword.fromJson(Map<String, dynamic> json) =>
+      _$IssuedDAVPasswordFromJson(json);
 }
 
 /// IssuedInboxChannel is a channel as it is created: the only answer that
@@ -2961,6 +3426,10 @@ abstract class IssuedToken with _$IssuedToken {
     /// ProjectID restricts the token to one project when set. Empty means every
     /// project the actor can reach.
     @JsonKey(name: 'project_id') @Default('') String projectId,
+
+    /// RequireClaim refuses a change to a task unless the token's actor holds a
+    /// live claim on it. Set when the token is minted; rotation keeps it.
+    @JsonKey(name: 'require_claim') @Default(false) bool requireClaim,
 
     /// RevokedAt is when the token was revoked, RFC 3339. A revoked token never
     /// authenticates again. A time still to come is a rotated token's grace window:
@@ -3159,11 +3628,19 @@ abstract class LoginResult with _$LoginResult {
     /// Challenge is set when a second factor or a new password is still needed.
     @JsonKey(name: 'challenge') TOTPChallenge? challenge,
 
+    /// Next is the screen a browser sign-in through a provider returns to, as the
+    /// sign-in began with it.
+    @JsonKey(name: 'next') @Default('') String next,
+
     /// RecoveryCodes is set once, when a sign-in completed by enrolling. The caller
     /// must show them and cannot ask for them again.
     @JsonKey(name: 'recovery_codes')
     @Default(<String>[])
     List<String> recoveryCodes,
+
+    /// Remember carries a provider sign-in's keep me signed in choice to the second
+    /// factor step that completes it.
+    @JsonKey(name: 'remember') @Default(false) bool remember,
 
     /// SecondFactorDue is set on a session minted for a person who holds no factor
     /// under the tenant's second factor policy: when the policy starts refusing
@@ -3238,6 +3715,27 @@ abstract class NumberingLag with _$NumberingLag {
   /// Reads a [NumberingLag] from its JSON object.
   factory NumberingLag.fromJson(Map<String, dynamic> json) =>
       _$NumberingLagFromJson(json);
+}
+
+/// OpenDependency is a task another one still waits on, named the way a person
+/// reads it.
+@freezed
+abstract class OpenDependency with _$OpenDependency {
+  /// Creates a [OpenDependency].
+  const factory OpenDependency({
+    /// Ref is the human reference of the task waited for.
+    @JsonKey(name: 'ref') @Default('') String ref,
+
+    /// Status is the workflow status of the task waited for.
+    @JsonKey(name: 'status') @Default('') String status,
+
+    /// Title is the title of the task waited for.
+    @JsonKey(name: 'title') @Default('') String title,
+  }) = _OpenDependency;
+
+  /// Reads a [OpenDependency] from its JSON object.
+  factory OpenDependency.fromJson(Map<String, dynamic> json) =>
+      _$OpenDependencyFromJson(json);
 }
 
 /// Project groups tasks and is assigned exactly one workflow.
@@ -3654,6 +4152,27 @@ abstract class RetentionPolicy with _$RetentionPolicy {
       _$RetentionPolicyFromJson(json);
 }
 
+/// RetiringCertificate is a signing certificate the IdP's metadata stopped
+/// naming, kept until Until.
+@freezed
+abstract class RetiringCertificate with _$RetiringCertificate {
+  /// Creates a [RetiringCertificate].
+  const factory RetiringCertificate({
+    /// Fingerprint is the SHA-256 of the certificate, in hex.
+    @JsonKey(name: 'fingerprint') @Default('') String fingerprint,
+
+    /// Since is the first refresh that found it gone from the metadata.
+    @JsonKey(name: 'since') @TixDateTime() DateTime? since,
+
+    /// Until is when it stops being trusted.
+    @JsonKey(name: 'until') @TixDateTime() DateTime? until,
+  }) = _RetiringCertificate;
+
+  /// Reads a [RetiringCertificate] from its JSON object.
+  factory RetiringCertificate.fromJson(Map<String, dynamic> json) =>
+      _$RetiringCertificateFromJson(json);
+}
+
 /// Role is a named bundle of scopes granted to a human within one tenant.
 enum Role {
   @JsonValue('viewer')
@@ -3785,6 +4304,116 @@ abstract class RunSyncInput with _$RunSyncInput {
       _$RunSyncInputFromJson(json);
 }
 
+/// SAMLMetadataRefresh is the outcome of the last read of a SAML provider's IdP
+/// metadata, on save or on schedule.
+@freezed
+abstract class SAMLMetadataRefresh with _$SAMLMetadataRefresh {
+  /// Creates a [SAMLMetadataRefresh].
+  const factory SAMLMetadataRefresh({
+    /// Added and Removed count the signing certificates the read changed.
+    @JsonKey(name: 'added') @Default(0) int added,
+
+    /// At is when the metadata was last read.
+    @JsonKey(name: 'at') @TixDateTime() DateTime? at,
+
+    /// Error is why the read failed; the stored settings stayed.
+    @JsonKey(name: 'error') @Default('') String error,
+
+    /// Next is when the server reads it again; absent when refresh is off.
+    @JsonKey(name: 'next') @TixDateTime() DateTime? next,
+    @JsonKey(name: 'removed') @Default(0) int removed,
+
+    /// Result is updated, unchanged or failed.
+    @JsonKey(name: 'result') @Default('') String result,
+  }) = _SAMLMetadataRefresh;
+
+  /// Reads a [SAMLMetadataRefresh] from its JSON object.
+  factory SAMLMetadataRefresh.fromJson(Map<String, dynamic> json) =>
+      _$SAMLMetadataRefreshFromJson(json);
+}
+
+/// SCIMGroupRole maps a SCIM group, by display name, to a tenant role.
+@freezed
+abstract class SCIMGroupRole with _$SCIMGroupRole {
+  /// Creates a [SCIMGroupRole].
+  const factory SCIMGroupRole({
+    /// CreatedAt is when the mapping was made, RFC 3339.
+    @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
+
+    /// Group is the group's display name; it matches ignoring case.
+    @JsonKey(name: 'group') @Default('') String group,
+
+    /// Role is the role the group's provisioned members are given.
+    @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
+    Role? role,
+  }) = _SCIMGroupRole;
+
+  /// Reads a [SCIMGroupRole] from its JSON object.
+  factory SCIMGroupRole.fromJson(Map<String, dynamic> json) =>
+      _$SCIMGroupRoleFromJson(json);
+}
+
+/// SCIMGroupRoleInput maps a SCIM group to a role.
+@freezed
+abstract class SCIMGroupRoleInput with _$SCIMGroupRoleInput {
+  /// Creates a [SCIMGroupRoleInput].
+  const factory SCIMGroupRoleInput({
+    /// Group is the SCIM group's display name. Required.
+    @JsonKey(name: 'group') String? group,
+
+    /// Role is viewer, member or admin. Required.
+    @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
+    Role? role,
+  }) = _SCIMGroupRoleInput;
+
+  /// Reads a [SCIMGroupRoleInput] from its JSON object.
+  factory SCIMGroupRoleInput.fromJson(Map<String, dynamic> json) =>
+      _$SCIMGroupRoleInputFromJson(json);
+}
+
+/// SCIMSettings is a tenant's SCIM provisioning as an administrator sees it.
+@freezed
+abstract class SCIMSettings with _$SCIMSettings {
+  /// Creates a [SCIMSettings].
+  const factory SCIMSettings({
+    /// AgentID is the provisioning agent's actor, once SCIM has been enabled.
+    @JsonKey(name: 'agent_id') @Default('') String agentId,
+
+    /// Enabled reports whether the SCIM endpoints answer for this tenant.
+    @JsonKey(name: 'enabled') @Default(false) bool enabled,
+
+    /// GroupRoles are the group to role mappings, by group name.
+    @JsonKey(name: 'group_roles')
+    @Default(<SCIMGroupRole>[])
+    List<SCIMGroupRole> groupRoles,
+    @JsonKey(name: 'groups') @Default(0) int groups,
+
+    /// LastActivityAt is when a provider last changed anything, RFC 3339.
+    @JsonKey(name: 'last_activity_at') @TixDateTime() DateTime? lastActivityAt,
+
+    /// Path is where the endpoints are served, /scim/v2.
+    @JsonKey(name: 'path') @Default('') String path,
+
+    /// Token is a newly minted token's value, present once, on the answer to the
+    /// call that minted it.
+    @JsonKey(name: 'token') @Default('') String token,
+
+    /// Tokens are the provisioning agent's live tokens, as metadata.
+    @JsonKey(name: 'tokens') @Default(<APIToken>[]) List<APIToken> tokens,
+
+    /// URL is the absolute endpoint to give an identity provider, when the surface
+    /// answering knows the address it was reached at.
+    @JsonKey(name: 'url') @Default('') String url,
+
+    /// Users and Groups count what a provider has pushed.
+    @JsonKey(name: 'users') @Default(0) int users,
+  }) = _SCIMSettings;
+
+  /// Reads a [SCIMSettings] from its JSON object.
+  factory SCIMSettings.fromJson(Map<String, dynamic> json) =>
+      _$SCIMSettingsFromJson(json);
+}
+
 /// SSHChallenge is what a client signs to prove it holds a key. Nonce is opaque
 /// and signed by the server; Namespace is what the server expects the signature
 /// to be made under, which a client checks against its own idea of the host
@@ -3880,6 +4509,205 @@ abstract class SSHLoginInput with _$SSHLoginInput {
   /// Reads a [SSHLoginInput] from its JSON object.
   factory SSHLoginInput.fromJson(Map<String, dynamic> json) =>
       _$SSHLoginInputFromJson(json);
+}
+
+/// SSOBegin is a started sign-in: the address to open and the sealed flow.
+@freezed
+abstract class SSOBegin with _$SSOBegin {
+  /// Creates a [SSOBegin].
+  const factory SSOBegin({
+    /// AuthURL is the provider's authorization address to open.
+    @JsonKey(name: 'auth_url') @Default('') String authUrl,
+
+    /// ExpiresAt is when the flow can no longer be completed.
+    @JsonKey(name: 'expires_at') @TixDateTime() DateTime? expiresAt,
+
+    /// Flow is the sealed sign-in state, handed back to complete it.
+    @JsonKey(name: 'flow') @Default('') String flow,
+
+    /// SSOKind is the protocol a sign-in provider speaks.
+    @JsonKey(name: 'kind') @Default('') String kind,
+
+    /// State is the value the provider returns with the code, or the RelayState of
+    /// a SAML request.
+    @JsonKey(name: 'state') @Default('') String state,
+  }) = _SSOBegin;
+
+  /// Reads a [SSOBegin] from its JSON object.
+  factory SSOBegin.fromJson(Map<String, dynamic> json) =>
+      _$SSOBeginFromJson(json);
+}
+
+/// SSOExchangeInput trades the one-time code an app sign-in handed the app for
+/// a session.
+@freezed
+abstract class SSOExchangeInput with _$SSOExchangeInput {
+  /// Creates a [SSOExchangeInput].
+  const factory SSOExchangeInput({
+    /// Code is the one-time code the browser handed the app's redirect.
+    @JsonKey(name: 'code') String? code,
+
+    /// CodeVerifier is the PKCE verifier whose S256 challenge started the sign-in.
+    @JsonKey(name: 'code_verifier') String? codeVerifier,
+  }) = _SSOExchangeInput;
+
+  /// Reads a [SSOExchangeInput] from its JSON object.
+  factory SSOExchangeInput.fromJson(Map<String, dynamic> json) =>
+      _$SSOExchangeInputFromJson(json);
+}
+
+/// SSOProvider is a tenant's sign-in provider. The client secret is never part
+/// of it once stored: SecretSet and SecretHint say what a screen may show.
+@freezed
+abstract class SSOProvider with _$SSOProvider {
+  /// Creates a [SSOProvider].
+  const factory SSOProvider({
+    /// AllowIdPInitiated accepts a SAML response that answers no request.
+    @JsonKey(name: 'allow_idp_initiated')
+    @Default(false)
+    bool allowIdpInitiated,
+
+    /// AllowedDomains restricts sign-in to emails at these domains; empty is any.
+    @JsonKey(name: 'allowed_domains')
+    @Default(<String>[])
+    List<String> allowedDomains,
+
+    /// AllowedOrgs restricts a GitHub provider to members of these organisations.
+    @JsonKey(name: 'allowed_orgs')
+    @Default(<String>[])
+    List<String> allowedOrgs,
+    @JsonKey(name: 'api_url') @Default('') String apiUrl,
+
+    /// AutoCreate creates an account for a verified email nobody holds.
+    @JsonKey(name: 'auto_create') @Default(false) bool autoCreate,
+
+    /// ClientID is the client registered with the provider.
+    @JsonKey(name: 'client_id') @Default('') String clientId,
+    @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
+
+    /// DefaultRole is the role a created person gets when no group maps.
+    @JsonKey(
+      name: 'default_role',
+      unknownEnumValue: JsonKey.nullForUndefinedEnumValue,
+    )
+    Role? defaultRole,
+
+    /// DisplayName is the name on the "Sign in with" button.
+    @JsonKey(name: 'display_name') @Default('') String displayName,
+
+    /// EmailClaim, NameClaim, UsernameClaim and GroupsClaim name the ID token
+    /// claims read; empty is email, name, preferred_username and groups.
+    @JsonKey(name: 'email_claim') @Default('') String emailClaim,
+
+    /// Enabled reports whether the provider is offered at sign-in.
+    @JsonKey(name: 'enabled') @Default(false) bool enabled,
+    @JsonKey(name: 'groups_claim') @Default('') String groupsClaim,
+
+    /// ID is the provider's identifier.
+    @JsonKey(name: 'id') @Default('') String id,
+
+    /// IdPCertificates are the PEM certificates the IdP signs with.
+    @JsonKey(name: 'idp_certificates')
+    @Default(<String>[])
+    List<String> idpCertificates,
+
+    /// IdPRetiring are the certificates the IdP's metadata stopped naming, still
+    /// trusted until their overlap ends.
+    @JsonKey(name: 'idp_certificates_retiring')
+    @Default(<RetiringCertificate>[])
+    List<RetiringCertificate> idpCertificatesRetiring,
+
+    /// IdPEntityID is the SAML IdP's entity id, the issuer of its responses.
+    @JsonKey(name: 'idp_entity_id') @Default('') String idpEntityId,
+
+    /// IdPMetadataURL is where a SAML provider's IdP metadata was read.
+    @JsonKey(name: 'idp_metadata_url') @Default('') String idpMetadataUrl,
+
+    /// IdPPinned names the IdP settings an admin set, which a metadata refresh
+    /// leaves alone: idp_entity_id, idp_sso_url, idp_certificates.
+    @JsonKey(name: 'idp_pinned') @Default(<String>[]) List<String> idpPinned,
+
+    /// IdPSSOURL is the SAML IdP's HTTP-Redirect sign-in address.
+    @JsonKey(name: 'idp_sso_url') @Default('') String idpSsoUrl,
+
+    /// Issuer is the OIDC issuer, whose discovery document is read.
+    @JsonKey(name: 'issuer') @Default('') String issuer,
+
+    /// Key is the provider's short name in the tenant, used in addresses, on the
+    /// command line and in a session's sign-in method.
+    @JsonKey(name: 'key') @Default('') String key,
+
+    /// SSOKind is the protocol a sign-in provider speaks.
+    @JsonKey(name: 'kind') @Default('') String kind,
+
+    /// MetadataRefresh is how the last read of the IdP metadata went.
+    @JsonKey(name: 'metadata_refresh') SAMLMetadataRefresh? metadataRefresh,
+
+    /// MetadataURL is a SAML provider's metadata address, when known.
+    @JsonKey(name: 'metadata_url') @Default('') String metadataUrl,
+
+    /// MFAValues are the amr or acr values trust_mfa accepts as a second factor.
+    @JsonKey(name: 'mfa_values') @Default(<String>[]) List<String> mfaValues,
+    @JsonKey(name: 'name_claim') @Default('') String nameClaim,
+
+    /// NameIDFormat is the NameID format requested; empty lets the IdP choose.
+    @JsonKey(name: 'name_id_format') @Default('') String nameIdFormat,
+
+    /// RedirectURL is the address to register with the provider, when the server
+    /// knows its public address. For a SAML provider it is the assertion consumer
+    /// service.
+    @JsonKey(name: 'redirect_url') @Default('') String redirectUrl,
+
+    /// RoleMapping maps a group, or a GitHub organisation, to a tenant role.
+    @JsonKey(name: 'role_mapping')
+    @Default(<String, String>{})
+    Map<String, String> roleMapping,
+
+    /// Scopes are the OAuth scopes requested.
+    @JsonKey(name: 'scopes') @Default(<String>[]) List<String> scopes,
+
+    /// SecretHint is the stored secret's last four characters, for a long one.
+    @JsonKey(name: 'secret_hint') @Default('') String secretHint,
+
+    /// SecretSet reports that a client secret is stored.
+    @JsonKey(name: 'secret_set') @Default(false) bool secretSet,
+
+    /// SPEntityID overrides tix's entity id; empty is the metadata address.
+    @JsonKey(name: 'sp_entity_id') @Default('') String spEntityId,
+
+    /// TrustMFA skips the tenant's second factor when the provider asserts one.
+    @JsonKey(name: 'trust_mfa') @Default(false) bool trustMfa,
+    @JsonKey(name: 'updated_at') @TixDateTime() DateTime? updatedAt,
+    @JsonKey(name: 'username_claim') @Default('') String usernameClaim,
+
+    /// WebURL and APIURL point a GitHub provider at GitHub Enterprise Server; empty
+    /// is github.com.
+    @JsonKey(name: 'web_url') @Default('') String webUrl,
+  }) = _SSOProvider;
+
+  /// Reads a [SSOProvider] from its JSON object.
+  factory SSOProvider.fromJson(Map<String, dynamic> json) =>
+      _$SSOProviderFromJson(json);
+}
+
+/// SSOProviderOption is a provider as the sign-in screen offers it.
+@freezed
+abstract class SSOProviderOption with _$SSOProviderOption {
+  /// Creates a [SSOProviderOption].
+  const factory SSOProviderOption({
+    /// DisplayName is the name on the button.
+    @JsonKey(name: 'display_name') @Default('') String displayName,
+
+    /// Key is the provider's short name, which starts a sign-in through it.
+    @JsonKey(name: 'key') @Default('') String key,
+
+    /// SSOKind is the protocol a sign-in provider speaks.
+    @JsonKey(name: 'kind') @Default('') String kind,
+  }) = _SSOProviderOption;
+
+  /// Reads a [SSOProviderOption] from its JSON object.
+  factory SSOProviderOption.fromJson(Map<String, dynamic> json) =>
+      _$SSOProviderOptionFromJson(json);
 }
 
 /// SaveTemplateInput names a task to keep as a template.
@@ -4076,6 +4904,8 @@ enum Scope {
   tenantAdmin('tenant:admin'),
   @JsonValue('sync:admin')
   syncAdmin('sync:admin'),
+  @JsonValue('sso:admin')
+  ssoAdmin('sso:admin'),
   @JsonValue('global:admin')
   globalAdmin('global:admin'),
   @JsonValue('audit:read')
@@ -4085,7 +4915,11 @@ enum Scope {
   @JsonValue('export')
   export('export'),
   @JsonValue('import')
-  import('import');
+  import('import'),
+  @JsonValue('scim:provision')
+  scimProvision('scim:provision'),
+  @JsonValue('caldav')
+  caldav('caldav');
 
   const Scope(this.value);
 
@@ -4253,6 +5087,30 @@ abstract class SessionPolicy with _$SessionPolicy {
   /// Reads a [SessionPolicy] from its JSON object.
   factory SessionPolicy.fromJson(Map<String, dynamic> json) =>
       _$SessionPolicyFromJson(json);
+}
+
+/// SignInOptions is what a sign-in screen offers on this tenant.
+@freezed
+abstract class SignInOptions with _$SignInOptions {
+  /// Creates a [SignInOptions].
+  const factory SignInOptions({
+    /// AppSignIn reports that a native app may sign in through these providers in
+    /// the system browser: the server lists at least one app redirect in
+    /// auth.sso_app_redirects.
+    @JsonKey(name: 'app_sign_in') @Default(false) bool appSignIn,
+
+    /// PasswordLogin is a tenant's password sign-in policy.
+    @JsonKey(name: 'password_login') @Default('') String passwordLogin,
+
+    /// Providers are the tenant's enabled providers.
+    @JsonKey(name: 'providers')
+    @Default(<SSOProviderOption>[])
+    List<SSOProviderOption> providers,
+  }) = _SignInOptions;
+
+  /// Reads a [SignInOptions] from its JSON object.
+  factory SignInOptions.fromJson(Map<String, dynamic> json) =>
+      _$SignInOptionsFromJson(json);
 }
 
 /// SnoozeInput says until when a task sleeps.
@@ -5213,7 +6071,7 @@ abstract class Task with _$Task {
     @JsonKey(name: 'completed_at') @TixDateTime() DateTime? completedAt,
 
     /// CopiedFromID names the task this one was copied from, when the copy was
-    /// asked to keep that link.
+    /// asked to keep that link and the reader may read that task.
     @JsonKey(name: 'copied_from_id') @Default('') String copiedFromId,
 
     /// CreatedAt is when the task was created, RFC 3339.
@@ -5232,7 +6090,8 @@ abstract class Task with _$Task {
     /// live task.
     @JsonKey(name: 'deleted_at') @TixDateTime() DateTime? deletedAt,
 
-    /// DependsOn lists the IDs of the tasks this one waits for.
+    /// DependsOn lists the IDs of the tasks this one waits for that the reader may
+    /// read.
     @JsonKey(name: 'depends_on') @Default(<String>[]) List<String> dependsOn,
 
     /// DueAt is when the task is due, RFC 3339. Absent when it has no due date.
@@ -5259,8 +6118,17 @@ abstract class Task with _$Task {
     /// LeaseExpiresAt is when the current claim runs out unless renewed, RFC 3339.
     @JsonKey(name: 'lease_expires_at') @TixDateTime() DateTime? leaseExpiresAt,
 
+    /// OpenDependencies names the tasks this one still depends on that are neither
+    /// finished nor deleted, when a move has just put it in a state that completes
+    /// work. Only the answer to that move sets it, so it is absent from reads,
+    /// audit snapshots, events and exports, and a move to a cancelled state never
+    /// sets it.
+    @JsonKey(name: 'open_dependencies')
+    @Default(<OpenDependency>[])
+    List<OpenDependency> openDependencies,
+
     /// ParentID is the ID of the task this one is a subtask of. Empty for a top-
-    /// level task.
+    /// level task, and when the reader may not read the parent.
     @JsonKey(name: 'parent_id') @Default('') String parentId,
 
     /// Priority orders tasks in a queue.
@@ -5274,7 +6142,8 @@ abstract class Task with _$Task {
     @JsonKey(name: 'recurrence') @Default('') String recurrence,
 
     /// RecurrenceNextID is the ID of the occurrence this task spawned when it was
-    /// finished. Once set, the task never spawns again.
+    /// finished. Once set, the task never spawns again. Empty when the reader may
+    /// not read that occurrence.
     @JsonKey(name: 'recurrence_next_id') @Default('') String recurrenceNextId,
 
     /// Ref is the human reference, the project key and Seq such as "INFRA-42".
@@ -5320,7 +6189,8 @@ abstract class Task with _$Task {
     @JsonKey(name: 'version') @Default(0) int version,
 
     /// WaitingOn names, by reference, the unfinished tasks that make this one
-    /// Blocked, in reference order. Empty when Blocked is false.
+    /// Blocked, in reference order, leaving out those the reader may not read.
+    /// Empty when Blocked is false, and may be empty when it is true.
     @JsonKey(name: 'waiting_on') @Default(<String>[]) List<String> waitingOn,
 
     /// WebURL is the address of the task's screen in the browser interface, set
@@ -5812,6 +6682,9 @@ abstract class Tenant with _$Tenant {
     /// Name is the tenant's display name.
     @JsonKey(name: 'name') @Default('') String name,
 
+    /// PasswordLogin is a tenant's password sign-in policy.
+    @JsonKey(name: 'password_login') @Default('') String passwordLogin,
+
     /// RequireTOTPCLI requires a second factor when signing in from the command
     /// line. Defaults to false.
     @JsonKey(name: 'require_totp_cli') @Default(false) bool requireTotpCli,
@@ -5936,13 +6809,6 @@ abstract class TenantUser with _$TenantUser {
     /// there.
     @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
     Role? role,
-
-    /// SSOProvider names the single sign-on provider that vouches for the user.
-    /// Empty for a password user.
-    @JsonKey(name: 'sso_provider') @Default('') String ssoProvider,
-
-    /// SSOSubject is the user's subject identifier at SSOProvider.
-    @JsonKey(name: 'sso_subject') @Default('') String ssoSubject,
 
     /// TOTPEnrolled reports whether this user holds a confirmed second factor. It
     /// is state, not a credential: nothing here can produce a code, and it is what
@@ -6088,6 +6954,10 @@ abstract class Transition with _$Transition {
     /// RequiresComment refuses the move unless it carries a comment.
     @JsonKey(name: 'requires_comment') bool? requiresComment,
 
+    /// RequiresDependenciesDone refuses the move while the task depends on a task
+    /// that is neither finished nor deleted.
+    @JsonKey(name: 'requires_dependencies_done') bool? requiresDependenciesDone,
+
     /// RequiresScope is a scope the actor must hold to make this move. Empty means
     /// no extra scope.
     @JsonKey(
@@ -6227,6 +7097,103 @@ abstract class UpdateProjectInput with _$UpdateProjectInput {
   /// Reads a [UpdateProjectInput] from its JSON object.
   factory UpdateProjectInput.fromJson(Map<String, dynamic> json) =>
       _$UpdateProjectInputFromJson(json);
+}
+
+/// UpdateSSOProviderInput changes a provider; an omitted field is unchanged.
+@freezed
+abstract class UpdateSSOProviderInput with _$UpdateSSOProviderInput {
+  /// Creates a [UpdateSSOProviderInput].
+  const factory UpdateSSOProviderInput({
+    /// AllowIdPInitiated accepts SAML responses that answer no request.
+    @JsonKey(name: 'allow_idp_initiated') bool? allowIdpInitiated,
+
+    /// AllowedDomains replaces the allowed email domains; empty clears them.
+    @JsonKey(name: 'allowed_domains') List<String>? allowedDomains,
+
+    /// AllowedOrgs replaces the allowed GitHub organisations.
+    @JsonKey(name: 'allowed_orgs') List<String>? allowedOrgs,
+
+    /// APIURL is a GitHub Enterprise Server API address.
+    @JsonKey(name: 'api_url') String? apiUrl,
+
+    /// AutoCreate creates an account for a verified email nobody holds.
+    @JsonKey(name: 'auto_create') bool? autoCreate,
+
+    /// ClientID is the client registered with the provider.
+    @JsonKey(name: 'client_id') String? clientId,
+
+    /// ClientSecret replaces the stored secret; empty clears it.
+    @JsonKey(name: 'client_secret') String? clientSecret,
+
+    /// DefaultRole is the role a created person gets.
+    @JsonKey(
+      name: 'default_role',
+      unknownEnumValue: JsonKey.nullForUndefinedEnumValue,
+    )
+    Role? defaultRole,
+
+    /// DisplayName is the name on the sign-in button.
+    @JsonKey(name: 'display_name') String? displayName,
+
+    /// EmailClaim names the claim read as the email.
+    @JsonKey(name: 'email_claim') String? emailClaim,
+
+    /// Enabled switches the provider on or off.
+    @JsonKey(name: 'enabled') bool? enabled,
+
+    /// GroupsClaim names the claim read as the groups.
+    @JsonKey(name: 'groups_claim') String? groupsClaim,
+
+    /// IdPCertificates replaces the IdP's signing certificates.
+    @JsonKey(name: 'idp_certificates') List<String>? idpCertificates,
+
+    /// IdPEntityID is the SAML IdP's entity id.
+    @JsonKey(name: 'idp_entity_id') String? idpEntityId,
+
+    /// IdPMetadataURL is the SAML IdP's metadata address; giving it, even
+    /// unchanged, reads the metadata again. Empty clears it.
+    @JsonKey(name: 'idp_metadata_url') String? idpMetadataUrl,
+
+    /// IdPMetadataXML is a SAML metadata document to read the IdP from.
+    @JsonKey(name: 'idp_metadata_xml') String? idpMetadataXml,
+
+    /// IdPSSOURL is the SAML IdP's HTTP-Redirect sign-in address.
+    @JsonKey(name: 'idp_sso_url') String? idpSsoUrl,
+
+    /// Issuer is the OIDC issuer.
+    @JsonKey(name: 'issuer') String? issuer,
+
+    /// MFAValues replaces the amr or acr values trust_mfa accepts.
+    @JsonKey(name: 'mfa_values') List<String>? mfaValues,
+
+    /// NameClaim names the claim read as the display name.
+    @JsonKey(name: 'name_claim') String? nameClaim,
+
+    /// NameIDFormat is the SAML NameID format to request.
+    @JsonKey(name: 'name_id_format') String? nameIdFormat,
+
+    /// RoleMapping replaces the group mapping; empty clears it.
+    @JsonKey(name: 'role_mapping') Map<String, String>? roleMapping,
+
+    /// Scopes replaces the requested scopes; empty is the default.
+    @JsonKey(name: 'scopes') List<String>? scopes,
+
+    /// SPEntityID overrides tix's SAML entity id; empty is the default.
+    @JsonKey(name: 'sp_entity_id') String? spEntityId,
+
+    /// TrustMFA skips the tenant's second factor when the provider asserts one.
+    @JsonKey(name: 'trust_mfa') bool? trustMfa,
+
+    /// UsernameClaim names the claim read as the handle.
+    @JsonKey(name: 'username_claim') String? usernameClaim,
+
+    /// WebURL is a GitHub Enterprise Server address.
+    @JsonKey(name: 'web_url') String? webUrl,
+  }) = _UpdateSSOProviderInput;
+
+  /// Reads a [UpdateSSOProviderInput] from its JSON object.
+  factory UpdateSSOProviderInput.fromJson(Map<String, dynamic> json) =>
+      _$UpdateSSOProviderInputFromJson(json);
 }
 
 /// UpdateTaskInput changes a task.
@@ -6381,6 +7348,9 @@ abstract class UpdateTenantInput with _$UpdateTenantInput {
     /// Name renames the tenant; it must not be blank, and omitted leaves it.
     @JsonKey(name: 'name') String? name,
 
+    /// PasswordLogin is a tenant's password sign-in policy.
+    @JsonKey(name: 'password_login') String? passwordLogin,
+
     /// RequireTOTPCLI turns the second-factor requirement for command line sign-in
     /// on or off; omitted leaves it alone.
     @JsonKey(name: 'require_totp_cli') bool? requireTotpCli,
@@ -6526,13 +7496,6 @@ abstract class User with _$User {
     @JsonKey(name: 'require_password_change')
     @Default(false)
     bool requirePasswordChange,
-
-    /// SSOProvider names the single sign-on provider that vouches for the user.
-    /// Empty for a password user.
-    @JsonKey(name: 'sso_provider') @Default('') String ssoProvider,
-
-    /// SSOSubject is the user's subject identifier at SSOProvider.
-    @JsonKey(name: 'sso_subject') @Default('') String ssoSubject,
 
     /// TOTPEnrolled reports whether this user holds a confirmed second factor. It
     /// is state, not a credential: nothing here can produce a code, and it is what

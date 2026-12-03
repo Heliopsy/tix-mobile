@@ -2756,16 +2756,6 @@
   "peopleRename": "Change display name",
   "peopleNoName": "Not set",
   "peopleChangeRole": "Change role",
-  "peopleSignIn": "Signs in with",
-  "peopleSso": "Single sign-on ({provider})",
-  "@peopleSso": {
-    "placeholders": {
-      "provider": {
-        "type": "String"
-      }
-    }
-  },
-  "peoplePasswordSignIn": "A password",
   "peopleSecondFactor": "Second factor",
   "peopleTotpOn": "Enrolled",
   "peopleTotpOff": "None",
