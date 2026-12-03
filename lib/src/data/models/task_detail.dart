@@ -53,6 +53,7 @@ class WorkflowRoute {
     required this.to,
     this.via = const [],
     this.requiresComment = false,
+    this.requiresDependenciesDone = false,
   });
 
   /// The destination state.
@@ -63,6 +64,9 @@ class WorkflowRoute {
 
   /// Whether any hop of the move needs a comment.
   final bool requiresComment;
+
+  /// Whether any hop is refused while the task waits on open dependencies.
+  final bool requiresDependenciesDone;
 }
 
 /// A state's key and the name to show for it.
@@ -132,6 +136,9 @@ extension WorkflowRoutes on Workflow {
           state(h.to!) ?? State(key: h.to),
       ],
       requiresComment: hops.any((h) => h.requiresComment ?? false),
+      requiresDependenciesDone: hops.any(
+        (h) => h.requiresDependenciesDone ?? false,
+      ),
     );
   }
 }

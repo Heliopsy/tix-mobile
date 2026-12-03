@@ -101,6 +101,9 @@ class TaskQuickActions {
 
   String _describe(Object e) => errorMessage(context.l10n, e);
 
+  String? _stillWaits(StillWaiting? waits) =>
+      waits == null ? null : stillWaitsMessage(context.l10n, waits);
+
   /// Whether [task] is finished.
   bool isDone(Task task) => _context?.isFinished(task) ?? isTaskDone(task);
 
@@ -113,7 +116,11 @@ class TaskQuickActions {
       return TickPlan.locked(TickLock.noWorkflow, reopen: isDone(task));
     }
     final access = ref.read(currentAccessProvider).value;
-    return workflow.tickPlan(task.status, (s) => access?.has(s) ?? true);
+    return workflow.tickPlan(
+      task.status,
+      (s) => access?.has(s) ?? true,
+      blocked: task.blocked,
+    );
   }
 
   /// Completes [task], or reopens it when finished, along the route its
@@ -133,11 +140,12 @@ class TaskQuickActions {
     final reopen = plan.reopen;
     final target = route.to.id;
     final now = ref.read(clockProvider)();
+    StillWaiting? waits;
     final change = _listing.change(
       task.copyWith(status: target, completedAt: reopen ? null : now),
-      send: plan.choose && route.multiHop
-          ? () => _listing.sendRoute(task.ref, route.keys)
-          : () => _listing.sendMove(task.ref, target),
+      send: () async => waits = plan.choose && route.multiHop
+          ? await _listing.sendRoute(task.ref, route.keys)
+          : await _listing.sendMove(task.ref, target),
       reverse: () => _listing.sendMove(task.ref, task.status),
     );
     await runOptimistic(
@@ -149,6 +157,7 @@ class TaskQuickActions {
       success: reopen
           ? l10n.boardReopened(task.ref)
           : l10n.boardCompleted(task.ref),
+      notice: () => _stillWaits(waits),
       undo: change.undo,
     );
   }
@@ -157,9 +166,10 @@ class TaskQuickActions {
   Future<void> move(Task task, WorkflowState to) async {
     if (to.id == task.status) return;
     unawaited(TixHaptics.confirm());
+    StillWaiting? waits;
     final change = _listing.change(
       task.copyWith(status: to.id),
-      send: () => _listing.sendMove(task.ref, to.id),
+      send: () async => waits = await _listing.sendMove(task.ref, to.id),
       reverse: () => _listing.sendMove(task.ref, task.status),
     );
     await runOptimistic(
@@ -169,6 +179,7 @@ class TaskQuickActions {
       commit: change.commit,
       describe: _describe,
       success: context.l10n.boardMoved(task.ref, to.name),
+      notice: () => _stillWaits(waits),
       undo: change.undo,
     );
   }
@@ -371,6 +382,10 @@ String tickLockReason(AppLocalizations l10n, TickPlan plan) =>
         plan.reopen ? l10n.tickLockNoRouteBack : l10n.tickLockNoRouteDone,
       TickLock.needsComment =>
         plan.reopen ? l10n.tickLockReopenComment : l10n.tickLockFinishComment,
+      TickLock.needsDependencies =>
+        plan.reopen
+            ? l10n.tickLockReopenDependencies
+            : l10n.tickLockFinishDependencies,
       TickLock.needsScope =>
         plan.reopen
             ? l10n.tickLockReopenScope(plan.scope)

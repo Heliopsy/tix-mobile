@@ -146,6 +146,7 @@ class _EditorState extends ConsumerState<_Editor> {
         to,
         requiresComment: rules.requiresComment,
         requiresScope: rules.requiresScope,
+        requiresDependenciesDone: rules.requiresDependenciesDone,
       ),
     );
   }
@@ -556,7 +557,10 @@ class _MoveChip extends StatelessWidget {
     final tr = transition;
     final selected = tr != null;
     final ruled =
-        tr != null && (tr.requiresComment || tr.requiresScope != null);
+        tr != null &&
+        (tr.requiresComment ||
+            tr.requiresScope != null ||
+            tr.requiresDependenciesDone);
     return InputChip(
       selected: selected,
       onSelected: write ? (_) => onToggle() : null,
@@ -565,7 +569,9 @@ class _MoveChip extends StatelessWidget {
           ? Icon(
               tr.requiresComment
                   ? Icons.chat_bubble_outline
-                  : Icons.lock_outline,
+                  : tr.requiresScope != null
+                  ? Icons.lock_outline
+                  : Icons.account_tree_outlined,
               size: 16,
               color: t.accent,
             )
@@ -590,6 +596,7 @@ class _MoveChip extends StatelessWidget {
           ? null
           : [
               if (tr.requiresComment) l10n.workflowNeedsComment,
+              if (tr.requiresDependenciesDone) l10n.workflowNeedsDependencies,
               if (tr.requiresScope != null)
                 l10n.workflowNeedsScope(tr.requiresScope!.value),
             ].join('\n').ifEmpty(null),

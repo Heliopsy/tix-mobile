@@ -377,21 +377,30 @@ Future<DateTime?> pickDateTime(BuildContext context, DateTime initial) async {
 }
 
 /// Asks where to move a task in [status] under [workflow], and for a
-/// comment when the move needs one.
+/// comment when the move needs one. While the task is [blocked] on open
+/// dependencies, a move that requires them done is offered disabled, with
+/// the reason, as the web's lanes do.
 Future<({String to, String? comment})?> pickMove(
   BuildContext context, {
   required String status,
   required Workflow workflow,
+  bool blocked = false,
 }) => showTixSheet<({String to, String? comment})>(
   context,
-  builder: (context) => _MoveSheet(status: status, workflow: workflow),
+  builder: (context) =>
+      _MoveSheet(status: status, workflow: workflow, blocked: blocked),
 );
 
 class _MoveSheet extends StatefulWidget {
-  const _MoveSheet({required this.status, required this.workflow});
+  const _MoveSheet({
+    required this.status,
+    required this.workflow,
+    required this.blocked,
+  });
 
   final String status;
   final Workflow workflow;
+  final bool blocked;
 
   @override
   State<_MoveSheet> createState() => _MoveSheetState();
@@ -480,7 +489,9 @@ class _MoveSheetState extends State<_MoveSheet> {
           for (final r in routes)
             _ChoiceTile(
               key: Key('move.${r.to.id}'),
-              onTap: () => _pick(r),
+              onTap: widget.blocked && r.requiresDependenciesDone
+                  ? null
+                  : () => _pick(r),
               child: Wrap(
                 spacing: TixSpace.s2,
                 runSpacing: TixSpace.s1,
@@ -498,6 +509,20 @@ class _MoveSheetState extends State<_MoveSheet> {
                       size: 14,
                       color: context.tix.muted,
                       semanticLabel: l10n.taskDetailMoveNeedsComment,
+                    ),
+                  if (r.requiresDependenciesDone && widget.blocked)
+                    Text(
+                      l10n.taskDetailMoveWaitsOnDependencies,
+                      key: Key('move.${r.to.id}.waits'),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: context.tix.muted),
+                    )
+                  else if (r.requiresDependenciesDone)
+                    Icon(
+                      Icons.account_tree_outlined,
+                      size: 14,
+                      color: context.tix.muted,
+                      semanticLabel: l10n.taskDetailMoveNeedsDependencies,
                     ),
                 ],
               ),
@@ -1055,7 +1080,7 @@ class _ChoiceTile extends StatelessWidget {
   });
 
   final Widget child;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final bool selected;
 
   @override

@@ -499,14 +499,28 @@ class QuickAddButton extends ConsumerWidget {
 
 /// Says how many offline changes wait, or need a decision, and opens the
 /// Conflicts screen. Drawn only while something waits; it also keeps the
-/// outbox replay running for the active context.
+/// outbox replay running for the active context, and says when a replayed
+/// move finished a task that still waits on open dependencies.
 class SyncBadgeButton extends ConsumerWidget {
   /// Creates the button.
   const SyncBadgeButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(outboxSyncProvider);
+    ref
+      ..watch(outboxSyncProvider)
+      ..listen(outboxSyncProvider, (was, now) {
+        final report = now.last;
+        if (report == null || identical(report, was?.last)) return;
+        if (report.stillWaiting.isEmpty || !context.mounted) return;
+        showTixToast(
+          context,
+          [
+            for (final w in report.stillWaiting)
+              stillWaitsMessage(context.l10n, w),
+          ].join('\n'),
+        );
+      });
     final l10n = context.l10n;
     final snap = ref.watch(syncStateProvider).value;
     if (snap == null || (snap.entries.isEmpty && !_open(snap))) {

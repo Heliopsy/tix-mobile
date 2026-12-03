@@ -57,6 +57,7 @@ import 'package:tix_mobile/src/features/shell/presentation/splash_screen.dart';
 import 'package:tix_mobile/src/features/stats/presentation/stats_screen.dart';
 import 'package:tix_mobile/src/features/status/presentation/status_screen.dart';
 import 'package:tix_mobile/src/features/sync/presentation/conflicts_screen.dart';
+import 'package:tix_mobile/src/features/tasks/presentation/dependency_graph_screen.dart';
 import 'package:tix_mobile/src/features/tasks/presentation/my_work_badge.dart';
 import 'package:tix_mobile/src/features/tasks/presentation/saved_filters_screen.dart';
 import 'package:tix_mobile/src/features/tasks/presentation/task_detail_screen.dart';
@@ -310,6 +311,14 @@ GoRouter router(Ref ref) {
                             path: 'tasks/:ref',
                             pageBuilder: _taskPage,
                             redirect: (_, state) => _sentDraft(ref, state),
+                            routes: [
+                              GoRoute(
+                                path: 'graph',
+                                builder: (_, state) => DependencyGraphScreen(
+                                  taskRef: state.pathParameters['ref']!,
+                                ),
+                              ),
+                            ],
                           ),
                           GoRoute(
                             path: 'settings',

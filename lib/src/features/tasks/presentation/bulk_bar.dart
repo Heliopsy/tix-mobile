@@ -411,12 +411,16 @@ Future<void> runBulk(
   if (!context.mounted) return;
   final refused = run.result.refusals;
   final applied = run.result.applied;
-  final message = refused.isEmpty
-      ? l10n.bulkDone(applied)
-      : l10n.bulkPartly(
-          applied,
-          refused.map((o) => '${o.ref}: ${o.error}').join('; '),
-        );
+  final message = [
+    if (refused.isEmpty)
+      l10n.bulkDone(applied)
+    else
+      l10n.bulkPartly(
+        applied,
+        refused.map((o) => '${o.ref}: ${o.error}').join('; '),
+      ),
+    for (final waits in run.stillWaiting) stillWaitsMessage(l10n, waits),
+  ].join('\n');
   if (refused.isNotEmpty) unawaited(TixHaptics.refuse());
   showTixToast(
     context,

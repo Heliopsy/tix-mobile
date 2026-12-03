@@ -223,35 +223,71 @@ void main() {
   });
 
   group('TaskDependencies', () {
-    test('reads each task waited for, and adds and removes', () async {
+    test('reads the edges in one call, and adds and removes', () async {
       server.deps['id-infra-1'] = ['id-infra-2'];
       final c = await signedIn();
       final provider = taskDependenciesProvider('infra-1');
+      final first = (await c.read(keep(c, provider).future)).single;
       expect(
-        (await c.read(keep(c, provider).future)).single.title,
-        'Rotate keys',
+        (
+          first.dependsOnRef,
+          first.dependsOnTitle,
+          first.dependsOnStatus,
+          first.dependsOnOpen,
+        ),
+        ('infra-2', 'Rotate keys', 'todo', true),
       );
+      expect(server.requestsTo('/tasks/id-infra-2'), isEmpty);
+      expect(server.requestsTo('/tasks/infra-2'), isEmpty);
       server.tasks['web'] = [taskJson('web-1', title: 'Ship')];
       await c.read(provider.notifier).add('web-1');
       expect(server.requests.firstWhere((r) => r.method == 'POST').body, {
         'depends_on': 'web-1',
       });
-      expect(c.read(provider).value!.map((t) => t.ref), ['infra-2', 'web-1']);
+      expect(c.read(provider).value!.map((d) => d.dependsOnRef), [
+        'infra-2',
+        'web-1',
+      ]);
       await c.read(provider.notifier).remove(c.read(provider).value!.first);
       expect(server.requests.last.method, 'DELETE');
       expect(server.requests.last.uri.path, endsWith('/deps/id-infra-2'));
-      expect(c.read(provider).value!.map((t) => t.ref), ['web-1']);
+      expect(c.read(provider).value!.map((d) => d.dependsOnRef), ['web-1']);
       expect(server.deps['id-infra-1'], ['id-web-1']);
     });
 
-    test('a task that cannot be read stands in by its id', () async {
+    test('a task the server cannot name keeps its id', () async {
       server.deps['id-infra-1'] = ['id-gone'];
       final c = await signedIn();
       final deps = await c.read(
         keep(c, taskDependenciesProvider('infra-1')).future,
       );
-      expect(deps.single.ref, 'id-gone');
-      expect(deps.single.title, isEmpty);
+      expect(deps.single.dependsOn, 'id-gone');
+      expect(deps.single.dependsOnRef, isEmpty);
+    });
+  });
+
+  group('taskDependencyGraph', () {
+    test('places the graph around the task', () async {
+      server.deps['id-infra-1'] = ['id-infra-2'];
+      final c = await signedIn();
+      final layout = await c.read(
+        keep(c, taskDependencyGraphProvider('infra-1')).future,
+      );
+      expect(layout.root, 'infra-1');
+      expect(layout.cellOf('infra-2'), (0, 0));
+      expect(layout.cellOf('infra-1'), (1, 0));
+      expect(layout.edges.single.dependsOn, 'infra-2');
+      expect(server.requestsTo('/tasks/infra-1/deps/graph'), hasLength(1));
+    });
+
+    test('a change to the dependencies draws it again', () async {
+      final c = await signedIn();
+      final graph = keep(c, taskDependencyGraphProvider('infra-1'));
+      expect((await c.read(graph.future)).alone, isTrue);
+      await c
+          .read(keep(c, taskDependenciesProvider('infra-1')).notifier)
+          .add('infra-2');
+      expect((await c.read(graph.future)).alone, isFalse);
     });
   });
 

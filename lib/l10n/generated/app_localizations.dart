@@ -17340,6 +17340,125 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The feed shows due dates in calendar apps. For the tasks themselves in Reminders or a task app, use Tasks in other apps.'**
   String get calendarTaskApps;
+
+  /// No description provided for @taskStillWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'{ref} is {status} but still waits on {open}'**
+  String taskStillWaits(String ref, String status, String open);
+
+  /// No description provided for @tickLockFinishDependencies.
+  ///
+  /// In en, this message translates to:
+  /// **'finishing it waits on open dependencies'**
+  String get tickLockFinishDependencies;
+
+  /// No description provided for @tickLockReopenDependencies.
+  ///
+  /// In en, this message translates to:
+  /// **'reopening it waits on open dependencies'**
+  String get tickLockReopenDependencies;
+
+  /// No description provided for @taskDetailMoveWaitsOnDependencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Waits on open dependencies'**
+  String get taskDetailMoveWaitsOnDependencies;
+
+  /// No description provided for @taskDetailMoveNeedsDependencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs dependencies done'**
+  String get taskDetailMoveNeedsDependencies;
+
+  /// No description provided for @workflowNeedsDependencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Dependencies done first'**
+  String get workflowNeedsDependencies;
+
+  /// No description provided for @workflowNeedsDependenciesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The move is refused while the task waits on a task that is neither finished nor deleted.'**
+  String get workflowNeedsDependenciesHelp;
+
+  /// No description provided for @taskDetailDependencyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get taskDetailDependencyOpen;
+
+  /// No description provided for @taskDetailDependencyFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get taskDetailDependencyFinished;
+
+  /// No description provided for @taskDetailDependencyRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{ref}, {title}, {status}, {state}'**
+  String taskDetailDependencyRow(
+    String ref,
+    String title,
+    String status,
+    String state,
+  );
+
+  /// No description provided for @taskDetailGraph.
+  ///
+  /// In en, this message translates to:
+  /// **'Graph'**
+  String get taskDetailGraph;
+
+  /// No description provided for @taskDetailGraphTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Dependency graph'**
+  String get taskDetailGraphTooltip;
+
+  /// No description provided for @dependencyGraphTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dependency graph of {ref}'**
+  String dependencyGraphTitle(String ref);
+
+  /// No description provided for @dependencyGraphInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Every task this one waits on, through every step, is drawn to its left, and every task waiting on it to its right. An arrow runs from a task to the one waiting on it. Tasks you cannot read are left out.'**
+  String get dependencyGraphInfo;
+
+  /// No description provided for @dependencyGraphAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'This task waits on nothing, and nothing waits on it.'**
+  String get dependencyGraphAlone;
+
+  /// No description provided for @dependencyGraphTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'More tasks are connected than can be drawn; only the nearest are shown.'**
+  String get dependencyGraphTruncated;
+
+  /// No description provided for @dependencyGraphEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'Dependencies in the graph'**
+  String get dependencyGraphEdges;
+
+  /// No description provided for @dependencyGraphEdge.
+  ///
+  /// In en, this message translates to:
+  /// **'{task} waits on {dependsOn}'**
+  String dependencyGraphEdge(String task, String dependsOn);
+
+  /// No description provided for @dependencyGraphWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'waiting'**
+  String get dependencyGraphWaiting;
 }
 
 class _AppLocalizationsDelegate

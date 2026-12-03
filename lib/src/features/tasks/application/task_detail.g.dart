@@ -482,15 +482,18 @@ abstract class _$TaskCommentChannels extends $AsyncNotifier<Map<String, Via>> {
   }
 }
 
-/// The tasks a task waits for, each read in full.
+/// The tasks a task waits for, each with the reference, title and status
+/// the server lists it with.
 
 @ProviderFor(TaskDependencies)
 final taskDependenciesProvider = TaskDependenciesFamily._();
 
-/// The tasks a task waits for, each read in full.
+/// The tasks a task waits for, each with the reference, title and status
+/// the server lists it with.
 final class TaskDependenciesProvider
-    extends $AsyncNotifierProvider<TaskDependencies, List<Task>> {
-  /// The tasks a task waits for, each read in full.
+    extends $AsyncNotifierProvider<TaskDependencies, List<Dependency>> {
+  /// The tasks a task waits for, each with the reference, title and status
+  /// the server lists it with.
   TaskDependenciesProvider._({
     required TaskDependenciesFamily super.from,
     required String super.argument,
@@ -527,17 +530,18 @@ final class TaskDependenciesProvider
   }
 }
 
-String _$taskDependenciesHash() => r'66e73eb0e529c05abc2b65a8b59d85ed386b2bdb';
+String _$taskDependenciesHash() => r'533144dd969e314e2859447f95cd7ce92835370a';
 
-/// The tasks a task waits for, each read in full.
+/// The tasks a task waits for, each with the reference, title and status
+/// the server lists it with.
 
 final class TaskDependenciesFamily extends $Family
     with
         $ClassFamilyOverride<
           TaskDependencies,
-          AsyncValue<List<Task>>,
-          List<Task>,
-          FutureOr<List<Task>>,
+          AsyncValue<List<Dependency>>,
+          List<Dependency>,
+          FutureOr<List<Dependency>>,
           String
         > {
   TaskDependenciesFamily._()
@@ -549,7 +553,8 @@ final class TaskDependenciesFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The tasks a task waits for, each read in full.
+  /// The tasks a task waits for, each with the reference, title and status
+  /// the server lists it with.
 
   TaskDependenciesProvider call(String taskRef) =>
       TaskDependenciesProvider._(argument: taskRef, from: this);
@@ -558,27 +563,119 @@ final class TaskDependenciesFamily extends $Family
   String toString() => r'taskDependenciesProvider';
 }
 
-/// The tasks a task waits for, each read in full.
+/// The tasks a task waits for, each with the reference, title and status
+/// the server lists it with.
 
-abstract class _$TaskDependencies extends $AsyncNotifier<List<Task>> {
+abstract class _$TaskDependencies extends $AsyncNotifier<List<Dependency>> {
   late final _$args = ref.$arg as String;
   String get taskRef => _$args;
 
-  FutureOr<List<Task>> build(String taskRef);
+  FutureOr<List<Dependency>> build(String taskRef);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<List<Task>>, List<Task>>;
+    final ref =
+        this.ref as $Ref<AsyncValue<List<Dependency>>, List<Dependency>>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<List<Task>>, List<Task>>,
-              AsyncValue<List<Task>>,
+              AnyNotifier<AsyncValue<List<Dependency>>, List<Dependency>>,
+              AsyncValue<List<Dependency>>,
               Object?,
               Object?
             >;
     return element.handleCreate(ref, () => build(_$args));
   }
+}
+
+/// The dependency graph around a task: what it waits on and what waits on
+/// it, both followed through, placed in columns.
+
+@ProviderFor(taskDependencyGraph)
+final taskDependencyGraphProvider = TaskDependencyGraphFamily._();
+
+/// The dependency graph around a task: what it waits on and what waits on
+/// it, both followed through, placed in columns.
+
+final class TaskDependencyGraphProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<DependencyLayout>,
+          DependencyLayout,
+          FutureOr<DependencyLayout>
+        >
+    with $FutureModifier<DependencyLayout>, $FutureProvider<DependencyLayout> {
+  /// The dependency graph around a task: what it waits on and what waits on
+  /// it, both followed through, placed in columns.
+  TaskDependencyGraphProvider._({
+    required TaskDependencyGraphFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'taskDependencyGraphProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$taskDependencyGraphHash();
+
+  @override
+  String toString() {
+    return r'taskDependencyGraphProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<DependencyLayout> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<DependencyLayout> create(Ref ref) {
+    final argument = this.argument as String;
+    return taskDependencyGraph(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is TaskDependencyGraphProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$taskDependencyGraphHash() =>
+    r'f480f0cf66653b17e76f21ca0a7717a00bd77d20';
+
+/// The dependency graph around a task: what it waits on and what waits on
+/// it, both followed through, placed in columns.
+
+final class TaskDependencyGraphFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<DependencyLayout>, String> {
+  TaskDependencyGraphFamily._()
+    : super(
+        retry: null,
+        name: r'taskDependencyGraphProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The dependency graph around a task: what it waits on and what waits on
+  /// it, both followed through, placed in columns.
+
+  TaskDependencyGraphProvider call(String taskRef) =>
+      TaskDependencyGraphProvider._(argument: taskRef, from: this);
+
+  @override
+  String toString() => r'taskDependencyGraphProvider';
 }
 
 /// The subtask tree under a task, with its offline drafts as direct

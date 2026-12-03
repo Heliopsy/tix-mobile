@@ -220,6 +220,9 @@ abstract final class Routes {
   static String task(String key, String ref) =>
       '${project(key)}/tasks/${Uri.encodeComponent(ref)}';
 
+  /// The dependency graph around the task [ref] in the project [key].
+  static String taskGraph(String key, String ref) => '${task(key, ref)}/graph';
+
   // Wave 3: tenant and server administration, and the person's security.
 
   /// The signed-in person's second factor and SSH keys.

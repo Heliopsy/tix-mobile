@@ -9,6 +9,7 @@ import 'package:tix_mobile/src/data/api/tix_api.dart';
 import 'package:tix_mobile/src/data/cache/response_cache.dart';
 import 'package:tix_mobile/src/data/models/actor.dart';
 import 'package:tix_mobile/src/data/models/bulk.dart';
+import 'package:tix_mobile/src/data/models/dependency.dart';
 import 'package:tix_mobile/src/data/models/page.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
 import 'package:tix_mobile/src/data/models/workflow.dart';
@@ -224,32 +225,50 @@ class TaskListRepository {
 
   /// Moves [ref] to [status] by its workflow's shortest route. [base] is
   /// the task as the person saw it, for a move the outbox keeps.
-  Future<void> move(String ref, String status, {Task? base}) => _write(
-    OutboxOp.move,
-    ref,
-    () => _one(BulkTaskInput(action: BulkAction.move, refs: [ref], to: status)),
-    base: base,
-    values: {'to': status},
-  );
+  /// Answers what the move left open, or null when nothing is or the
+  /// move waits in the outbox.
+  Future<StillWaiting?> move(String ref, String status, {Task? base}) async {
+    StillWaiting? waits;
+    await _write(
+      OutboxOp.move,
+      ref,
+      () async => waits = (await _one(
+        BulkTaskInput(action: BulkAction.move, refs: [ref], to: status),
+      ))?.stillWaitingAt(status),
+      base: base,
+      values: {'to': status},
+    );
+    return waits;
+  }
 
   /// Moves [ref] through the states [route] names, in order, in one request
   /// (`task.route`), so the reader's choice of journey is the one written. A
   /// hop the server refuses fails with its reason.
-  Future<void> route(String ref, List<String> route, {Task? base}) => _write(
-    OutboxOp.move,
-    ref,
-    () async {
-      final result = await _api.task.route(ref, RouteInput(route: route));
-      if (result.stopped.isNotEmpty) {
-        throw TixException(
-          TixErrorKind.preconditionFailed,
-          message: result.reason,
-        );
-      }
-    },
-    base: base,
-    values: {'to': route.last, 'route': route},
-  );
+  /// Answers what the move left open, as [move] does.
+  Future<StillWaiting?> route(
+    String ref,
+    List<String> route, {
+    Task? base,
+  }) async {
+    StillWaiting? waits;
+    await _write(
+      OutboxOp.move,
+      ref,
+      () async {
+        final result = await _api.task.route(ref, RouteInput(route: route));
+        if (result.stopped.isNotEmpty) {
+          throw TixException(
+            TixErrorKind.preconditionFailed,
+            message: result.reason,
+          );
+        }
+        waits = result.task?.stillWaiting;
+      },
+      base: base,
+      values: {'to': route.last, 'route': route},
+    );
+    return waits;
+  }
 
   /// Assigns [ref] to [actorId], or clears it when empty.
   Future<void> assign(String ref, String actorId, {Task? base}) => _write(
@@ -266,9 +285,11 @@ class TaskListRepository {
     values: {'assignee_actor_id': actorId},
   );
 
-  Future<void> _one(BulkTaskInput request) async {
-    final refused = (await _api.task.bulk(request)).refusals;
+  Future<BulkOutcome?> _one(BulkTaskInput request) async {
+    final result = await _api.task.bulk(request);
+    final refused = result.refusals;
     if (refused.isNotEmpty) throw refusalError(refused.first);
+    return result.outcomes.firstOrNull;
   }
 
   /// Stars [ref] for the caller.

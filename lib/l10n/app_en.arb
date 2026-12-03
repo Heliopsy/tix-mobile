@@ -7310,5 +7310,70 @@
   "davProfileName": "tix tasks",
   "davProfileDescription": "Adds your tix tasks to Reminders over CalDAV, signed in with an app password you can revoke in the tix app.",
   "settingsOtherAppsHelp": "Reminders, DAVx5 and Thunderbird over CalDAV",
-  "calendarTaskApps": "The feed shows due dates in calendar apps. For the tasks themselves in Reminders or a task app, use Tasks in other apps."
+  "calendarTaskApps": "The feed shows due dates in calendar apps. For the tasks themselves in Reminders or a task app, use Tasks in other apps.",
+  "taskStillWaits": "{ref} is {status} but still waits on {open}",
+  "@taskStillWaits": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "open": {
+        "type": "String"
+      }
+    }
+  },
+  "tickLockFinishDependencies": "finishing it waits on open dependencies",
+  "tickLockReopenDependencies": "reopening it waits on open dependencies",
+  "taskDetailMoveWaitsOnDependencies": "Waits on open dependencies",
+  "taskDetailMoveNeedsDependencies": "Needs dependencies done",
+  "workflowNeedsDependencies": "Dependencies done first",
+  "workflowNeedsDependenciesHelp": "The move is refused while the task waits on a task that is neither finished nor deleted.",
+  "taskDetailDependencyOpen": "Open",
+  "taskDetailDependencyFinished": "Finished",
+  "taskDetailDependencyRow": "{ref}, {title}, {status}, {state}",
+  "@taskDetailDependencyRow": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "taskDetailGraph": "Graph",
+  "taskDetailGraphTooltip": "Dependency graph",
+  "dependencyGraphTitle": "Dependency graph of {ref}",
+  "@dependencyGraphTitle": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "dependencyGraphInfo": "Every task this one waits on, through every step, is drawn to its left, and every task waiting on it to its right. An arrow runs from a task to the one waiting on it. Tasks you cannot read are left out.",
+  "dependencyGraphAlone": "This task waits on nothing, and nothing waits on it.",
+  "dependencyGraphTruncated": "More tasks are connected than can be drawn; only the nearest are shown.",
+  "dependencyGraphEdges": "Dependencies in the graph",
+  "dependencyGraphEdge": "{task} waits on {dependsOn}",
+  "@dependencyGraphEdge": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      },
+      "dependsOn": {
+        "type": "String"
+      }
+    }
+  },
+  "dependencyGraphWaiting": "waiting"
 }

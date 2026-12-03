@@ -340,14 +340,44 @@ void main() {
     });
   });
 
-  testWidgets('a related task drawn as a row is a TaskRow', (tester) async {
-    server.deps['id-infra-1'] = ['id-infra-2'];
+  testWidgets(
+    'a dependency row says its title, status and whether it is open',
+    (tester) async {
+      server.tasks['infra']!.add(
+        taskJson('infra-3', title: 'Old work', status: 'done'),
+      );
+      server.deps['id-infra-1'] = ['id-infra-2', 'id-infra-3'];
+      await pumpTask(tester, server);
+      Finder inRow(String ref, Finder f) =>
+          find.descendant(of: find.byKey(Key('related.$ref')), matching: f);
+      expect(inRow('infra-2', find.text('Rotate keys')), findsOneWidget);
+      expect(inRow('infra-2', find.byType(StatusPill)), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('related.state.infra-2')))
+            .data,
+        'Open',
+      );
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('related.state.infra-3')))
+            .data,
+        'Finished',
+      );
+      expect(
+        tester.getSemantics(find.byKey(const Key('related.infra-3'))),
+        isSemantics(label: 'infra-3, Old work, done, Finished', isButton: true),
+      );
+      expect(server.requestsTo('/tasks/id-infra-2'), isEmpty);
+      expect(server.requestsTo('/tasks/infra-2'), isEmpty);
+    },
+  );
+
+  testWidgets('Graph opens the dependency graph', (tester) async {
     await pumpTask(tester, server);
+    await press(tester, find.byKey(const Key('dependency.graph')));
     expect(
-      find.descendant(
-        of: find.byKey(const Key('related.infra-2')),
-        matching: find.byType(TaskCheck),
-      ),
+      find.text('route:/projects/infra/tasks/infra-1/graph'),
       findsOneWidget,
     );
   });

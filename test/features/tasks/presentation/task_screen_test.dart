@@ -830,6 +830,66 @@ void main() {
     });
   });
 
+  group('a move to done that still waits on open work', () {
+    const notice = 'infra-1 is done but still waits on infra-2 (doing)';
+    Finder said() => find.descendant(
+      of: find.byType(SnackBar),
+      matching: find.textContaining(notice),
+    );
+
+    setUp(() => server.deps['id-infra-1'] = ['id-infra-2']);
+
+    testWidgets('from a swipe says so', (tester) async {
+      await pump(tester, const TasksScreen());
+      await tester.drag(row('Fix login'), const Offset(300, 0));
+      await tester.pumpAndSettle();
+      expect(said(), findsOneWidget);
+    });
+
+    testWidgets('from the board says so', (tester) async {
+      await pump(
+        tester,
+        const TaskListScreen(projectKey: 'infra'),
+        size: desktop,
+      );
+      await tester.tap(find.byKey(const Key('view.board')));
+      await tester.pumpAndSettle();
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byKey(const Key('card.infra-1'))),
+      );
+      await gesture.moveBy(const Offset(20, 0));
+      await tester.pump();
+      await gesture.moveTo(
+        tester.getCenter(find.byKey(const ValueKey(('column', 'done')))),
+      );
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(server.requestsTo('/tasks/bulk').single.body['to'], 'done');
+      expect(said(), findsOneWidget);
+    });
+
+    testWidgets('from a bulk move says so beside the count', (tester) async {
+      await pump(tester, const TasksScreen(), size: desktop);
+      await tester.longPress(row('Fix login'));
+      await tester.pumpAndSettle();
+      await tester.tap(row('Landing page'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('bulk.move')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('move.done')));
+      await tester.pumpAndSettle();
+      expect(said(), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.textContaining('2 tasks changed'),
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
   group('the board', () {
     Future<void> board(WidgetTester tester, {Size size = desktop}) async {
       await pump(tester, const TaskListScreen(projectKey: 'infra'), size: size);

@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tix_mobile/src/core/errors/tix_exception.dart';
 import 'package:tix_mobile/src/data/cache/cache_store.dart';
+import 'package:tix_mobile/src/data/models/dependency.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
 import 'package:tix_mobile/src/data/offline/connection_jobs.dart';
 import 'package:tix_mobile/src/data/offline/outbox.dart';
@@ -541,6 +542,38 @@ void main() {
       await outbox.resolve(r.id, Resolution.edited, edited: {'to': 'doing'});
       await replayer.replay();
       expect(server.tasks[a.ref]!.status, 'doing');
+    });
+
+    test('a replayed move to done reports what it still waits on', () async {
+      server.stillWaitsOn[a.ref] = const [
+        OpenDependency(ref: 'infra-2', title: 'Docs', status: 'todo'),
+      ];
+      await queue(OutboxOp.move, a.ref, base: a, values: {'to': 'done'});
+      await queue(OutboxOp.update, a.ref, base: a, values: {'priority': 1});
+
+      final report = await replayer.replay();
+
+      expect(report.stillWaiting, [
+        const StillWaiting(
+          ref: 'infra-1',
+          status: 'done',
+          open: [OpenDependency(ref: 'infra-2', title: 'Docs', status: 'todo')],
+        ),
+      ]);
+      expect((await replayer.replay()).stillWaiting, isEmpty);
+    });
+
+    test('a move a dependency gate refuses keeps the server message', () async {
+      const why =
+          'cannot move infra-1 to "done": it still waits on '
+          'infra-2 (todo)';
+      server.forbiddenMoves['done'] = why;
+      await queue(OutboxOp.move, a.ref, base: a, values: {'to': 'done'});
+
+      final report = await replayer.replay();
+
+      expect(report.stillWaiting, isEmpty);
+      expect(conflicts().single.reason, why);
     });
 
     group('a task deleted on the server', () {

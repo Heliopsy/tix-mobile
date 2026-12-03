@@ -3,6 +3,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:tix_mobile/l10n/generated/app_localizations.dart';
 import 'package:tix_mobile/src/core/errors/tix_exception.dart';
+import 'package:tix_mobile/src/data/models/dependency.dart';
 
 export 'package:tix_mobile/l10n/generated/app_localizations.dart';
 
@@ -22,6 +23,11 @@ Locale resolveLocale(List<Locale>? preferred, Iterable<Locale> supported) {
   }
   return const Locale('en');
 }
+
+/// What to say when a move finished a task that still waits on open work,
+/// worded as tix's CLI and web say it.
+String stillWaitsMessage(AppLocalizations l10n, StillWaiting waits) =>
+    l10n.taskStillWaits(waits.ref, waits.status, waits.openList);
 
 /// [errorMessage], with the server's own words added where the kind's
 /// text leaves them out: what a form shows above itself after a refusal.
