@@ -407,6 +407,7 @@ class _IssueTokenSheetState extends ConsumerState<IssueTokenSheet> {
     'comments' => l10n.scopeGroupComments,
     'events' => l10n.scopeGroupEvents,
     'admin' => l10n.scopeGroupAdmin,
+    'provisioning' => l10n.scopeGroupProvisioning,
     _ => l10n.scopeGroupAccount,
   };
 }
@@ -433,11 +434,13 @@ String scopeNote(AppLocalizations l10n, String scope) => switch (scope) {
   Scopes.webhookAdmin => l10n.scopeWebhookAdmin,
   Scopes.tenantAdmin => l10n.scopeTenantAdmin,
   Scopes.syncAdmin => l10n.scopeSyncAdmin,
+  Scopes.ssoAdmin => l10n.scopeSsoAdmin,
   Scopes.auditRead => l10n.scopeAuditRead,
   Scopes.export => l10n.scopeExport,
   Scopes.import => l10n.scopeImport,
   Scopes.globalAdmin => l10n.scopeGlobalAdmin,
   Scopes.accountRead => l10n.scopeAccountRead,
+  Scopes.scimProvision => l10n.scopeScimProvision,
   _ => scope,
 };
 

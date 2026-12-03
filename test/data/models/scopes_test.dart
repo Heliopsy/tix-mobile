@@ -33,6 +33,9 @@ void main() {
     expect(admin.can(Scopes.userAdmin), isTrue);
     expect(admin.canAll, isTrue);
     expect(admin.can(Scopes.globalAdmin), isFalse);
+    expect(admin.can(Scopes.scimProvision), isFalse);
+    expect(admin.can('caldav'), isFalse);
+    expect(admin.can(Scopes.ssoAdmin), isTrue);
   });
 
   test('expiries count whole days from now, never is null', () {
@@ -49,7 +52,9 @@ void main() {
   test('every scope tix lists is in a group', () {
     final grouped = Scopes.groups.values.expand((g) => g).toSet();
     for (final s in Scope.values) {
-      if (s == Scope.all) continue;
+      // caldav is an app password, issued from the calendar screen; tix's
+      // token form does not offer it either.
+      if (s == Scope.all || s == Scope.caldav) continue;
       expect(grouped, contains(s.value), reason: s.value);
     }
   });

@@ -4833,6 +4833,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get scopeGroupAccount => 'Votre compte';
 
   @override
+  String get scopeGroupProvisioning => 'Provisionnement';
+
+  @override
   String get scopeTaskRead =>
       'Lire les tâches, leurs commentaires et leur historique.';
 
@@ -4900,6 +4903,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Gérer et lancer des imports depuis d’autres outils de suivi.';
 
   @override
+  String get scopeSsoAdmin =>
+      'Gérer les fournisseurs d’authentification unique et l’acceptation des mots de passe.';
+
+  @override
   String get scopeAuditRead => 'Lire le journal d’audit.';
 
   @override
@@ -4917,6 +4924,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get scopeAccountRead =>
       'Lire l’historique de votre propre compte, qui nomme chaque espace auquel vous appartenez. Seul un jeton pour votre propre compte peut la porter.';
+
+  @override
+  String get scopeScimProvision =>
+      'Provisionner les utilisateurs et les groupes depuis un fournisseur d’identité via SCIM. Ne porte aucune autre portée et ne fonctionne que sur /scim/v2.';
 
   @override
   String get accountTitle => 'Votre compte';

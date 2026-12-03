@@ -8071,6 +8071,12 @@ abstract class AppLocalizations {
   /// **'Your account'**
   String get scopeGroupAccount;
 
+  /// No description provided for @scopeGroupProvisioning.
+  ///
+  /// In en, this message translates to:
+  /// **'Provisioning'**
+  String get scopeGroupProvisioning;
+
   /// No description provided for @scopeTaskRead.
   ///
   /// In en, this message translates to:
@@ -8191,6 +8197,12 @@ abstract class AppLocalizations {
   /// **'Manage and run imports from other trackers.'**
   String get scopeSyncAdmin;
 
+  /// No description provided for @scopeSsoAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage single sign-on providers and whether passwords are accepted.'**
+  String get scopeSsoAdmin;
+
   /// No description provided for @scopeAuditRead.
   ///
   /// In en, this message translates to:
@@ -8220,6 +8232,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read your own account\'s history, which names every tenant you belong to. Only a token for your own account can carry it.'**
   String get scopeAccountRead;
+
+  /// No description provided for @scopeScimProvision.
+  ///
+  /// In en, this message translates to:
+  /// **'Provision users and groups from an identity provider over SCIM. It carries no other scope and works only on /scim/v2.'**
+  String get scopeScimProvision;
 
   /// No description provided for @accountTitle.
   ///
