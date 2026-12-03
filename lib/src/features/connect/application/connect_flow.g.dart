@@ -73,7 +73,7 @@ final class SignInOptionsProvider
   }
 }
 
-String _$signInOptionsHash() => r'87bc79cc96533ba4064d356e8608302dfa63d6f2';
+String _$signInOptionsHash() => r'28252775161cc310d70b861b1093f049548fdd0a';
 
 /// What the sign-in step at [url] offers. Provider sign-in is left out
 /// where the platform has no external user agent.
