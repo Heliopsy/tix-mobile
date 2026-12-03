@@ -9,6 +9,7 @@ import 'package:tix_mobile/src/data/api/gen/models.gen.dart'
 import 'package:tix_mobile/src/data/api/tix_api.dart';
 import 'package:tix_mobile/src/data/cache/response_cache.dart';
 import 'package:tix_mobile/src/data/models/actor.dart';
+import 'package:tix_mobile/src/data/models/dependency.dart';
 import 'package:tix_mobile/src/data/models/page.dart';
 import 'package:tix_mobile/src/data/models/project.dart';
 import 'package:tix_mobile/src/data/models/subtask_tree.dart';
@@ -19,6 +20,7 @@ import 'package:tix_mobile/src/data/models/wire.dart';
 import 'package:tix_mobile/src/data/offline/outbox.dart';
 
 export 'package:tix_mobile/src/data/api/gen/models.gen.dart' show TaskMove;
+export 'package:tix_mobile/src/data/models/dependency.dart';
 export 'package:tix_mobile/src/data/models/subtask_tree.dart';
 export 'package:tix_mobile/src/data/models/task_detail.dart';
 export 'package:tix_mobile/src/data/models/task_patch.dart';
@@ -408,6 +410,11 @@ class TaskDetailRepository {
   /// The edges from [ref] to the tasks it waits for (`dependency.list`).
   Future<List<Dependency>> dependencies(String ref) async =>
       (await _api.dependency.list(ref)).items;
+
+  /// The dependency graph around [ref], both ways and transitively
+  /// (`dependency.graph`).
+  Future<DependencyGraph> dependencyGraph(String ref) =>
+      _api.dependency.graph(ref);
 
   /// Records that [ref] waits for [dependsOn] (`dependency.add`).
   Future<void> addDependency(String ref, String dependsOn) => _write(

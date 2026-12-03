@@ -102,6 +102,38 @@ void main() {
     expect(t.requiresScope, Scope.taskTransition);
   });
 
+  test('requiring dependencies done round-trips', () {
+    final d = WorkflowDraft.of(stored()).setRules(
+      'review',
+      'done',
+      requiresComment: false,
+      requiresDependenciesDone: true,
+    );
+    final t = d.toInput().definition!.transitions![2];
+    expect(t.requiresDependenciesDone, isTrue);
+    expect(t.requiresScope, isNull);
+    final again = WorkflowDraft.of(
+      stored().copyWith(definition: d.toInput().definition),
+    );
+    expect(
+      again.transition('review', 'done')!.requiresDependenciesDone,
+      isTrue,
+    );
+    expect(
+      again.transition('todo', 'doing')!.requiresDependenciesDone,
+      isFalse,
+    );
+    expect(
+      WorkflowDraft.of(stored())
+          .toInput()
+          .definition!
+          .transitions!
+          .first
+          .toJson(),
+      isNot(contains('requires_dependencies_done')),
+    );
+  });
+
   test('steps count moves from the initial state', () {
     final d = WorkflowDraft.of(stored());
     expect(d.stepsFromInitial(), {

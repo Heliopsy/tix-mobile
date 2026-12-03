@@ -9,6 +9,7 @@ export 'accent.dart';
 export 'components/avatar.dart';
 export 'components/buttons.dart';
 export 'components/commands.dart';
+export 'components/dependency_graph.dart';
 export 'components/dialogs.dart';
 export 'components/fields.dart';
 export 'components/filters.dart';

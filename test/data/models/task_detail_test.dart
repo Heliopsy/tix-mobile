@@ -38,6 +38,27 @@ void main() {
       expect(fromDoing['blocked']!.requiresComment, isTrue);
     });
 
+    test('a move is gated when any hop requires dependencies done', () {
+      final gated = Workflow.fromJson({
+        'id': 'g',
+        'definition': {
+          'initial': 'todo',
+          'states': [
+            {'key': 'todo'},
+            {'key': 'doing'},
+            {'key': 'done', 'terminal': true},
+          ],
+          'transitions': [
+            {'from': 'todo', 'to': 'doing'},
+            {'from': 'doing', 'to': 'done', 'requires_dependencies_done': true},
+          ],
+        },
+      });
+      final routes = {for (final r in gated.routesFrom('todo')) r.to.key: r};
+      expect(routes['doing']!.requiresDependenciesDone, isFalse);
+      expect(routes['done']!.requiresDependenciesDone, isTrue);
+    });
+
     test('leaves out the state it starts in', () {
       expect(
         workflow.routesFrom('doing').map((r) => r.to.key),

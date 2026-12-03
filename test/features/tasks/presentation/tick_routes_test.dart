@@ -105,6 +105,54 @@ void main() {
         expect(server.requestsTo('/tasks/bulk').single.body['to'], 'done');
       });
 
+      testWidgets('a tick to done says what it still waits on', (tester) async {
+        server.workflow = _workflow(
+          [_todo, _done],
+          [
+            {'from': 'todo', 'to': 'done'},
+          ],
+        );
+        server.tasks['ops'] = [taskJson('ops-1', title: 'Rotate keys')];
+        server.deps['id-infra-1'] = ['id-ops-1'];
+        await pump(tester);
+        await tester.tap(
+          find.descendant(
+            of: find.widgetWithText(TaskRow, 'Fix login'),
+            matching: tick(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(
+            of: find.byType(SnackBar),
+            matching: find.text(
+              'infra-1 is done but still waits on ops-1 (todo)',
+            ),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('a gated way while the task waits is a dashed tick', (
+        tester,
+      ) async {
+        server.workflow = _workflow(
+          [_todo, _done],
+          [
+            {'from': 'todo', 'to': 'done', 'requires_dependencies_done': true},
+          ],
+        );
+        server.tasks['infra']![0]['blocked'] = true;
+        await pump(tester);
+        expect(tester.widget<TaskCheck>(tick()).locked, isTrue);
+        await tester.tap(tick());
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Not from here: finishing it waits on open dependencies.'),
+          findsOneWidget,
+        );
+      });
+
       testWidgets('no usable way is a dashed tick that says why', (
         tester,
       ) async {

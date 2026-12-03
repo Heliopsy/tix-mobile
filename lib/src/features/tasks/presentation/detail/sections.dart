@@ -226,40 +226,90 @@ class _SectionAction extends StatelessWidget {
   }
 }
 
-/// A list of related tasks, such as dependencies.
-class _TaskList extends ConsumerWidget {
-  const _TaskList({required this.tasks, this.onRemove, this.removeLabel});
+/// The tasks a task waits for, each by reference, title and status, and
+/// whether it is still open.
+class _DependencyList extends StatelessWidget {
+  const _DependencyList({required this.deps, required this.onRemove});
 
-  final List<Task> tasks;
-  final void Function(Task task)? onRemove;
-  final String Function(Task task)? removeLabel;
+  final List<Dependency> deps;
+  final void Function(Dependency dep) onRemove;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final now = ref.watch(clockProvider)();
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final t = context.tix;
+    final small = Theme.of(context).textTheme.bodySmall;
     return _Bordered(
       child: Column(
         children: [
-          for (final task in tasks)
+          for (final d in deps)
             Row(
               children: [
                 Expanded(
-                  child: TaskRow(
-                    key: Key('related.${task.ref}'),
-                    task: task,
-                    now: now,
-                    onTap: () => context.go(
-                      Routes.task(projectKeyOf(task.ref), task.ref),
+                  child: Semantics(
+                    button: true,
+                    label: l10n.taskDetailDependencyRow(
+                      _refOf(d),
+                      d.dependsOnTitle,
+                      d.dependsOnStatus,
+                      d.dependsOnOpen
+                          ? l10n.taskDetailDependencyOpen
+                          : l10n.taskDetailDependencyFinished,
+                    ),
+                    excludeSemantics: true,
+                    child: InkWell(
+                      key: Key('related.${_refOf(d)}'),
+                      onTap: () => context.go(
+                        Routes.task(projectKeyOf(_refOf(d)), _refOf(d)),
+                      ),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: TixSize.target,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: TixSpace.s3,
+                            vertical: TixSpace.s2,
+                          ),
+                          child: Wrap(
+                            spacing: TixSpace.s2,
+                            runSpacing: TixSpace.s1,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(_refOf(d), style: tixMono(context)),
+                              Text(
+                                d.dependsOnTitle,
+                                style: TextStyle(
+                                  color: t.ink,
+                                  decoration: d.dependsOnOpen
+                                      ? null
+                                      : TextDecoration.lineThrough,
+                                ),
+                              ),
+                              if (d.dependsOnStatus.isNotEmpty)
+                                StatusPill(label: d.dependsOnStatus),
+                              Text(
+                                d.dependsOnOpen
+                                    ? l10n.taskDetailDependencyOpen
+                                    : l10n.taskDetailDependencyFinished,
+                                key: Key('related.state.${_refOf(d)}'),
+                                style: small?.copyWith(
+                                  color: d.dependsOnOpen ? t.warn : t.muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-                if (onRemove != null)
-                  TixIconButton(
-                    key: Key('related.remove.${task.ref}'),
-                    icon: Icons.link_off,
-                    tooltip: removeLabel!(task),
-                    onPressed: () => onRemove!(task),
-                  ),
+                TixIconButton(
+                  key: Key('related.remove.${_refOf(d)}'),
+                  icon: Icons.link_off,
+                  tooltip: l10n.taskDetailRemoveDependency(_refOf(d)),
+                  onPressed: () => onRemove(d),
+                ),
               ],
             ),
         ],
@@ -267,6 +317,11 @@ class _TaskList extends ConsumerWidget {
     );
   }
 }
+
+/// The reference to show for [d]: tix fills it from 0.70; an older server
+/// leaves it empty and the id stands in.
+String _refOf(Dependency d) =>
+    d.dependsOnRef.isEmpty ? d.dependsOn : d.dependsOnRef;
 
 /// The subtask tree under the task, folding by node, and a way to add one.
 ///
@@ -562,6 +617,9 @@ class _SubtaskRow extends ConsumerWidget {
   }
 }
 
+/// The width from which the dependencies header names the graph in words.
+const double _roomyHeader = 480;
+
 /// The tasks this one waits for, with add and remove.
 class DependenciesSection extends ConsumerWidget {
   /// The dependencies of [task].
@@ -592,19 +650,51 @@ class DependenciesSection extends ConsumerWidget {
       );
     }
 
+    void openGraph() => unawaited(
+      context.push(Routes.taskGraph(projectKeyOf(task.ref), task.ref)),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(
-          title: l10n.taskDetailDependencies,
-          info: l10n.taskDetailDependenciesInfo,
-          subtitle: task.blocked ? l10n.taskDetailBlocked : null,
-          padding: const EdgeInsets.only(top: TixSpace.s5, bottom: TixSpace.s2),
-          trailing: _SectionAction(
-            key: const Key('dependency.add'),
-            label: l10n.taskDetailAddDependency,
-            icon: Icons.add,
-            onPressed: add,
+        LayoutBuilder(
+          builder: (context, box) => SectionHeader(
+            title: l10n.taskDetailDependencies,
+            info: l10n.taskDetailDependenciesInfo,
+            subtitle: task.blocked ? l10n.taskDetailBlocked : null,
+            padding: const EdgeInsets.only(
+              top: TixSpace.s5,
+              bottom: TixSpace.s2,
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // A narrow column keeps the header's room for its title: the
+                // graph is an icon there, with its name as the tooltip.
+                if (box.maxWidth < _roomyHeader)
+                  TixIconButton(
+                    key: const Key('dependency.graph'),
+                    icon: Icons.account_tree_outlined,
+                    tooltip: l10n.taskDetailGraphTooltip,
+                    onPressed: openGraph,
+                  )
+                else ...[
+                  _SectionAction(
+                    key: const Key('dependency.graph'),
+                    label: l10n.taskDetailGraph,
+                    icon: Icons.account_tree_outlined,
+                    onPressed: openGraph,
+                  ),
+                  const SizedBox(width: TixSpace.s2),
+                ],
+                _SectionAction(
+                  key: const Key('dependency.add'),
+                  label: l10n.taskDetailAddDependency,
+                  icon: Icons.add,
+                  onPressed: add,
+                ),
+              ],
+            ),
           ),
         ),
         switch (deps) {
@@ -612,13 +702,12 @@ class DependenciesSection extends ConsumerWidget {
             l10n.taskDetailNoDependencies,
             style: TextStyle(color: context.tix.muted),
           ),
-          AsyncData(:final value) => _TaskList(
-            tasks: value,
-            removeLabel: (t) => l10n.taskDetailRemoveDependency(t.ref),
-            onRemove: (t) => tryAction(
+          AsyncData(:final value) => _DependencyList(
+            deps: value,
+            onRemove: (d) => tryAction(
               context,
-              () => ref.read(provider.notifier).remove(t),
-              success: l10n.taskDetailDependencyRemoved(t.ref),
+              () => ref.read(provider.notifier).remove(d),
+              success: l10n.taskDetailDependencyRemoved(_refOf(d)),
             ),
           ),
           AsyncError(:final error) => ErrorState(

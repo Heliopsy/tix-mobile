@@ -37,6 +37,7 @@ extension TaskEdits on WidgetRef {
       context,
       status: task.status,
       workflow: workflow,
+      blocked: task.blocked,
     );
     if (picked == null || !context.mounted) return;
     await _sendMove(
@@ -113,9 +114,12 @@ extension TaskEdits on WidgetRef {
         );
         return;
       }
+      final waits = result.task?.stillWaiting;
       showTixToast(
         context,
-        l10n.taskDetailMoved(task.ref, status),
+        waits == null
+            ? l10n.taskDetailMoved(task.ref, status)
+            : stillWaitsMessage(l10n, waits),
         onUndo: () => tryAction(context, () => controller.move(from)),
       );
     } on Object catch (e) {

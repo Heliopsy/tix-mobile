@@ -100,6 +100,45 @@ void main() {
     );
   });
 
+  group('dependencies', () {
+    setUp(() => server.deps['id-infra-1'] = ['id-infra-2']);
+
+    test('a move to done answers what it still waits on', () async {
+      expect(await tasks.move('infra-1', 'doing'), isNull);
+      final waits = (await tasks.move('infra-1', 'done'))!;
+      expect((waits.ref, waits.status), ('infra-1', 'done'));
+      expect(waits.openList, 'infra-2 (todo)');
+    });
+
+    test('a route to done answers it too', () async {
+      final waits = await tasks.route('infra-1', ['doing', 'done']);
+      expect(waits!.openList, 'infra-2 (todo)');
+    });
+
+    test('a gated move is refused with the server message', () async {
+      server.depsDoneGates.add('done');
+      const why =
+          'cannot move infra-1 to "done": it still waits on '
+          'infra-2 (todo)';
+      await expectLater(
+        tasks.move('infra-1', 'done'),
+        throwsA(
+          isA<TixException>()
+              .having((e) => e.kind, 'kind', TixErrorKind.preconditionFailed)
+              .having((e) => e.message, 'message', why),
+        ),
+      );
+      await expectLater(
+        tasks.route('infra-1', ['done']),
+        throwsA(
+          isA<TixException>()
+              .having((e) => e.status, 'status', 422)
+              .having((e) => e.message, 'message', why),
+        ),
+      );
+    });
+  });
+
   test('star, snooze, workflows, stats and whoami', () async {
     await tasks.star('infra-1');
     await tasks.unstar('infra-1');

@@ -1195,6 +1195,93 @@ class FakeTix {
   /// Ids of the tasks each task (by id) waits for.
   final deps = <String, List<String>>{};
 
+  /// States a move into is refused while the task waits on an open
+  /// dependency, as a transition with `requires_dependencies_done` does.
+  final depsDoneGates = <String>{};
+
+  /// What `GET /tasks/{ref}/deps/graph` answers, by reference; computed from
+  /// `deps` when absent.
+  final graphs = <String, Map<String, Object?>>{};
+
+  static bool _finished(Map<String, Object?> t) =>
+      t['status'] == 'done' || t['status'] == 'cancelled';
+
+  /// The open tasks the task [id] waits on, as tix names them.
+  List<Map<String, Object?>> openDependencies(String id) => [
+    for (final d in deps[id] ?? const <String>[])
+      if (task(d) case final other? when !_finished(other))
+        {
+          'ref': other['ref'],
+          'title': other['title'],
+          'status': other['status'],
+        },
+  ];
+
+  /// The refusal of a move of [t] to [to] across a gate, or null.
+  String? gateRefusal(Map<String, Object?> t, String to) {
+    if (!depsDoneGates.contains(to)) return null;
+    final open = openDependencies(t['id']! as String);
+    if (open.isEmpty) return null;
+    final list = [for (final d in open) '${d['ref']} (${d['status']})'];
+    return 'cannot move ${t['ref']} to "$to": it still waits on '
+        '${list.join(', ')}';
+  }
+
+  /// [t] as the answer to a move carries it: with the open dependencies a
+  /// move to done leaves.
+  Map<String, Object?> movedAnswer(Map<String, Object?> t) {
+    if (t['status'] != 'done') return t;
+    final open = openDependencies(t['id']! as String);
+    return open.isEmpty ? t : {...t, 'open_dependencies': open};
+  }
+
+  Map<String, Object?> _graph(Map<String, Object?> root) {
+    final layers = <String, int>{root['id']! as String: 0};
+    void walk(String id, int layer, {required bool up}) {
+      final next = up
+          ? deps[id] ?? const <String>[]
+          : [
+              for (final e in deps.entries)
+                if (e.value.contains(id)) e.key,
+            ];
+      for (final n in next) {
+        final l = up ? layer - 1 : layer + 1;
+        final had = layers[n];
+        if (had != null && (up ? had <= l : had >= l)) continue;
+        layers[n] = l;
+        walk(n, l, up: up);
+      }
+    }
+
+    walk(root['id']! as String, 0, up: true);
+    walk(root['id']! as String, 0, up: false);
+    final nodes = [
+      for (final MapEntry(key: id, value: layer) in layers.entries)
+        if (task(id) case final t?)
+          {
+            'ref': t['ref'],
+            'title': t['title'],
+            'status': t['status'],
+            'finished': _finished(t),
+            'blocked': openDependencies(id).isNotEmpty,
+            'layer': layer,
+          },
+    ]..sort((a, b) => (a['layer']! as int).compareTo(b['layer']! as int));
+    String refOf(String id) => task(id)!['ref']! as String;
+    return {
+      'root': root['ref'],
+      'nodes': nodes,
+      'edges': [
+        for (final e in deps.entries)
+          if (layers.containsKey(e.key))
+            for (final d in e.value)
+              if (layers.containsKey(d))
+                {'task': refOf(e.key), 'depends_on': refOf(d)},
+      ],
+      'truncated': false,
+    };
+  }
+
   /// Artifacts per task reference.
   final artifacts = <String, List<Map<String, Object?>>>{};
 
@@ -1424,6 +1511,10 @@ class FakeTix {
         final from = t['status']! as String;
         final hops = (body['route'] as List?)?.cast<String>();
         final to = (body['to'] ?? hops!.last) as String;
+        final refusal = gateRefusal(t, hops?.first ?? to);
+        if (refusal != null) {
+          return FakeResponse(422, envelope('precondition_failed', refusal));
+        }
         final stop = routeStops[tref];
         if (stop != null) {
           return FakeResponse(200, {
@@ -1441,12 +1532,16 @@ class FakeTix {
           'from': from,
           'route': hops ?? [to],
           'applied': hops ?? [to],
-          'task': t,
+          'task': movedAnswer(t),
         });
       case ('POST', ['transition']):
+        final refusal = gateRefusal(t, body['to'] as String);
+        if (refusal != null) {
+          return FakeResponse(422, envelope('precondition_failed', refusal));
+        }
         t['status'] = body['to'];
         bump();
-        return FakeResponse(200, t);
+        return FakeResponse(200, movedAnswer(t));
       case ('PUT', ['star']):
         t['starred'] = true;
         return const FakeResponse(204);
@@ -1547,11 +1642,23 @@ class FakeTix {
         };
         comments.putIfAbsent(tref, () => []).add(c);
         return FakeResponse(201, c);
+      case ('GET', ['deps', 'graph']):
+        return FakeResponse(200, graphs[tref] ?? _graph(t));
       case ('GET', ['deps']):
         return FakeResponse(200, {
           'items': [
             for (final d in deps[id] ?? const <String>[])
-              {'task_id': id, 'depends_on': d},
+              {
+                'task_id': id,
+                'ref': tref,
+                'depends_on': d,
+                if (task(d) case final other?) ...{
+                  'depends_on_ref': other['ref'],
+                  'depends_on_title': other['title'],
+                  'depends_on_status': other['status'],
+                  'depends_on_open': !_finished(other),
+                },
+              },
           ],
         });
       case ('POST', ['deps']):
@@ -1712,9 +1819,25 @@ class FakeTix {
       }
       var copy = '';
       var moved = '';
+      if (action == 'move') {
+        final refusal = gateRefusal(task!, body['to'] as String);
+        if (refusal != null) {
+          outcomes.add({
+            'ref': ref,
+            'applied': false,
+            'code': 'precondition_failed',
+            'error': refusal,
+          });
+          continue;
+        }
+      }
+      List<Map<String, Object?>>? open;
       switch (action) {
         case 'move':
           task!['status'] = body['to'];
+          if (body['to'] == 'done') {
+            open = openDependencies(task['id']! as String);
+          }
         case 'priority':
           task!['priority'] = body['priority'];
         case 'tag_add':
@@ -1758,6 +1881,7 @@ class FakeTix {
         'applied': true,
         'copy_ref': ?(copy.isEmpty ? null : copy),
         'moved_ref': ?(moved.isEmpty ? null : moved),
+        if (open != null && open.isNotEmpty) 'open_dependencies': open,
       });
     }
     final applied = outcomes.where((o) => o['applied'] == true).length;

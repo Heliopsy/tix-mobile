@@ -126,6 +126,54 @@ void main() {
     expect(t['requires_comment'], isTrue);
   });
 
+  testWidgets('a move gated on dependencies round-trips', (tester) async {
+    final server = FakeTix();
+    final def = server.workflow['definition']! as Map<String, Object?>;
+    def['transitions'] = [
+      for (final t
+          in (def['transitions']! as List).cast<Map<String, Object?>>())
+        if (t['from'] == 'doing' && t['to'] == 'done')
+          {...t, 'requires_dependencies_done': true}
+        else
+          t,
+    ];
+    await pump(tester, server, size: desktop);
+    final gated = find.byKey(const Key('move.doing.done'));
+    await tester.ensureVisible(gated);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: gated,
+        matching: find.byIcon(Icons.account_tree_outlined),
+      ),
+      findsOneWidget,
+    );
+    final chip = find.byKey(const Key('move.todo.doing'));
+    await tester.ensureVisible(chip);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: chip, matching: find.byIcon(Icons.tune)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Dependencies done first'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('rules.dependencies')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('rules.save')));
+    await tester.pumpAndSettle();
+    await tester.tap(save());
+    await tester.pumpAndSettle();
+    final sent = (lastDefinition(server)['transitions'] as List)
+        .cast<Map<String, dynamic>>();
+    Map<String, dynamic> move(String from, String to) =>
+        sent.firstWhere((t) => t['from'] == from && t['to'] == to);
+    expect(move('todo', 'doing')['requires_dependencies_done'], isTrue);
+    expect(move('doing', 'done')['requires_dependencies_done'], isTrue);
+    expect(
+      move('todo', 'cancelled').containsKey('requires_dependencies_done'),
+      isFalse,
+    );
+  });
+
   testWidgets('a state no move reaches is named', (tester) async {
     final server = FakeTix();
     addCustom(server);

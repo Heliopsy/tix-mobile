@@ -2,6 +2,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:tix_mobile/src/data/models/bulk.dart';
+import 'package:tix_mobile/src/data/models/dependency.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
 
 /// One bulk action that ran: what was asked, the tasks as they were, and
@@ -23,6 +24,12 @@ class BulkRun {
 
   /// The server's answer.
   final BulkResult result;
+
+  /// The tasks a move finished while they still wait on open work.
+  List<StillWaiting> get stillWaiting => [
+    if (request.action == BulkAction.move)
+      for (final o in result.outcomes) ?o.stillWaitingAt(request.to ?? ''),
+  ];
 }
 
 /// [task] as [request] leaves it, for drawing before the server answers.

@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:meta/meta.dart';
 import 'package:tix_mobile/src/core/errors/tix_exception.dart';
 import 'package:tix_mobile/src/data/cache/cache_store.dart';
+import 'package:tix_mobile/src/data/models/dependency.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
 import 'package:tix_mobile/src/data/offline/connection_jobs.dart';
 import 'package:tix_mobile/src/data/offline/merge.dart';
@@ -49,6 +50,7 @@ class ReplayReport {
     this.conflicts = 0,
     this.failed = 0,
     this.unreachable = false,
+    this.stillWaiting = const [],
   });
 
   /// Writes the server took.
@@ -62,6 +64,9 @@ class ReplayReport {
 
   /// Whether the server could not be reached, so writes are still waiting.
   final bool unreachable;
+
+  /// Moves that finished a task still waiting on open dependencies.
+  final List<StillWaiting> stillWaiting;
 }
 
 /// Whether [e] means the server was not reached, or not reached properly:
@@ -124,6 +129,7 @@ class OutboxReplayer {
   final DateTime Function() _clock;
   final String Function() _uuid;
   Future<ReplayReport>? _running;
+  final _stillWaiting = <StillWaiting>[];
   ConflictPolicy _policyNow = ConflictPolicy.ask;
 
   /// Whether a replay is under way.
@@ -139,6 +145,7 @@ class OutboxReplayer {
   Future<ReplayReport> _replay(ConnectionJob? job) async {
     job?.check();
     _policyNow = _policy();
+    _stillWaiting.clear();
     var snap = await _store.load();
     if (snap.idempotency == null && snap.entries.isNotEmpty) {
       final bool keyed;
@@ -208,6 +215,7 @@ class OutboxReplayer {
       conflicts: conflicts,
       failed: failed,
       unreachable: unreachable,
+      stillWaiting: [..._stillWaiting],
     );
   }
 
@@ -302,6 +310,9 @@ class OutboxReplayer {
       key: e.idempotencyKey,
       version: e.op == OutboxOp.check ? e.baseVersion : null,
     );
+    if (e.op == OutboxOp.move) {
+      if (task?.stillWaiting case final waits?) _stillWaiting.add(waits);
+    }
     await _done(e, task);
     return const _Outcome(sent: 1);
   }

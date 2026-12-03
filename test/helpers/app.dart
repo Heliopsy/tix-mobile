@@ -274,7 +274,11 @@ Future<ProviderContainer> pumpScreen(
             path: ':key',
             builder: stub,
             routes: [
-              GoRoute(path: 'tasks/:ref', builder: stub),
+              GoRoute(
+                path: 'tasks/:ref',
+                builder: stub,
+                routes: [GoRoute(path: 'graph', builder: stub)],
+              ),
               GoRoute(path: 'settings', builder: stub),
               GoRoute(path: 'fields', builder: stub),
             ],

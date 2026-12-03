@@ -10557,4 +10557,82 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get calendarTaskApps =>
       'Le flux affiche les échéances dans les apps de calendrier. Pour les tâches elles-mêmes dans Rappels ou une app de tâches, utilisez Tâches dans d\'autres apps.';
+
+  @override
+  String taskStillWaits(String ref, String status, String open) {
+    return '$ref est $status mais attend encore $open';
+  }
+
+  @override
+  String get tickLockFinishDependencies =>
+      'la terminer attend des dépendances ouvertes';
+
+  @override
+  String get tickLockReopenDependencies =>
+      'la rouvrir attend des dépendances ouvertes';
+
+  @override
+  String get taskDetailMoveWaitsOnDependencies =>
+      'Attend des dépendances ouvertes';
+
+  @override
+  String get taskDetailMoveNeedsDependencies =>
+      'Exige des dépendances terminées';
+
+  @override
+  String get workflowNeedsDependencies => 'Dépendances terminées d’abord';
+
+  @override
+  String get workflowNeedsDependenciesHelp =>
+      'Le passage est refusé tant que la tâche attend une tâche ni terminée ni supprimée.';
+
+  @override
+  String get taskDetailDependencyOpen => 'Ouverte';
+
+  @override
+  String get taskDetailDependencyFinished => 'Terminée';
+
+  @override
+  String taskDetailDependencyRow(
+    String ref,
+    String title,
+    String status,
+    String state,
+  ) {
+    return '$ref, $title, $status, $state';
+  }
+
+  @override
+  String get taskDetailGraph => 'Graphe';
+
+  @override
+  String get taskDetailGraphTooltip => 'Graphe des dépendances';
+
+  @override
+  String dependencyGraphTitle(String ref) {
+    return 'Graphe des dépendances de $ref';
+  }
+
+  @override
+  String get dependencyGraphInfo =>
+      'Chaque tâche que celle-ci attend, à travers toutes les étapes, est dessinée à sa gauche, et chaque tâche qui l’attend à sa droite. Une flèche va d’une tâche vers celle qui l’attend. Les tâches que vous ne pouvez pas lire sont omises.';
+
+  @override
+  String get dependencyGraphAlone =>
+      'Cette tâche n’attend rien, et rien ne l’attend.';
+
+  @override
+  String get dependencyGraphTruncated =>
+      'Plus de tâches sont liées qu’il n’est possible d’en dessiner ; seules les plus proches sont affichées.';
+
+  @override
+  String get dependencyGraphEdges => 'Dépendances du graphe';
+
+  @override
+  String dependencyGraphEdge(String task, String dependsOn) {
+    return '$task attend $dependsOn';
+  }
+
+  @override
+  String get dependencyGraphWaiting => 'en attente';
 }

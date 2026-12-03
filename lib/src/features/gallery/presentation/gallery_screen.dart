@@ -110,6 +110,7 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
                 const GalleryBlock(title: 'Record', child: GalleryRecord()),
                 const GalleryBlock(title: 'Manage', child: GalleryManage()),
                 const GalleryBlock(title: 'Panes', child: GalleryPanes()),
+                const GalleryBlock(title: 'Graph', child: GalleryGraph()),
                 GalleryBlock(
                   title: 'Overlays',
                   child: GalleryOverlays(registry: registry),

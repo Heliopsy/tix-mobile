@@ -226,7 +226,11 @@ class _StateSheetState extends State<_StateSheet> {
 }
 
 /// What a move demands of whoever makes it.
-typedef TransitionRules = ({bool requiresComment, Scope? requiresScope});
+typedef TransitionRules = ({
+  bool requiresComment,
+  Scope? requiresScope,
+  bool requiresDependenciesDone,
+});
 
 /// Opens the rules of the move [transition] from [from] to [to].
 Future<TransitionRules?> showTransitionRulesSheet(
@@ -257,6 +261,7 @@ class _RulesSheet extends StatefulWidget {
 class _RulesSheetState extends State<_RulesSheet> {
   late bool _comment = widget.transition.requiresComment;
   late Scope? _scope = widget.transition.requiresScope;
+  late bool _deps = widget.transition.requiresDependenciesDone;
 
   @override
   Widget build(BuildContext context) {
@@ -271,9 +276,11 @@ class _RulesSheetState extends State<_RulesSheet> {
         TixButton.primary(
           key: const Key('rules.save'),
           label: l10n.manageSave,
-          onPressed: () =>
-              Navigator.of(context)
-                  .pop((requiresComment: _comment, requiresScope: _scope)),
+          onPressed: () => Navigator.of(context).pop((
+            requiresComment: _comment,
+            requiresScope: _scope,
+            requiresDependenciesDone: _deps,
+          )),
         ),
       ],
       child: Column(
@@ -285,6 +292,13 @@ class _RulesSheetState extends State<_RulesSheet> {
             subtitle: l10n.workflowNeedsCommentHelp,
             value: _comment,
             onChanged: (v) => setState(() => _comment = v),
+          ),
+          TixSwitchRow(
+            key: const Key('rules.dependencies'),
+            title: l10n.workflowNeedsDependencies,
+            subtitle: l10n.workflowNeedsDependenciesHelp,
+            value: _deps,
+            onChanged: (v) => setState(() => _deps = v),
           ),
           const SizedBox(height: TixSpace.s2),
           TixSelectField<String>(
