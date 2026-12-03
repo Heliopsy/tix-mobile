@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tix_mobile/src/core/design/design.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/markdown/checklist.dart';
+import 'package:tix_mobile/src/data/models/dependency.dart';
 import 'package:tix_mobile/src/data/models/inbox.dart';
 import 'package:tix_mobile/src/data/models/project.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
@@ -1108,4 +1109,75 @@ class _GalleryPanesState extends State<GalleryPanes> {
       ),
     );
   }
+}
+
+/// A dependency graph two steps each way, the middle task highlighted.
+final galleryGraph = DependencyLayout.of(
+  const DependencyGraph(
+    root: 'web-4',
+    nodes: [
+      DependencyNode(
+        ref: 'infra-1',
+        title: 'Provision the database',
+        status: 'done',
+        category: StateCategory.done,
+        finished: true,
+        layer: -2,
+      ),
+      DependencyNode(
+        ref: 'infra-2',
+        title: 'Rotate keys',
+        status: 'doing',
+        category: StateCategory.inProgress,
+        layer: -1,
+      ),
+      DependencyNode(
+        ref: 'ops-3',
+        title: 'Open the firewall',
+        status: 'todo',
+        category: StateCategory.todo,
+        layer: -1,
+      ),
+      DependencyNode(
+        ref: 'web-4',
+        title: 'Ship the login page',
+        status: 'todo',
+        category: StateCategory.todo,
+        blocked: true,
+      ),
+      DependencyNode(
+        ref: 'web-5',
+        title: 'Announce the release',
+        status: 'blocked',
+        category: StateCategory.blocked,
+        blocked: true,
+        layer: 1,
+      ),
+    ],
+    edges: [
+      DependencyEdge(task: 'infra-2', dependsOn: 'infra-1'),
+      DependencyEdge(task: 'web-4', dependsOn: 'infra-2'),
+      DependencyEdge(task: 'web-4', dependsOn: 'ops-3'),
+      DependencyEdge(task: 'web-5', dependsOn: 'web-4'),
+    ],
+  ),
+);
+
+/// The dependency graph component, in a fixed box as the graph screen
+/// gives it.
+class GalleryGraph extends StatelessWidget {
+  /// Creates the sample.
+  const GalleryGraph({super.key});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: TixSpace.s7 * 6,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border.all(color: context.tix.line),
+        borderRadius: BorderRadius.circular(TixRadius.lg),
+      ),
+      child: TixDependencyGraph(layout: galleryGraph, onOpen: (_) {}),
+    ),
+  );
 }

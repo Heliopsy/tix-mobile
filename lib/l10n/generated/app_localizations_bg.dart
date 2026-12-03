@@ -10493,4 +10493,81 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get calendarTaskApps =>
       'Емисията показва сроковете в приложения за календар. За самите задачи в Напомняния или приложение за задачи използвайте Задачи в други приложения.';
+
+  @override
+  String taskStillWaits(String ref, String status, String open) {
+    return '$ref е $status, но все още чака $open';
+  }
+
+  @override
+  String get tickLockFinishDependencies =>
+      'завършването ѝ чака незавършени зависимости';
+
+  @override
+  String get tickLockReopenDependencies =>
+      'повторното ѝ отваряне чака незавършени зависимости';
+
+  @override
+  String get taskDetailMoveWaitsOnDependencies =>
+      'Чака незавършени зависимости';
+
+  @override
+  String get taskDetailMoveNeedsDependencies => 'Изисква завършени зависимости';
+
+  @override
+  String get workflowNeedsDependencies => 'Първо завършени зависимости';
+
+  @override
+  String get workflowNeedsDependenciesHelp =>
+      'Преходът се отказва, докато задачата чака задача, която нито е завършена, нито изтрита.';
+
+  @override
+  String get taskDetailDependencyOpen => 'Незавършена';
+
+  @override
+  String get taskDetailDependencyFinished => 'Завършена';
+
+  @override
+  String taskDetailDependencyRow(
+    String ref,
+    String title,
+    String status,
+    String state,
+  ) {
+    return '$ref, $title, $status, $state';
+  }
+
+  @override
+  String get taskDetailGraph => 'Граф';
+
+  @override
+  String get taskDetailGraphTooltip => 'Граф на зависимостите';
+
+  @override
+  String dependencyGraphTitle(String ref) {
+    return 'Граф на зависимостите на $ref';
+  }
+
+  @override
+  String get dependencyGraphInfo =>
+      'Всяка задача, която тази чака, през всяка стъпка, е отляво, а всяка задача, която чака нея, е отдясно. Стрелката води от задача към тази, която я чака. Задачите, които не можете да четете, са пропуснати.';
+
+  @override
+  String get dependencyGraphAlone =>
+      'Тази задача не чака нищо и нищо не я чака.';
+
+  @override
+  String get dependencyGraphTruncated =>
+      'Свързани са повече задачи, отколкото може да се начертаят; показани са само най-близките.';
+
+  @override
+  String get dependencyGraphEdges => 'Зависимости в графа';
+
+  @override
+  String dependencyGraphEdge(String task, String dependsOn) {
+    return '$task чака $dependsOn';
+  }
+
+  @override
+  String get dependencyGraphWaiting => 'чака';
 }

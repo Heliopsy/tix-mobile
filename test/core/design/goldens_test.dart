@@ -103,6 +103,7 @@ void main() {
     'manage': () => const GalleryBlock(title: 'Manage', child: GalleryManage()),
     'live': () => const GalleryBlock(title: 'Live', child: GalleryLive()),
     'panes': () => const GalleryBlock(title: 'Panes', child: GalleryPanes()),
+    'graph': () => const GalleryBlock(title: 'Graph', child: GalleryGraph()),
   };
   Widget choices() =>
       const GalleryBlock(title: 'Choices', child: GalleryChoices());

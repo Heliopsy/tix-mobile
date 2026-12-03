@@ -10477,4 +10477,80 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get calendarTaskApps =>
       'The feed shows due dates in calendar apps. For the tasks themselves in Reminders or a task app, use Tasks in other apps.';
+
+  @override
+  String taskStillWaits(String ref, String status, String open) {
+    return '$ref is $status but still waits on $open';
+  }
+
+  @override
+  String get tickLockFinishDependencies =>
+      'finishing it waits on open dependencies';
+
+  @override
+  String get tickLockReopenDependencies =>
+      'reopening it waits on open dependencies';
+
+  @override
+  String get taskDetailMoveWaitsOnDependencies => 'Waits on open dependencies';
+
+  @override
+  String get taskDetailMoveNeedsDependencies => 'Needs dependencies done';
+
+  @override
+  String get workflowNeedsDependencies => 'Dependencies done first';
+
+  @override
+  String get workflowNeedsDependenciesHelp =>
+      'The move is refused while the task waits on a task that is neither finished nor deleted.';
+
+  @override
+  String get taskDetailDependencyOpen => 'Open';
+
+  @override
+  String get taskDetailDependencyFinished => 'Finished';
+
+  @override
+  String taskDetailDependencyRow(
+    String ref,
+    String title,
+    String status,
+    String state,
+  ) {
+    return '$ref, $title, $status, $state';
+  }
+
+  @override
+  String get taskDetailGraph => 'Graph';
+
+  @override
+  String get taskDetailGraphTooltip => 'Dependency graph';
+
+  @override
+  String dependencyGraphTitle(String ref) {
+    return 'Dependency graph of $ref';
+  }
+
+  @override
+  String get dependencyGraphInfo =>
+      'Every task this one waits on, through every step, is drawn to its left, and every task waiting on it to its right. An arrow runs from a task to the one waiting on it. Tasks you cannot read are left out.';
+
+  @override
+  String get dependencyGraphAlone =>
+      'This task waits on nothing, and nothing waits on it.';
+
+  @override
+  String get dependencyGraphTruncated =>
+      'More tasks are connected than can be drawn; only the nearest are shown.';
+
+  @override
+  String get dependencyGraphEdges => 'Dependencies in the graph';
+
+  @override
+  String dependencyGraphEdge(String task, String dependsOn) {
+    return '$task waits on $dependsOn';
+  }
+
+  @override
+  String get dependencyGraphWaiting => 'waiting';
 }

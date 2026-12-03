@@ -10566,4 +10566,82 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get calendarTaskApps =>
       'Der Feed zeigt Fälligkeiten in Kalender-Apps. Für die Aufgaben selbst in Erinnerungen oder einer Aufgaben-App nutzen Sie Aufgaben in anderen Apps.';
+
+  @override
+  String taskStillWaits(String ref, String status, String open) {
+    return '$ref ist $status, wartet aber noch auf $open';
+  }
+
+  @override
+  String get tickLockFinishDependencies =>
+      'das Erledigen wartet auf offene Abhängigkeiten';
+
+  @override
+  String get tickLockReopenDependencies =>
+      'das Wiederöffnen wartet auf offene Abhängigkeiten';
+
+  @override
+  String get taskDetailMoveWaitsOnDependencies =>
+      'Wartet auf offene Abhängigkeiten';
+
+  @override
+  String get taskDetailMoveNeedsDependencies =>
+      'Erfordert erledigte Abhängigkeiten';
+
+  @override
+  String get workflowNeedsDependencies => 'Erst Abhängigkeiten erledigt';
+
+  @override
+  String get workflowNeedsDependenciesHelp =>
+      'Der Übergang wird abgelehnt, solange die Aufgabe auf eine Aufgabe wartet, die weder erledigt noch gelöscht ist.';
+
+  @override
+  String get taskDetailDependencyOpen => 'Offen';
+
+  @override
+  String get taskDetailDependencyFinished => 'Erledigt';
+
+  @override
+  String taskDetailDependencyRow(
+    String ref,
+    String title,
+    String status,
+    String state,
+  ) {
+    return '$ref, $title, $status, $state';
+  }
+
+  @override
+  String get taskDetailGraph => 'Graph';
+
+  @override
+  String get taskDetailGraphTooltip => 'Abhängigkeitsgraph';
+
+  @override
+  String dependencyGraphTitle(String ref) {
+    return 'Abhängigkeitsgraph von $ref';
+  }
+
+  @override
+  String get dependencyGraphInfo =>
+      'Jede Aufgabe, auf die diese wartet, über alle Stufen, steht links von ihr, und jede Aufgabe, die auf sie wartet, rechts. Ein Pfeil führt von einer Aufgabe zu der, die auf sie wartet. Aufgaben, die Sie nicht lesen dürfen, fehlen.';
+
+  @override
+  String get dependencyGraphAlone =>
+      'Diese Aufgabe wartet auf nichts, und nichts wartet auf sie.';
+
+  @override
+  String get dependencyGraphTruncated =>
+      'Es hängen mehr Aufgaben zusammen, als gezeichnet werden können; nur die nächsten werden gezeigt.';
+
+  @override
+  String get dependencyGraphEdges => 'Abhängigkeiten im Graphen';
+
+  @override
+  String dependencyGraphEdge(String task, String dependsOn) {
+    return '$task wartet auf $dependsOn';
+  }
+
+  @override
+  String get dependencyGraphWaiting => 'wartet';
 }

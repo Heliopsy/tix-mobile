@@ -112,6 +112,7 @@ class TransitionDraft {
     required this.to,
     this.requiresComment = false,
     this.requiresScope,
+    this.requiresDependenciesDone = false,
   });
 
   /// The state key it starts from.
@@ -126,12 +127,16 @@ class TransitionDraft {
   /// A scope the mover must hold, or null.
   final Scope? requiresScope;
 
+  /// Whether the move is refused while the task waits on open work.
+  final bool requiresDependenciesDone;
+
   /// The transition as tix reads it.
   Transition toTransition() => Transition(
     from: from,
     to: to,
     requiresComment: requiresComment ? true : null,
     requiresScope: requiresScope,
+    requiresDependenciesDone: requiresDependenciesDone ? true : null,
   );
 
   @override
@@ -140,10 +145,17 @@ class TransitionDraft {
       other.from == from &&
       other.to == to &&
       other.requiresComment == requiresComment &&
-      other.requiresScope == requiresScope;
+      other.requiresScope == requiresScope &&
+      other.requiresDependenciesDone == requiresDependenciesDone;
 
   @override
-  int get hashCode => Object.hash(from, to, requiresComment, requiresScope);
+  int get hashCode => Object.hash(
+    from,
+    to,
+    requiresComment,
+    requiresScope,
+    requiresDependenciesDone,
+  );
 }
 
 /// A workflow as the editor holds it: states in order, the moves between
@@ -185,6 +197,7 @@ class WorkflowDraft {
             to: t.to ?? '',
             requiresComment: t.requiresComment ?? false,
             requiresScope: t.requiresScope,
+            requiresDependenciesDone: t.requiresDependenciesDone ?? false,
           ),
       ],
     );
@@ -291,6 +304,7 @@ class WorkflowDraft {
             to: follow(t.to),
             requiresComment: t.requiresComment,
             requiresScope: t.requiresScope,
+            requiresDependenciesDone: t.requiresDependenciesDone,
           ),
       ],
       migrate: {
@@ -353,6 +367,7 @@ class WorkflowDraft {
     String to, {
     required bool requiresComment,
     Scope? requiresScope,
+    bool requiresDependenciesDone = false,
   }) => copyWith(
     transitions: [
       for (final t in transitions)
@@ -362,6 +377,7 @@ class WorkflowDraft {
             to: to,
             requiresComment: requiresComment,
             requiresScope: requiresScope,
+            requiresDependenciesDone: requiresDependenciesDone,
           )
         else
           t,

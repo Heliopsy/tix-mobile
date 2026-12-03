@@ -96,7 +96,9 @@ class _SwipeDownToHideState extends State<_SwipeDownToHide> {
 /// [apply] changes local state, [commit] asks the server. When the server
 /// refuses, [rollback] restores the old state and an error toast says why.
 /// When it agrees, [success] is shown with Undo, which rolls back locally
-/// and calls [undo] on the server. Returns whether the change stuck.
+/// and calls [undo] on the server. A [notice] that answers once the server
+/// agreed, such as an open-dependencies sentence, is shown in its place.
+/// Returns whether the change stuck.
 Future<bool> runOptimistic(
   BuildContext context, {
   required VoidCallback apply,
@@ -104,6 +106,7 @@ Future<bool> runOptimistic(
   required Future<void> Function() commit,
   required String Function(Object error) describe,
   String? success,
+  String? Function()? notice,
   Future<void> Function()? undo,
 }) async {
   apply();
@@ -117,10 +120,11 @@ Future<bool> runOptimistic(
     }
     return false;
   }
-  if (success != null && context.mounted) {
+  final said = notice?.call() ?? success;
+  if (said != null && context.mounted) {
     showTixToast(
       context,
-      success,
+      said,
       onUndo: undo == null
           ? null
           : () async {

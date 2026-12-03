@@ -173,6 +173,67 @@ void main() {
     });
   });
 
+  group('dependencies on a move', () {
+    void gate() {
+      final def = server.workflow['definition']! as Map<String, Object?>;
+      def['transitions'] = [
+        for (final t
+            in (def['transitions']! as List).cast<Map<String, Object?>>())
+          if (t['from'] == 'doing' && t['to'] == 'done')
+            {...t, 'requires_dependencies_done': true}
+          else
+            t,
+      ];
+    }
+
+    setUp(() => server.deps['id-infra-1'] = ['id-infra-2']);
+
+    testWidgets('a move to done says what it still waits on', (tester) async {
+      await pumpTask(tester, server);
+      await press(tester, find.byKey(const Key('prop.status')));
+      await press(tester, find.byKey(const Key('move.done')));
+      expect(
+        toast('infra-1 is done but still waits on infra-2 (todo)'),
+        findsOneWidget,
+      );
+      expect(inRow('prop.status', find.text('done')), findsOneWidget);
+    });
+
+    testWidgets('a gated move is shut while the task waits', (tester) async {
+      gate();
+      server.tasks['infra']![0]['blocked'] = true;
+      await pumpTask(tester, server);
+      await press(tester, find.byKey(const Key('prop.status')));
+      expect(find.byKey(const Key('move.done.waits')), findsOneWidget);
+      expect(find.text('Waits on open dependencies'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('move.done')));
+      await tester.pumpAndSettle();
+      expect(count(server, 'POST', '/tasks/infra-1/route'), 0);
+      expect(find.byKey(const Key('move.done')), findsOneWidget);
+    });
+
+    testWidgets("a gate the server holds shows the server's reason", (
+      tester,
+    ) async {
+      gate();
+      server.depsDoneGates.add('done');
+      server.tasks['infra']![0]['status'] = 'doing';
+      await pumpTask(tester, server);
+      await press(tester, find.byKey(const Key('prop.status')));
+      await press(tester, find.byKey(const Key('move.done')));
+      expect(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.textContaining(
+            'cannot move infra-1 to "done": it still waits on infra-2 (todo)',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(inRow('prop.status', find.text('doing')), findsOneWidget);
+    });
+  });
+
   testWidgets('the assignee comes from the directory, searched', (
     tester,
   ) async {

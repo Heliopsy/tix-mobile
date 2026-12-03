@@ -186,5 +186,34 @@ void main() {
         TickLock.cannotMove,
       );
     });
+
+    test('a gated move locks the tick only while the task is blocked', () {
+      final gated = flow(
+        [todo, done],
+        [
+          {'from': 'todo', 'to': 'done', 'requires_dependencies_done': true},
+          {'from': 'done', 'to': 'todo'},
+        ],
+      );
+      expect(gated.tickPlan('todo', all).routes.single.to.id, 'done');
+      final plan = gated.tickPlan('todo', all, blocked: true);
+      expect(plan.lock, TickLock.needsDependencies);
+      expect(plan.reopen, isFalse);
+      expect(gated.tickPlan('done', all, blocked: true).locked, isFalse);
+    });
+
+    test('a gate counts when two workflows are compared', () {
+      Workflow gate({required bool on}) => flow(
+        [todo, done],
+        [
+          {'from': 'todo', 'to': 'done', 'requires_dependencies_done': on},
+        ],
+      ).copyWith(id: 'w-$on');
+      expect(gate(on: true).agreesWith(gate(on: false)), isFalse);
+      expect(
+        gate(on: true).agreesWith(gate(on: true).copyWith(id: 'x')),
+        isTrue,
+      );
+    });
   });
 }

@@ -12,6 +12,7 @@ import 'package:tix_mobile/src/core/quick/quick_add.dart';
 import 'package:tix_mobile/src/core/session/session.dart';
 import 'package:tix_mobile/src/data/models/actor.dart';
 import 'package:tix_mobile/src/data/models/bulk.dart';
+import 'package:tix_mobile/src/data/models/dependency.dart';
 import 'package:tix_mobile/src/data/models/page.dart';
 import 'package:tix_mobile/src/data/models/project.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
@@ -21,6 +22,7 @@ import 'package:tix_mobile/src/data/query/task_query.dart';
 import 'package:tix_mobile/src/data/repositories/task_list_repository.dart';
 import 'package:tix_mobile/src/features/tasks/application/bulk.dart';
 
+export 'package:tix_mobile/src/data/models/dependency.dart' show StillWaiting;
 export 'package:tix_mobile/src/data/query/task_index.dart';
 export 'package:tix_mobile/src/data/query/task_query.dart';
 export 'package:tix_mobile/src/features/tasks/application/bulk.dart';
@@ -330,11 +332,14 @@ class TaskListing extends _$TaskListing {
 
   TaskListRepository get _repo => ref.read(taskListRepositoryProvider);
 
-  /// Asks the server to move [ref] to [status].
-  Future<void> sendMove(String ref, String status) => _repo.move(ref, status);
+  /// Asks the server to move [ref] to [status]; answers what the move left
+  /// open, if anything.
+  Future<StillWaiting?> sendMove(String ref, String status) =>
+      _repo.move(ref, status);
 
-  /// Asks the server to move [ref] through the states [route] names.
-  Future<void> sendRoute(String ref, List<String> route) =>
+  /// Asks the server to move [ref] through the states [route] names;
+  /// answers what the move left open, if anything.
+  Future<StillWaiting?> sendRoute(String ref, List<String> route) =>
       _repo.route(ref, route);
 
   /// Asks the server to star or unstar [ref].

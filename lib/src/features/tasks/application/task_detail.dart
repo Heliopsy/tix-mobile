@@ -399,24 +399,19 @@ class TaskCommentChannels extends _$TaskCommentChannels {
   }
 }
 
-/// The tasks a task waits for, each read in full.
+/// The tasks a task waits for, each with the reference, title and status
+/// the server lists it with.
 @riverpod
 class TaskDependencies extends _$TaskDependencies {
   @override
-  Future<List<Task>> build(String taskRef) async {
+  Future<List<Dependency>> build(String taskRef) async {
     final repo = ref.watch(taskDetailRepositoryProvider);
     final task = ref.read(taskDetailControllerProvider(taskRef)).value;
     if (task != null) {
       refreshOn(ref, EventTopics.dependencies, where: (e) => _about(e, task));
     }
     if (isDraftRef(taskRef)) return const [];
-    final edges = await repo.dependencies(taskRef);
-    return await Future.wait([
-      for (final e in edges)
-        repo
-            .task(e.dependsOn)
-            .catchError((Object _) => Task(id: e.dependsOn, ref: e.dependsOn)),
-    ]);
+    return await repo.dependencies(taskRef);
   }
 
   TaskDetailRepository get _repo => ref.read(taskDetailRepositoryProvider);
@@ -424,20 +419,36 @@ class TaskDependencies extends _$TaskDependencies {
   /// Records that the task waits for [dependsOn], a reference.
   Future<void> add(String dependsOn) async {
     await _repo.addDependency(taskRef, dependsOn);
-    final task = await _repo.task(dependsOn);
-    state = AsyncData([...?state.value, task]);
-    ref.invalidate(taskDetailControllerProvider(taskRef));
+    state = AsyncData(await _repo.dependencies(taskRef));
+    _changed();
   }
 
-  /// Removes the dependency on [task].
-  Future<void> remove(Task task) async {
-    await _repo.removeDependency(taskRef, task.id);
+  /// Removes the dependency [dep].
+  Future<void> remove(Dependency dep) async {
+    await _repo.removeDependency(taskRef, dep.dependsOn);
     state = AsyncData([
-      for (final t in state.value ?? const <Task>[])
-        if (t.id != task.id) t,
+      for (final d in state.value ?? const <Dependency>[])
+        if (d.dependsOn != dep.dependsOn) d,
     ]);
-    ref.invalidate(taskDetailControllerProvider(taskRef));
+    _changed();
   }
+
+  void _changed() {
+    ref
+      ..invalidate(taskDetailControllerProvider(taskRef))
+      ..invalidate(taskDependencyGraphProvider(taskRef));
+  }
+}
+
+/// The dependency graph around a task: what it waits on and what waits on
+/// it, both followed through, placed in columns.
+@riverpod
+Future<DependencyLayout> taskDependencyGraph(Ref ref, String taskRef) async {
+  refreshOn(ref, EventTopics.dependencies);
+  final graph = await ref
+      .watch(taskDetailRepositoryProvider)
+      .dependencyGraph(taskRef);
+  return DependencyLayout.of(graph);
 }
 
 /// The subtask tree under a task, with its offline drafts as direct

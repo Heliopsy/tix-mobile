@@ -290,7 +290,7 @@ final class TaskListingProvider
   }
 }
 
-String _$taskListingHash() => r'b8ce75666759cbc64e74be591421cb3033b2fb78';
+String _$taskListingHash() => r'cd9775c7180dbba8ebf56293545b614871dddb97';
 
 /// The tasks one query selects, a page at a time: the cached first page at
 /// once, then the server's, again whenever a task changes, and kept for a

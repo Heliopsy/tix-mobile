@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:tix_mobile/src/core/errors/tix_exception.dart';
+import 'package:tix_mobile/src/data/models/dependency.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
 import 'package:tix_mobile/src/data/offline/merge.dart';
 import 'package:tix_mobile/src/data/offline/sender.dart';
@@ -53,6 +54,10 @@ class FakeSender implements OutboxSender {
 
   /// States a move may not go to, with the server's reason.
   final forbiddenMoves = <String, String>{};
+
+  /// The open dependencies a move of a task leaves, by reference, as its
+  /// answer names them.
+  final stillWaitsOn = <String, List<OpenDependency>>{};
 
   final _keys = <String, Task?>{};
   var _next = 100;
@@ -216,7 +221,9 @@ class FakeSender implements OutboxSender {
             status: 422,
           );
         }
-        return bump(t.copyWith(status: to));
+        final moved = bump(t.copyWith(status: to));
+        final open = stillWaitsOn[target];
+        return open == null ? moved : moved.copyWith(openDependencies: open);
       case OutboxOp.comment:
         (comments[target] ??= []).add('${values['body']}');
         return null;

@@ -103,7 +103,14 @@ extension WorkflowRules on Workflow {
   /// open, reopening it when terminal; [has] says which scopes the reader
   /// holds. Mirrors the web's `tickRoutes`: one candidate is a box, more are
   /// a menu of the usable ones, none says why.
-  TickPlan tickPlan(String from, bool Function(Scope scope) has) {
+  ///
+  /// [blocked] says the task waits on open dependencies, which locks a route
+  /// across a transition that requires them done, as the web's lanes do.
+  TickPlan tickPlan(
+    String from,
+    bool Function(Scope scope) has, {
+    bool blocked = false,
+  }) {
     final reopen = _exact(from)?.terminal ?? false;
     if (!has(Scope.taskTransition)) {
       return TickPlan.locked(TickLock.cannotMove, reopen: reopen);
@@ -128,11 +135,11 @@ extension WorkflowRules on Workflow {
     final usable = <WorkflowRoute>[];
     TickPlan? why;
     for (final r in found) {
-      final blocked = _blocked(r, has, reopen: reopen);
-      if (blocked == null) {
+      final lock = _blocked(r, has, reopen: reopen, waiting: blocked);
+      if (lock == null) {
         usable.add(r);
       } else {
-        why ??= blocked;
+        why ??= lock;
       }
     }
     if (usable.isEmpty) return why!;
@@ -143,11 +150,15 @@ extension WorkflowRules on Workflow {
     WorkflowRoute r,
     bool Function(Scope scope) has, {
     required bool reopen,
+    required bool waiting,
   }) {
     var at = r.from;
     for (final next in r.keys) {
       final edge = transitions.where((t) => t.from == at && t.to == next);
       for (final t in edge.take(1)) {
+        if (waiting && (t.requiresDependenciesDone ?? false)) {
+          return TickPlan.locked(TickLock.needsDependencies, reopen: reopen);
+        }
         if (t.requiresComment ?? false) {
           return TickPlan.locked(TickLock.needsComment, reopen: reopen);
         }
@@ -209,6 +220,8 @@ extension WorkflowRules on Workflow {
       if (x.from != y.from ||
           x.to != y.to ||
           (x.requiresComment ?? false) != (y.requiresComment ?? false) ||
+          (x.requiresDependenciesDone ?? false) !=
+              (y.requiresDependenciesDone ?? false) ||
           x.requiresScope != y.requiresScope) {
         return false;
       }
@@ -293,6 +306,10 @@ enum TickLock {
 
   /// Every route needs a scope the reader lacks.
   needsScope,
+
+  /// Every route crosses a transition that waits for the task's open
+  /// dependencies to be done.
+  needsDependencies,
 }
 
 /// What a task's tick does: apply one route, offer a menu of them, or say
