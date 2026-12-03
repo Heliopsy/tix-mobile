@@ -4801,6 +4801,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scopeGroupAccount => 'Your account';
 
   @override
+  String get scopeGroupProvisioning => 'Provisioning';
+
+  @override
   String get scopeTaskRead => 'Read tasks, their comments and history.';
 
   @override
@@ -4862,6 +4865,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scopeSyncAdmin => 'Manage and run imports from other trackers.';
 
   @override
+  String get scopeSsoAdmin =>
+      'Manage single sign-on providers and whether passwords are accepted.';
+
+  @override
   String get scopeAuditRead => 'Read the audit log.';
 
   @override
@@ -4877,6 +4884,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get scopeAccountRead =>
       'Read your own account\'s history, which names every tenant you belong to. Only a token for your own account can carry it.';
+
+  @override
+  String get scopeScimProvision =>
+      'Provision users and groups from an identity provider over SCIM. It carries no other scope and works only on /scim/v2.';
 
   @override
   String get accountTitle => 'Your account';

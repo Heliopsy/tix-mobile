@@ -72,6 +72,9 @@ abstract final class Scopes {
   /// Manage and run imports from other trackers.
   static const syncAdmin = 'sync:admin';
 
+  /// Manage single sign-on providers and whether passwords are accepted.
+  static const ssoAdmin = 'sso:admin';
+
   /// Read the audit log.
   static const auditRead = 'audit:read';
 
@@ -86,6 +89,9 @@ abstract final class Scopes {
 
   /// Read the owner's own account history; never carried by [all].
   static const accountRead = 'account:read';
+
+  /// Provision users and groups over SCIM; carried alone and never by [all].
+  static const scimProvision = 'scim:provision';
 
   /// The scopes a token form offers, grouped the way a person looks for them,
   /// as tix's `onboard.ScopeGroups`.
@@ -110,12 +116,14 @@ abstract final class Scopes {
       webhookAdmin,
       tenantAdmin,
       syncAdmin,
+      ssoAdmin,
       auditRead,
       export,
       import,
       globalAdmin,
     ],
     'account': [accountRead],
+    'provisioning': [scimProvision],
   };
 
   /// Named bundles a token form offers, as tix's `onboard.Presets`.

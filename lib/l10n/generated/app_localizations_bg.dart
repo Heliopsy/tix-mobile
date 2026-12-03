@@ -4807,6 +4807,9 @@ class AppLocalizationsBg extends AppLocalizations {
   String get scopeGroupAccount => 'Вашият акаунт';
 
   @override
+  String get scopeGroupProvisioning => 'Провизиране';
+
+  @override
   String get scopeTaskRead => 'Чете задачи, коментарите и историята им.';
 
   @override
@@ -4868,6 +4871,10 @@ class AppLocalizationsBg extends AppLocalizations {
   String get scopeSyncAdmin => 'Управлява и пуска внасяне от други системи.';
 
   @override
+  String get scopeSsoAdmin =>
+      'Управлява доставчиците за единен вход и дали се приемат пароли.';
+
+  @override
   String get scopeAuditRead => 'Чете одитния дневник.';
 
   @override
@@ -4883,6 +4890,10 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get scopeAccountRead =>
       'Чете историята на вашия акаунт, която назовава всеки тенант, към който принадлежите. Само токен за вашия акаунт може да го има.';
+
+  @override
+  String get scopeScimProvision =>
+      'Провизиране на потребители и групи от доставчик на идентичност чрез SCIM. Не носи друг обхват и работи само на /scim/v2.';
 
   @override
   String get accountTitle => 'Вашият акаунт';
