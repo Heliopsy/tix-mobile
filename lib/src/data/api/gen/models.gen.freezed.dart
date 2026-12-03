@@ -27,7 +27,9 @@ mixin _$APIToken {
 @JsonKey(name: 'last_used_at')@TixDateTime() DateTime? get lastUsedAt;/// Name is the label given to the token when it was created.
 @JsonKey(name: 'name') String get name;/// ProjectID restricts the token to one project when set. Empty means every
 /// project the actor can reach.
-@JsonKey(name: 'project_id') String get projectId;/// RevokedAt is when the token was revoked, RFC 3339. A revoked token never
+@JsonKey(name: 'project_id') String get projectId;/// RequireClaim refuses a change to a task unless the token's actor holds a
+/// live claim on it. Set when the token is minted; rotation keeps it.
+@JsonKey(name: 'require_claim') bool get requireClaim;/// RevokedAt is when the token was revoked, RFC 3339. A revoked token never
 /// authenticates again. A time still to come is a rotated token's grace window:
 /// it works until then.
 @JsonKey(name: 'revoked_at')@TixDateTime() DateTime? get revokedAt;/// Scopes are the permissions the token carries; a request outside them is
@@ -47,20 +49,20 @@ $APITokenCopyWith<APIToken> get copyWith => _$APITokenCopyWithImpl<APIToken>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as APIToken;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is APIToken&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.lastUsedAt, _this.lastUsedAt) || other.lastUsedAt == _this.lastUsedAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.revokedAt, _this.revokedAt) || other.revokedAt == _this.revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is APIToken&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.lastUsedAt, _this.lastUsedAt) || other.lastUsedAt == _this.lastUsedAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.requireClaim, _this.requireClaim) || other.requireClaim == _this.requireClaim)&&(identical(other.revokedAt, _this.revokedAt) || other.revokedAt == _this.revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as APIToken;
-  return Object.hash(runtimeType,_this.actorId,_this.createdAt,_this.expiresAt,_this.id,_this.lastUsedAt,_this.name,_this.projectId,_this.revokedAt,const DeepCollectionEquality().hash(_this.scopes),_this.tenantId);
+  return Object.hash(runtimeType,_this.actorId,_this.createdAt,_this.expiresAt,_this.id,_this.lastUsedAt,_this.name,_this.projectId,_this.requireClaim,_this.revokedAt,const DeepCollectionEquality().hash(_this.scopes),_this.tenantId);
 }
 
 @override
 String toString() {
   final _this = this as APIToken;
-  return 'APIToken(actorId: ${_this.actorId}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, id: ${_this.id}, lastUsedAt: ${_this.lastUsedAt}, name: ${_this.name}, projectId: ${_this.projectId}, revokedAt: ${_this.revokedAt}, scopes: ${_this.scopes}, tenantId: ${_this.tenantId})';
+  return 'APIToken(actorId: ${_this.actorId}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, id: ${_this.id}, lastUsedAt: ${_this.lastUsedAt}, name: ${_this.name}, projectId: ${_this.projectId}, requireClaim: ${_this.requireClaim}, revokedAt: ${_this.revokedAt}, scopes: ${_this.scopes}, tenantId: ${_this.tenantId})';
 }
 
 
@@ -71,7 +73,7 @@ abstract mixin class $APITokenCopyWith<$Res>  {
   factory $APITokenCopyWith(APIToken value, $Res Function(APIToken) _then) = _$APITokenCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'tenant_id') String tenantId
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'require_claim') bool requireClaim,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'tenant_id') String tenantId
 });
 
 
@@ -88,7 +90,7 @@ class _$APITokenCopyWithImpl<$Res>
 
 /// Create a copy of APIToken
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? lastUsedAt = freezed,Object? name = null,Object? projectId = null,Object? revokedAt = freezed,Object? scopes = null,Object? tenantId = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? lastUsedAt = freezed,Object? name = null,Object? projectId = null,Object? requireClaim = null,Object? revokedAt = freezed,Object? scopes = null,Object? tenantId = null,}) {
   return _then(APIToken(
 actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
 as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
@@ -97,7 +99,8 @@ as DateTime?,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_null
 as String,lastUsedAt: freezed == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
-as String,revokedAt: freezed == revokedAt ? _self.revokedAt : revokedAt // ignore: cast_nullable_to_non_nullable
+as String,requireClaim: null == requireClaim ? _self.requireClaim : requireClaim // ignore: cast_nullable_to_non_nullable
+as bool,revokedAt: freezed == revokedAt ? _self.revokedAt : revokedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,scopes: null == scopes ? _self.scopes : scopes // ignore: cast_nullable_to_non_nullable
 as List<String>,tenantId: null == tenantId ? _self.tenantId : tenantId // ignore: cast_nullable_to_non_nullable
 as String,
@@ -185,10 +188,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _APIToken() when $default != null:
-return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.revokedAt,_that.scopes,_that.tenantId);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId);case _:
   return orElse();
 
 }
@@ -206,10 +209,10 @@ return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.las
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId)  $default,) {final _that = this;
 switch (_that) {
 case _APIToken():
-return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.revokedAt,_that.scopes,_that.tenantId);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -226,10 +229,10 @@ return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.las
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId)?  $default,) {final _that = this;
 switch (_that) {
 case _APIToken() when $default != null:
-return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.revokedAt,_that.scopes,_that.tenantId);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId);case _:
   return null;
 
 }
@@ -241,7 +244,7 @@ return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.las
 @JsonSerializable()
 
 class _APIToken implements APIToken {
-  const _APIToken({@JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'expires_at')@TixDateTime() this.expiresAt, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'last_used_at')@TixDateTime() this.lastUsedAt, @JsonKey(name: 'name') this.name = '', @JsonKey(name: 'project_id') this.projectId = '', @JsonKey(name: 'revoked_at')@TixDateTime() this.revokedAt, @JsonKey(name: 'scopes')  List<String> scopes = const <String>[], @JsonKey(name: 'tenant_id') this.tenantId = ''}): _scopes = scopes;
+  const _APIToken({@JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'expires_at')@TixDateTime() this.expiresAt, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'last_used_at')@TixDateTime() this.lastUsedAt, @JsonKey(name: 'name') this.name = '', @JsonKey(name: 'project_id') this.projectId = '', @JsonKey(name: 'require_claim') this.requireClaim = false, @JsonKey(name: 'revoked_at')@TixDateTime() this.revokedAt, @JsonKey(name: 'scopes')  List<String> scopes = const <String>[], @JsonKey(name: 'tenant_id') this.tenantId = ''}): _scopes = scopes;
   factory _APIToken.fromJson(Map<String, dynamic> json) => _$APITokenFromJson(json);
 
 /// ActorID is the actor the token acts as.
@@ -262,6 +265,9 @@ class _APIToken implements APIToken {
 /// ProjectID restricts the token to one project when set. Empty means every
 /// project the actor can reach.
 @override@JsonKey(name: 'project_id') final  String projectId;
+/// RequireClaim refuses a change to a task unless the token's actor holds a
+/// live claim on it. Set when the token is minted; rotation keeps it.
+@override@JsonKey(name: 'require_claim') final  bool requireClaim;
 /// RevokedAt is when the token was revoked, RFC 3339. A revoked token never
 /// authenticates again. A time still to come is a rotated token's grace window:
 /// it works until then.
@@ -293,18 +299,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _APIToken&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.id, id) || other.id == id)&&(identical(other.lastUsedAt, lastUsedAt) || other.lastUsedAt == lastUsedAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.revokedAt, revokedAt) || other.revokedAt == revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _APIToken&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.id, id) || other.id == id)&&(identical(other.lastUsedAt, lastUsedAt) || other.lastUsedAt == lastUsedAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.requireClaim, requireClaim) || other.requireClaim == requireClaim)&&(identical(other.revokedAt, revokedAt) || other.revokedAt == revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,actorId,createdAt,expiresAt,id,lastUsedAt,name,projectId,revokedAt,const DeepCollectionEquality().hash(_scopes),tenantId);
+    return Object.hash(runtimeType,actorId,createdAt,expiresAt,id,lastUsedAt,name,projectId,requireClaim,revokedAt,const DeepCollectionEquality().hash(_scopes),tenantId);
 }
 
 @override
 String toString() {
-    return 'APIToken(actorId: $actorId, createdAt: $createdAt, expiresAt: $expiresAt, id: $id, lastUsedAt: $lastUsedAt, name: $name, projectId: $projectId, revokedAt: $revokedAt, scopes: $scopes, tenantId: $tenantId)';
+    return 'APIToken(actorId: $actorId, createdAt: $createdAt, expiresAt: $expiresAt, id: $id, lastUsedAt: $lastUsedAt, name: $name, projectId: $projectId, requireClaim: $requireClaim, revokedAt: $revokedAt, scopes: $scopes, tenantId: $tenantId)';
 }
 
 
@@ -315,7 +321,7 @@ abstract mixin class _$APITokenCopyWith<$Res> implements $APITokenCopyWith<$Res>
   factory _$APITokenCopyWith(_APIToken value, $Res Function(_APIToken) _then) = __$APITokenCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'tenant_id') String tenantId
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'require_claim') bool requireClaim,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'tenant_id') String tenantId
 });
 
 
@@ -332,7 +338,7 @@ class __$APITokenCopyWithImpl<$Res>
 
 /// Create a copy of APIToken
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? lastUsedAt = freezed,Object? name = null,Object? projectId = null,Object? revokedAt = freezed,Object? scopes = null,Object? tenantId = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? lastUsedAt = freezed,Object? name = null,Object? projectId = null,Object? requireClaim = null,Object? revokedAt = freezed,Object? scopes = null,Object? tenantId = null,}) {
   return _then(_APIToken(
 actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
 as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
@@ -341,7 +347,8 @@ as DateTime?,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_null
 as String,lastUsedAt: freezed == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
-as String,revokedAt: freezed == revokedAt ? _self.revokedAt : revokedAt // ignore: cast_nullable_to_non_nullable
+as String,requireClaim: null == requireClaim ? _self.requireClaim : requireClaim // ignore: cast_nullable_to_non_nullable
+as bool,revokedAt: freezed == revokedAt ? _self.revokedAt : revokedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,scopes: null == scopes ? _self._scopes : scopes // ignore: cast_nullable_to_non_nullable
 as List<String>,tenantId: null == tenantId ? _self.tenantId : tenantId // ignore: cast_nullable_to_non_nullable
 as String,
@@ -4169,6 +4176,300 @@ $ViaCopyWith<$Res>? get via {
 
 
 /// @nodoc
+mixin _$BeginSSOInput {
+
+/// Next is the screen to return to, for a browser sign-in.
+@JsonKey(name: 'next') String? get next;/// Provider is the provider's key.
+@JsonKey(name: 'provider') String? get provider;/// RedirectURI is where the provider returns the code: the browser callback, or
+/// a loopback address the command line listens on.
+@JsonKey(name: 'redirect_uri') String? get redirectUri;/// Remember asks for a keep me signed in session.
+@JsonKey(name: 'remember') bool? get remember;/// Surface is the sign-in path the session is for.
+@JsonKey(name: 'surface', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Surface? get surface;
+/// Create a copy of BeginSSOInput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$BeginSSOInputCopyWith<BeginSSOInput> get copyWith => _$BeginSSOInputCopyWithImpl<BeginSSOInput>(this as BeginSSOInput, _$identity);
+
+  /// Serializes this BeginSSOInput to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as BeginSSOInput;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BeginSSOInput&&(identical(other.next, _this.next) || other.next == _this.next)&&(identical(other.provider, _this.provider) || other.provider == _this.provider)&&(identical(other.redirectUri, _this.redirectUri) || other.redirectUri == _this.redirectUri)&&(identical(other.remember, _this.remember) || other.remember == _this.remember)&&(identical(other.surface, _this.surface) || other.surface == _this.surface));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as BeginSSOInput;
+  return Object.hash(runtimeType,_this.next,_this.provider,_this.redirectUri,_this.remember,_this.surface);
+}
+
+@override
+String toString() {
+  final _this = this as BeginSSOInput;
+  return 'BeginSSOInput(next: ${_this.next}, provider: ${_this.provider}, redirectUri: ${_this.redirectUri}, remember: ${_this.remember}, surface: ${_this.surface})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $BeginSSOInputCopyWith<$Res>  {
+  factory $BeginSSOInputCopyWith(BeginSSOInput value, $Res Function(BeginSSOInput) _then) = _$BeginSSOInputCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'next') String? next,@JsonKey(name: 'provider') String? provider,@JsonKey(name: 'redirect_uri') String? redirectUri,@JsonKey(name: 'remember') bool? remember,@JsonKey(name: 'surface', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Surface? surface
+});
+
+
+
+
+}
+/// @nodoc
+class _$BeginSSOInputCopyWithImpl<$Res>
+    implements $BeginSSOInputCopyWith<$Res> {
+  _$BeginSSOInputCopyWithImpl(this._self, this._then);
+
+  final BeginSSOInput _self;
+  final $Res Function(BeginSSOInput) _then;
+
+/// Create a copy of BeginSSOInput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? next = freezed,Object? provider = freezed,Object? redirectUri = freezed,Object? remember = freezed,Object? surface = freezed,}) {
+  return _then(BeginSSOInput(
+next: freezed == next ? _self.next : next // ignore: cast_nullable_to_non_nullable
+as String?,provider: freezed == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
+as String?,redirectUri: freezed == redirectUri ? _self.redirectUri : redirectUri // ignore: cast_nullable_to_non_nullable
+as String?,remember: freezed == remember ? _self.remember : remember // ignore: cast_nullable_to_non_nullable
+as bool?,surface: freezed == surface ? _self.surface : surface // ignore: cast_nullable_to_non_nullable
+as Surface?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [BeginSSOInput].
+extension BeginSSOInputPatterns on BeginSSOInput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _BeginSSOInput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _BeginSSOInput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _BeginSSOInput value)  $default,){
+final _that = this;
+switch (_that) {
+case _BeginSSOInput():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _BeginSSOInput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _BeginSSOInput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'next')  String? next, @JsonKey(name: 'provider')  String? provider, @JsonKey(name: 'redirect_uri')  String? redirectUri, @JsonKey(name: 'remember')  bool? remember, @JsonKey(name: 'surface', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Surface? surface)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _BeginSSOInput() when $default != null:
+return $default(_that.next,_that.provider,_that.redirectUri,_that.remember,_that.surface);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'next')  String? next, @JsonKey(name: 'provider')  String? provider, @JsonKey(name: 'redirect_uri')  String? redirectUri, @JsonKey(name: 'remember')  bool? remember, @JsonKey(name: 'surface', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Surface? surface)  $default,) {final _that = this;
+switch (_that) {
+case _BeginSSOInput():
+return $default(_that.next,_that.provider,_that.redirectUri,_that.remember,_that.surface);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'next')  String? next, @JsonKey(name: 'provider')  String? provider, @JsonKey(name: 'redirect_uri')  String? redirectUri, @JsonKey(name: 'remember')  bool? remember, @JsonKey(name: 'surface', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Surface? surface)?  $default,) {final _that = this;
+switch (_that) {
+case _BeginSSOInput() when $default != null:
+return $default(_that.next,_that.provider,_that.redirectUri,_that.remember,_that.surface);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _BeginSSOInput implements BeginSSOInput {
+  const _BeginSSOInput({@JsonKey(name: 'next') this.next, @JsonKey(name: 'provider') this.provider, @JsonKey(name: 'redirect_uri') this.redirectUri, @JsonKey(name: 'remember') this.remember, @JsonKey(name: 'surface', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.surface});
+  factory _BeginSSOInput.fromJson(Map<String, dynamic> json) => _$BeginSSOInputFromJson(json);
+
+/// Next is the screen to return to, for a browser sign-in.
+@override@JsonKey(name: 'next') final  String? next;
+/// Provider is the provider's key.
+@override@JsonKey(name: 'provider') final  String? provider;
+/// RedirectURI is where the provider returns the code: the browser callback, or
+/// a loopback address the command line listens on.
+@override@JsonKey(name: 'redirect_uri') final  String? redirectUri;
+/// Remember asks for a keep me signed in session.
+@override@JsonKey(name: 'remember') final  bool? remember;
+/// Surface is the sign-in path the session is for.
+@override@JsonKey(name: 'surface', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  Surface? surface;
+
+/// Create a copy of BeginSSOInput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$BeginSSOInputCopyWith<_BeginSSOInput> get copyWith => __$BeginSSOInputCopyWithImpl<_BeginSSOInput>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$BeginSSOInputToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BeginSSOInput&&(identical(other.next, next) || other.next == next)&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.redirectUri, redirectUri) || other.redirectUri == redirectUri)&&(identical(other.remember, remember) || other.remember == remember)&&(identical(other.surface, surface) || other.surface == surface));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,next,provider,redirectUri,remember,surface);
+}
+
+@override
+String toString() {
+    return 'BeginSSOInput(next: $next, provider: $provider, redirectUri: $redirectUri, remember: $remember, surface: $surface)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$BeginSSOInputCopyWith<$Res> implements $BeginSSOInputCopyWith<$Res> {
+  factory _$BeginSSOInputCopyWith(_BeginSSOInput value, $Res Function(_BeginSSOInput) _then) = __$BeginSSOInputCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'next') String? next,@JsonKey(name: 'provider') String? provider,@JsonKey(name: 'redirect_uri') String? redirectUri,@JsonKey(name: 'remember') bool? remember,@JsonKey(name: 'surface', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Surface? surface
+});
+
+
+
+
+}
+/// @nodoc
+class __$BeginSSOInputCopyWithImpl<$Res>
+    implements _$BeginSSOInputCopyWith<$Res> {
+  __$BeginSSOInputCopyWithImpl(this._self, this._then);
+
+  final _BeginSSOInput _self;
+  final $Res Function(_BeginSSOInput) _then;
+
+/// Create a copy of BeginSSOInput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? next = freezed,Object? provider = freezed,Object? redirectUri = freezed,Object? remember = freezed,Object? surface = freezed,}) {
+  return _then(_BeginSSOInput(
+next: freezed == next ? _self.next : next // ignore: cast_nullable_to_non_nullable
+as String?,provider: freezed == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
+as String?,redirectUri: freezed == redirectUri ? _self.redirectUri : redirectUri // ignore: cast_nullable_to_non_nullable
+as String?,remember: freezed == remember ? _self.remember : remember // ignore: cast_nullable_to_non_nullable
+as bool?,surface: freezed == surface ? _self.surface : surface // ignore: cast_nullable_to_non_nullable
+as Surface?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$BulkOutcome {
 
 /// Applied reports whether the action landed on the task.
@@ -4176,7 +4477,9 @@ mixin _$BulkOutcome {
 @JsonKey(name: 'code') String get code;/// CopyRef names the new task a copy created.
 @JsonKey(name: 'copy_ref') String get copyRef;/// Error is the refusal's message.
 @JsonKey(name: 'error') String get error;/// MovedRef is the reference a task moved to another project now has.
-@JsonKey(name: 'moved_ref') String get movedRef;/// Ref is the task reference as given.
+@JsonKey(name: 'moved_ref') String get movedRef;/// OpenDependencies names the tasks a move into a state that completes work
+/// left this one still waiting on.
+@JsonKey(name: 'open_dependencies') List<OpenDependency> get openDependencies;/// Ref is the task reference as given.
 @JsonKey(name: 'ref') String get ref;
 /// Create a copy of BulkOutcome
 /// with the given fields replaced by the non-null parameter values.
@@ -4191,20 +4494,20 @@ $BulkOutcomeCopyWith<BulkOutcome> get copyWith => _$BulkOutcomeCopyWithImpl<Bulk
 @override
 bool operator ==(Object other) {
   final _this = this as BulkOutcome;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BulkOutcome&&(identical(other.applied, _this.applied) || other.applied == _this.applied)&&(identical(other.code, _this.code) || other.code == _this.code)&&(identical(other.copyRef, _this.copyRef) || other.copyRef == _this.copyRef)&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.movedRef, _this.movedRef) || other.movedRef == _this.movedRef)&&(identical(other.ref, _this.ref) || other.ref == _this.ref));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BulkOutcome&&(identical(other.applied, _this.applied) || other.applied == _this.applied)&&(identical(other.code, _this.code) || other.code == _this.code)&&(identical(other.copyRef, _this.copyRef) || other.copyRef == _this.copyRef)&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.movedRef, _this.movedRef) || other.movedRef == _this.movedRef)&&const DeepCollectionEquality().equals(other.openDependencies, _this.openDependencies)&&(identical(other.ref, _this.ref) || other.ref == _this.ref));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as BulkOutcome;
-  return Object.hash(runtimeType,_this.applied,_this.code,_this.copyRef,_this.error,_this.movedRef,_this.ref);
+  return Object.hash(runtimeType,_this.applied,_this.code,_this.copyRef,_this.error,_this.movedRef,const DeepCollectionEquality().hash(_this.openDependencies),_this.ref);
 }
 
 @override
 String toString() {
   final _this = this as BulkOutcome;
-  return 'BulkOutcome(applied: ${_this.applied}, code: ${_this.code}, copyRef: ${_this.copyRef}, error: ${_this.error}, movedRef: ${_this.movedRef}, ref: ${_this.ref})';
+  return 'BulkOutcome(applied: ${_this.applied}, code: ${_this.code}, copyRef: ${_this.copyRef}, error: ${_this.error}, movedRef: ${_this.movedRef}, openDependencies: ${_this.openDependencies}, ref: ${_this.ref})';
 }
 
 
@@ -4215,7 +4518,7 @@ abstract mixin class $BulkOutcomeCopyWith<$Res>  {
   factory $BulkOutcomeCopyWith(BulkOutcome value, $Res Function(BulkOutcome) _then) = _$BulkOutcomeCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'applied') bool applied,@JsonKey(name: 'code') String code,@JsonKey(name: 'copy_ref') String copyRef,@JsonKey(name: 'error') String error,@JsonKey(name: 'moved_ref') String movedRef,@JsonKey(name: 'ref') String ref
+@JsonKey(name: 'applied') bool applied,@JsonKey(name: 'code') String code,@JsonKey(name: 'copy_ref') String copyRef,@JsonKey(name: 'error') String error,@JsonKey(name: 'moved_ref') String movedRef,@JsonKey(name: 'open_dependencies') List<OpenDependency> openDependencies,@JsonKey(name: 'ref') String ref
 });
 
 
@@ -4232,14 +4535,15 @@ class _$BulkOutcomeCopyWithImpl<$Res>
 
 /// Create a copy of BulkOutcome
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? applied = null,Object? code = null,Object? copyRef = null,Object? error = null,Object? movedRef = null,Object? ref = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? applied = null,Object? code = null,Object? copyRef = null,Object? error = null,Object? movedRef = null,Object? openDependencies = null,Object? ref = null,}) {
   return _then(BulkOutcome(
 applied: null == applied ? _self.applied : applied // ignore: cast_nullable_to_non_nullable
 as bool,code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,copyRef: null == copyRef ? _self.copyRef : copyRef // ignore: cast_nullable_to_non_nullable
 as String,error: null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as String,movedRef: null == movedRef ? _self.movedRef : movedRef // ignore: cast_nullable_to_non_nullable
-as String,ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
+as String,openDependencies: null == openDependencies ? _self.openDependencies : openDependencies // ignore: cast_nullable_to_non_nullable
+as List<OpenDependency>,ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -4325,10 +4629,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'applied')  bool applied, @JsonKey(name: 'code')  String code, @JsonKey(name: 'copy_ref')  String copyRef, @JsonKey(name: 'error')  String error, @JsonKey(name: 'moved_ref')  String movedRef, @JsonKey(name: 'ref')  String ref)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'applied')  bool applied, @JsonKey(name: 'code')  String code, @JsonKey(name: 'copy_ref')  String copyRef, @JsonKey(name: 'error')  String error, @JsonKey(name: 'moved_ref')  String movedRef, @JsonKey(name: 'open_dependencies')  List<OpenDependency> openDependencies, @JsonKey(name: 'ref')  String ref)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _BulkOutcome() when $default != null:
-return $default(_that.applied,_that.code,_that.copyRef,_that.error,_that.movedRef,_that.ref);case _:
+return $default(_that.applied,_that.code,_that.copyRef,_that.error,_that.movedRef,_that.openDependencies,_that.ref);case _:
   return orElse();
 
 }
@@ -4346,10 +4650,10 @@ return $default(_that.applied,_that.code,_that.copyRef,_that.error,_that.movedRe
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'applied')  bool applied, @JsonKey(name: 'code')  String code, @JsonKey(name: 'copy_ref')  String copyRef, @JsonKey(name: 'error')  String error, @JsonKey(name: 'moved_ref')  String movedRef, @JsonKey(name: 'ref')  String ref)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'applied')  bool applied, @JsonKey(name: 'code')  String code, @JsonKey(name: 'copy_ref')  String copyRef, @JsonKey(name: 'error')  String error, @JsonKey(name: 'moved_ref')  String movedRef, @JsonKey(name: 'open_dependencies')  List<OpenDependency> openDependencies, @JsonKey(name: 'ref')  String ref)  $default,) {final _that = this;
 switch (_that) {
 case _BulkOutcome():
-return $default(_that.applied,_that.code,_that.copyRef,_that.error,_that.movedRef,_that.ref);case _:
+return $default(_that.applied,_that.code,_that.copyRef,_that.error,_that.movedRef,_that.openDependencies,_that.ref);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -4366,10 +4670,10 @@ return $default(_that.applied,_that.code,_that.copyRef,_that.error,_that.movedRe
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'applied')  bool applied, @JsonKey(name: 'code')  String code, @JsonKey(name: 'copy_ref')  String copyRef, @JsonKey(name: 'error')  String error, @JsonKey(name: 'moved_ref')  String movedRef, @JsonKey(name: 'ref')  String ref)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'applied')  bool applied, @JsonKey(name: 'code')  String code, @JsonKey(name: 'copy_ref')  String copyRef, @JsonKey(name: 'error')  String error, @JsonKey(name: 'moved_ref')  String movedRef, @JsonKey(name: 'open_dependencies')  List<OpenDependency> openDependencies, @JsonKey(name: 'ref')  String ref)?  $default,) {final _that = this;
 switch (_that) {
 case _BulkOutcome() when $default != null:
-return $default(_that.applied,_that.code,_that.copyRef,_that.error,_that.movedRef,_that.ref);case _:
+return $default(_that.applied,_that.code,_that.copyRef,_that.error,_that.movedRef,_that.openDependencies,_that.ref);case _:
   return null;
 
 }
@@ -4381,7 +4685,7 @@ return $default(_that.applied,_that.code,_that.copyRef,_that.error,_that.movedRe
 @JsonSerializable()
 
 class _BulkOutcome implements BulkOutcome {
-  const _BulkOutcome({@JsonKey(name: 'applied') this.applied = false, @JsonKey(name: 'code') this.code = '', @JsonKey(name: 'copy_ref') this.copyRef = '', @JsonKey(name: 'error') this.error = '', @JsonKey(name: 'moved_ref') this.movedRef = '', @JsonKey(name: 'ref') this.ref = ''});
+  const _BulkOutcome({@JsonKey(name: 'applied') this.applied = false, @JsonKey(name: 'code') this.code = '', @JsonKey(name: 'copy_ref') this.copyRef = '', @JsonKey(name: 'error') this.error = '', @JsonKey(name: 'moved_ref') this.movedRef = '', @JsonKey(name: 'open_dependencies')  List<OpenDependency> openDependencies = const <OpenDependency>[], @JsonKey(name: 'ref') this.ref = ''}): _openDependencies = openDependencies;
   factory _BulkOutcome.fromJson(Map<String, dynamic> json) => _$BulkOutcomeFromJson(json);
 
 /// Applied reports whether the action landed on the task.
@@ -4394,6 +4698,17 @@ class _BulkOutcome implements BulkOutcome {
 @override@JsonKey(name: 'error') final  String error;
 /// MovedRef is the reference a task moved to another project now has.
 @override@JsonKey(name: 'moved_ref') final  String movedRef;
+/// OpenDependencies names the tasks a move into a state that completes work
+/// left this one still waiting on.
+ final  List<OpenDependency> _openDependencies;
+/// OpenDependencies names the tasks a move into a state that completes work
+/// left this one still waiting on.
+@override@JsonKey(name: 'open_dependencies') List<OpenDependency> get openDependencies {
+  if (_openDependencies is EqualUnmodifiableListView) return _openDependencies;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_openDependencies);
+}
+
 /// Ref is the task reference as given.
 @override@JsonKey(name: 'ref') final  String ref;
 
@@ -4410,18 +4725,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BulkOutcome&&(identical(other.applied, applied) || other.applied == applied)&&(identical(other.code, code) || other.code == code)&&(identical(other.copyRef, copyRef) || other.copyRef == copyRef)&&(identical(other.error, error) || other.error == error)&&(identical(other.movedRef, movedRef) || other.movedRef == movedRef)&&(identical(other.ref, ref) || other.ref == ref));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BulkOutcome&&(identical(other.applied, applied) || other.applied == applied)&&(identical(other.code, code) || other.code == code)&&(identical(other.copyRef, copyRef) || other.copyRef == copyRef)&&(identical(other.error, error) || other.error == error)&&(identical(other.movedRef, movedRef) || other.movedRef == movedRef)&&const DeepCollectionEquality().equals(other.openDependencies, _openDependencies)&&(identical(other.ref, ref) || other.ref == ref));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,applied,code,copyRef,error,movedRef,ref);
+    return Object.hash(runtimeType,applied,code,copyRef,error,movedRef,const DeepCollectionEquality().hash(_openDependencies),ref);
 }
 
 @override
 String toString() {
-    return 'BulkOutcome(applied: $applied, code: $code, copyRef: $copyRef, error: $error, movedRef: $movedRef, ref: $ref)';
+    return 'BulkOutcome(applied: $applied, code: $code, copyRef: $copyRef, error: $error, movedRef: $movedRef, openDependencies: $openDependencies, ref: $ref)';
 }
 
 
@@ -4432,7 +4747,7 @@ abstract mixin class _$BulkOutcomeCopyWith<$Res> implements $BulkOutcomeCopyWith
   factory _$BulkOutcomeCopyWith(_BulkOutcome value, $Res Function(_BulkOutcome) _then) = __$BulkOutcomeCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'applied') bool applied,@JsonKey(name: 'code') String code,@JsonKey(name: 'copy_ref') String copyRef,@JsonKey(name: 'error') String error,@JsonKey(name: 'moved_ref') String movedRef,@JsonKey(name: 'ref') String ref
+@JsonKey(name: 'applied') bool applied,@JsonKey(name: 'code') String code,@JsonKey(name: 'copy_ref') String copyRef,@JsonKey(name: 'error') String error,@JsonKey(name: 'moved_ref') String movedRef,@JsonKey(name: 'open_dependencies') List<OpenDependency> openDependencies,@JsonKey(name: 'ref') String ref
 });
 
 
@@ -4449,14 +4764,15 @@ class __$BulkOutcomeCopyWithImpl<$Res>
 
 /// Create a copy of BulkOutcome
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? applied = null,Object? code = null,Object? copyRef = null,Object? error = null,Object? movedRef = null,Object? ref = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? applied = null,Object? code = null,Object? copyRef = null,Object? error = null,Object? movedRef = null,Object? openDependencies = null,Object? ref = null,}) {
   return _then(_BulkOutcome(
 applied: null == applied ? _self.applied : applied // ignore: cast_nullable_to_non_nullable
 as bool,code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,copyRef: null == copyRef ? _self.copyRef : copyRef // ignore: cast_nullable_to_non_nullable
 as String,error: null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as String,movedRef: null == movedRef ? _self.movedRef : movedRef // ignore: cast_nullable_to_non_nullable
-as String,ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
+as String,openDependencies: null == openDependencies ? _self._openDependencies : openDependencies // ignore: cast_nullable_to_non_nullable
+as List<OpenDependency>,ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -5725,7 +6041,10 @@ mixin _$CalendarFeed {
 
 /// ActorID is the feed's owner, whose access it reads with.
 @JsonKey(name: 'actor_id') String get actorId;/// CreatedAt is when this secret was issued, RFC 3339.
-@JsonKey(name: 'created_at')@TixDateTime() DateTime? get createdAt;/// Filter is the task filter expression the feed selects with. Empty means the
+@JsonKey(name: 'created_at')@TixDateTime() DateTime? get createdAt;/// ExpiresAt is when the feed stops answering, RFC 3339, absent when it does
+/// not expire. Only a feed minted with an expiring API token has one: it ends
+/// with that token.
+@JsonKey(name: 'expires_at')@TixDateTime() DateTime? get expiresAt;/// Filter is the task filter expression the feed selects with. Empty means the
 /// tasks assigned to the owner that are not finished.
 @JsonKey(name: 'filter') String get filter;/// ID identifies the feed.
 @JsonKey(name: 'id') String get id;/// RevokedAt is when the feed stopped answering, RFC 3339, absent while it is
@@ -5745,20 +6064,20 @@ $CalendarFeedCopyWith<CalendarFeed> get copyWith => _$CalendarFeedCopyWithImpl<C
 @override
 bool operator ==(Object other) {
   final _this = this as CalendarFeed;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CalendarFeed&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.filter, _this.filter) || other.filter == _this.filter)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.revokedAt, _this.revokedAt) || other.revokedAt == _this.revokedAt)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CalendarFeed&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.filter, _this.filter) || other.filter == _this.filter)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.revokedAt, _this.revokedAt) || other.revokedAt == _this.revokedAt)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CalendarFeed;
-  return Object.hash(runtimeType,_this.actorId,_this.createdAt,_this.filter,_this.id,_this.revokedAt,_this.tenantId);
+  return Object.hash(runtimeType,_this.actorId,_this.createdAt,_this.expiresAt,_this.filter,_this.id,_this.revokedAt,_this.tenantId);
 }
 
 @override
 String toString() {
   final _this = this as CalendarFeed;
-  return 'CalendarFeed(actorId: ${_this.actorId}, createdAt: ${_this.createdAt}, filter: ${_this.filter}, id: ${_this.id}, revokedAt: ${_this.revokedAt}, tenantId: ${_this.tenantId})';
+  return 'CalendarFeed(actorId: ${_this.actorId}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, filter: ${_this.filter}, id: ${_this.id}, revokedAt: ${_this.revokedAt}, tenantId: ${_this.tenantId})';
 }
 
 
@@ -5769,7 +6088,7 @@ abstract mixin class $CalendarFeedCopyWith<$Res>  {
   factory $CalendarFeedCopyWith(CalendarFeed value, $Res Function(CalendarFeed) _then) = _$CalendarFeedCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'filter') String filter,@JsonKey(name: 'id') String id,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'tenant_id') String tenantId
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'filter') String filter,@JsonKey(name: 'id') String id,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'tenant_id') String tenantId
 });
 
 
@@ -5786,10 +6105,11 @@ class _$CalendarFeedCopyWithImpl<$Res>
 
 /// Create a copy of CalendarFeed
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? actorId = null,Object? createdAt = freezed,Object? filter = null,Object? id = null,Object? revokedAt = freezed,Object? tenantId = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? filter = null,Object? id = null,Object? revokedAt = freezed,Object? tenantId = null,}) {
   return _then(CalendarFeed(
 actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
 as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
 as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,revokedAt: freezed == revokedAt ? _self.revokedAt : revokedAt // ignore: cast_nullable_to_non_nullable
@@ -5879,10 +6199,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'filter')  String filter, @JsonKey(name: 'id')  String id, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'tenant_id')  String tenantId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'filter')  String filter, @JsonKey(name: 'id')  String id, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'tenant_id')  String tenantId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CalendarFeed() when $default != null:
-return $default(_that.actorId,_that.createdAt,_that.filter,_that.id,_that.revokedAt,_that.tenantId);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.filter,_that.id,_that.revokedAt,_that.tenantId);case _:
   return orElse();
 
 }
@@ -5900,10 +6220,10 @@ return $default(_that.actorId,_that.createdAt,_that.filter,_that.id,_that.revoke
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'filter')  String filter, @JsonKey(name: 'id')  String id, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'tenant_id')  String tenantId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'filter')  String filter, @JsonKey(name: 'id')  String id, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'tenant_id')  String tenantId)  $default,) {final _that = this;
 switch (_that) {
 case _CalendarFeed():
-return $default(_that.actorId,_that.createdAt,_that.filter,_that.id,_that.revokedAt,_that.tenantId);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.filter,_that.id,_that.revokedAt,_that.tenantId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -5920,10 +6240,10 @@ return $default(_that.actorId,_that.createdAt,_that.filter,_that.id,_that.revoke
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'filter')  String filter, @JsonKey(name: 'id')  String id, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'tenant_id')  String tenantId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'filter')  String filter, @JsonKey(name: 'id')  String id, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'tenant_id')  String tenantId)?  $default,) {final _that = this;
 switch (_that) {
 case _CalendarFeed() when $default != null:
-return $default(_that.actorId,_that.createdAt,_that.filter,_that.id,_that.revokedAt,_that.tenantId);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.filter,_that.id,_that.revokedAt,_that.tenantId);case _:
   return null;
 
 }
@@ -5935,13 +6255,17 @@ return $default(_that.actorId,_that.createdAt,_that.filter,_that.id,_that.revoke
 @JsonSerializable()
 
 class _CalendarFeed implements CalendarFeed {
-  const _CalendarFeed({@JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'filter') this.filter = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'revoked_at')@TixDateTime() this.revokedAt, @JsonKey(name: 'tenant_id') this.tenantId = ''});
+  const _CalendarFeed({@JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'expires_at')@TixDateTime() this.expiresAt, @JsonKey(name: 'filter') this.filter = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'revoked_at')@TixDateTime() this.revokedAt, @JsonKey(name: 'tenant_id') this.tenantId = ''});
   factory _CalendarFeed.fromJson(Map<String, dynamic> json) => _$CalendarFeedFromJson(json);
 
 /// ActorID is the feed's owner, whose access it reads with.
 @override@JsonKey(name: 'actor_id') final  String actorId;
 /// CreatedAt is when this secret was issued, RFC 3339.
 @override@JsonKey(name: 'created_at')@TixDateTime() final  DateTime? createdAt;
+/// ExpiresAt is when the feed stops answering, RFC 3339, absent when it does
+/// not expire. Only a feed minted with an expiring API token has one: it ends
+/// with that token.
+@override@JsonKey(name: 'expires_at')@TixDateTime() final  DateTime? expiresAt;
 /// Filter is the task filter expression the feed selects with. Empty means the
 /// tasks assigned to the owner that are not finished.
 @override@JsonKey(name: 'filter') final  String filter;
@@ -5966,18 +6290,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CalendarFeed&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.id, id) || other.id == id)&&(identical(other.revokedAt, revokedAt) || other.revokedAt == revokedAt)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CalendarFeed&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.id, id) || other.id == id)&&(identical(other.revokedAt, revokedAt) || other.revokedAt == revokedAt)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,actorId,createdAt,filter,id,revokedAt,tenantId);
+    return Object.hash(runtimeType,actorId,createdAt,expiresAt,filter,id,revokedAt,tenantId);
 }
 
 @override
 String toString() {
-    return 'CalendarFeed(actorId: $actorId, createdAt: $createdAt, filter: $filter, id: $id, revokedAt: $revokedAt, tenantId: $tenantId)';
+    return 'CalendarFeed(actorId: $actorId, createdAt: $createdAt, expiresAt: $expiresAt, filter: $filter, id: $id, revokedAt: $revokedAt, tenantId: $tenantId)';
 }
 
 
@@ -5988,7 +6312,7 @@ abstract mixin class _$CalendarFeedCopyWith<$Res> implements $CalendarFeedCopyWi
   factory _$CalendarFeedCopyWith(_CalendarFeed value, $Res Function(_CalendarFeed) _then) = __$CalendarFeedCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'filter') String filter,@JsonKey(name: 'id') String id,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'tenant_id') String tenantId
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'filter') String filter,@JsonKey(name: 'id') String id,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'tenant_id') String tenantId
 });
 
 
@@ -6005,10 +6329,11 @@ class __$CalendarFeedCopyWithImpl<$Res>
 
 /// Create a copy of CalendarFeed
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? actorId = null,Object? createdAt = freezed,Object? filter = null,Object? id = null,Object? revokedAt = freezed,Object? tenantId = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? filter = null,Object? id = null,Object? revokedAt = freezed,Object? tenantId = null,}) {
   return _then(_CalendarFeed(
 actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
 as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
 as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,revokedAt: freezed == revokedAt ? _self.revokedAt : revokedAt // ignore: cast_nullable_to_non_nullable
@@ -9031,6 +9356,316 @@ as String?,
 
 
 /// @nodoc
+mixin _$CompleteSSOInput {
+
+/// Code is the authorization code the provider returned.
+@JsonKey(name: 'code') String? get code;/// Error is the error the provider returned instead of a code.
+@JsonKey(name: 'error') String? get error;/// Flow is the sealed state the sign-in began with.
+@JsonKey(name: 'flow') String? get flow;/// Provider is the SAML provider's key, from the address the response was
+/// posted to. It names the provider of an IdP-initiated sign-in, which has no
+/// flow.
+@JsonKey(name: 'provider') String? get provider;/// RedirectURI is the assertion consumer service address the response was
+/// posted to, which an IdP-initiated sign-in checks it against.
+@JsonKey(name: 'redirect_uri') String? get redirectUri;/// SAMLResponse is the base64 SAMLResponse a SAML IdP posted, in place of a
+/// code; State is then the RelayState.
+@JsonKey(name: 'saml_response') String? get samlResponse;/// State is the state the provider returned.
+@JsonKey(name: 'state') String? get state;
+/// Create a copy of CompleteSSOInput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CompleteSSOInputCopyWith<CompleteSSOInput> get copyWith => _$CompleteSSOInputCopyWithImpl<CompleteSSOInput>(this as CompleteSSOInput, _$identity);
+
+  /// Serializes this CompleteSSOInput to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as CompleteSSOInput;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompleteSSOInput&&(identical(other.code, _this.code) || other.code == _this.code)&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.flow, _this.flow) || other.flow == _this.flow)&&(identical(other.provider, _this.provider) || other.provider == _this.provider)&&(identical(other.redirectUri, _this.redirectUri) || other.redirectUri == _this.redirectUri)&&(identical(other.samlResponse, _this.samlResponse) || other.samlResponse == _this.samlResponse)&&(identical(other.state, _this.state) || other.state == _this.state));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as CompleteSSOInput;
+  return Object.hash(runtimeType,_this.code,_this.error,_this.flow,_this.provider,_this.redirectUri,_this.samlResponse,_this.state);
+}
+
+@override
+String toString() {
+  final _this = this as CompleteSSOInput;
+  return 'CompleteSSOInput(code: ${_this.code}, error: ${_this.error}, flow: ${_this.flow}, provider: ${_this.provider}, redirectUri: ${_this.redirectUri}, samlResponse: ${_this.samlResponse}, state: ${_this.state})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CompleteSSOInputCopyWith<$Res>  {
+  factory $CompleteSSOInputCopyWith(CompleteSSOInput value, $Res Function(CompleteSSOInput) _then) = _$CompleteSSOInputCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'code') String? code,@JsonKey(name: 'error') String? error,@JsonKey(name: 'flow') String? flow,@JsonKey(name: 'provider') String? provider,@JsonKey(name: 'redirect_uri') String? redirectUri,@JsonKey(name: 'saml_response') String? samlResponse,@JsonKey(name: 'state') String? state
+});
+
+
+
+
+}
+/// @nodoc
+class _$CompleteSSOInputCopyWithImpl<$Res>
+    implements $CompleteSSOInputCopyWith<$Res> {
+  _$CompleteSSOInputCopyWithImpl(this._self, this._then);
+
+  final CompleteSSOInput _self;
+  final $Res Function(CompleteSSOInput) _then;
+
+/// Create a copy of CompleteSSOInput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? code = freezed,Object? error = freezed,Object? flow = freezed,Object? provider = freezed,Object? redirectUri = freezed,Object? samlResponse = freezed,Object? state = freezed,}) {
+  return _then(CompleteSSOInput(
+code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as String?,flow: freezed == flow ? _self.flow : flow // ignore: cast_nullable_to_non_nullable
+as String?,provider: freezed == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
+as String?,redirectUri: freezed == redirectUri ? _self.redirectUri : redirectUri // ignore: cast_nullable_to_non_nullable
+as String?,samlResponse: freezed == samlResponse ? _self.samlResponse : samlResponse // ignore: cast_nullable_to_non_nullable
+as String?,state: freezed == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [CompleteSSOInput].
+extension CompleteSSOInputPatterns on CompleteSSOInput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CompleteSSOInput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CompleteSSOInput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CompleteSSOInput value)  $default,){
+final _that = this;
+switch (_that) {
+case _CompleteSSOInput():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CompleteSSOInput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CompleteSSOInput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'code')  String? code, @JsonKey(name: 'error')  String? error, @JsonKey(name: 'flow')  String? flow, @JsonKey(name: 'provider')  String? provider, @JsonKey(name: 'redirect_uri')  String? redirectUri, @JsonKey(name: 'saml_response')  String? samlResponse, @JsonKey(name: 'state')  String? state)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CompleteSSOInput() when $default != null:
+return $default(_that.code,_that.error,_that.flow,_that.provider,_that.redirectUri,_that.samlResponse,_that.state);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'code')  String? code, @JsonKey(name: 'error')  String? error, @JsonKey(name: 'flow')  String? flow, @JsonKey(name: 'provider')  String? provider, @JsonKey(name: 'redirect_uri')  String? redirectUri, @JsonKey(name: 'saml_response')  String? samlResponse, @JsonKey(name: 'state')  String? state)  $default,) {final _that = this;
+switch (_that) {
+case _CompleteSSOInput():
+return $default(_that.code,_that.error,_that.flow,_that.provider,_that.redirectUri,_that.samlResponse,_that.state);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'code')  String? code, @JsonKey(name: 'error')  String? error, @JsonKey(name: 'flow')  String? flow, @JsonKey(name: 'provider')  String? provider, @JsonKey(name: 'redirect_uri')  String? redirectUri, @JsonKey(name: 'saml_response')  String? samlResponse, @JsonKey(name: 'state')  String? state)?  $default,) {final _that = this;
+switch (_that) {
+case _CompleteSSOInput() when $default != null:
+return $default(_that.code,_that.error,_that.flow,_that.provider,_that.redirectUri,_that.samlResponse,_that.state);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _CompleteSSOInput implements CompleteSSOInput {
+  const _CompleteSSOInput({@JsonKey(name: 'code') this.code, @JsonKey(name: 'error') this.error, @JsonKey(name: 'flow') this.flow, @JsonKey(name: 'provider') this.provider, @JsonKey(name: 'redirect_uri') this.redirectUri, @JsonKey(name: 'saml_response') this.samlResponse, @JsonKey(name: 'state') this.state});
+  factory _CompleteSSOInput.fromJson(Map<String, dynamic> json) => _$CompleteSSOInputFromJson(json);
+
+/// Code is the authorization code the provider returned.
+@override@JsonKey(name: 'code') final  String? code;
+/// Error is the error the provider returned instead of a code.
+@override@JsonKey(name: 'error') final  String? error;
+/// Flow is the sealed state the sign-in began with.
+@override@JsonKey(name: 'flow') final  String? flow;
+/// Provider is the SAML provider's key, from the address the response was
+/// posted to. It names the provider of an IdP-initiated sign-in, which has no
+/// flow.
+@override@JsonKey(name: 'provider') final  String? provider;
+/// RedirectURI is the assertion consumer service address the response was
+/// posted to, which an IdP-initiated sign-in checks it against.
+@override@JsonKey(name: 'redirect_uri') final  String? redirectUri;
+/// SAMLResponse is the base64 SAMLResponse a SAML IdP posted, in place of a
+/// code; State is then the RelayState.
+@override@JsonKey(name: 'saml_response') final  String? samlResponse;
+/// State is the state the provider returned.
+@override@JsonKey(name: 'state') final  String? state;
+
+/// Create a copy of CompleteSSOInput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CompleteSSOInputCopyWith<_CompleteSSOInput> get copyWith => __$CompleteSSOInputCopyWithImpl<_CompleteSSOInput>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$CompleteSSOInputToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompleteSSOInput&&(identical(other.code, code) || other.code == code)&&(identical(other.error, error) || other.error == error)&&(identical(other.flow, flow) || other.flow == flow)&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.redirectUri, redirectUri) || other.redirectUri == redirectUri)&&(identical(other.samlResponse, samlResponse) || other.samlResponse == samlResponse)&&(identical(other.state, state) || other.state == state));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,code,error,flow,provider,redirectUri,samlResponse,state);
+}
+
+@override
+String toString() {
+    return 'CompleteSSOInput(code: $code, error: $error, flow: $flow, provider: $provider, redirectUri: $redirectUri, samlResponse: $samlResponse, state: $state)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$CompleteSSOInputCopyWith<$Res> implements $CompleteSSOInputCopyWith<$Res> {
+  factory _$CompleteSSOInputCopyWith(_CompleteSSOInput value, $Res Function(_CompleteSSOInput) _then) = __$CompleteSSOInputCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'code') String? code,@JsonKey(name: 'error') String? error,@JsonKey(name: 'flow') String? flow,@JsonKey(name: 'provider') String? provider,@JsonKey(name: 'redirect_uri') String? redirectUri,@JsonKey(name: 'saml_response') String? samlResponse,@JsonKey(name: 'state') String? state
+});
+
+
+
+
+}
+/// @nodoc
+class __$CompleteSSOInputCopyWithImpl<$Res>
+    implements _$CompleteSSOInputCopyWith<$Res> {
+  __$CompleteSSOInputCopyWithImpl(this._self, this._then);
+
+  final _CompleteSSOInput _self;
+  final $Res Function(_CompleteSSOInput) _then;
+
+/// Create a copy of CompleteSSOInput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? code = freezed,Object? error = freezed,Object? flow = freezed,Object? provider = freezed,Object? redirectUri = freezed,Object? samlResponse = freezed,Object? state = freezed,}) {
+  return _then(_CompleteSSOInput(
+code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as String?,flow: freezed == flow ? _self.flow : flow // ignore: cast_nullable_to_non_nullable
+as String?,provider: freezed == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
+as String?,redirectUri: freezed == redirectUri ? _self.redirectUri : redirectUri // ignore: cast_nullable_to_non_nullable
+as String?,samlResponse: freezed == samlResponse ? _self.samlResponse : samlResponse // ignore: cast_nullable_to_non_nullable
+as String?,state: freezed == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$ComponentOutcome {
 
 /// Action is what the import did, or would do, to the component.
@@ -10540,6 +11175,297 @@ as bool?,
 
 
 /// @nodoc
+mixin _$CreateDAVPasswordInput {
+
+/// DAVCollections is which calendar collections an app password exposes.
+@JsonKey(name: 'collections') String? get collections;/// ExpiresAt is when it stops working, an RFC 3339 timestamp; omitted means
+/// never.
+@JsonKey(name: 'expires_at')@TixDateTime() DateTime? get expiresAt;/// Name labels the app password, at most 64 characters, unique among the
+/// caller's live ones. Required.
+@JsonKey(name: 'name') String? get name;/// ReadOnly keeps the password from changing tasks, whatever the role allows.
+@JsonKey(name: 'read_only') bool? get readOnly;
+/// Create a copy of CreateDAVPasswordInput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CreateDAVPasswordInputCopyWith<CreateDAVPasswordInput> get copyWith => _$CreateDAVPasswordInputCopyWithImpl<CreateDAVPasswordInput>(this as CreateDAVPasswordInput, _$identity);
+
+  /// Serializes this CreateDAVPasswordInput to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as CreateDAVPasswordInput;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateDAVPasswordInput&&(identical(other.collections, _this.collections) || other.collections == _this.collections)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.readOnly, _this.readOnly) || other.readOnly == _this.readOnly));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as CreateDAVPasswordInput;
+  return Object.hash(runtimeType,_this.collections,_this.expiresAt,_this.name,_this.readOnly);
+}
+
+@override
+String toString() {
+  final _this = this as CreateDAVPasswordInput;
+  return 'CreateDAVPasswordInput(collections: ${_this.collections}, expiresAt: ${_this.expiresAt}, name: ${_this.name}, readOnly: ${_this.readOnly})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CreateDAVPasswordInputCopyWith<$Res>  {
+  factory $CreateDAVPasswordInputCopyWith(CreateDAVPasswordInput value, $Res Function(CreateDAVPasswordInput) _then) = _$CreateDAVPasswordInputCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'collections') String? collections,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'name') String? name,@JsonKey(name: 'read_only') bool? readOnly
+});
+
+
+
+
+}
+/// @nodoc
+class _$CreateDAVPasswordInputCopyWithImpl<$Res>
+    implements $CreateDAVPasswordInputCopyWith<$Res> {
+  _$CreateDAVPasswordInputCopyWithImpl(this._self, this._then);
+
+  final CreateDAVPasswordInput _self;
+  final $Res Function(CreateDAVPasswordInput) _then;
+
+/// Create a copy of CreateDAVPasswordInput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? collections = freezed,Object? expiresAt = freezed,Object? name = freezed,Object? readOnly = freezed,}) {
+  return _then(CreateDAVPasswordInput(
+collections: freezed == collections ? _self.collections : collections // ignore: cast_nullable_to_non_nullable
+as String?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,readOnly: freezed == readOnly ? _self.readOnly : readOnly // ignore: cast_nullable_to_non_nullable
+as bool?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [CreateDAVPasswordInput].
+extension CreateDAVPasswordInputPatterns on CreateDAVPasswordInput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CreateDAVPasswordInput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CreateDAVPasswordInput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CreateDAVPasswordInput value)  $default,){
+final _that = this;
+switch (_that) {
+case _CreateDAVPasswordInput():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CreateDAVPasswordInput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CreateDAVPasswordInput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'collections')  String? collections, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'read_only')  bool? readOnly)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CreateDAVPasswordInput() when $default != null:
+return $default(_that.collections,_that.expiresAt,_that.name,_that.readOnly);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'collections')  String? collections, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'read_only')  bool? readOnly)  $default,) {final _that = this;
+switch (_that) {
+case _CreateDAVPasswordInput():
+return $default(_that.collections,_that.expiresAt,_that.name,_that.readOnly);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'collections')  String? collections, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'read_only')  bool? readOnly)?  $default,) {final _that = this;
+switch (_that) {
+case _CreateDAVPasswordInput() when $default != null:
+return $default(_that.collections,_that.expiresAt,_that.name,_that.readOnly);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _CreateDAVPasswordInput implements CreateDAVPasswordInput {
+  const _CreateDAVPasswordInput({@JsonKey(name: 'collections') this.collections, @JsonKey(name: 'expires_at')@TixDateTime() this.expiresAt, @JsonKey(name: 'name') this.name, @JsonKey(name: 'read_only') this.readOnly});
+  factory _CreateDAVPasswordInput.fromJson(Map<String, dynamic> json) => _$CreateDAVPasswordInputFromJson(json);
+
+/// DAVCollections is which calendar collections an app password exposes.
+@override@JsonKey(name: 'collections') final  String? collections;
+/// ExpiresAt is when it stops working, an RFC 3339 timestamp; omitted means
+/// never.
+@override@JsonKey(name: 'expires_at')@TixDateTime() final  DateTime? expiresAt;
+/// Name labels the app password, at most 64 characters, unique among the
+/// caller's live ones. Required.
+@override@JsonKey(name: 'name') final  String? name;
+/// ReadOnly keeps the password from changing tasks, whatever the role allows.
+@override@JsonKey(name: 'read_only') final  bool? readOnly;
+
+/// Create a copy of CreateDAVPasswordInput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CreateDAVPasswordInputCopyWith<_CreateDAVPasswordInput> get copyWith => __$CreateDAVPasswordInputCopyWithImpl<_CreateDAVPasswordInput>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$CreateDAVPasswordInputToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateDAVPasswordInput&&(identical(other.collections, collections) || other.collections == collections)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.readOnly, readOnly) || other.readOnly == readOnly));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,collections,expiresAt,name,readOnly);
+}
+
+@override
+String toString() {
+    return 'CreateDAVPasswordInput(collections: $collections, expiresAt: $expiresAt, name: $name, readOnly: $readOnly)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$CreateDAVPasswordInputCopyWith<$Res> implements $CreateDAVPasswordInputCopyWith<$Res> {
+  factory _$CreateDAVPasswordInputCopyWith(_CreateDAVPasswordInput value, $Res Function(_CreateDAVPasswordInput) _then) = __$CreateDAVPasswordInputCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'collections') String? collections,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'name') String? name,@JsonKey(name: 'read_only') bool? readOnly
+});
+
+
+
+
+}
+/// @nodoc
+class __$CreateDAVPasswordInputCopyWithImpl<$Res>
+    implements _$CreateDAVPasswordInputCopyWith<$Res> {
+  __$CreateDAVPasswordInputCopyWithImpl(this._self, this._then);
+
+  final _CreateDAVPasswordInput _self;
+  final $Res Function(_CreateDAVPasswordInput) _then;
+
+/// Create a copy of CreateDAVPasswordInput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? collections = freezed,Object? expiresAt = freezed,Object? name = freezed,Object? readOnly = freezed,}) {
+  return _then(_CreateDAVPasswordInput(
+collections: freezed == collections ? _self.collections : collections // ignore: cast_nullable_to_non_nullable
+as String?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,readOnly: freezed == readOnly ? _self.readOnly : readOnly // ignore: cast_nullable_to_non_nullable
+as bool?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$CreateInviteInput {
 
 /// DisplayName is the name shown for a new account until its owner chooses one.
@@ -11186,6 +12112,472 @@ $ProjectIconFileCopyWith<$Res>? get iconFile {
     return _then(_self.copyWith(iconFile: value));
   });
 }
+}
+
+
+/// @nodoc
+mixin _$CreateSSOProviderInput {
+
+/// AllowIdPInitiated accepts SAML responses that answer no request.
+@JsonKey(name: 'allow_idp_initiated') bool? get allowIdpInitiated;/// AllowedDomains restricts sign-in to emails at these domains.
+@JsonKey(name: 'allowed_domains') List<String>? get allowedDomains;/// AllowedOrgs restricts a GitHub provider to these organisations.
+@JsonKey(name: 'allowed_orgs') List<String>? get allowedOrgs;/// APIURL is a GitHub Enterprise Server API address.
+@JsonKey(name: 'api_url') String? get apiUrl;/// AutoCreate creates an account for a verified email nobody holds.
+@JsonKey(name: 'auto_create') bool? get autoCreate;/// ClientID is the client registered with an oidc or oauth_github provider.
+@JsonKey(name: 'client_id') String? get clientId;/// ClientSecret is the client's secret. It is sealed and never returned.
+@JsonKey(name: 'client_secret') String? get clientSecret;/// DefaultRole is the role a created person gets; empty is member.
+@JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? get defaultRole;/// Disabled creates the provider switched off.
+@JsonKey(name: 'disabled') bool? get disabled;/// DisplayName is the name on the sign-in button; empty is the key.
+@JsonKey(name: 'display_name') String? get displayName;/// EmailClaim names the claim read as the email.
+@JsonKey(name: 'email_claim') String? get emailClaim;/// GroupsClaim names the claim read as the groups.
+@JsonKey(name: 'groups_claim') String? get groupsClaim;/// IdPCertificates are the IdP's PEM signing certificates.
+@JsonKey(name: 'idp_certificates') List<String>? get idpCertificates;/// IdPEntityID is the SAML IdP's entity id; it wins over the metadata's.
+@JsonKey(name: 'idp_entity_id') String? get idpEntityId;/// IdPMetadataURL is the SAML IdP's metadata address, read on save.
+@JsonKey(name: 'idp_metadata_url') String? get idpMetadataUrl;/// IdPMetadataXML is the SAML IdP's metadata document, read and not kept.
+@JsonKey(name: 'idp_metadata_xml') String? get idpMetadataXml;/// IdPSSOURL is the SAML IdP's HTTP-Redirect sign-in address.
+@JsonKey(name: 'idp_sso_url') String? get idpSsoUrl;/// Issuer is the OIDC issuer.
+@JsonKey(name: 'issuer') String? get issuer;/// Key is the provider's short name: lowercase letters, digits and dashes.
+@JsonKey(name: 'key') String? get key;/// SSOKind is the protocol a sign-in provider speaks.
+@JsonKey(name: 'kind') String? get kind;/// MFAValues are the amr or acr values trust_mfa accepts.
+@JsonKey(name: 'mfa_values') List<String>? get mfaValues;/// NameClaim names the claim read as the display name.
+@JsonKey(name: 'name_claim') String? get nameClaim;/// NameIDFormat is the SAML NameID format to request.
+@JsonKey(name: 'name_id_format') String? get nameIdFormat;/// RoleMapping maps a group to a tenant role.
+@JsonKey(name: 'role_mapping') Map<String, String>? get roleMapping;/// Scopes are the OAuth scopes requested.
+@JsonKey(name: 'scopes') List<String>? get scopes;/// SPEntityID overrides tix's SAML entity id.
+@JsonKey(name: 'sp_entity_id') String? get spEntityId;/// TrustMFA skips the tenant's second factor when the provider asserts one.
+@JsonKey(name: 'trust_mfa') bool? get trustMfa;/// UsernameClaim names the claim read as the handle.
+@JsonKey(name: 'username_claim') String? get usernameClaim;/// WebURL is a GitHub Enterprise Server address.
+@JsonKey(name: 'web_url') String? get webUrl;
+/// Create a copy of CreateSSOProviderInput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CreateSSOProviderInputCopyWith<CreateSSOProviderInput> get copyWith => _$CreateSSOProviderInputCopyWithImpl<CreateSSOProviderInput>(this as CreateSSOProviderInput, _$identity);
+
+  /// Serializes this CreateSSOProviderInput to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as CreateSSOProviderInput;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateSSOProviderInput&&(identical(other.allowIdpInitiated, _this.allowIdpInitiated) || other.allowIdpInitiated == _this.allowIdpInitiated)&&const DeepCollectionEquality().equals(other.allowedDomains, _this.allowedDomains)&&const DeepCollectionEquality().equals(other.allowedOrgs, _this.allowedOrgs)&&(identical(other.apiUrl, _this.apiUrl) || other.apiUrl == _this.apiUrl)&&(identical(other.autoCreate, _this.autoCreate) || other.autoCreate == _this.autoCreate)&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.clientSecret, _this.clientSecret) || other.clientSecret == _this.clientSecret)&&(identical(other.defaultRole, _this.defaultRole) || other.defaultRole == _this.defaultRole)&&(identical(other.disabled, _this.disabled) || other.disabled == _this.disabled)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.emailClaim, _this.emailClaim) || other.emailClaim == _this.emailClaim)&&(identical(other.groupsClaim, _this.groupsClaim) || other.groupsClaim == _this.groupsClaim)&&const DeepCollectionEquality().equals(other.idpCertificates, _this.idpCertificates)&&(identical(other.idpEntityId, _this.idpEntityId) || other.idpEntityId == _this.idpEntityId)&&(identical(other.idpMetadataUrl, _this.idpMetadataUrl) || other.idpMetadataUrl == _this.idpMetadataUrl)&&(identical(other.idpMetadataXml, _this.idpMetadataXml) || other.idpMetadataXml == _this.idpMetadataXml)&&(identical(other.idpSsoUrl, _this.idpSsoUrl) || other.idpSsoUrl == _this.idpSsoUrl)&&(identical(other.issuer, _this.issuer) || other.issuer == _this.issuer)&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&const DeepCollectionEquality().equals(other.mfaValues, _this.mfaValues)&&(identical(other.nameClaim, _this.nameClaim) || other.nameClaim == _this.nameClaim)&&(identical(other.nameIdFormat, _this.nameIdFormat) || other.nameIdFormat == _this.nameIdFormat)&&const DeepCollectionEquality().equals(other.roleMapping, _this.roleMapping)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.spEntityId, _this.spEntityId) || other.spEntityId == _this.spEntityId)&&(identical(other.trustMfa, _this.trustMfa) || other.trustMfa == _this.trustMfa)&&(identical(other.usernameClaim, _this.usernameClaim) || other.usernameClaim == _this.usernameClaim)&&(identical(other.webUrl, _this.webUrl) || other.webUrl == _this.webUrl));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as CreateSSOProviderInput;
+  return Object.hashAll([runtimeType,_this.allowIdpInitiated,const DeepCollectionEquality().hash(_this.allowedDomains),const DeepCollectionEquality().hash(_this.allowedOrgs),_this.apiUrl,_this.autoCreate,_this.clientId,_this.clientSecret,_this.defaultRole,_this.disabled,_this.displayName,_this.emailClaim,_this.groupsClaim,const DeepCollectionEquality().hash(_this.idpCertificates),_this.idpEntityId,_this.idpMetadataUrl,_this.idpMetadataXml,_this.idpSsoUrl,_this.issuer,_this.key,_this.kind,const DeepCollectionEquality().hash(_this.mfaValues),_this.nameClaim,_this.nameIdFormat,const DeepCollectionEquality().hash(_this.roleMapping),const DeepCollectionEquality().hash(_this.scopes),_this.spEntityId,_this.trustMfa,_this.usernameClaim,_this.webUrl]);
+}
+
+@override
+String toString() {
+  final _this = this as CreateSSOProviderInput;
+  return 'CreateSSOProviderInput(allowIdpInitiated: ${_this.allowIdpInitiated}, allowedDomains: ${_this.allowedDomains}, allowedOrgs: ${_this.allowedOrgs}, apiUrl: ${_this.apiUrl}, autoCreate: ${_this.autoCreate}, clientId: ${_this.clientId}, clientSecret: ${_this.clientSecret}, defaultRole: ${_this.defaultRole}, disabled: ${_this.disabled}, displayName: ${_this.displayName}, emailClaim: ${_this.emailClaim}, groupsClaim: ${_this.groupsClaim}, idpCertificates: ${_this.idpCertificates}, idpEntityId: ${_this.idpEntityId}, idpMetadataUrl: ${_this.idpMetadataUrl}, idpMetadataXml: ${_this.idpMetadataXml}, idpSsoUrl: ${_this.idpSsoUrl}, issuer: ${_this.issuer}, key: ${_this.key}, kind: ${_this.kind}, mfaValues: ${_this.mfaValues}, nameClaim: ${_this.nameClaim}, nameIdFormat: ${_this.nameIdFormat}, roleMapping: ${_this.roleMapping}, scopes: ${_this.scopes}, spEntityId: ${_this.spEntityId}, trustMfa: ${_this.trustMfa}, usernameClaim: ${_this.usernameClaim}, webUrl: ${_this.webUrl})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CreateSSOProviderInputCopyWith<$Res>  {
+  factory $CreateSSOProviderInputCopyWith(CreateSSOProviderInput value, $Res Function(CreateSSOProviderInput) _then) = _$CreateSSOProviderInputCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'allow_idp_initiated') bool? allowIdpInitiated,@JsonKey(name: 'allowed_domains') List<String>? allowedDomains,@JsonKey(name: 'allowed_orgs') List<String>? allowedOrgs,@JsonKey(name: 'api_url') String? apiUrl,@JsonKey(name: 'auto_create') bool? autoCreate,@JsonKey(name: 'client_id') String? clientId,@JsonKey(name: 'client_secret') String? clientSecret,@JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? defaultRole,@JsonKey(name: 'disabled') bool? disabled,@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'email_claim') String? emailClaim,@JsonKey(name: 'groups_claim') String? groupsClaim,@JsonKey(name: 'idp_certificates') List<String>? idpCertificates,@JsonKey(name: 'idp_entity_id') String? idpEntityId,@JsonKey(name: 'idp_metadata_url') String? idpMetadataUrl,@JsonKey(name: 'idp_metadata_xml') String? idpMetadataXml,@JsonKey(name: 'idp_sso_url') String? idpSsoUrl,@JsonKey(name: 'issuer') String? issuer,@JsonKey(name: 'key') String? key,@JsonKey(name: 'kind') String? kind,@JsonKey(name: 'mfa_values') List<String>? mfaValues,@JsonKey(name: 'name_claim') String? nameClaim,@JsonKey(name: 'name_id_format') String? nameIdFormat,@JsonKey(name: 'role_mapping') Map<String, String>? roleMapping,@JsonKey(name: 'scopes') List<String>? scopes,@JsonKey(name: 'sp_entity_id') String? spEntityId,@JsonKey(name: 'trust_mfa') bool? trustMfa,@JsonKey(name: 'username_claim') String? usernameClaim,@JsonKey(name: 'web_url') String? webUrl
+});
+
+
+
+
+}
+/// @nodoc
+class _$CreateSSOProviderInputCopyWithImpl<$Res>
+    implements $CreateSSOProviderInputCopyWith<$Res> {
+  _$CreateSSOProviderInputCopyWithImpl(this._self, this._then);
+
+  final CreateSSOProviderInput _self;
+  final $Res Function(CreateSSOProviderInput) _then;
+
+/// Create a copy of CreateSSOProviderInput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? allowIdpInitiated = freezed,Object? allowedDomains = freezed,Object? allowedOrgs = freezed,Object? apiUrl = freezed,Object? autoCreate = freezed,Object? clientId = freezed,Object? clientSecret = freezed,Object? defaultRole = freezed,Object? disabled = freezed,Object? displayName = freezed,Object? emailClaim = freezed,Object? groupsClaim = freezed,Object? idpCertificates = freezed,Object? idpEntityId = freezed,Object? idpMetadataUrl = freezed,Object? idpMetadataXml = freezed,Object? idpSsoUrl = freezed,Object? issuer = freezed,Object? key = freezed,Object? kind = freezed,Object? mfaValues = freezed,Object? nameClaim = freezed,Object? nameIdFormat = freezed,Object? roleMapping = freezed,Object? scopes = freezed,Object? spEntityId = freezed,Object? trustMfa = freezed,Object? usernameClaim = freezed,Object? webUrl = freezed,}) {
+  return _then(CreateSSOProviderInput(
+allowIdpInitiated: freezed == allowIdpInitiated ? _self.allowIdpInitiated : allowIdpInitiated // ignore: cast_nullable_to_non_nullable
+as bool?,allowedDomains: freezed == allowedDomains ? _self.allowedDomains : allowedDomains // ignore: cast_nullable_to_non_nullable
+as List<String>?,allowedOrgs: freezed == allowedOrgs ? _self.allowedOrgs : allowedOrgs // ignore: cast_nullable_to_non_nullable
+as List<String>?,apiUrl: freezed == apiUrl ? _self.apiUrl : apiUrl // ignore: cast_nullable_to_non_nullable
+as String?,autoCreate: freezed == autoCreate ? _self.autoCreate : autoCreate // ignore: cast_nullable_to_non_nullable
+as bool?,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
+as String?,clientSecret: freezed == clientSecret ? _self.clientSecret : clientSecret // ignore: cast_nullable_to_non_nullable
+as String?,defaultRole: freezed == defaultRole ? _self.defaultRole : defaultRole // ignore: cast_nullable_to_non_nullable
+as Role?,disabled: freezed == disabled ? _self.disabled : disabled // ignore: cast_nullable_to_non_nullable
+as bool?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String?,emailClaim: freezed == emailClaim ? _self.emailClaim : emailClaim // ignore: cast_nullable_to_non_nullable
+as String?,groupsClaim: freezed == groupsClaim ? _self.groupsClaim : groupsClaim // ignore: cast_nullable_to_non_nullable
+as String?,idpCertificates: freezed == idpCertificates ? _self.idpCertificates : idpCertificates // ignore: cast_nullable_to_non_nullable
+as List<String>?,idpEntityId: freezed == idpEntityId ? _self.idpEntityId : idpEntityId // ignore: cast_nullable_to_non_nullable
+as String?,idpMetadataUrl: freezed == idpMetadataUrl ? _self.idpMetadataUrl : idpMetadataUrl // ignore: cast_nullable_to_non_nullable
+as String?,idpMetadataXml: freezed == idpMetadataXml ? _self.idpMetadataXml : idpMetadataXml // ignore: cast_nullable_to_non_nullable
+as String?,idpSsoUrl: freezed == idpSsoUrl ? _self.idpSsoUrl : idpSsoUrl // ignore: cast_nullable_to_non_nullable
+as String?,issuer: freezed == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
+as String?,key: freezed == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String?,kind: freezed == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as String?,mfaValues: freezed == mfaValues ? _self.mfaValues : mfaValues // ignore: cast_nullable_to_non_nullable
+as List<String>?,nameClaim: freezed == nameClaim ? _self.nameClaim : nameClaim // ignore: cast_nullable_to_non_nullable
+as String?,nameIdFormat: freezed == nameIdFormat ? _self.nameIdFormat : nameIdFormat // ignore: cast_nullable_to_non_nullable
+as String?,roleMapping: freezed == roleMapping ? _self.roleMapping : roleMapping // ignore: cast_nullable_to_non_nullable
+as Map<String, String>?,scopes: freezed == scopes ? _self.scopes : scopes // ignore: cast_nullable_to_non_nullable
+as List<String>?,spEntityId: freezed == spEntityId ? _self.spEntityId : spEntityId // ignore: cast_nullable_to_non_nullable
+as String?,trustMfa: freezed == trustMfa ? _self.trustMfa : trustMfa // ignore: cast_nullable_to_non_nullable
+as bool?,usernameClaim: freezed == usernameClaim ? _self.usernameClaim : usernameClaim // ignore: cast_nullable_to_non_nullable
+as String?,webUrl: freezed == webUrl ? _self.webUrl : webUrl // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [CreateSSOProviderInput].
+extension CreateSSOProviderInputPatterns on CreateSSOProviderInput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CreateSSOProviderInput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CreateSSOProviderInput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CreateSSOProviderInput value)  $default,){
+final _that = this;
+switch (_that) {
+case _CreateSSOProviderInput():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CreateSSOProviderInput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CreateSSOProviderInput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'allow_idp_initiated')  bool? allowIdpInitiated, @JsonKey(name: 'allowed_domains')  List<String>? allowedDomains, @JsonKey(name: 'allowed_orgs')  List<String>? allowedOrgs, @JsonKey(name: 'api_url')  String? apiUrl, @JsonKey(name: 'auto_create')  bool? autoCreate, @JsonKey(name: 'client_id')  String? clientId, @JsonKey(name: 'client_secret')  String? clientSecret, @JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? defaultRole, @JsonKey(name: 'disabled')  bool? disabled, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'email_claim')  String? emailClaim, @JsonKey(name: 'groups_claim')  String? groupsClaim, @JsonKey(name: 'idp_certificates')  List<String>? idpCertificates, @JsonKey(name: 'idp_entity_id')  String? idpEntityId, @JsonKey(name: 'idp_metadata_url')  String? idpMetadataUrl, @JsonKey(name: 'idp_metadata_xml')  String? idpMetadataXml, @JsonKey(name: 'idp_sso_url')  String? idpSsoUrl, @JsonKey(name: 'issuer')  String? issuer, @JsonKey(name: 'key')  String? key, @JsonKey(name: 'kind')  String? kind, @JsonKey(name: 'mfa_values')  List<String>? mfaValues, @JsonKey(name: 'name_claim')  String? nameClaim, @JsonKey(name: 'name_id_format')  String? nameIdFormat, @JsonKey(name: 'role_mapping')  Map<String, String>? roleMapping, @JsonKey(name: 'scopes')  List<String>? scopes, @JsonKey(name: 'sp_entity_id')  String? spEntityId, @JsonKey(name: 'trust_mfa')  bool? trustMfa, @JsonKey(name: 'username_claim')  String? usernameClaim, @JsonKey(name: 'web_url')  String? webUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CreateSSOProviderInput() when $default != null:
+return $default(_that.allowIdpInitiated,_that.allowedDomains,_that.allowedOrgs,_that.apiUrl,_that.autoCreate,_that.clientId,_that.clientSecret,_that.defaultRole,_that.disabled,_that.displayName,_that.emailClaim,_that.groupsClaim,_that.idpCertificates,_that.idpEntityId,_that.idpMetadataUrl,_that.idpMetadataXml,_that.idpSsoUrl,_that.issuer,_that.key,_that.kind,_that.mfaValues,_that.nameClaim,_that.nameIdFormat,_that.roleMapping,_that.scopes,_that.spEntityId,_that.trustMfa,_that.usernameClaim,_that.webUrl);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'allow_idp_initiated')  bool? allowIdpInitiated, @JsonKey(name: 'allowed_domains')  List<String>? allowedDomains, @JsonKey(name: 'allowed_orgs')  List<String>? allowedOrgs, @JsonKey(name: 'api_url')  String? apiUrl, @JsonKey(name: 'auto_create')  bool? autoCreate, @JsonKey(name: 'client_id')  String? clientId, @JsonKey(name: 'client_secret')  String? clientSecret, @JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? defaultRole, @JsonKey(name: 'disabled')  bool? disabled, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'email_claim')  String? emailClaim, @JsonKey(name: 'groups_claim')  String? groupsClaim, @JsonKey(name: 'idp_certificates')  List<String>? idpCertificates, @JsonKey(name: 'idp_entity_id')  String? idpEntityId, @JsonKey(name: 'idp_metadata_url')  String? idpMetadataUrl, @JsonKey(name: 'idp_metadata_xml')  String? idpMetadataXml, @JsonKey(name: 'idp_sso_url')  String? idpSsoUrl, @JsonKey(name: 'issuer')  String? issuer, @JsonKey(name: 'key')  String? key, @JsonKey(name: 'kind')  String? kind, @JsonKey(name: 'mfa_values')  List<String>? mfaValues, @JsonKey(name: 'name_claim')  String? nameClaim, @JsonKey(name: 'name_id_format')  String? nameIdFormat, @JsonKey(name: 'role_mapping')  Map<String, String>? roleMapping, @JsonKey(name: 'scopes')  List<String>? scopes, @JsonKey(name: 'sp_entity_id')  String? spEntityId, @JsonKey(name: 'trust_mfa')  bool? trustMfa, @JsonKey(name: 'username_claim')  String? usernameClaim, @JsonKey(name: 'web_url')  String? webUrl)  $default,) {final _that = this;
+switch (_that) {
+case _CreateSSOProviderInput():
+return $default(_that.allowIdpInitiated,_that.allowedDomains,_that.allowedOrgs,_that.apiUrl,_that.autoCreate,_that.clientId,_that.clientSecret,_that.defaultRole,_that.disabled,_that.displayName,_that.emailClaim,_that.groupsClaim,_that.idpCertificates,_that.idpEntityId,_that.idpMetadataUrl,_that.idpMetadataXml,_that.idpSsoUrl,_that.issuer,_that.key,_that.kind,_that.mfaValues,_that.nameClaim,_that.nameIdFormat,_that.roleMapping,_that.scopes,_that.spEntityId,_that.trustMfa,_that.usernameClaim,_that.webUrl);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'allow_idp_initiated')  bool? allowIdpInitiated, @JsonKey(name: 'allowed_domains')  List<String>? allowedDomains, @JsonKey(name: 'allowed_orgs')  List<String>? allowedOrgs, @JsonKey(name: 'api_url')  String? apiUrl, @JsonKey(name: 'auto_create')  bool? autoCreate, @JsonKey(name: 'client_id')  String? clientId, @JsonKey(name: 'client_secret')  String? clientSecret, @JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? defaultRole, @JsonKey(name: 'disabled')  bool? disabled, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'email_claim')  String? emailClaim, @JsonKey(name: 'groups_claim')  String? groupsClaim, @JsonKey(name: 'idp_certificates')  List<String>? idpCertificates, @JsonKey(name: 'idp_entity_id')  String? idpEntityId, @JsonKey(name: 'idp_metadata_url')  String? idpMetadataUrl, @JsonKey(name: 'idp_metadata_xml')  String? idpMetadataXml, @JsonKey(name: 'idp_sso_url')  String? idpSsoUrl, @JsonKey(name: 'issuer')  String? issuer, @JsonKey(name: 'key')  String? key, @JsonKey(name: 'kind')  String? kind, @JsonKey(name: 'mfa_values')  List<String>? mfaValues, @JsonKey(name: 'name_claim')  String? nameClaim, @JsonKey(name: 'name_id_format')  String? nameIdFormat, @JsonKey(name: 'role_mapping')  Map<String, String>? roleMapping, @JsonKey(name: 'scopes')  List<String>? scopes, @JsonKey(name: 'sp_entity_id')  String? spEntityId, @JsonKey(name: 'trust_mfa')  bool? trustMfa, @JsonKey(name: 'username_claim')  String? usernameClaim, @JsonKey(name: 'web_url')  String? webUrl)?  $default,) {final _that = this;
+switch (_that) {
+case _CreateSSOProviderInput() when $default != null:
+return $default(_that.allowIdpInitiated,_that.allowedDomains,_that.allowedOrgs,_that.apiUrl,_that.autoCreate,_that.clientId,_that.clientSecret,_that.defaultRole,_that.disabled,_that.displayName,_that.emailClaim,_that.groupsClaim,_that.idpCertificates,_that.idpEntityId,_that.idpMetadataUrl,_that.idpMetadataXml,_that.idpSsoUrl,_that.issuer,_that.key,_that.kind,_that.mfaValues,_that.nameClaim,_that.nameIdFormat,_that.roleMapping,_that.scopes,_that.spEntityId,_that.trustMfa,_that.usernameClaim,_that.webUrl);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _CreateSSOProviderInput implements CreateSSOProviderInput {
+  const _CreateSSOProviderInput({@JsonKey(name: 'allow_idp_initiated') this.allowIdpInitiated, @JsonKey(name: 'allowed_domains')  List<String>? allowedDomains, @JsonKey(name: 'allowed_orgs')  List<String>? allowedOrgs, @JsonKey(name: 'api_url') this.apiUrl, @JsonKey(name: 'auto_create') this.autoCreate, @JsonKey(name: 'client_id') this.clientId, @JsonKey(name: 'client_secret') this.clientSecret, @JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.defaultRole, @JsonKey(name: 'disabled') this.disabled, @JsonKey(name: 'display_name') this.displayName, @JsonKey(name: 'email_claim') this.emailClaim, @JsonKey(name: 'groups_claim') this.groupsClaim, @JsonKey(name: 'idp_certificates')  List<String>? idpCertificates, @JsonKey(name: 'idp_entity_id') this.idpEntityId, @JsonKey(name: 'idp_metadata_url') this.idpMetadataUrl, @JsonKey(name: 'idp_metadata_xml') this.idpMetadataXml, @JsonKey(name: 'idp_sso_url') this.idpSsoUrl, @JsonKey(name: 'issuer') this.issuer, @JsonKey(name: 'key') this.key, @JsonKey(name: 'kind') this.kind, @JsonKey(name: 'mfa_values')  List<String>? mfaValues, @JsonKey(name: 'name_claim') this.nameClaim, @JsonKey(name: 'name_id_format') this.nameIdFormat, @JsonKey(name: 'role_mapping')  Map<String, String>? roleMapping, @JsonKey(name: 'scopes')  List<String>? scopes, @JsonKey(name: 'sp_entity_id') this.spEntityId, @JsonKey(name: 'trust_mfa') this.trustMfa, @JsonKey(name: 'username_claim') this.usernameClaim, @JsonKey(name: 'web_url') this.webUrl}): _allowedDomains = allowedDomains,_allowedOrgs = allowedOrgs,_idpCertificates = idpCertificates,_mfaValues = mfaValues,_roleMapping = roleMapping,_scopes = scopes;
+  factory _CreateSSOProviderInput.fromJson(Map<String, dynamic> json) => _$CreateSSOProviderInputFromJson(json);
+
+/// AllowIdPInitiated accepts SAML responses that answer no request.
+@override@JsonKey(name: 'allow_idp_initiated') final  bool? allowIdpInitiated;
+/// AllowedDomains restricts sign-in to emails at these domains.
+ final  List<String>? _allowedDomains;
+/// AllowedDomains restricts sign-in to emails at these domains.
+@override@JsonKey(name: 'allowed_domains') List<String>? get allowedDomains {
+  final value = _allowedDomains;
+  if (value == null) return null;
+  if (_allowedDomains is EqualUnmodifiableListView) return _allowedDomains;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+/// AllowedOrgs restricts a GitHub provider to these organisations.
+ final  List<String>? _allowedOrgs;
+/// AllowedOrgs restricts a GitHub provider to these organisations.
+@override@JsonKey(name: 'allowed_orgs') List<String>? get allowedOrgs {
+  final value = _allowedOrgs;
+  if (value == null) return null;
+  if (_allowedOrgs is EqualUnmodifiableListView) return _allowedOrgs;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+/// APIURL is a GitHub Enterprise Server API address.
+@override@JsonKey(name: 'api_url') final  String? apiUrl;
+/// AutoCreate creates an account for a verified email nobody holds.
+@override@JsonKey(name: 'auto_create') final  bool? autoCreate;
+/// ClientID is the client registered with an oidc or oauth_github provider.
+@override@JsonKey(name: 'client_id') final  String? clientId;
+/// ClientSecret is the client's secret. It is sealed and never returned.
+@override@JsonKey(name: 'client_secret') final  String? clientSecret;
+/// DefaultRole is the role a created person gets; empty is member.
+@override@JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  Role? defaultRole;
+/// Disabled creates the provider switched off.
+@override@JsonKey(name: 'disabled') final  bool? disabled;
+/// DisplayName is the name on the sign-in button; empty is the key.
+@override@JsonKey(name: 'display_name') final  String? displayName;
+/// EmailClaim names the claim read as the email.
+@override@JsonKey(name: 'email_claim') final  String? emailClaim;
+/// GroupsClaim names the claim read as the groups.
+@override@JsonKey(name: 'groups_claim') final  String? groupsClaim;
+/// IdPCertificates are the IdP's PEM signing certificates.
+ final  List<String>? _idpCertificates;
+/// IdPCertificates are the IdP's PEM signing certificates.
+@override@JsonKey(name: 'idp_certificates') List<String>? get idpCertificates {
+  final value = _idpCertificates;
+  if (value == null) return null;
+  if (_idpCertificates is EqualUnmodifiableListView) return _idpCertificates;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+/// IdPEntityID is the SAML IdP's entity id; it wins over the metadata's.
+@override@JsonKey(name: 'idp_entity_id') final  String? idpEntityId;
+/// IdPMetadataURL is the SAML IdP's metadata address, read on save.
+@override@JsonKey(name: 'idp_metadata_url') final  String? idpMetadataUrl;
+/// IdPMetadataXML is the SAML IdP's metadata document, read and not kept.
+@override@JsonKey(name: 'idp_metadata_xml') final  String? idpMetadataXml;
+/// IdPSSOURL is the SAML IdP's HTTP-Redirect sign-in address.
+@override@JsonKey(name: 'idp_sso_url') final  String? idpSsoUrl;
+/// Issuer is the OIDC issuer.
+@override@JsonKey(name: 'issuer') final  String? issuer;
+/// Key is the provider's short name: lowercase letters, digits and dashes.
+@override@JsonKey(name: 'key') final  String? key;
+/// SSOKind is the protocol a sign-in provider speaks.
+@override@JsonKey(name: 'kind') final  String? kind;
+/// MFAValues are the amr or acr values trust_mfa accepts.
+ final  List<String>? _mfaValues;
+/// MFAValues are the amr or acr values trust_mfa accepts.
+@override@JsonKey(name: 'mfa_values') List<String>? get mfaValues {
+  final value = _mfaValues;
+  if (value == null) return null;
+  if (_mfaValues is EqualUnmodifiableListView) return _mfaValues;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+/// NameClaim names the claim read as the display name.
+@override@JsonKey(name: 'name_claim') final  String? nameClaim;
+/// NameIDFormat is the SAML NameID format to request.
+@override@JsonKey(name: 'name_id_format') final  String? nameIdFormat;
+/// RoleMapping maps a group to a tenant role.
+ final  Map<String, String>? _roleMapping;
+/// RoleMapping maps a group to a tenant role.
+@override@JsonKey(name: 'role_mapping') Map<String, String>? get roleMapping {
+  final value = _roleMapping;
+  if (value == null) return null;
+  if (_roleMapping is EqualUnmodifiableMapView) return _roleMapping;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(value);
+}
+
+/// Scopes are the OAuth scopes requested.
+ final  List<String>? _scopes;
+/// Scopes are the OAuth scopes requested.
+@override@JsonKey(name: 'scopes') List<String>? get scopes {
+  final value = _scopes;
+  if (value == null) return null;
+  if (_scopes is EqualUnmodifiableListView) return _scopes;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+/// SPEntityID overrides tix's SAML entity id.
+@override@JsonKey(name: 'sp_entity_id') final  String? spEntityId;
+/// TrustMFA skips the tenant's second factor when the provider asserts one.
+@override@JsonKey(name: 'trust_mfa') final  bool? trustMfa;
+/// UsernameClaim names the claim read as the handle.
+@override@JsonKey(name: 'username_claim') final  String? usernameClaim;
+/// WebURL is a GitHub Enterprise Server address.
+@override@JsonKey(name: 'web_url') final  String? webUrl;
+
+/// Create a copy of CreateSSOProviderInput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CreateSSOProviderInputCopyWith<_CreateSSOProviderInput> get copyWith => __$CreateSSOProviderInputCopyWithImpl<_CreateSSOProviderInput>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$CreateSSOProviderInputToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateSSOProviderInput&&(identical(other.allowIdpInitiated, allowIdpInitiated) || other.allowIdpInitiated == allowIdpInitiated)&&const DeepCollectionEquality().equals(other.allowedDomains, _allowedDomains)&&const DeepCollectionEquality().equals(other.allowedOrgs, _allowedOrgs)&&(identical(other.apiUrl, apiUrl) || other.apiUrl == apiUrl)&&(identical(other.autoCreate, autoCreate) || other.autoCreate == autoCreate)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientSecret, clientSecret) || other.clientSecret == clientSecret)&&(identical(other.defaultRole, defaultRole) || other.defaultRole == defaultRole)&&(identical(other.disabled, disabled) || other.disabled == disabled)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.emailClaim, emailClaim) || other.emailClaim == emailClaim)&&(identical(other.groupsClaim, groupsClaim) || other.groupsClaim == groupsClaim)&&const DeepCollectionEquality().equals(other.idpCertificates, _idpCertificates)&&(identical(other.idpEntityId, idpEntityId) || other.idpEntityId == idpEntityId)&&(identical(other.idpMetadataUrl, idpMetadataUrl) || other.idpMetadataUrl == idpMetadataUrl)&&(identical(other.idpMetadataXml, idpMetadataXml) || other.idpMetadataXml == idpMetadataXml)&&(identical(other.idpSsoUrl, idpSsoUrl) || other.idpSsoUrl == idpSsoUrl)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.key, key) || other.key == key)&&(identical(other.kind, kind) || other.kind == kind)&&const DeepCollectionEquality().equals(other.mfaValues, _mfaValues)&&(identical(other.nameClaim, nameClaim) || other.nameClaim == nameClaim)&&(identical(other.nameIdFormat, nameIdFormat) || other.nameIdFormat == nameIdFormat)&&const DeepCollectionEquality().equals(other.roleMapping, _roleMapping)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.spEntityId, spEntityId) || other.spEntityId == spEntityId)&&(identical(other.trustMfa, trustMfa) || other.trustMfa == trustMfa)&&(identical(other.usernameClaim, usernameClaim) || other.usernameClaim == usernameClaim)&&(identical(other.webUrl, webUrl) || other.webUrl == webUrl));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hashAll([runtimeType,allowIdpInitiated,const DeepCollectionEquality().hash(_allowedDomains),const DeepCollectionEquality().hash(_allowedOrgs),apiUrl,autoCreate,clientId,clientSecret,defaultRole,disabled,displayName,emailClaim,groupsClaim,const DeepCollectionEquality().hash(_idpCertificates),idpEntityId,idpMetadataUrl,idpMetadataXml,idpSsoUrl,issuer,key,kind,const DeepCollectionEquality().hash(_mfaValues),nameClaim,nameIdFormat,const DeepCollectionEquality().hash(_roleMapping),const DeepCollectionEquality().hash(_scopes),spEntityId,trustMfa,usernameClaim,webUrl]);
+}
+
+@override
+String toString() {
+    return 'CreateSSOProviderInput(allowIdpInitiated: $allowIdpInitiated, allowedDomains: $allowedDomains, allowedOrgs: $allowedOrgs, apiUrl: $apiUrl, autoCreate: $autoCreate, clientId: $clientId, clientSecret: $clientSecret, defaultRole: $defaultRole, disabled: $disabled, displayName: $displayName, emailClaim: $emailClaim, groupsClaim: $groupsClaim, idpCertificates: $idpCertificates, idpEntityId: $idpEntityId, idpMetadataUrl: $idpMetadataUrl, idpMetadataXml: $idpMetadataXml, idpSsoUrl: $idpSsoUrl, issuer: $issuer, key: $key, kind: $kind, mfaValues: $mfaValues, nameClaim: $nameClaim, nameIdFormat: $nameIdFormat, roleMapping: $roleMapping, scopes: $scopes, spEntityId: $spEntityId, trustMfa: $trustMfa, usernameClaim: $usernameClaim, webUrl: $webUrl)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$CreateSSOProviderInputCopyWith<$Res> implements $CreateSSOProviderInputCopyWith<$Res> {
+  factory _$CreateSSOProviderInputCopyWith(_CreateSSOProviderInput value, $Res Function(_CreateSSOProviderInput) _then) = __$CreateSSOProviderInputCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'allow_idp_initiated') bool? allowIdpInitiated,@JsonKey(name: 'allowed_domains') List<String>? allowedDomains,@JsonKey(name: 'allowed_orgs') List<String>? allowedOrgs,@JsonKey(name: 'api_url') String? apiUrl,@JsonKey(name: 'auto_create') bool? autoCreate,@JsonKey(name: 'client_id') String? clientId,@JsonKey(name: 'client_secret') String? clientSecret,@JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? defaultRole,@JsonKey(name: 'disabled') bool? disabled,@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'email_claim') String? emailClaim,@JsonKey(name: 'groups_claim') String? groupsClaim,@JsonKey(name: 'idp_certificates') List<String>? idpCertificates,@JsonKey(name: 'idp_entity_id') String? idpEntityId,@JsonKey(name: 'idp_metadata_url') String? idpMetadataUrl,@JsonKey(name: 'idp_metadata_xml') String? idpMetadataXml,@JsonKey(name: 'idp_sso_url') String? idpSsoUrl,@JsonKey(name: 'issuer') String? issuer,@JsonKey(name: 'key') String? key,@JsonKey(name: 'kind') String? kind,@JsonKey(name: 'mfa_values') List<String>? mfaValues,@JsonKey(name: 'name_claim') String? nameClaim,@JsonKey(name: 'name_id_format') String? nameIdFormat,@JsonKey(name: 'role_mapping') Map<String, String>? roleMapping,@JsonKey(name: 'scopes') List<String>? scopes,@JsonKey(name: 'sp_entity_id') String? spEntityId,@JsonKey(name: 'trust_mfa') bool? trustMfa,@JsonKey(name: 'username_claim') String? usernameClaim,@JsonKey(name: 'web_url') String? webUrl
+});
+
+
+
+
+}
+/// @nodoc
+class __$CreateSSOProviderInputCopyWithImpl<$Res>
+    implements _$CreateSSOProviderInputCopyWith<$Res> {
+  __$CreateSSOProviderInputCopyWithImpl(this._self, this._then);
+
+  final _CreateSSOProviderInput _self;
+  final $Res Function(_CreateSSOProviderInput) _then;
+
+/// Create a copy of CreateSSOProviderInput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? allowIdpInitiated = freezed,Object? allowedDomains = freezed,Object? allowedOrgs = freezed,Object? apiUrl = freezed,Object? autoCreate = freezed,Object? clientId = freezed,Object? clientSecret = freezed,Object? defaultRole = freezed,Object? disabled = freezed,Object? displayName = freezed,Object? emailClaim = freezed,Object? groupsClaim = freezed,Object? idpCertificates = freezed,Object? idpEntityId = freezed,Object? idpMetadataUrl = freezed,Object? idpMetadataXml = freezed,Object? idpSsoUrl = freezed,Object? issuer = freezed,Object? key = freezed,Object? kind = freezed,Object? mfaValues = freezed,Object? nameClaim = freezed,Object? nameIdFormat = freezed,Object? roleMapping = freezed,Object? scopes = freezed,Object? spEntityId = freezed,Object? trustMfa = freezed,Object? usernameClaim = freezed,Object? webUrl = freezed,}) {
+  return _then(_CreateSSOProviderInput(
+allowIdpInitiated: freezed == allowIdpInitiated ? _self.allowIdpInitiated : allowIdpInitiated // ignore: cast_nullable_to_non_nullable
+as bool?,allowedDomains: freezed == allowedDomains ? _self._allowedDomains : allowedDomains // ignore: cast_nullable_to_non_nullable
+as List<String>?,allowedOrgs: freezed == allowedOrgs ? _self._allowedOrgs : allowedOrgs // ignore: cast_nullable_to_non_nullable
+as List<String>?,apiUrl: freezed == apiUrl ? _self.apiUrl : apiUrl // ignore: cast_nullable_to_non_nullable
+as String?,autoCreate: freezed == autoCreate ? _self.autoCreate : autoCreate // ignore: cast_nullable_to_non_nullable
+as bool?,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
+as String?,clientSecret: freezed == clientSecret ? _self.clientSecret : clientSecret // ignore: cast_nullable_to_non_nullable
+as String?,defaultRole: freezed == defaultRole ? _self.defaultRole : defaultRole // ignore: cast_nullable_to_non_nullable
+as Role?,disabled: freezed == disabled ? _self.disabled : disabled // ignore: cast_nullable_to_non_nullable
+as bool?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String?,emailClaim: freezed == emailClaim ? _self.emailClaim : emailClaim // ignore: cast_nullable_to_non_nullable
+as String?,groupsClaim: freezed == groupsClaim ? _self.groupsClaim : groupsClaim // ignore: cast_nullable_to_non_nullable
+as String?,idpCertificates: freezed == idpCertificates ? _self._idpCertificates : idpCertificates // ignore: cast_nullable_to_non_nullable
+as List<String>?,idpEntityId: freezed == idpEntityId ? _self.idpEntityId : idpEntityId // ignore: cast_nullable_to_non_nullable
+as String?,idpMetadataUrl: freezed == idpMetadataUrl ? _self.idpMetadataUrl : idpMetadataUrl // ignore: cast_nullable_to_non_nullable
+as String?,idpMetadataXml: freezed == idpMetadataXml ? _self.idpMetadataXml : idpMetadataXml // ignore: cast_nullable_to_non_nullable
+as String?,idpSsoUrl: freezed == idpSsoUrl ? _self.idpSsoUrl : idpSsoUrl // ignore: cast_nullable_to_non_nullable
+as String?,issuer: freezed == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
+as String?,key: freezed == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String?,kind: freezed == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as String?,mfaValues: freezed == mfaValues ? _self._mfaValues : mfaValues // ignore: cast_nullable_to_non_nullable
+as List<String>?,nameClaim: freezed == nameClaim ? _self.nameClaim : nameClaim // ignore: cast_nullable_to_non_nullable
+as String?,nameIdFormat: freezed == nameIdFormat ? _self.nameIdFormat : nameIdFormat // ignore: cast_nullable_to_non_nullable
+as String?,roleMapping: freezed == roleMapping ? _self._roleMapping : roleMapping // ignore: cast_nullable_to_non_nullable
+as Map<String, String>?,scopes: freezed == scopes ? _self._scopes : scopes // ignore: cast_nullable_to_non_nullable
+as List<String>?,spEntityId: freezed == spEntityId ? _self.spEntityId : spEntityId // ignore: cast_nullable_to_non_nullable
+as String?,trustMfa: freezed == trustMfa ? _self.trustMfa : trustMfa // ignore: cast_nullable_to_non_nullable
+as bool?,usernameClaim: freezed == usernameClaim ? _self.usernameClaim : usernameClaim // ignore: cast_nullable_to_non_nullable
+as String?,webUrl: freezed == webUrl ? _self.webUrl : webUrl // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
 }
 
 
@@ -11880,7 +13272,10 @@ mixin _$CreateTokenInput {
 /// means it does not expire.
 @JsonKey(name: 'expires_at')@TixDateTime() DateTime? get expiresAt;/// Name labels the token, unique among the tenant's live tokens. Required.
 @JsonKey(name: 'name') String? get name;/// ProjectID confines the token to one project, by key or identifier.
-@JsonKey(name: 'project_id') String? get projectId;/// Scopes are the permissions the token carries, each one the creator must
+@JsonKey(name: 'project_id') String? get projectId;/// RequireClaim mints a token that changes a task only while its actor holds a
+/// live claim on it: moves, edits, project moves and deletes are refused
+/// otherwise. Claiming, creating, commenting and reading are not.
+@JsonKey(name: 'require_claim') bool? get requireClaim;/// Scopes are the permissions the token carries, each one the creator must
 /// hold. At least one is required.
 @JsonKey(name: 'scopes') List<String>? get scopes;
 /// Create a copy of CreateTokenInput
@@ -11896,20 +13291,20 @@ $CreateTokenInputCopyWith<CreateTokenInput> get copyWith => _$CreateTokenInputCo
 @override
 bool operator ==(Object other) {
   final _this = this as CreateTokenInput;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateTokenInput&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateTokenInput&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.requireClaim, _this.requireClaim) || other.requireClaim == _this.requireClaim)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CreateTokenInput;
-  return Object.hash(runtimeType,_this.actorId,_this.expiresAt,_this.name,_this.projectId,const DeepCollectionEquality().hash(_this.scopes));
+  return Object.hash(runtimeType,_this.actorId,_this.expiresAt,_this.name,_this.projectId,_this.requireClaim,const DeepCollectionEquality().hash(_this.scopes));
 }
 
 @override
 String toString() {
   final _this = this as CreateTokenInput;
-  return 'CreateTokenInput(actorId: ${_this.actorId}, expiresAt: ${_this.expiresAt}, name: ${_this.name}, projectId: ${_this.projectId}, scopes: ${_this.scopes})';
+  return 'CreateTokenInput(actorId: ${_this.actorId}, expiresAt: ${_this.expiresAt}, name: ${_this.name}, projectId: ${_this.projectId}, requireClaim: ${_this.requireClaim}, scopes: ${_this.scopes})';
 }
 
 
@@ -11920,7 +13315,7 @@ abstract mixin class $CreateTokenInputCopyWith<$Res>  {
   factory $CreateTokenInputCopyWith(CreateTokenInput value, $Res Function(CreateTokenInput) _then) = _$CreateTokenInputCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'actor_id') String? actorId,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'name') String? name,@JsonKey(name: 'project_id') String? projectId,@JsonKey(name: 'scopes') List<String>? scopes
+@JsonKey(name: 'actor_id') String? actorId,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'name') String? name,@JsonKey(name: 'project_id') String? projectId,@JsonKey(name: 'require_claim') bool? requireClaim,@JsonKey(name: 'scopes') List<String>? scopes
 });
 
 
@@ -11937,13 +13332,14 @@ class _$CreateTokenInputCopyWithImpl<$Res>
 
 /// Create a copy of CreateTokenInput
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? actorId = freezed,Object? expiresAt = freezed,Object? name = freezed,Object? projectId = freezed,Object? scopes = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? actorId = freezed,Object? expiresAt = freezed,Object? name = freezed,Object? projectId = freezed,Object? requireClaim = freezed,Object? scopes = freezed,}) {
   return _then(CreateTokenInput(
 actorId: freezed == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
 as String?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,projectId: freezed == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
-as String?,scopes: freezed == scopes ? _self.scopes : scopes // ignore: cast_nullable_to_non_nullable
+as String?,requireClaim: freezed == requireClaim ? _self.requireClaim : requireClaim // ignore: cast_nullable_to_non_nullable
+as bool?,scopes: freezed == scopes ? _self.scopes : scopes // ignore: cast_nullable_to_non_nullable
 as List<String>?,
   ));
 }
@@ -12029,10 +13425,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String? actorId, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'project_id')  String? projectId, @JsonKey(name: 'scopes')  List<String>? scopes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String? actorId, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'project_id')  String? projectId, @JsonKey(name: 'require_claim')  bool? requireClaim, @JsonKey(name: 'scopes')  List<String>? scopes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CreateTokenInput() when $default != null:
-return $default(_that.actorId,_that.expiresAt,_that.name,_that.projectId,_that.scopes);case _:
+return $default(_that.actorId,_that.expiresAt,_that.name,_that.projectId,_that.requireClaim,_that.scopes);case _:
   return orElse();
 
 }
@@ -12050,10 +13446,10 @@ return $default(_that.actorId,_that.expiresAt,_that.name,_that.projectId,_that.s
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String? actorId, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'project_id')  String? projectId, @JsonKey(name: 'scopes')  List<String>? scopes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String? actorId, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'project_id')  String? projectId, @JsonKey(name: 'require_claim')  bool? requireClaim, @JsonKey(name: 'scopes')  List<String>? scopes)  $default,) {final _that = this;
 switch (_that) {
 case _CreateTokenInput():
-return $default(_that.actorId,_that.expiresAt,_that.name,_that.projectId,_that.scopes);case _:
+return $default(_that.actorId,_that.expiresAt,_that.name,_that.projectId,_that.requireClaim,_that.scopes);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -12070,10 +13466,10 @@ return $default(_that.actorId,_that.expiresAt,_that.name,_that.projectId,_that.s
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String? actorId, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'project_id')  String? projectId, @JsonKey(name: 'scopes')  List<String>? scopes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String? actorId, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'project_id')  String? projectId, @JsonKey(name: 'require_claim')  bool? requireClaim, @JsonKey(name: 'scopes')  List<String>? scopes)?  $default,) {final _that = this;
 switch (_that) {
 case _CreateTokenInput() when $default != null:
-return $default(_that.actorId,_that.expiresAt,_that.name,_that.projectId,_that.scopes);case _:
+return $default(_that.actorId,_that.expiresAt,_that.name,_that.projectId,_that.requireClaim,_that.scopes);case _:
   return null;
 
 }
@@ -12085,7 +13481,7 @@ return $default(_that.actorId,_that.expiresAt,_that.name,_that.projectId,_that.s
 @JsonSerializable()
 
 class _CreateTokenInput implements CreateTokenInput {
-  const _CreateTokenInput({@JsonKey(name: 'actor_id') this.actorId, @JsonKey(name: 'expires_at')@TixDateTime() this.expiresAt, @JsonKey(name: 'name') this.name, @JsonKey(name: 'project_id') this.projectId, @JsonKey(name: 'scopes')  List<String>? scopes}): _scopes = scopes;
+  const _CreateTokenInput({@JsonKey(name: 'actor_id') this.actorId, @JsonKey(name: 'expires_at')@TixDateTime() this.expiresAt, @JsonKey(name: 'name') this.name, @JsonKey(name: 'project_id') this.projectId, @JsonKey(name: 'require_claim') this.requireClaim, @JsonKey(name: 'scopes')  List<String>? scopes}): _scopes = scopes;
   factory _CreateTokenInput.fromJson(Map<String, dynamic> json) => _$CreateTokenInputFromJson(json);
 
 /// ActorID is the actor the token acts as, by identifier or handle; empty means
@@ -12098,6 +13494,10 @@ class _CreateTokenInput implements CreateTokenInput {
 @override@JsonKey(name: 'name') final  String? name;
 /// ProjectID confines the token to one project, by key or identifier.
 @override@JsonKey(name: 'project_id') final  String? projectId;
+/// RequireClaim mints a token that changes a task only while its actor holds a
+/// live claim on it: moves, edits, project moves and deletes are refused
+/// otherwise. Claiming, creating, commenting and reading are not.
+@override@JsonKey(name: 'require_claim') final  bool? requireClaim;
 /// Scopes are the permissions the token carries, each one the creator must
 /// hold. At least one is required.
  final  List<String>? _scopes;
@@ -12125,18 +13525,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateTokenInput&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&const DeepCollectionEquality().equals(other.scopes, _scopes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateTokenInput&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.requireClaim, requireClaim) || other.requireClaim == requireClaim)&&const DeepCollectionEquality().equals(other.scopes, _scopes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,actorId,expiresAt,name,projectId,const DeepCollectionEquality().hash(_scopes));
+    return Object.hash(runtimeType,actorId,expiresAt,name,projectId,requireClaim,const DeepCollectionEquality().hash(_scopes));
 }
 
 @override
 String toString() {
-    return 'CreateTokenInput(actorId: $actorId, expiresAt: $expiresAt, name: $name, projectId: $projectId, scopes: $scopes)';
+    return 'CreateTokenInput(actorId: $actorId, expiresAt: $expiresAt, name: $name, projectId: $projectId, requireClaim: $requireClaim, scopes: $scopes)';
 }
 
 
@@ -12147,7 +13547,7 @@ abstract mixin class _$CreateTokenInputCopyWith<$Res> implements $CreateTokenInp
   factory _$CreateTokenInputCopyWith(_CreateTokenInput value, $Res Function(_CreateTokenInput) _then) = __$CreateTokenInputCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'actor_id') String? actorId,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'name') String? name,@JsonKey(name: 'project_id') String? projectId,@JsonKey(name: 'scopes') List<String>? scopes
+@JsonKey(name: 'actor_id') String? actorId,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'name') String? name,@JsonKey(name: 'project_id') String? projectId,@JsonKey(name: 'require_claim') bool? requireClaim,@JsonKey(name: 'scopes') List<String>? scopes
 });
 
 
@@ -12164,13 +13564,14 @@ class __$CreateTokenInputCopyWithImpl<$Res>
 
 /// Create a copy of CreateTokenInput
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? actorId = freezed,Object? expiresAt = freezed,Object? name = freezed,Object? projectId = freezed,Object? scopes = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? actorId = freezed,Object? expiresAt = freezed,Object? name = freezed,Object? projectId = freezed,Object? requireClaim = freezed,Object? scopes = freezed,}) {
   return _then(_CreateTokenInput(
 actorId: freezed == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
 as String?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,projectId: freezed == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
-as String?,scopes: freezed == scopes ? _self._scopes : scopes // ignore: cast_nullable_to_non_nullable
+as String?,requireClaim: freezed == requireClaim ? _self.requireClaim : requireClaim // ignore: cast_nullable_to_non_nullable
+as bool?,scopes: freezed == scopes ? _self._scopes : scopes // ignore: cast_nullable_to_non_nullable
 as List<String>?,
   ));
 }
@@ -12806,7 +14207,8 @@ mixin _$CreatedTenant {
 @JsonKey(name: 'mfa_policy') String get mfaPolicy;/// MFARequiredAt is when the policy last turned required, RFC 3339. Absent
 /// while it is off.
 @JsonKey(name: 'mfa_required_at')@TixDateTime() DateTime? get mfaRequiredAt;/// Name is the tenant's display name.
-@JsonKey(name: 'name') String get name;/// RequireTOTPCLI requires a second factor when signing in from the command
+@JsonKey(name: 'name') String get name;/// PasswordLogin is a tenant's password sign-in policy.
+@JsonKey(name: 'password_login') String get passwordLogin;/// RequireTOTPCLI requires a second factor when signing in from the command
 /// line. Defaults to false.
 @JsonKey(name: 'require_totp_cli') bool get requireTotpCli;/// RequireTOTPSSH requires a second factor when opening the board over SSH, on
 /// top of the key. Defaults to false.
@@ -12843,20 +14245,20 @@ $CreatedTenantCopyWith<CreatedTenant> get copyWith => _$CreatedTenantCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as CreatedTenant;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreatedTenant&&const DeepCollectionEquality().equals(other.admins, _this.admins)&&(identical(other.artifactMaxBytes, _this.artifactMaxBytes) || other.artifactMaxBytes == _this.artifactMaxBytes)&&const DeepCollectionEquality().equals(other.artifactTypes, _this.artifactTypes)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.iconImage, _this.iconImage) || other.iconImage == _this.iconImage)&&(identical(other.iconName, _this.iconName) || other.iconName == _this.iconName)&&(identical(other.id, _this.id) || other.id == _this.id)&&const DeepCollectionEquality().equals(other.initialCredentials, _this.initialCredentials)&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.leaseDefault, _this.leaseDefault) || other.leaseDefault == _this.leaseDefault)&&(identical(other.leaseMax, _this.leaseMax) || other.leaseMax == _this.leaseMax)&&(identical(other.mfaGrace, _this.mfaGrace) || other.mfaGrace == _this.mfaGrace)&&(identical(other.mfaPolicy, _this.mfaPolicy) || other.mfaPolicy == _this.mfaPolicy)&&(identical(other.mfaRequiredAt, _this.mfaRequiredAt) || other.mfaRequiredAt == _this.mfaRequiredAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.requireTotpCli, _this.requireTotpCli) || other.requireTotpCli == _this.requireTotpCli)&&(identical(other.requireTotpSsh, _this.requireTotpSsh) || other.requireTotpSsh == _this.requireTotpSsh)&&(identical(other.requireTotpWeb, _this.requireTotpWeb) || other.requireTotpWeb == _this.requireTotpWeb)&&(identical(other.sessionIdleTimeout, _this.sessionIdleTimeout) || other.sessionIdleTimeout == _this.sessionIdleTimeout)&&(identical(other.sessionRememberOff, _this.sessionRememberOff) || other.sessionRememberOff == _this.sessionRememberOff)&&(identical(other.sessionRememberTtl, _this.sessionRememberTtl) || other.sessionRememberTtl == _this.sessionRememberTtl)&&(identical(other.sessionTtl, _this.sessionTtl) || other.sessionTtl == _this.sessionTtl)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.timeFormat, _this.timeFormat) || other.timeFormat == _this.timeFormat)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.trashOff, _this.trashOff) || other.trashOff == _this.trashOff)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreatedTenant&&const DeepCollectionEquality().equals(other.admins, _this.admins)&&(identical(other.artifactMaxBytes, _this.artifactMaxBytes) || other.artifactMaxBytes == _this.artifactMaxBytes)&&const DeepCollectionEquality().equals(other.artifactTypes, _this.artifactTypes)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.iconImage, _this.iconImage) || other.iconImage == _this.iconImage)&&(identical(other.iconName, _this.iconName) || other.iconName == _this.iconName)&&(identical(other.id, _this.id) || other.id == _this.id)&&const DeepCollectionEquality().equals(other.initialCredentials, _this.initialCredentials)&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.leaseDefault, _this.leaseDefault) || other.leaseDefault == _this.leaseDefault)&&(identical(other.leaseMax, _this.leaseMax) || other.leaseMax == _this.leaseMax)&&(identical(other.mfaGrace, _this.mfaGrace) || other.mfaGrace == _this.mfaGrace)&&(identical(other.mfaPolicy, _this.mfaPolicy) || other.mfaPolicy == _this.mfaPolicy)&&(identical(other.mfaRequiredAt, _this.mfaRequiredAt) || other.mfaRequiredAt == _this.mfaRequiredAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.passwordLogin, _this.passwordLogin) || other.passwordLogin == _this.passwordLogin)&&(identical(other.requireTotpCli, _this.requireTotpCli) || other.requireTotpCli == _this.requireTotpCli)&&(identical(other.requireTotpSsh, _this.requireTotpSsh) || other.requireTotpSsh == _this.requireTotpSsh)&&(identical(other.requireTotpWeb, _this.requireTotpWeb) || other.requireTotpWeb == _this.requireTotpWeb)&&(identical(other.sessionIdleTimeout, _this.sessionIdleTimeout) || other.sessionIdleTimeout == _this.sessionIdleTimeout)&&(identical(other.sessionRememberOff, _this.sessionRememberOff) || other.sessionRememberOff == _this.sessionRememberOff)&&(identical(other.sessionRememberTtl, _this.sessionRememberTtl) || other.sessionRememberTtl == _this.sessionRememberTtl)&&(identical(other.sessionTtl, _this.sessionTtl) || other.sessionTtl == _this.sessionTtl)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.timeFormat, _this.timeFormat) || other.timeFormat == _this.timeFormat)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.trashOff, _this.trashOff) || other.trashOff == _this.trashOff)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CreatedTenant;
-  return Object.hashAll([runtimeType,const DeepCollectionEquality().hash(_this.admins),_this.artifactMaxBytes,const DeepCollectionEquality().hash(_this.artifactTypes),_this.createdAt,_this.deletedAt,_this.icon,_this.iconImage,_this.iconName,_this.id,const DeepCollectionEquality().hash(_this.initialCredentials),_this.key,_this.leaseDefault,_this.leaseMax,_this.mfaGrace,_this.mfaPolicy,_this.mfaRequiredAt,_this.name,_this.requireTotpCli,_this.requireTotpSsh,_this.requireTotpWeb,_this.sessionIdleTimeout,_this.sessionRememberOff,_this.sessionRememberTtl,_this.sessionTtl,_this.theme,_this.timeFormat,_this.timezone,_this.trashOff,_this.updatedAt]);
+  return Object.hashAll([runtimeType,const DeepCollectionEquality().hash(_this.admins),_this.artifactMaxBytes,const DeepCollectionEquality().hash(_this.artifactTypes),_this.createdAt,_this.deletedAt,_this.icon,_this.iconImage,_this.iconName,_this.id,const DeepCollectionEquality().hash(_this.initialCredentials),_this.key,_this.leaseDefault,_this.leaseMax,_this.mfaGrace,_this.mfaPolicy,_this.mfaRequiredAt,_this.name,_this.passwordLogin,_this.requireTotpCli,_this.requireTotpSsh,_this.requireTotpWeb,_this.sessionIdleTimeout,_this.sessionRememberOff,_this.sessionRememberTtl,_this.sessionTtl,_this.theme,_this.timeFormat,_this.timezone,_this.trashOff,_this.updatedAt]);
 }
 
 @override
 String toString() {
   final _this = this as CreatedTenant;
-  return 'CreatedTenant(admins: ${_this.admins}, artifactMaxBytes: ${_this.artifactMaxBytes}, artifactTypes: ${_this.artifactTypes}, createdAt: ${_this.createdAt}, deletedAt: ${_this.deletedAt}, icon: ${_this.icon}, iconImage: ${_this.iconImage}, iconName: ${_this.iconName}, id: ${_this.id}, initialCredentials: ${_this.initialCredentials}, key: ${_this.key}, leaseDefault: ${_this.leaseDefault}, leaseMax: ${_this.leaseMax}, mfaGrace: ${_this.mfaGrace}, mfaPolicy: ${_this.mfaPolicy}, mfaRequiredAt: ${_this.mfaRequiredAt}, name: ${_this.name}, requireTotpCli: ${_this.requireTotpCli}, requireTotpSsh: ${_this.requireTotpSsh}, requireTotpWeb: ${_this.requireTotpWeb}, sessionIdleTimeout: ${_this.sessionIdleTimeout}, sessionRememberOff: ${_this.sessionRememberOff}, sessionRememberTtl: ${_this.sessionRememberTtl}, sessionTtl: ${_this.sessionTtl}, theme: ${_this.theme}, timeFormat: ${_this.timeFormat}, timezone: ${_this.timezone}, trashOff: ${_this.trashOff}, updatedAt: ${_this.updatedAt})';
+  return 'CreatedTenant(admins: ${_this.admins}, artifactMaxBytes: ${_this.artifactMaxBytes}, artifactTypes: ${_this.artifactTypes}, createdAt: ${_this.createdAt}, deletedAt: ${_this.deletedAt}, icon: ${_this.icon}, iconImage: ${_this.iconImage}, iconName: ${_this.iconName}, id: ${_this.id}, initialCredentials: ${_this.initialCredentials}, key: ${_this.key}, leaseDefault: ${_this.leaseDefault}, leaseMax: ${_this.leaseMax}, mfaGrace: ${_this.mfaGrace}, mfaPolicy: ${_this.mfaPolicy}, mfaRequiredAt: ${_this.mfaRequiredAt}, name: ${_this.name}, passwordLogin: ${_this.passwordLogin}, requireTotpCli: ${_this.requireTotpCli}, requireTotpSsh: ${_this.requireTotpSsh}, requireTotpWeb: ${_this.requireTotpWeb}, sessionIdleTimeout: ${_this.sessionIdleTimeout}, sessionRememberOff: ${_this.sessionRememberOff}, sessionRememberTtl: ${_this.sessionRememberTtl}, sessionTtl: ${_this.sessionTtl}, theme: ${_this.theme}, timeFormat: ${_this.timeFormat}, timezone: ${_this.timezone}, trashOff: ${_this.trashOff}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -12867,7 +14269,7 @@ abstract mixin class $CreatedTenantCopyWith<$Res>  {
   factory $CreatedTenantCopyWith(CreatedTenant value, $Res Function(CreatedTenant) _then) = _$CreatedTenantCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'admins') List<CreatedAdmin> admins,@JsonKey(name: 'artifact_max_bytes') int artifactMaxBytes,@JsonKey(name: 'artifact_types') List<String> artifactTypes,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'deleted_at')@TixDateTime() DateTime? deletedAt,@JsonKey(name: 'icon') String icon,@JsonKey(name: 'icon_image') String iconImage,@JsonKey(name: 'icon_name') String iconName,@JsonKey(name: 'id') String id,@JsonKey(name: 'initial_credentials') List<InitialCredential> initialCredentials,@JsonKey(name: 'key') String key,@JsonKey(name: 'lease_default') String leaseDefault,@JsonKey(name: 'lease_max') String leaseMax,@JsonKey(name: 'mfa_grace') String mfaGrace,@JsonKey(name: 'mfa_policy') String mfaPolicy,@JsonKey(name: 'mfa_required_at')@TixDateTime() DateTime? mfaRequiredAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'require_totp_cli') bool requireTotpCli,@JsonKey(name: 'require_totp_ssh') bool requireTotpSsh,@JsonKey(name: 'require_totp_web') bool requireTotpWeb,@JsonKey(name: 'session_idle_timeout') String sessionIdleTimeout,@JsonKey(name: 'session_remember_off') bool sessionRememberOff,@JsonKey(name: 'session_remember_ttl') String sessionRememberTtl,@JsonKey(name: 'session_ttl') String sessionTtl,@JsonKey(name: 'theme') String theme,@JsonKey(name: 'time_format') String timeFormat,@JsonKey(name: 'timezone') String timezone,@JsonKey(name: 'trash_off') bool trashOff,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
+@JsonKey(name: 'admins') List<CreatedAdmin> admins,@JsonKey(name: 'artifact_max_bytes') int artifactMaxBytes,@JsonKey(name: 'artifact_types') List<String> artifactTypes,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'deleted_at')@TixDateTime() DateTime? deletedAt,@JsonKey(name: 'icon') String icon,@JsonKey(name: 'icon_image') String iconImage,@JsonKey(name: 'icon_name') String iconName,@JsonKey(name: 'id') String id,@JsonKey(name: 'initial_credentials') List<InitialCredential> initialCredentials,@JsonKey(name: 'key') String key,@JsonKey(name: 'lease_default') String leaseDefault,@JsonKey(name: 'lease_max') String leaseMax,@JsonKey(name: 'mfa_grace') String mfaGrace,@JsonKey(name: 'mfa_policy') String mfaPolicy,@JsonKey(name: 'mfa_required_at')@TixDateTime() DateTime? mfaRequiredAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'password_login') String passwordLogin,@JsonKey(name: 'require_totp_cli') bool requireTotpCli,@JsonKey(name: 'require_totp_ssh') bool requireTotpSsh,@JsonKey(name: 'require_totp_web') bool requireTotpWeb,@JsonKey(name: 'session_idle_timeout') String sessionIdleTimeout,@JsonKey(name: 'session_remember_off') bool sessionRememberOff,@JsonKey(name: 'session_remember_ttl') String sessionRememberTtl,@JsonKey(name: 'session_ttl') String sessionTtl,@JsonKey(name: 'theme') String theme,@JsonKey(name: 'time_format') String timeFormat,@JsonKey(name: 'timezone') String timezone,@JsonKey(name: 'trash_off') bool trashOff,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
 });
 
 
@@ -12884,7 +14286,7 @@ class _$CreatedTenantCopyWithImpl<$Res>
 
 /// Create a copy of CreatedTenant
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? admins = null,Object? artifactMaxBytes = null,Object? artifactTypes = null,Object? createdAt = freezed,Object? deletedAt = freezed,Object? icon = null,Object? iconImage = null,Object? iconName = null,Object? id = null,Object? initialCredentials = null,Object? key = null,Object? leaseDefault = null,Object? leaseMax = null,Object? mfaGrace = null,Object? mfaPolicy = null,Object? mfaRequiredAt = freezed,Object? name = null,Object? requireTotpCli = null,Object? requireTotpSsh = null,Object? requireTotpWeb = null,Object? sessionIdleTimeout = null,Object? sessionRememberOff = null,Object? sessionRememberTtl = null,Object? sessionTtl = null,Object? theme = null,Object? timeFormat = null,Object? timezone = null,Object? trashOff = null,Object? updatedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? admins = null,Object? artifactMaxBytes = null,Object? artifactTypes = null,Object? createdAt = freezed,Object? deletedAt = freezed,Object? icon = null,Object? iconImage = null,Object? iconName = null,Object? id = null,Object? initialCredentials = null,Object? key = null,Object? leaseDefault = null,Object? leaseMax = null,Object? mfaGrace = null,Object? mfaPolicy = null,Object? mfaRequiredAt = freezed,Object? name = null,Object? passwordLogin = null,Object? requireTotpCli = null,Object? requireTotpSsh = null,Object? requireTotpWeb = null,Object? sessionIdleTimeout = null,Object? sessionRememberOff = null,Object? sessionRememberTtl = null,Object? sessionTtl = null,Object? theme = null,Object? timeFormat = null,Object? timezone = null,Object? trashOff = null,Object? updatedAt = freezed,}) {
   return _then(CreatedTenant(
 admins: null == admins ? _self.admins : admins // ignore: cast_nullable_to_non_nullable
 as List<CreatedAdmin>,artifactMaxBytes: null == artifactMaxBytes ? _self.artifactMaxBytes : artifactMaxBytes // ignore: cast_nullable_to_non_nullable
@@ -12903,6 +14305,7 @@ as String,mfaGrace: null == mfaGrace ? _self.mfaGrace : mfaGrace // ignore: cast
 as String,mfaPolicy: null == mfaPolicy ? _self.mfaPolicy : mfaPolicy // ignore: cast_nullable_to_non_nullable
 as String,mfaRequiredAt: freezed == mfaRequiredAt ? _self.mfaRequiredAt : mfaRequiredAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,passwordLogin: null == passwordLogin ? _self.passwordLogin : passwordLogin // ignore: cast_nullable_to_non_nullable
 as String,requireTotpCli: null == requireTotpCli ? _self.requireTotpCli : requireTotpCli // ignore: cast_nullable_to_non_nullable
 as bool,requireTotpSsh: null == requireTotpSsh ? _self.requireTotpSsh : requireTotpSsh // ignore: cast_nullable_to_non_nullable
 as bool,requireTotpWeb: null == requireTotpWeb ? _self.requireTotpWeb : requireTotpWeb // ignore: cast_nullable_to_non_nullable
@@ -13000,10 +14403,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'admins')  List<CreatedAdmin> admins, @JsonKey(name: 'artifact_max_bytes')  int artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String> artifactTypes, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'initial_credentials')  List<InitialCredential> initialCredentials, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'mfa_grace')  String mfaGrace, @JsonKey(name: 'mfa_policy')  String mfaPolicy, @JsonKey(name: 'mfa_required_at')@TixDateTime()  DateTime? mfaRequiredAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'require_totp_cli')  bool requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String sessionIdleTimeout, @JsonKey(name: 'session_remember_off')  bool sessionRememberOff, @JsonKey(name: 'session_remember_ttl')  String sessionRememberTtl, @JsonKey(name: 'session_ttl')  String sessionTtl, @JsonKey(name: 'theme')  String theme, @JsonKey(name: 'time_format')  String timeFormat, @JsonKey(name: 'timezone')  String timezone, @JsonKey(name: 'trash_off')  bool trashOff, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'admins')  List<CreatedAdmin> admins, @JsonKey(name: 'artifact_max_bytes')  int artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String> artifactTypes, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'initial_credentials')  List<InitialCredential> initialCredentials, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'mfa_grace')  String mfaGrace, @JsonKey(name: 'mfa_policy')  String mfaPolicy, @JsonKey(name: 'mfa_required_at')@TixDateTime()  DateTime? mfaRequiredAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'password_login')  String passwordLogin, @JsonKey(name: 'require_totp_cli')  bool requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String sessionIdleTimeout, @JsonKey(name: 'session_remember_off')  bool sessionRememberOff, @JsonKey(name: 'session_remember_ttl')  String sessionRememberTtl, @JsonKey(name: 'session_ttl')  String sessionTtl, @JsonKey(name: 'theme')  String theme, @JsonKey(name: 'time_format')  String timeFormat, @JsonKey(name: 'timezone')  String timezone, @JsonKey(name: 'trash_off')  bool trashOff, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CreatedTenant() when $default != null:
-return $default(_that.admins,_that.artifactMaxBytes,_that.artifactTypes,_that.createdAt,_that.deletedAt,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.initialCredentials,_that.key,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.mfaRequiredAt,_that.name,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberOff,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff,_that.updatedAt);case _:
+return $default(_that.admins,_that.artifactMaxBytes,_that.artifactTypes,_that.createdAt,_that.deletedAt,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.initialCredentials,_that.key,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.mfaRequiredAt,_that.name,_that.passwordLogin,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberOff,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -13021,10 +14424,10 @@ return $default(_that.admins,_that.artifactMaxBytes,_that.artifactTypes,_that.cr
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'admins')  List<CreatedAdmin> admins, @JsonKey(name: 'artifact_max_bytes')  int artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String> artifactTypes, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'initial_credentials')  List<InitialCredential> initialCredentials, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'mfa_grace')  String mfaGrace, @JsonKey(name: 'mfa_policy')  String mfaPolicy, @JsonKey(name: 'mfa_required_at')@TixDateTime()  DateTime? mfaRequiredAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'require_totp_cli')  bool requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String sessionIdleTimeout, @JsonKey(name: 'session_remember_off')  bool sessionRememberOff, @JsonKey(name: 'session_remember_ttl')  String sessionRememberTtl, @JsonKey(name: 'session_ttl')  String sessionTtl, @JsonKey(name: 'theme')  String theme, @JsonKey(name: 'time_format')  String timeFormat, @JsonKey(name: 'timezone')  String timezone, @JsonKey(name: 'trash_off')  bool trashOff, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'admins')  List<CreatedAdmin> admins, @JsonKey(name: 'artifact_max_bytes')  int artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String> artifactTypes, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'initial_credentials')  List<InitialCredential> initialCredentials, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'mfa_grace')  String mfaGrace, @JsonKey(name: 'mfa_policy')  String mfaPolicy, @JsonKey(name: 'mfa_required_at')@TixDateTime()  DateTime? mfaRequiredAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'password_login')  String passwordLogin, @JsonKey(name: 'require_totp_cli')  bool requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String sessionIdleTimeout, @JsonKey(name: 'session_remember_off')  bool sessionRememberOff, @JsonKey(name: 'session_remember_ttl')  String sessionRememberTtl, @JsonKey(name: 'session_ttl')  String sessionTtl, @JsonKey(name: 'theme')  String theme, @JsonKey(name: 'time_format')  String timeFormat, @JsonKey(name: 'timezone')  String timezone, @JsonKey(name: 'trash_off')  bool trashOff, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _CreatedTenant():
-return $default(_that.admins,_that.artifactMaxBytes,_that.artifactTypes,_that.createdAt,_that.deletedAt,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.initialCredentials,_that.key,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.mfaRequiredAt,_that.name,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberOff,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff,_that.updatedAt);case _:
+return $default(_that.admins,_that.artifactMaxBytes,_that.artifactTypes,_that.createdAt,_that.deletedAt,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.initialCredentials,_that.key,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.mfaRequiredAt,_that.name,_that.passwordLogin,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberOff,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -13041,10 +14444,10 @@ return $default(_that.admins,_that.artifactMaxBytes,_that.artifactTypes,_that.cr
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'admins')  List<CreatedAdmin> admins, @JsonKey(name: 'artifact_max_bytes')  int artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String> artifactTypes, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'initial_credentials')  List<InitialCredential> initialCredentials, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'mfa_grace')  String mfaGrace, @JsonKey(name: 'mfa_policy')  String mfaPolicy, @JsonKey(name: 'mfa_required_at')@TixDateTime()  DateTime? mfaRequiredAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'require_totp_cli')  bool requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String sessionIdleTimeout, @JsonKey(name: 'session_remember_off')  bool sessionRememberOff, @JsonKey(name: 'session_remember_ttl')  String sessionRememberTtl, @JsonKey(name: 'session_ttl')  String sessionTtl, @JsonKey(name: 'theme')  String theme, @JsonKey(name: 'time_format')  String timeFormat, @JsonKey(name: 'timezone')  String timezone, @JsonKey(name: 'trash_off')  bool trashOff, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'admins')  List<CreatedAdmin> admins, @JsonKey(name: 'artifact_max_bytes')  int artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String> artifactTypes, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'initial_credentials')  List<InitialCredential> initialCredentials, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'mfa_grace')  String mfaGrace, @JsonKey(name: 'mfa_policy')  String mfaPolicy, @JsonKey(name: 'mfa_required_at')@TixDateTime()  DateTime? mfaRequiredAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'password_login')  String passwordLogin, @JsonKey(name: 'require_totp_cli')  bool requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String sessionIdleTimeout, @JsonKey(name: 'session_remember_off')  bool sessionRememberOff, @JsonKey(name: 'session_remember_ttl')  String sessionRememberTtl, @JsonKey(name: 'session_ttl')  String sessionTtl, @JsonKey(name: 'theme')  String theme, @JsonKey(name: 'time_format')  String timeFormat, @JsonKey(name: 'timezone')  String timezone, @JsonKey(name: 'trash_off')  bool trashOff, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _CreatedTenant() when $default != null:
-return $default(_that.admins,_that.artifactMaxBytes,_that.artifactTypes,_that.createdAt,_that.deletedAt,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.initialCredentials,_that.key,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.mfaRequiredAt,_that.name,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberOff,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff,_that.updatedAt);case _:
+return $default(_that.admins,_that.artifactMaxBytes,_that.artifactTypes,_that.createdAt,_that.deletedAt,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.initialCredentials,_that.key,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.mfaRequiredAt,_that.name,_that.passwordLogin,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberOff,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff,_that.updatedAt);case _:
   return null;
 
 }
@@ -13056,7 +14459,7 @@ return $default(_that.admins,_that.artifactMaxBytes,_that.artifactTypes,_that.cr
 @JsonSerializable()
 
 class _CreatedTenant implements CreatedTenant {
-  const _CreatedTenant({@JsonKey(name: 'admins')  List<CreatedAdmin> admins = const <CreatedAdmin>[], @JsonKey(name: 'artifact_max_bytes') this.artifactMaxBytes = 0, @JsonKey(name: 'artifact_types')  List<String> artifactTypes = const <String>[], @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'deleted_at')@TixDateTime() this.deletedAt, @JsonKey(name: 'icon') this.icon = '', @JsonKey(name: 'icon_image') this.iconImage = '', @JsonKey(name: 'icon_name') this.iconName = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'initial_credentials')  List<InitialCredential> initialCredentials = const <InitialCredential>[], @JsonKey(name: 'key') this.key = '', @JsonKey(name: 'lease_default') this.leaseDefault = '', @JsonKey(name: 'lease_max') this.leaseMax = '', @JsonKey(name: 'mfa_grace') this.mfaGrace = '', @JsonKey(name: 'mfa_policy') this.mfaPolicy = '', @JsonKey(name: 'mfa_required_at')@TixDateTime() this.mfaRequiredAt, @JsonKey(name: 'name') this.name = '', @JsonKey(name: 'require_totp_cli') this.requireTotpCli = false, @JsonKey(name: 'require_totp_ssh') this.requireTotpSsh = false, @JsonKey(name: 'require_totp_web') this.requireTotpWeb = false, @JsonKey(name: 'session_idle_timeout') this.sessionIdleTimeout = '', @JsonKey(name: 'session_remember_off') this.sessionRememberOff = false, @JsonKey(name: 'session_remember_ttl') this.sessionRememberTtl = '', @JsonKey(name: 'session_ttl') this.sessionTtl = '', @JsonKey(name: 'theme') this.theme = '', @JsonKey(name: 'time_format') this.timeFormat = '', @JsonKey(name: 'timezone') this.timezone = '', @JsonKey(name: 'trash_off') this.trashOff = false, @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt}): _admins = admins,_artifactTypes = artifactTypes,_initialCredentials = initialCredentials;
+  const _CreatedTenant({@JsonKey(name: 'admins')  List<CreatedAdmin> admins = const <CreatedAdmin>[], @JsonKey(name: 'artifact_max_bytes') this.artifactMaxBytes = 0, @JsonKey(name: 'artifact_types')  List<String> artifactTypes = const <String>[], @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'deleted_at')@TixDateTime() this.deletedAt, @JsonKey(name: 'icon') this.icon = '', @JsonKey(name: 'icon_image') this.iconImage = '', @JsonKey(name: 'icon_name') this.iconName = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'initial_credentials')  List<InitialCredential> initialCredentials = const <InitialCredential>[], @JsonKey(name: 'key') this.key = '', @JsonKey(name: 'lease_default') this.leaseDefault = '', @JsonKey(name: 'lease_max') this.leaseMax = '', @JsonKey(name: 'mfa_grace') this.mfaGrace = '', @JsonKey(name: 'mfa_policy') this.mfaPolicy = '', @JsonKey(name: 'mfa_required_at')@TixDateTime() this.mfaRequiredAt, @JsonKey(name: 'name') this.name = '', @JsonKey(name: 'password_login') this.passwordLogin = '', @JsonKey(name: 'require_totp_cli') this.requireTotpCli = false, @JsonKey(name: 'require_totp_ssh') this.requireTotpSsh = false, @JsonKey(name: 'require_totp_web') this.requireTotpWeb = false, @JsonKey(name: 'session_idle_timeout') this.sessionIdleTimeout = '', @JsonKey(name: 'session_remember_off') this.sessionRememberOff = false, @JsonKey(name: 'session_remember_ttl') this.sessionRememberTtl = '', @JsonKey(name: 'session_ttl') this.sessionTtl = '', @JsonKey(name: 'theme') this.theme = '', @JsonKey(name: 'time_format') this.timeFormat = '', @JsonKey(name: 'timezone') this.timezone = '', @JsonKey(name: 'trash_off') this.trashOff = false, @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt}): _admins = admins,_artifactTypes = artifactTypes,_initialCredentials = initialCredentials;
   factory _CreatedTenant.fromJson(Map<String, dynamic> json) => _$CreatedTenantFromJson(json);
 
 /// Admins are the administrators created with the tenant, in the order they
@@ -13135,6 +14538,8 @@ class _CreatedTenant implements CreatedTenant {
 @override@JsonKey(name: 'mfa_required_at')@TixDateTime() final  DateTime? mfaRequiredAt;
 /// Name is the tenant's display name.
 @override@JsonKey(name: 'name') final  String name;
+/// PasswordLogin is a tenant's password sign-in policy.
+@override@JsonKey(name: 'password_login') final  String passwordLogin;
 /// RequireTOTPCLI requires a second factor when signing in from the command
 /// line. Defaults to false.
 @override@JsonKey(name: 'require_totp_cli') final  bool requireTotpCli;
@@ -13184,18 +14589,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreatedTenant&&const DeepCollectionEquality().equals(other.admins, _admins)&&(identical(other.artifactMaxBytes, artifactMaxBytes) || other.artifactMaxBytes == artifactMaxBytes)&&const DeepCollectionEquality().equals(other.artifactTypes, _artifactTypes)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.iconImage, iconImage) || other.iconImage == iconImage)&&(identical(other.iconName, iconName) || other.iconName == iconName)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.initialCredentials, _initialCredentials)&&(identical(other.key, key) || other.key == key)&&(identical(other.leaseDefault, leaseDefault) || other.leaseDefault == leaseDefault)&&(identical(other.leaseMax, leaseMax) || other.leaseMax == leaseMax)&&(identical(other.mfaGrace, mfaGrace) || other.mfaGrace == mfaGrace)&&(identical(other.mfaPolicy, mfaPolicy) || other.mfaPolicy == mfaPolicy)&&(identical(other.mfaRequiredAt, mfaRequiredAt) || other.mfaRequiredAt == mfaRequiredAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.requireTotpCli, requireTotpCli) || other.requireTotpCli == requireTotpCli)&&(identical(other.requireTotpSsh, requireTotpSsh) || other.requireTotpSsh == requireTotpSsh)&&(identical(other.requireTotpWeb, requireTotpWeb) || other.requireTotpWeb == requireTotpWeb)&&(identical(other.sessionIdleTimeout, sessionIdleTimeout) || other.sessionIdleTimeout == sessionIdleTimeout)&&(identical(other.sessionRememberOff, sessionRememberOff) || other.sessionRememberOff == sessionRememberOff)&&(identical(other.sessionRememberTtl, sessionRememberTtl) || other.sessionRememberTtl == sessionRememberTtl)&&(identical(other.sessionTtl, sessionTtl) || other.sessionTtl == sessionTtl)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.timeFormat, timeFormat) || other.timeFormat == timeFormat)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.trashOff, trashOff) || other.trashOff == trashOff)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreatedTenant&&const DeepCollectionEquality().equals(other.admins, _admins)&&(identical(other.artifactMaxBytes, artifactMaxBytes) || other.artifactMaxBytes == artifactMaxBytes)&&const DeepCollectionEquality().equals(other.artifactTypes, _artifactTypes)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.iconImage, iconImage) || other.iconImage == iconImage)&&(identical(other.iconName, iconName) || other.iconName == iconName)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.initialCredentials, _initialCredentials)&&(identical(other.key, key) || other.key == key)&&(identical(other.leaseDefault, leaseDefault) || other.leaseDefault == leaseDefault)&&(identical(other.leaseMax, leaseMax) || other.leaseMax == leaseMax)&&(identical(other.mfaGrace, mfaGrace) || other.mfaGrace == mfaGrace)&&(identical(other.mfaPolicy, mfaPolicy) || other.mfaPolicy == mfaPolicy)&&(identical(other.mfaRequiredAt, mfaRequiredAt) || other.mfaRequiredAt == mfaRequiredAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.passwordLogin, passwordLogin) || other.passwordLogin == passwordLogin)&&(identical(other.requireTotpCli, requireTotpCli) || other.requireTotpCli == requireTotpCli)&&(identical(other.requireTotpSsh, requireTotpSsh) || other.requireTotpSsh == requireTotpSsh)&&(identical(other.requireTotpWeb, requireTotpWeb) || other.requireTotpWeb == requireTotpWeb)&&(identical(other.sessionIdleTimeout, sessionIdleTimeout) || other.sessionIdleTimeout == sessionIdleTimeout)&&(identical(other.sessionRememberOff, sessionRememberOff) || other.sessionRememberOff == sessionRememberOff)&&(identical(other.sessionRememberTtl, sessionRememberTtl) || other.sessionRememberTtl == sessionRememberTtl)&&(identical(other.sessionTtl, sessionTtl) || other.sessionTtl == sessionTtl)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.timeFormat, timeFormat) || other.timeFormat == timeFormat)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.trashOff, trashOff) || other.trashOff == trashOff)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,const DeepCollectionEquality().hash(_admins),artifactMaxBytes,const DeepCollectionEquality().hash(_artifactTypes),createdAt,deletedAt,icon,iconImage,iconName,id,const DeepCollectionEquality().hash(_initialCredentials),key,leaseDefault,leaseMax,mfaGrace,mfaPolicy,mfaRequiredAt,name,requireTotpCli,requireTotpSsh,requireTotpWeb,sessionIdleTimeout,sessionRememberOff,sessionRememberTtl,sessionTtl,theme,timeFormat,timezone,trashOff,updatedAt]);
+    return Object.hashAll([runtimeType,const DeepCollectionEquality().hash(_admins),artifactMaxBytes,const DeepCollectionEquality().hash(_artifactTypes),createdAt,deletedAt,icon,iconImage,iconName,id,const DeepCollectionEquality().hash(_initialCredentials),key,leaseDefault,leaseMax,mfaGrace,mfaPolicy,mfaRequiredAt,name,passwordLogin,requireTotpCli,requireTotpSsh,requireTotpWeb,sessionIdleTimeout,sessionRememberOff,sessionRememberTtl,sessionTtl,theme,timeFormat,timezone,trashOff,updatedAt]);
 }
 
 @override
 String toString() {
-    return 'CreatedTenant(admins: $admins, artifactMaxBytes: $artifactMaxBytes, artifactTypes: $artifactTypes, createdAt: $createdAt, deletedAt: $deletedAt, icon: $icon, iconImage: $iconImage, iconName: $iconName, id: $id, initialCredentials: $initialCredentials, key: $key, leaseDefault: $leaseDefault, leaseMax: $leaseMax, mfaGrace: $mfaGrace, mfaPolicy: $mfaPolicy, mfaRequiredAt: $mfaRequiredAt, name: $name, requireTotpCli: $requireTotpCli, requireTotpSsh: $requireTotpSsh, requireTotpWeb: $requireTotpWeb, sessionIdleTimeout: $sessionIdleTimeout, sessionRememberOff: $sessionRememberOff, sessionRememberTtl: $sessionRememberTtl, sessionTtl: $sessionTtl, theme: $theme, timeFormat: $timeFormat, timezone: $timezone, trashOff: $trashOff, updatedAt: $updatedAt)';
+    return 'CreatedTenant(admins: $admins, artifactMaxBytes: $artifactMaxBytes, artifactTypes: $artifactTypes, createdAt: $createdAt, deletedAt: $deletedAt, icon: $icon, iconImage: $iconImage, iconName: $iconName, id: $id, initialCredentials: $initialCredentials, key: $key, leaseDefault: $leaseDefault, leaseMax: $leaseMax, mfaGrace: $mfaGrace, mfaPolicy: $mfaPolicy, mfaRequiredAt: $mfaRequiredAt, name: $name, passwordLogin: $passwordLogin, requireTotpCli: $requireTotpCli, requireTotpSsh: $requireTotpSsh, requireTotpWeb: $requireTotpWeb, sessionIdleTimeout: $sessionIdleTimeout, sessionRememberOff: $sessionRememberOff, sessionRememberTtl: $sessionRememberTtl, sessionTtl: $sessionTtl, theme: $theme, timeFormat: $timeFormat, timezone: $timezone, trashOff: $trashOff, updatedAt: $updatedAt)';
 }
 
 
@@ -13206,7 +14611,7 @@ abstract mixin class _$CreatedTenantCopyWith<$Res> implements $CreatedTenantCopy
   factory _$CreatedTenantCopyWith(_CreatedTenant value, $Res Function(_CreatedTenant) _then) = __$CreatedTenantCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'admins') List<CreatedAdmin> admins,@JsonKey(name: 'artifact_max_bytes') int artifactMaxBytes,@JsonKey(name: 'artifact_types') List<String> artifactTypes,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'deleted_at')@TixDateTime() DateTime? deletedAt,@JsonKey(name: 'icon') String icon,@JsonKey(name: 'icon_image') String iconImage,@JsonKey(name: 'icon_name') String iconName,@JsonKey(name: 'id') String id,@JsonKey(name: 'initial_credentials') List<InitialCredential> initialCredentials,@JsonKey(name: 'key') String key,@JsonKey(name: 'lease_default') String leaseDefault,@JsonKey(name: 'lease_max') String leaseMax,@JsonKey(name: 'mfa_grace') String mfaGrace,@JsonKey(name: 'mfa_policy') String mfaPolicy,@JsonKey(name: 'mfa_required_at')@TixDateTime() DateTime? mfaRequiredAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'require_totp_cli') bool requireTotpCli,@JsonKey(name: 'require_totp_ssh') bool requireTotpSsh,@JsonKey(name: 'require_totp_web') bool requireTotpWeb,@JsonKey(name: 'session_idle_timeout') String sessionIdleTimeout,@JsonKey(name: 'session_remember_off') bool sessionRememberOff,@JsonKey(name: 'session_remember_ttl') String sessionRememberTtl,@JsonKey(name: 'session_ttl') String sessionTtl,@JsonKey(name: 'theme') String theme,@JsonKey(name: 'time_format') String timeFormat,@JsonKey(name: 'timezone') String timezone,@JsonKey(name: 'trash_off') bool trashOff,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
+@JsonKey(name: 'admins') List<CreatedAdmin> admins,@JsonKey(name: 'artifact_max_bytes') int artifactMaxBytes,@JsonKey(name: 'artifact_types') List<String> artifactTypes,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'deleted_at')@TixDateTime() DateTime? deletedAt,@JsonKey(name: 'icon') String icon,@JsonKey(name: 'icon_image') String iconImage,@JsonKey(name: 'icon_name') String iconName,@JsonKey(name: 'id') String id,@JsonKey(name: 'initial_credentials') List<InitialCredential> initialCredentials,@JsonKey(name: 'key') String key,@JsonKey(name: 'lease_default') String leaseDefault,@JsonKey(name: 'lease_max') String leaseMax,@JsonKey(name: 'mfa_grace') String mfaGrace,@JsonKey(name: 'mfa_policy') String mfaPolicy,@JsonKey(name: 'mfa_required_at')@TixDateTime() DateTime? mfaRequiredAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'password_login') String passwordLogin,@JsonKey(name: 'require_totp_cli') bool requireTotpCli,@JsonKey(name: 'require_totp_ssh') bool requireTotpSsh,@JsonKey(name: 'require_totp_web') bool requireTotpWeb,@JsonKey(name: 'session_idle_timeout') String sessionIdleTimeout,@JsonKey(name: 'session_remember_off') bool sessionRememberOff,@JsonKey(name: 'session_remember_ttl') String sessionRememberTtl,@JsonKey(name: 'session_ttl') String sessionTtl,@JsonKey(name: 'theme') String theme,@JsonKey(name: 'time_format') String timeFormat,@JsonKey(name: 'timezone') String timezone,@JsonKey(name: 'trash_off') bool trashOff,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
 });
 
 
@@ -13223,7 +14628,7 @@ class __$CreatedTenantCopyWithImpl<$Res>
 
 /// Create a copy of CreatedTenant
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? admins = null,Object? artifactMaxBytes = null,Object? artifactTypes = null,Object? createdAt = freezed,Object? deletedAt = freezed,Object? icon = null,Object? iconImage = null,Object? iconName = null,Object? id = null,Object? initialCredentials = null,Object? key = null,Object? leaseDefault = null,Object? leaseMax = null,Object? mfaGrace = null,Object? mfaPolicy = null,Object? mfaRequiredAt = freezed,Object? name = null,Object? requireTotpCli = null,Object? requireTotpSsh = null,Object? requireTotpWeb = null,Object? sessionIdleTimeout = null,Object? sessionRememberOff = null,Object? sessionRememberTtl = null,Object? sessionTtl = null,Object? theme = null,Object? timeFormat = null,Object? timezone = null,Object? trashOff = null,Object? updatedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? admins = null,Object? artifactMaxBytes = null,Object? artifactTypes = null,Object? createdAt = freezed,Object? deletedAt = freezed,Object? icon = null,Object? iconImage = null,Object? iconName = null,Object? id = null,Object? initialCredentials = null,Object? key = null,Object? leaseDefault = null,Object? leaseMax = null,Object? mfaGrace = null,Object? mfaPolicy = null,Object? mfaRequiredAt = freezed,Object? name = null,Object? passwordLogin = null,Object? requireTotpCli = null,Object? requireTotpSsh = null,Object? requireTotpWeb = null,Object? sessionIdleTimeout = null,Object? sessionRememberOff = null,Object? sessionRememberTtl = null,Object? sessionTtl = null,Object? theme = null,Object? timeFormat = null,Object? timezone = null,Object? trashOff = null,Object? updatedAt = freezed,}) {
   return _then(_CreatedTenant(
 admins: null == admins ? _self._admins : admins // ignore: cast_nullable_to_non_nullable
 as List<CreatedAdmin>,artifactMaxBytes: null == artifactMaxBytes ? _self.artifactMaxBytes : artifactMaxBytes // ignore: cast_nullable_to_non_nullable
@@ -13242,6 +14647,7 @@ as String,mfaGrace: null == mfaGrace ? _self.mfaGrace : mfaGrace // ignore: cast
 as String,mfaPolicy: null == mfaPolicy ? _self.mfaPolicy : mfaPolicy // ignore: cast_nullable_to_non_nullable
 as String,mfaRequiredAt: freezed == mfaRequiredAt ? _self.mfaRequiredAt : mfaRequiredAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,passwordLogin: null == passwordLogin ? _self.passwordLogin : passwordLogin // ignore: cast_nullable_to_non_nullable
 as String,requireTotpCli: null == requireTotpCli ? _self.requireTotpCli : requireTotpCli // ignore: cast_nullable_to_non_nullable
 as bool,requireTotpSsh: null == requireTotpSsh ? _self.requireTotpSsh : requireTotpSsh // ignore: cast_nullable_to_non_nullable
 as bool,requireTotpWeb: null == requireTotpWeb ? _self.requireTotpWeb : requireTotpWeb // ignore: cast_nullable_to_non_nullable
@@ -13263,12 +14669,667 @@ as DateTime?,
 
 
 /// @nodoc
+mixin _$DAVInfo {
+
+/// Collections are the choices an app password may be created with.
+@JsonKey(name: 'collections') List<String> get collections;/// Enabled reports whether the server answers CalDAV at all.
+@JsonKey(name: 'enabled') bool get enabled;/// Path is the CalDAV context root, /dav/.
+@JsonKey(name: 'path') String get path;/// Reason says why CalDAV is off, when it is.
+@JsonKey(name: 'reason') String get reason;/// URL is Path made absolute, empty when the surface does not know its own
+/// address.
+@JsonKey(name: 'url') String get url;/// Username is the exact Basic username: the caller's sign-in email, or their
+/// handle when their account has no email.
+@JsonKey(name: 'username') String get username;/// Write reports whether the caller's DAV requests may change tasks: true when
+/// their role holds task write and task transition. A read-only app password is
+/// read-only whatever this says.
+@JsonKey(name: 'write') bool get write;
+/// Create a copy of DAVInfo
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DAVInfoCopyWith<DAVInfo> get copyWith => _$DAVInfoCopyWithImpl<DAVInfo>(this as DAVInfo, _$identity);
+
+  /// Serializes this DAVInfo to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as DAVInfo;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DAVInfo&&const DeepCollectionEquality().equals(other.collections, _this.collections)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.reason, _this.reason) || other.reason == _this.reason)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.write, _this.write) || other.write == _this.write));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as DAVInfo;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.collections),_this.enabled,_this.path,_this.reason,_this.url,_this.username,_this.write);
+}
+
+@override
+String toString() {
+  final _this = this as DAVInfo;
+  return 'DAVInfo(collections: ${_this.collections}, enabled: ${_this.enabled}, path: ${_this.path}, reason: ${_this.reason}, url: ${_this.url}, username: ${_this.username}, write: ${_this.write})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DAVInfoCopyWith<$Res>  {
+  factory $DAVInfoCopyWith(DAVInfo value, $Res Function(DAVInfo) _then) = _$DAVInfoCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'collections') List<String> collections,@JsonKey(name: 'enabled') bool enabled,@JsonKey(name: 'path') String path,@JsonKey(name: 'reason') String reason,@JsonKey(name: 'url') String url,@JsonKey(name: 'username') String username,@JsonKey(name: 'write') bool write
+});
+
+
+
+
+}
+/// @nodoc
+class _$DAVInfoCopyWithImpl<$Res>
+    implements $DAVInfoCopyWith<$Res> {
+  _$DAVInfoCopyWithImpl(this._self, this._then);
+
+  final DAVInfo _self;
+  final $Res Function(DAVInfo) _then;
+
+/// Create a copy of DAVInfo
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? collections = null,Object? enabled = null,Object? path = null,Object? reason = null,Object? url = null,Object? username = null,Object? write = null,}) {
+  return _then(DAVInfo(
+collections: null == collections ? _self.collections : collections // ignore: cast_nullable_to_non_nullable
+as List<String>,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
+as bool,path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
+as String,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as String,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
+as String,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
+as String,write: null == write ? _self.write : write // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DAVInfo].
+extension DAVInfoPatterns on DAVInfo {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DAVInfo value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DAVInfo() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DAVInfo value)  $default,){
+final _that = this;
+switch (_that) {
+case _DAVInfo():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DAVInfo value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DAVInfo() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'collections')  List<String> collections, @JsonKey(name: 'enabled')  bool enabled, @JsonKey(name: 'path')  String path, @JsonKey(name: 'reason')  String reason, @JsonKey(name: 'url')  String url, @JsonKey(name: 'username')  String username, @JsonKey(name: 'write')  bool write)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DAVInfo() when $default != null:
+return $default(_that.collections,_that.enabled,_that.path,_that.reason,_that.url,_that.username,_that.write);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'collections')  List<String> collections, @JsonKey(name: 'enabled')  bool enabled, @JsonKey(name: 'path')  String path, @JsonKey(name: 'reason')  String reason, @JsonKey(name: 'url')  String url, @JsonKey(name: 'username')  String username, @JsonKey(name: 'write')  bool write)  $default,) {final _that = this;
+switch (_that) {
+case _DAVInfo():
+return $default(_that.collections,_that.enabled,_that.path,_that.reason,_that.url,_that.username,_that.write);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'collections')  List<String> collections, @JsonKey(name: 'enabled')  bool enabled, @JsonKey(name: 'path')  String path, @JsonKey(name: 'reason')  String reason, @JsonKey(name: 'url')  String url, @JsonKey(name: 'username')  String username, @JsonKey(name: 'write')  bool write)?  $default,) {final _that = this;
+switch (_that) {
+case _DAVInfo() when $default != null:
+return $default(_that.collections,_that.enabled,_that.path,_that.reason,_that.url,_that.username,_that.write);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _DAVInfo implements DAVInfo {
+  const _DAVInfo({@JsonKey(name: 'collections')  List<String> collections = const <String>[], @JsonKey(name: 'enabled') this.enabled = false, @JsonKey(name: 'path') this.path = '', @JsonKey(name: 'reason') this.reason = '', @JsonKey(name: 'url') this.url = '', @JsonKey(name: 'username') this.username = '', @JsonKey(name: 'write') this.write = false}): _collections = collections;
+  factory _DAVInfo.fromJson(Map<String, dynamic> json) => _$DAVInfoFromJson(json);
+
+/// Collections are the choices an app password may be created with.
+ final  List<String> _collections;
+/// Collections are the choices an app password may be created with.
+@override@JsonKey(name: 'collections') List<String> get collections {
+  if (_collections is EqualUnmodifiableListView) return _collections;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_collections);
+}
+
+/// Enabled reports whether the server answers CalDAV at all.
+@override@JsonKey(name: 'enabled') final  bool enabled;
+/// Path is the CalDAV context root, /dav/.
+@override@JsonKey(name: 'path') final  String path;
+/// Reason says why CalDAV is off, when it is.
+@override@JsonKey(name: 'reason') final  String reason;
+/// URL is Path made absolute, empty when the surface does not know its own
+/// address.
+@override@JsonKey(name: 'url') final  String url;
+/// Username is the exact Basic username: the caller's sign-in email, or their
+/// handle when their account has no email.
+@override@JsonKey(name: 'username') final  String username;
+/// Write reports whether the caller's DAV requests may change tasks: true when
+/// their role holds task write and task transition. A read-only app password is
+/// read-only whatever this says.
+@override@JsonKey(name: 'write') final  bool write;
+
+/// Create a copy of DAVInfo
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DAVInfoCopyWith<_DAVInfo> get copyWith => __$DAVInfoCopyWithImpl<_DAVInfo>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DAVInfoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DAVInfo&&const DeepCollectionEquality().equals(other.collections, _collections)&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.path, path) || other.path == path)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.url, url) || other.url == url)&&(identical(other.username, username) || other.username == username)&&(identical(other.write, write) || other.write == write));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_collections),enabled,path,reason,url,username,write);
+}
+
+@override
+String toString() {
+    return 'DAVInfo(collections: $collections, enabled: $enabled, path: $path, reason: $reason, url: $url, username: $username, write: $write)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DAVInfoCopyWith<$Res> implements $DAVInfoCopyWith<$Res> {
+  factory _$DAVInfoCopyWith(_DAVInfo value, $Res Function(_DAVInfo) _then) = __$DAVInfoCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'collections') List<String> collections,@JsonKey(name: 'enabled') bool enabled,@JsonKey(name: 'path') String path,@JsonKey(name: 'reason') String reason,@JsonKey(name: 'url') String url,@JsonKey(name: 'username') String username,@JsonKey(name: 'write') bool write
+});
+
+
+
+
+}
+/// @nodoc
+class __$DAVInfoCopyWithImpl<$Res>
+    implements _$DAVInfoCopyWith<$Res> {
+  __$DAVInfoCopyWithImpl(this._self, this._then);
+
+  final _DAVInfo _self;
+  final $Res Function(_DAVInfo) _then;
+
+/// Create a copy of DAVInfo
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? collections = null,Object? enabled = null,Object? path = null,Object? reason = null,Object? url = null,Object? username = null,Object? write = null,}) {
+  return _then(_DAVInfo(
+collections: null == collections ? _self._collections : collections // ignore: cast_nullable_to_non_nullable
+as List<String>,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
+as bool,path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
+as String,reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as String,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
+as String,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
+as String,write: null == write ? _self.write : write // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$DAVPassword {
+
+/// ActorID is its owner.
+@JsonKey(name: 'actor_id') String get actorId;/// DAVCollections is which calendar collections an app password exposes.
+@JsonKey(name: 'collections') String get collections;/// CreatedAt is when it was issued.
+@JsonKey(name: 'created_at')@TixDateTime() DateTime? get createdAt;/// ExpiresAt is when it stops working, absent when it does not expire.
+@JsonKey(name: 'expires_at')@TixDateTime() DateTime? get expiresAt;/// ID identifies the app password; it is the identifier of the API token behind
+/// it.
+@JsonKey(name: 'id') String get id;/// LastUsedAt is when a client last signed in with it.
+@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? get lastUsedAt;/// Name is the name its owner gave it, unique among their live app passwords.
+@JsonKey(name: 'name') String get name;/// ReadOnly keeps it from changing tasks, whatever its owner's role allows.
+@JsonKey(name: 'read_only') bool get readOnly;/// RevokedAt is when it was revoked, absent while it is live.
+@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? get revokedAt;/// Scopes are the token's scopes, caldav alone.
+@JsonKey(name: 'scopes') List<String> get scopes;/// TokenName is the name of the API token behind it, as tix token ls shows it.
+@JsonKey(name: 'token_name') String get tokenName;
+/// Create a copy of DAVPassword
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DAVPasswordCopyWith<DAVPassword> get copyWith => _$DAVPasswordCopyWithImpl<DAVPassword>(this as DAVPassword, _$identity);
+
+  /// Serializes this DAVPassword to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as DAVPassword;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DAVPassword&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.collections, _this.collections) || other.collections == _this.collections)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.lastUsedAt, _this.lastUsedAt) || other.lastUsedAt == _this.lastUsedAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.readOnly, _this.readOnly) || other.readOnly == _this.readOnly)&&(identical(other.revokedAt, _this.revokedAt) || other.revokedAt == _this.revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.tokenName, _this.tokenName) || other.tokenName == _this.tokenName));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as DAVPassword;
+  return Object.hash(runtimeType,_this.actorId,_this.collections,_this.createdAt,_this.expiresAt,_this.id,_this.lastUsedAt,_this.name,_this.readOnly,_this.revokedAt,const DeepCollectionEquality().hash(_this.scopes),_this.tokenName);
+}
+
+@override
+String toString() {
+  final _this = this as DAVPassword;
+  return 'DAVPassword(actorId: ${_this.actorId}, collections: ${_this.collections}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, id: ${_this.id}, lastUsedAt: ${_this.lastUsedAt}, name: ${_this.name}, readOnly: ${_this.readOnly}, revokedAt: ${_this.revokedAt}, scopes: ${_this.scopes}, tokenName: ${_this.tokenName})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DAVPasswordCopyWith<$Res>  {
+  factory $DAVPasswordCopyWith(DAVPassword value, $Res Function(DAVPassword) _then) = _$DAVPasswordCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'collections') String collections,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'read_only') bool readOnly,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'token_name') String tokenName
+});
+
+
+
+
+}
+/// @nodoc
+class _$DAVPasswordCopyWithImpl<$Res>
+    implements $DAVPasswordCopyWith<$Res> {
+  _$DAVPasswordCopyWithImpl(this._self, this._then);
+
+  final DAVPassword _self;
+  final $Res Function(DAVPassword) _then;
+
+/// Create a copy of DAVPassword
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? actorId = null,Object? collections = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? lastUsedAt = freezed,Object? name = null,Object? readOnly = null,Object? revokedAt = freezed,Object? scopes = null,Object? tokenName = null,}) {
+  return _then(DAVPassword(
+actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
+as String,collections: null == collections ? _self.collections : collections // ignore: cast_nullable_to_non_nullable
+as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,lastUsedAt: freezed == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,readOnly: null == readOnly ? _self.readOnly : readOnly // ignore: cast_nullable_to_non_nullable
+as bool,revokedAt: freezed == revokedAt ? _self.revokedAt : revokedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,scopes: null == scopes ? _self.scopes : scopes // ignore: cast_nullable_to_non_nullable
+as List<String>,tokenName: null == tokenName ? _self.tokenName : tokenName // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DAVPassword].
+extension DAVPasswordPatterns on DAVPassword {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DAVPassword value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DAVPassword() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DAVPassword value)  $default,){
+final _that = this;
+switch (_that) {
+case _DAVPassword():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DAVPassword value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DAVPassword() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'collections')  String collections, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'read_only')  bool readOnly, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'token_name')  String tokenName)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DAVPassword() when $default != null:
+return $default(_that.actorId,_that.collections,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.readOnly,_that.revokedAt,_that.scopes,_that.tokenName);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'collections')  String collections, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'read_only')  bool readOnly, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'token_name')  String tokenName)  $default,) {final _that = this;
+switch (_that) {
+case _DAVPassword():
+return $default(_that.actorId,_that.collections,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.readOnly,_that.revokedAt,_that.scopes,_that.tokenName);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'collections')  String collections, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'read_only')  bool readOnly, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'token_name')  String tokenName)?  $default,) {final _that = this;
+switch (_that) {
+case _DAVPassword() when $default != null:
+return $default(_that.actorId,_that.collections,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.readOnly,_that.revokedAt,_that.scopes,_that.tokenName);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _DAVPassword implements DAVPassword {
+  const _DAVPassword({@JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'collections') this.collections = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'expires_at')@TixDateTime() this.expiresAt, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'last_used_at')@TixDateTime() this.lastUsedAt, @JsonKey(name: 'name') this.name = '', @JsonKey(name: 'read_only') this.readOnly = false, @JsonKey(name: 'revoked_at')@TixDateTime() this.revokedAt, @JsonKey(name: 'scopes')  List<String> scopes = const <String>[], @JsonKey(name: 'token_name') this.tokenName = ''}): _scopes = scopes;
+  factory _DAVPassword.fromJson(Map<String, dynamic> json) => _$DAVPasswordFromJson(json);
+
+/// ActorID is its owner.
+@override@JsonKey(name: 'actor_id') final  String actorId;
+/// DAVCollections is which calendar collections an app password exposes.
+@override@JsonKey(name: 'collections') final  String collections;
+/// CreatedAt is when it was issued.
+@override@JsonKey(name: 'created_at')@TixDateTime() final  DateTime? createdAt;
+/// ExpiresAt is when it stops working, absent when it does not expire.
+@override@JsonKey(name: 'expires_at')@TixDateTime() final  DateTime? expiresAt;
+/// ID identifies the app password; it is the identifier of the API token behind
+/// it.
+@override@JsonKey(name: 'id') final  String id;
+/// LastUsedAt is when a client last signed in with it.
+@override@JsonKey(name: 'last_used_at')@TixDateTime() final  DateTime? lastUsedAt;
+/// Name is the name its owner gave it, unique among their live app passwords.
+@override@JsonKey(name: 'name') final  String name;
+/// ReadOnly keeps it from changing tasks, whatever its owner's role allows.
+@override@JsonKey(name: 'read_only') final  bool readOnly;
+/// RevokedAt is when it was revoked, absent while it is live.
+@override@JsonKey(name: 'revoked_at')@TixDateTime() final  DateTime? revokedAt;
+/// Scopes are the token's scopes, caldav alone.
+ final  List<String> _scopes;
+/// Scopes are the token's scopes, caldav alone.
+@override@JsonKey(name: 'scopes') List<String> get scopes {
+  if (_scopes is EqualUnmodifiableListView) return _scopes;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_scopes);
+}
+
+/// TokenName is the name of the API token behind it, as tix token ls shows it.
+@override@JsonKey(name: 'token_name') final  String tokenName;
+
+/// Create a copy of DAVPassword
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DAVPasswordCopyWith<_DAVPassword> get copyWith => __$DAVPasswordCopyWithImpl<_DAVPassword>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DAVPasswordToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DAVPassword&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.collections, collections) || other.collections == collections)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.id, id) || other.id == id)&&(identical(other.lastUsedAt, lastUsedAt) || other.lastUsedAt == lastUsedAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.readOnly, readOnly) || other.readOnly == readOnly)&&(identical(other.revokedAt, revokedAt) || other.revokedAt == revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.tokenName, tokenName) || other.tokenName == tokenName));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,actorId,collections,createdAt,expiresAt,id,lastUsedAt,name,readOnly,revokedAt,const DeepCollectionEquality().hash(_scopes),tokenName);
+}
+
+@override
+String toString() {
+    return 'DAVPassword(actorId: $actorId, collections: $collections, createdAt: $createdAt, expiresAt: $expiresAt, id: $id, lastUsedAt: $lastUsedAt, name: $name, readOnly: $readOnly, revokedAt: $revokedAt, scopes: $scopes, tokenName: $tokenName)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DAVPasswordCopyWith<$Res> implements $DAVPasswordCopyWith<$Res> {
+  factory _$DAVPasswordCopyWith(_DAVPassword value, $Res Function(_DAVPassword) _then) = __$DAVPasswordCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'collections') String collections,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'read_only') bool readOnly,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'token_name') String tokenName
+});
+
+
+
+
+}
+/// @nodoc
+class __$DAVPasswordCopyWithImpl<$Res>
+    implements _$DAVPasswordCopyWith<$Res> {
+  __$DAVPasswordCopyWithImpl(this._self, this._then);
+
+  final _DAVPassword _self;
+  final $Res Function(_DAVPassword) _then;
+
+/// Create a copy of DAVPassword
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? actorId = null,Object? collections = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? lastUsedAt = freezed,Object? name = null,Object? readOnly = null,Object? revokedAt = freezed,Object? scopes = null,Object? tokenName = null,}) {
+  return _then(_DAVPassword(
+actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
+as String,collections: null == collections ? _self.collections : collections // ignore: cast_nullable_to_non_nullable
+as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,lastUsedAt: freezed == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,readOnly: null == readOnly ? _self.readOnly : readOnly // ignore: cast_nullable_to_non_nullable
+as bool,revokedAt: freezed == revokedAt ? _self.revokedAt : revokedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,scopes: null == scopes ? _self._scopes : scopes // ignore: cast_nullable_to_non_nullable
+as List<String>,tokenName: null == tokenName ? _self.tokenName : tokenName // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$Dependency {
 
 /// CreatedAt is when the dependency was added, RFC 3339.
 @JsonKey(name: 'created_at')@TixDateTime() DateTime? get createdAt;/// DependsOn is the ID of the task waited for, which must reach a terminal
 /// state.
-@JsonKey(name: 'depends_on') String get dependsOn;/// TaskID is the ID of the task that waits.
+@JsonKey(name: 'depends_on') String get dependsOn;/// DependsOnOpen is true while the task waited for has neither finished nor
+/// been deleted, so the edge still holds the waiting task back.
+@JsonKey(name: 'depends_on_open') bool get dependsOnOpen;/// DependsOnRef is the human reference of the task waited for.
+@JsonKey(name: 'depends_on_ref') String get dependsOnRef;/// DependsOnStatus is the workflow status of the task waited for.
+@JsonKey(name: 'depends_on_status') String get dependsOnStatus;/// DependsOnTitle is the title of the task waited for.
+@JsonKey(name: 'depends_on_title') String get dependsOnTitle;/// Ref is the human reference of the task that waits. Filled when the
+/// dependency is listed; empty in an export.
+@JsonKey(name: 'ref') String get ref;/// TaskID is the ID of the task that waits.
 @JsonKey(name: 'task_id') String get taskId;/// TenantID is the tenant that owns both tasks.
 @JsonKey(name: 'tenant_id') String get tenantId;
 /// Create a copy of Dependency
@@ -13284,20 +15345,20 @@ $DependencyCopyWith<Dependency> get copyWith => _$DependencyCopyWithImpl<Depende
 @override
 bool operator ==(Object other) {
   final _this = this as Dependency;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Dependency&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.dependsOn, _this.dependsOn) || other.dependsOn == _this.dependsOn)&&(identical(other.taskId, _this.taskId) || other.taskId == _this.taskId)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Dependency&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.dependsOn, _this.dependsOn) || other.dependsOn == _this.dependsOn)&&(identical(other.dependsOnOpen, _this.dependsOnOpen) || other.dependsOnOpen == _this.dependsOnOpen)&&(identical(other.dependsOnRef, _this.dependsOnRef) || other.dependsOnRef == _this.dependsOnRef)&&(identical(other.dependsOnStatus, _this.dependsOnStatus) || other.dependsOnStatus == _this.dependsOnStatus)&&(identical(other.dependsOnTitle, _this.dependsOnTitle) || other.dependsOnTitle == _this.dependsOnTitle)&&(identical(other.ref, _this.ref) || other.ref == _this.ref)&&(identical(other.taskId, _this.taskId) || other.taskId == _this.taskId)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Dependency;
-  return Object.hash(runtimeType,_this.createdAt,_this.dependsOn,_this.taskId,_this.tenantId);
+  return Object.hash(runtimeType,_this.createdAt,_this.dependsOn,_this.dependsOnOpen,_this.dependsOnRef,_this.dependsOnStatus,_this.dependsOnTitle,_this.ref,_this.taskId,_this.tenantId);
 }
 
 @override
 String toString() {
   final _this = this as Dependency;
-  return 'Dependency(createdAt: ${_this.createdAt}, dependsOn: ${_this.dependsOn}, taskId: ${_this.taskId}, tenantId: ${_this.tenantId})';
+  return 'Dependency(createdAt: ${_this.createdAt}, dependsOn: ${_this.dependsOn}, dependsOnOpen: ${_this.dependsOnOpen}, dependsOnRef: ${_this.dependsOnRef}, dependsOnStatus: ${_this.dependsOnStatus}, dependsOnTitle: ${_this.dependsOnTitle}, ref: ${_this.ref}, taskId: ${_this.taskId}, tenantId: ${_this.tenantId})';
 }
 
 
@@ -13308,7 +15369,7 @@ abstract mixin class $DependencyCopyWith<$Res>  {
   factory $DependencyCopyWith(Dependency value, $Res Function(Dependency) _then) = _$DependencyCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'depends_on') String dependsOn,@JsonKey(name: 'task_id') String taskId,@JsonKey(name: 'tenant_id') String tenantId
+@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'depends_on') String dependsOn,@JsonKey(name: 'depends_on_open') bool dependsOnOpen,@JsonKey(name: 'depends_on_ref') String dependsOnRef,@JsonKey(name: 'depends_on_status') String dependsOnStatus,@JsonKey(name: 'depends_on_title') String dependsOnTitle,@JsonKey(name: 'ref') String ref,@JsonKey(name: 'task_id') String taskId,@JsonKey(name: 'tenant_id') String tenantId
 });
 
 
@@ -13325,10 +15386,15 @@ class _$DependencyCopyWithImpl<$Res>
 
 /// Create a copy of Dependency
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? createdAt = freezed,Object? dependsOn = null,Object? taskId = null,Object? tenantId = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? createdAt = freezed,Object? dependsOn = null,Object? dependsOnOpen = null,Object? dependsOnRef = null,Object? dependsOnStatus = null,Object? dependsOnTitle = null,Object? ref = null,Object? taskId = null,Object? tenantId = null,}) {
   return _then(Dependency(
 createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,dependsOn: null == dependsOn ? _self.dependsOn : dependsOn // ignore: cast_nullable_to_non_nullable
+as String,dependsOnOpen: null == dependsOnOpen ? _self.dependsOnOpen : dependsOnOpen // ignore: cast_nullable_to_non_nullable
+as bool,dependsOnRef: null == dependsOnRef ? _self.dependsOnRef : dependsOnRef // ignore: cast_nullable_to_non_nullable
+as String,dependsOnStatus: null == dependsOnStatus ? _self.dependsOnStatus : dependsOnStatus // ignore: cast_nullable_to_non_nullable
+as String,dependsOnTitle: null == dependsOnTitle ? _self.dependsOnTitle : dependsOnTitle // ignore: cast_nullable_to_non_nullable
+as String,ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
 as String,taskId: null == taskId ? _self.taskId : taskId // ignore: cast_nullable_to_non_nullable
 as String,tenantId: null == tenantId ? _self.tenantId : tenantId // ignore: cast_nullable_to_non_nullable
 as String,
@@ -13416,10 +15482,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'depends_on')  String dependsOn, @JsonKey(name: 'task_id')  String taskId, @JsonKey(name: 'tenant_id')  String tenantId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'depends_on')  String dependsOn, @JsonKey(name: 'depends_on_open')  bool dependsOnOpen, @JsonKey(name: 'depends_on_ref')  String dependsOnRef, @JsonKey(name: 'depends_on_status')  String dependsOnStatus, @JsonKey(name: 'depends_on_title')  String dependsOnTitle, @JsonKey(name: 'ref')  String ref, @JsonKey(name: 'task_id')  String taskId, @JsonKey(name: 'tenant_id')  String tenantId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Dependency() when $default != null:
-return $default(_that.createdAt,_that.dependsOn,_that.taskId,_that.tenantId);case _:
+return $default(_that.createdAt,_that.dependsOn,_that.dependsOnOpen,_that.dependsOnRef,_that.dependsOnStatus,_that.dependsOnTitle,_that.ref,_that.taskId,_that.tenantId);case _:
   return orElse();
 
 }
@@ -13437,10 +15503,10 @@ return $default(_that.createdAt,_that.dependsOn,_that.taskId,_that.tenantId);cas
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'depends_on')  String dependsOn, @JsonKey(name: 'task_id')  String taskId, @JsonKey(name: 'tenant_id')  String tenantId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'depends_on')  String dependsOn, @JsonKey(name: 'depends_on_open')  bool dependsOnOpen, @JsonKey(name: 'depends_on_ref')  String dependsOnRef, @JsonKey(name: 'depends_on_status')  String dependsOnStatus, @JsonKey(name: 'depends_on_title')  String dependsOnTitle, @JsonKey(name: 'ref')  String ref, @JsonKey(name: 'task_id')  String taskId, @JsonKey(name: 'tenant_id')  String tenantId)  $default,) {final _that = this;
 switch (_that) {
 case _Dependency():
-return $default(_that.createdAt,_that.dependsOn,_that.taskId,_that.tenantId);case _:
+return $default(_that.createdAt,_that.dependsOn,_that.dependsOnOpen,_that.dependsOnRef,_that.dependsOnStatus,_that.dependsOnTitle,_that.ref,_that.taskId,_that.tenantId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -13457,10 +15523,10 @@ return $default(_that.createdAt,_that.dependsOn,_that.taskId,_that.tenantId);cas
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'depends_on')  String dependsOn, @JsonKey(name: 'task_id')  String taskId, @JsonKey(name: 'tenant_id')  String tenantId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'depends_on')  String dependsOn, @JsonKey(name: 'depends_on_open')  bool dependsOnOpen, @JsonKey(name: 'depends_on_ref')  String dependsOnRef, @JsonKey(name: 'depends_on_status')  String dependsOnStatus, @JsonKey(name: 'depends_on_title')  String dependsOnTitle, @JsonKey(name: 'ref')  String ref, @JsonKey(name: 'task_id')  String taskId, @JsonKey(name: 'tenant_id')  String tenantId)?  $default,) {final _that = this;
 switch (_that) {
 case _Dependency() when $default != null:
-return $default(_that.createdAt,_that.dependsOn,_that.taskId,_that.tenantId);case _:
+return $default(_that.createdAt,_that.dependsOn,_that.dependsOnOpen,_that.dependsOnRef,_that.dependsOnStatus,_that.dependsOnTitle,_that.ref,_that.taskId,_that.tenantId);case _:
   return null;
 
 }
@@ -13472,7 +15538,7 @@ return $default(_that.createdAt,_that.dependsOn,_that.taskId,_that.tenantId);cas
 @JsonSerializable()
 
 class _Dependency implements Dependency {
-  const _Dependency({@JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'depends_on') this.dependsOn = '', @JsonKey(name: 'task_id') this.taskId = '', @JsonKey(name: 'tenant_id') this.tenantId = ''});
+  const _Dependency({@JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'depends_on') this.dependsOn = '', @JsonKey(name: 'depends_on_open') this.dependsOnOpen = false, @JsonKey(name: 'depends_on_ref') this.dependsOnRef = '', @JsonKey(name: 'depends_on_status') this.dependsOnStatus = '', @JsonKey(name: 'depends_on_title') this.dependsOnTitle = '', @JsonKey(name: 'ref') this.ref = '', @JsonKey(name: 'task_id') this.taskId = '', @JsonKey(name: 'tenant_id') this.tenantId = ''});
   factory _Dependency.fromJson(Map<String, dynamic> json) => _$DependencyFromJson(json);
 
 /// CreatedAt is when the dependency was added, RFC 3339.
@@ -13480,6 +15546,18 @@ class _Dependency implements Dependency {
 /// DependsOn is the ID of the task waited for, which must reach a terminal
 /// state.
 @override@JsonKey(name: 'depends_on') final  String dependsOn;
+/// DependsOnOpen is true while the task waited for has neither finished nor
+/// been deleted, so the edge still holds the waiting task back.
+@override@JsonKey(name: 'depends_on_open') final  bool dependsOnOpen;
+/// DependsOnRef is the human reference of the task waited for.
+@override@JsonKey(name: 'depends_on_ref') final  String dependsOnRef;
+/// DependsOnStatus is the workflow status of the task waited for.
+@override@JsonKey(name: 'depends_on_status') final  String dependsOnStatus;
+/// DependsOnTitle is the title of the task waited for.
+@override@JsonKey(name: 'depends_on_title') final  String dependsOnTitle;
+/// Ref is the human reference of the task that waits. Filled when the
+/// dependency is listed; empty in an export.
+@override@JsonKey(name: 'ref') final  String ref;
 /// TaskID is the ID of the task that waits.
 @override@JsonKey(name: 'task_id') final  String taskId;
 /// TenantID is the tenant that owns both tasks.
@@ -13498,18 +15576,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Dependency&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.dependsOn, dependsOn) || other.dependsOn == dependsOn)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Dependency&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.dependsOn, dependsOn) || other.dependsOn == dependsOn)&&(identical(other.dependsOnOpen, dependsOnOpen) || other.dependsOnOpen == dependsOnOpen)&&(identical(other.dependsOnRef, dependsOnRef) || other.dependsOnRef == dependsOnRef)&&(identical(other.dependsOnStatus, dependsOnStatus) || other.dependsOnStatus == dependsOnStatus)&&(identical(other.dependsOnTitle, dependsOnTitle) || other.dependsOnTitle == dependsOnTitle)&&(identical(other.ref, ref) || other.ref == ref)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,createdAt,dependsOn,taskId,tenantId);
+    return Object.hash(runtimeType,createdAt,dependsOn,dependsOnOpen,dependsOnRef,dependsOnStatus,dependsOnTitle,ref,taskId,tenantId);
 }
 
 @override
 String toString() {
-    return 'Dependency(createdAt: $createdAt, dependsOn: $dependsOn, taskId: $taskId, tenantId: $tenantId)';
+    return 'Dependency(createdAt: $createdAt, dependsOn: $dependsOn, dependsOnOpen: $dependsOnOpen, dependsOnRef: $dependsOnRef, dependsOnStatus: $dependsOnStatus, dependsOnTitle: $dependsOnTitle, ref: $ref, taskId: $taskId, tenantId: $tenantId)';
 }
 
 
@@ -13520,7 +15598,7 @@ abstract mixin class _$DependencyCopyWith<$Res> implements $DependencyCopyWith<$
   factory _$DependencyCopyWith(_Dependency value, $Res Function(_Dependency) _then) = __$DependencyCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'depends_on') String dependsOn,@JsonKey(name: 'task_id') String taskId,@JsonKey(name: 'tenant_id') String tenantId
+@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'depends_on') String dependsOn,@JsonKey(name: 'depends_on_open') bool dependsOnOpen,@JsonKey(name: 'depends_on_ref') String dependsOnRef,@JsonKey(name: 'depends_on_status') String dependsOnStatus,@JsonKey(name: 'depends_on_title') String dependsOnTitle,@JsonKey(name: 'ref') String ref,@JsonKey(name: 'task_id') String taskId,@JsonKey(name: 'tenant_id') String tenantId
 });
 
 
@@ -13537,12 +15615,908 @@ class __$DependencyCopyWithImpl<$Res>
 
 /// Create a copy of Dependency
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? createdAt = freezed,Object? dependsOn = null,Object? taskId = null,Object? tenantId = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? createdAt = freezed,Object? dependsOn = null,Object? dependsOnOpen = null,Object? dependsOnRef = null,Object? dependsOnStatus = null,Object? dependsOnTitle = null,Object? ref = null,Object? taskId = null,Object? tenantId = null,}) {
   return _then(_Dependency(
 createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,dependsOn: null == dependsOn ? _self.dependsOn : dependsOn // ignore: cast_nullable_to_non_nullable
+as String,dependsOnOpen: null == dependsOnOpen ? _self.dependsOnOpen : dependsOnOpen // ignore: cast_nullable_to_non_nullable
+as bool,dependsOnRef: null == dependsOnRef ? _self.dependsOnRef : dependsOnRef // ignore: cast_nullable_to_non_nullable
+as String,dependsOnStatus: null == dependsOnStatus ? _self.dependsOnStatus : dependsOnStatus // ignore: cast_nullable_to_non_nullable
+as String,dependsOnTitle: null == dependsOnTitle ? _self.dependsOnTitle : dependsOnTitle // ignore: cast_nullable_to_non_nullable
+as String,ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
 as String,taskId: null == taskId ? _self.taskId : taskId // ignore: cast_nullable_to_non_nullable
 as String,tenantId: null == tenantId ? _self.tenantId : tenantId // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$DependencyEdge {
+
+/// DependsOn is the reference of the task it waits on.
+@JsonKey(name: 'depends_on') String get dependsOn;/// Task is the reference of the task that waits.
+@JsonKey(name: 'task') String get task;
+/// Create a copy of DependencyEdge
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DependencyEdgeCopyWith<DependencyEdge> get copyWith => _$DependencyEdgeCopyWithImpl<DependencyEdge>(this as DependencyEdge, _$identity);
+
+  /// Serializes this DependencyEdge to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as DependencyEdge;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DependencyEdge&&(identical(other.dependsOn, _this.dependsOn) || other.dependsOn == _this.dependsOn)&&(identical(other.task, _this.task) || other.task == _this.task));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as DependencyEdge;
+  return Object.hash(runtimeType,_this.dependsOn,_this.task);
+}
+
+@override
+String toString() {
+  final _this = this as DependencyEdge;
+  return 'DependencyEdge(dependsOn: ${_this.dependsOn}, task: ${_this.task})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DependencyEdgeCopyWith<$Res>  {
+  factory $DependencyEdgeCopyWith(DependencyEdge value, $Res Function(DependencyEdge) _then) = _$DependencyEdgeCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'depends_on') String dependsOn,@JsonKey(name: 'task') String task
+});
+
+
+
+
+}
+/// @nodoc
+class _$DependencyEdgeCopyWithImpl<$Res>
+    implements $DependencyEdgeCopyWith<$Res> {
+  _$DependencyEdgeCopyWithImpl(this._self, this._then);
+
+  final DependencyEdge _self;
+  final $Res Function(DependencyEdge) _then;
+
+/// Create a copy of DependencyEdge
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? dependsOn = null,Object? task = null,}) {
+  return _then(DependencyEdge(
+dependsOn: null == dependsOn ? _self.dependsOn : dependsOn // ignore: cast_nullable_to_non_nullable
+as String,task: null == task ? _self.task : task // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DependencyEdge].
+extension DependencyEdgePatterns on DependencyEdge {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DependencyEdge value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DependencyEdge() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DependencyEdge value)  $default,){
+final _that = this;
+switch (_that) {
+case _DependencyEdge():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DependencyEdge value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DependencyEdge() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'depends_on')  String dependsOn, @JsonKey(name: 'task')  String task)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DependencyEdge() when $default != null:
+return $default(_that.dependsOn,_that.task);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'depends_on')  String dependsOn, @JsonKey(name: 'task')  String task)  $default,) {final _that = this;
+switch (_that) {
+case _DependencyEdge():
+return $default(_that.dependsOn,_that.task);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'depends_on')  String dependsOn, @JsonKey(name: 'task')  String task)?  $default,) {final _that = this;
+switch (_that) {
+case _DependencyEdge() when $default != null:
+return $default(_that.dependsOn,_that.task);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _DependencyEdge implements DependencyEdge {
+  const _DependencyEdge({@JsonKey(name: 'depends_on') this.dependsOn = '', @JsonKey(name: 'task') this.task = ''});
+  factory _DependencyEdge.fromJson(Map<String, dynamic> json) => _$DependencyEdgeFromJson(json);
+
+/// DependsOn is the reference of the task it waits on.
+@override@JsonKey(name: 'depends_on') final  String dependsOn;
+/// Task is the reference of the task that waits.
+@override@JsonKey(name: 'task') final  String task;
+
+/// Create a copy of DependencyEdge
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DependencyEdgeCopyWith<_DependencyEdge> get copyWith => __$DependencyEdgeCopyWithImpl<_DependencyEdge>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DependencyEdgeToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DependencyEdge&&(identical(other.dependsOn, dependsOn) || other.dependsOn == dependsOn)&&(identical(other.task, task) || other.task == task));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,dependsOn,task);
+}
+
+@override
+String toString() {
+    return 'DependencyEdge(dependsOn: $dependsOn, task: $task)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DependencyEdgeCopyWith<$Res> implements $DependencyEdgeCopyWith<$Res> {
+  factory _$DependencyEdgeCopyWith(_DependencyEdge value, $Res Function(_DependencyEdge) _then) = __$DependencyEdgeCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'depends_on') String dependsOn,@JsonKey(name: 'task') String task
+});
+
+
+
+
+}
+/// @nodoc
+class __$DependencyEdgeCopyWithImpl<$Res>
+    implements _$DependencyEdgeCopyWith<$Res> {
+  __$DependencyEdgeCopyWithImpl(this._self, this._then);
+
+  final _DependencyEdge _self;
+  final $Res Function(_DependencyEdge) _then;
+
+/// Create a copy of DependencyEdge
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? dependsOn = null,Object? task = null,}) {
+  return _then(_DependencyEdge(
+dependsOn: null == dependsOn ? _self.dependsOn : dependsOn // ignore: cast_nullable_to_non_nullable
+as String,task: null == task ? _self.task : task // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$DependencyGraph {
+
+/// Edges are the dependencies between drawn tasks, ordered by the waiting task
+/// and then by the task waited on.
+@JsonKey(name: 'edges') List<DependencyEdge> get edges;/// Nodes are the tasks drawn, ordered by layer and then by reference.
+@JsonKey(name: 'nodes') List<DependencyNode> get nodes;/// Root is the reference of the task the graph was asked about.
+@JsonKey(name: 'root') String get root;/// Truncated reports that the walk stopped at MaxDependencyGraphNodes and more
+/// tasks are connected than were drawn.
+@JsonKey(name: 'truncated') bool get truncated;
+/// Create a copy of DependencyGraph
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DependencyGraphCopyWith<DependencyGraph> get copyWith => _$DependencyGraphCopyWithImpl<DependencyGraph>(this as DependencyGraph, _$identity);
+
+  /// Serializes this DependencyGraph to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as DependencyGraph;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DependencyGraph&&const DeepCollectionEquality().equals(other.edges, _this.edges)&&const DeepCollectionEquality().equals(other.nodes, _this.nodes)&&(identical(other.root, _this.root) || other.root == _this.root)&&(identical(other.truncated, _this.truncated) || other.truncated == _this.truncated));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as DependencyGraph;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.edges),const DeepCollectionEquality().hash(_this.nodes),_this.root,_this.truncated);
+}
+
+@override
+String toString() {
+  final _this = this as DependencyGraph;
+  return 'DependencyGraph(edges: ${_this.edges}, nodes: ${_this.nodes}, root: ${_this.root}, truncated: ${_this.truncated})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DependencyGraphCopyWith<$Res>  {
+  factory $DependencyGraphCopyWith(DependencyGraph value, $Res Function(DependencyGraph) _then) = _$DependencyGraphCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'edges') List<DependencyEdge> edges,@JsonKey(name: 'nodes') List<DependencyNode> nodes,@JsonKey(name: 'root') String root,@JsonKey(name: 'truncated') bool truncated
+});
+
+
+
+
+}
+/// @nodoc
+class _$DependencyGraphCopyWithImpl<$Res>
+    implements $DependencyGraphCopyWith<$Res> {
+  _$DependencyGraphCopyWithImpl(this._self, this._then);
+
+  final DependencyGraph _self;
+  final $Res Function(DependencyGraph) _then;
+
+/// Create a copy of DependencyGraph
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? edges = null,Object? nodes = null,Object? root = null,Object? truncated = null,}) {
+  return _then(DependencyGraph(
+edges: null == edges ? _self.edges : edges // ignore: cast_nullable_to_non_nullable
+as List<DependencyEdge>,nodes: null == nodes ? _self.nodes : nodes // ignore: cast_nullable_to_non_nullable
+as List<DependencyNode>,root: null == root ? _self.root : root // ignore: cast_nullable_to_non_nullable
+as String,truncated: null == truncated ? _self.truncated : truncated // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DependencyGraph].
+extension DependencyGraphPatterns on DependencyGraph {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DependencyGraph value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DependencyGraph() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DependencyGraph value)  $default,){
+final _that = this;
+switch (_that) {
+case _DependencyGraph():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DependencyGraph value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DependencyGraph() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'edges')  List<DependencyEdge> edges, @JsonKey(name: 'nodes')  List<DependencyNode> nodes, @JsonKey(name: 'root')  String root, @JsonKey(name: 'truncated')  bool truncated)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DependencyGraph() when $default != null:
+return $default(_that.edges,_that.nodes,_that.root,_that.truncated);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'edges')  List<DependencyEdge> edges, @JsonKey(name: 'nodes')  List<DependencyNode> nodes, @JsonKey(name: 'root')  String root, @JsonKey(name: 'truncated')  bool truncated)  $default,) {final _that = this;
+switch (_that) {
+case _DependencyGraph():
+return $default(_that.edges,_that.nodes,_that.root,_that.truncated);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'edges')  List<DependencyEdge> edges, @JsonKey(name: 'nodes')  List<DependencyNode> nodes, @JsonKey(name: 'root')  String root, @JsonKey(name: 'truncated')  bool truncated)?  $default,) {final _that = this;
+switch (_that) {
+case _DependencyGraph() when $default != null:
+return $default(_that.edges,_that.nodes,_that.root,_that.truncated);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _DependencyGraph implements DependencyGraph {
+  const _DependencyGraph({@JsonKey(name: 'edges')  List<DependencyEdge> edges = const <DependencyEdge>[], @JsonKey(name: 'nodes')  List<DependencyNode> nodes = const <DependencyNode>[], @JsonKey(name: 'root') this.root = '', @JsonKey(name: 'truncated') this.truncated = false}): _edges = edges,_nodes = nodes;
+  factory _DependencyGraph.fromJson(Map<String, dynamic> json) => _$DependencyGraphFromJson(json);
+
+/// Edges are the dependencies between drawn tasks, ordered by the waiting task
+/// and then by the task waited on.
+ final  List<DependencyEdge> _edges;
+/// Edges are the dependencies between drawn tasks, ordered by the waiting task
+/// and then by the task waited on.
+@override@JsonKey(name: 'edges') List<DependencyEdge> get edges {
+  if (_edges is EqualUnmodifiableListView) return _edges;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_edges);
+}
+
+/// Nodes are the tasks drawn, ordered by layer and then by reference.
+ final  List<DependencyNode> _nodes;
+/// Nodes are the tasks drawn, ordered by layer and then by reference.
+@override@JsonKey(name: 'nodes') List<DependencyNode> get nodes {
+  if (_nodes is EqualUnmodifiableListView) return _nodes;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_nodes);
+}
+
+/// Root is the reference of the task the graph was asked about.
+@override@JsonKey(name: 'root') final  String root;
+/// Truncated reports that the walk stopped at MaxDependencyGraphNodes and more
+/// tasks are connected than were drawn.
+@override@JsonKey(name: 'truncated') final  bool truncated;
+
+/// Create a copy of DependencyGraph
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DependencyGraphCopyWith<_DependencyGraph> get copyWith => __$DependencyGraphCopyWithImpl<_DependencyGraph>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DependencyGraphToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DependencyGraph&&const DeepCollectionEquality().equals(other.edges, _edges)&&const DeepCollectionEquality().equals(other.nodes, _nodes)&&(identical(other.root, root) || other.root == root)&&(identical(other.truncated, truncated) || other.truncated == truncated));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_edges),const DeepCollectionEquality().hash(_nodes),root,truncated);
+}
+
+@override
+String toString() {
+    return 'DependencyGraph(edges: $edges, nodes: $nodes, root: $root, truncated: $truncated)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DependencyGraphCopyWith<$Res> implements $DependencyGraphCopyWith<$Res> {
+  factory _$DependencyGraphCopyWith(_DependencyGraph value, $Res Function(_DependencyGraph) _then) = __$DependencyGraphCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'edges') List<DependencyEdge> edges,@JsonKey(name: 'nodes') List<DependencyNode> nodes,@JsonKey(name: 'root') String root,@JsonKey(name: 'truncated') bool truncated
+});
+
+
+
+
+}
+/// @nodoc
+class __$DependencyGraphCopyWithImpl<$Res>
+    implements _$DependencyGraphCopyWith<$Res> {
+  __$DependencyGraphCopyWithImpl(this._self, this._then);
+
+  final _DependencyGraph _self;
+  final $Res Function(_DependencyGraph) _then;
+
+/// Create a copy of DependencyGraph
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? edges = null,Object? nodes = null,Object? root = null,Object? truncated = null,}) {
+  return _then(_DependencyGraph(
+edges: null == edges ? _self._edges : edges // ignore: cast_nullable_to_non_nullable
+as List<DependencyEdge>,nodes: null == nodes ? _self._nodes : nodes // ignore: cast_nullable_to_non_nullable
+as List<DependencyNode>,root: null == root ? _self.root : root // ignore: cast_nullable_to_non_nullable
+as String,truncated: null == truncated ? _self.truncated : truncated // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$DependencyNode {
+
+/// Blocked reports that the task waits on at least one unfinished task.
+@JsonKey(name: 'blocked') bool get blocked;/// Category is the category of that state in the task's own workflow.
+@JsonKey(name: 'category', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) StateCategory? get category;/// Finished reports that the state is terminal, so the task no longer holds up
+/// anything that waits on it.
+@JsonKey(name: 'finished') bool get finished;/// Layer places the task relative to the root: negative for what the root waits
+/// on, the longest chain of dependencies away; zero for the root; positive for
+/// what waits on the root.
+@JsonKey(name: 'layer') int get layer;/// Ref is the task's reference.
+@JsonKey(name: 'ref') String get ref;/// Status is the key of the task's state.
+@JsonKey(name: 'status') String get status;/// Title is the task's title.
+@JsonKey(name: 'title') String get title;
+/// Create a copy of DependencyNode
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DependencyNodeCopyWith<DependencyNode> get copyWith => _$DependencyNodeCopyWithImpl<DependencyNode>(this as DependencyNode, _$identity);
+
+  /// Serializes this DependencyNode to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as DependencyNode;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DependencyNode&&(identical(other.blocked, _this.blocked) || other.blocked == _this.blocked)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.finished, _this.finished) || other.finished == _this.finished)&&(identical(other.layer, _this.layer) || other.layer == _this.layer)&&(identical(other.ref, _this.ref) || other.ref == _this.ref)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.title, _this.title) || other.title == _this.title));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as DependencyNode;
+  return Object.hash(runtimeType,_this.blocked,_this.category,_this.finished,_this.layer,_this.ref,_this.status,_this.title);
+}
+
+@override
+String toString() {
+  final _this = this as DependencyNode;
+  return 'DependencyNode(blocked: ${_this.blocked}, category: ${_this.category}, finished: ${_this.finished}, layer: ${_this.layer}, ref: ${_this.ref}, status: ${_this.status}, title: ${_this.title})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DependencyNodeCopyWith<$Res>  {
+  factory $DependencyNodeCopyWith(DependencyNode value, $Res Function(DependencyNode) _then) = _$DependencyNodeCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'blocked') bool blocked,@JsonKey(name: 'category', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) StateCategory? category,@JsonKey(name: 'finished') bool finished,@JsonKey(name: 'layer') int layer,@JsonKey(name: 'ref') String ref,@JsonKey(name: 'status') String status,@JsonKey(name: 'title') String title
+});
+
+
+
+
+}
+/// @nodoc
+class _$DependencyNodeCopyWithImpl<$Res>
+    implements $DependencyNodeCopyWith<$Res> {
+  _$DependencyNodeCopyWithImpl(this._self, this._then);
+
+  final DependencyNode _self;
+  final $Res Function(DependencyNode) _then;
+
+/// Create a copy of DependencyNode
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? blocked = null,Object? category = freezed,Object? finished = null,Object? layer = null,Object? ref = null,Object? status = null,Object? title = null,}) {
+  return _then(DependencyNode(
+blocked: null == blocked ? _self.blocked : blocked // ignore: cast_nullable_to_non_nullable
+as bool,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
+as StateCategory?,finished: null == finished ? _self.finished : finished // ignore: cast_nullable_to_non_nullable
+as bool,layer: null == layer ? _self.layer : layer // ignore: cast_nullable_to_non_nullable
+as int,ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
+as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DependencyNode].
+extension DependencyNodePatterns on DependencyNode {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DependencyNode value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DependencyNode() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DependencyNode value)  $default,){
+final _that = this;
+switch (_that) {
+case _DependencyNode():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DependencyNode value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DependencyNode() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'blocked')  bool blocked, @JsonKey(name: 'category', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  StateCategory? category, @JsonKey(name: 'finished')  bool finished, @JsonKey(name: 'layer')  int layer, @JsonKey(name: 'ref')  String ref, @JsonKey(name: 'status')  String status, @JsonKey(name: 'title')  String title)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DependencyNode() when $default != null:
+return $default(_that.blocked,_that.category,_that.finished,_that.layer,_that.ref,_that.status,_that.title);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'blocked')  bool blocked, @JsonKey(name: 'category', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  StateCategory? category, @JsonKey(name: 'finished')  bool finished, @JsonKey(name: 'layer')  int layer, @JsonKey(name: 'ref')  String ref, @JsonKey(name: 'status')  String status, @JsonKey(name: 'title')  String title)  $default,) {final _that = this;
+switch (_that) {
+case _DependencyNode():
+return $default(_that.blocked,_that.category,_that.finished,_that.layer,_that.ref,_that.status,_that.title);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'blocked')  bool blocked, @JsonKey(name: 'category', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  StateCategory? category, @JsonKey(name: 'finished')  bool finished, @JsonKey(name: 'layer')  int layer, @JsonKey(name: 'ref')  String ref, @JsonKey(name: 'status')  String status, @JsonKey(name: 'title')  String title)?  $default,) {final _that = this;
+switch (_that) {
+case _DependencyNode() when $default != null:
+return $default(_that.blocked,_that.category,_that.finished,_that.layer,_that.ref,_that.status,_that.title);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _DependencyNode implements DependencyNode {
+  const _DependencyNode({@JsonKey(name: 'blocked') this.blocked = false, @JsonKey(name: 'category', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.category, @JsonKey(name: 'finished') this.finished = false, @JsonKey(name: 'layer') this.layer = 0, @JsonKey(name: 'ref') this.ref = '', @JsonKey(name: 'status') this.status = '', @JsonKey(name: 'title') this.title = ''});
+  factory _DependencyNode.fromJson(Map<String, dynamic> json) => _$DependencyNodeFromJson(json);
+
+/// Blocked reports that the task waits on at least one unfinished task.
+@override@JsonKey(name: 'blocked') final  bool blocked;
+/// Category is the category of that state in the task's own workflow.
+@override@JsonKey(name: 'category', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  StateCategory? category;
+/// Finished reports that the state is terminal, so the task no longer holds up
+/// anything that waits on it.
+@override@JsonKey(name: 'finished') final  bool finished;
+/// Layer places the task relative to the root: negative for what the root waits
+/// on, the longest chain of dependencies away; zero for the root; positive for
+/// what waits on the root.
+@override@JsonKey(name: 'layer') final  int layer;
+/// Ref is the task's reference.
+@override@JsonKey(name: 'ref') final  String ref;
+/// Status is the key of the task's state.
+@override@JsonKey(name: 'status') final  String status;
+/// Title is the task's title.
+@override@JsonKey(name: 'title') final  String title;
+
+/// Create a copy of DependencyNode
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DependencyNodeCopyWith<_DependencyNode> get copyWith => __$DependencyNodeCopyWithImpl<_DependencyNode>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DependencyNodeToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DependencyNode&&(identical(other.blocked, blocked) || other.blocked == blocked)&&(identical(other.category, category) || other.category == category)&&(identical(other.finished, finished) || other.finished == finished)&&(identical(other.layer, layer) || other.layer == layer)&&(identical(other.ref, ref) || other.ref == ref)&&(identical(other.status, status) || other.status == status)&&(identical(other.title, title) || other.title == title));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,blocked,category,finished,layer,ref,status,title);
+}
+
+@override
+String toString() {
+    return 'DependencyNode(blocked: $blocked, category: $category, finished: $finished, layer: $layer, ref: $ref, status: $status, title: $title)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DependencyNodeCopyWith<$Res> implements $DependencyNodeCopyWith<$Res> {
+  factory _$DependencyNodeCopyWith(_DependencyNode value, $Res Function(_DependencyNode) _then) = __$DependencyNodeCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'blocked') bool blocked,@JsonKey(name: 'category', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) StateCategory? category,@JsonKey(name: 'finished') bool finished,@JsonKey(name: 'layer') int layer,@JsonKey(name: 'ref') String ref,@JsonKey(name: 'status') String status,@JsonKey(name: 'title') String title
+});
+
+
+
+
+}
+/// @nodoc
+class __$DependencyNodeCopyWithImpl<$Res>
+    implements _$DependencyNodeCopyWith<$Res> {
+  __$DependencyNodeCopyWithImpl(this._self, this._then);
+
+  final _DependencyNode _self;
+  final $Res Function(_DependencyNode) _then;
+
+/// Create a copy of DependencyNode
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? blocked = null,Object? category = freezed,Object? finished = null,Object? layer = null,Object? ref = null,Object? status = null,Object? title = null,}) {
+  return _then(_DependencyNode(
+blocked: null == blocked ? _self.blocked : blocked // ignore: cast_nullable_to_non_nullable
+as bool,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
+as StateCategory?,finished: null == finished ? _self.finished : finished // ignore: cast_nullable_to_non_nullable
+as bool,layer: null == layer ? _self.layer : layer // ignore: cast_nullable_to_non_nullable
+as int,ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
+as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -24068,7 +27042,10 @@ mixin _$IssuedCalendarFeed {
 
 /// ActorID is the feed's owner, whose access it reads with.
 @JsonKey(name: 'actor_id') String get actorId;/// CreatedAt is when this secret was issued, RFC 3339.
-@JsonKey(name: 'created_at')@TixDateTime() DateTime? get createdAt;/// Filter is the task filter expression the feed selects with. Empty means the
+@JsonKey(name: 'created_at')@TixDateTime() DateTime? get createdAt;/// ExpiresAt is when the feed stops answering, RFC 3339, absent when it does
+/// not expire. Only a feed minted with an expiring API token has one: it ends
+/// with that token.
+@JsonKey(name: 'expires_at')@TixDateTime() DateTime? get expiresAt;/// Filter is the task filter expression the feed selects with. Empty means the
 /// tasks assigned to the owner that are not finished.
 @JsonKey(name: 'filter') String get filter;/// ID identifies the feed.
 @JsonKey(name: 'id') String get id;/// Path is the route a calendar app reads the feed at, with no credential:
@@ -24094,20 +27071,20 @@ $IssuedCalendarFeedCopyWith<IssuedCalendarFeed> get copyWith => _$IssuedCalendar
 @override
 bool operator ==(Object other) {
   final _this = this as IssuedCalendarFeed;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is IssuedCalendarFeed&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.filter, _this.filter) || other.filter == _this.filter)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.revokedAt, _this.revokedAt) || other.revokedAt == _this.revokedAt)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId)&&(identical(other.token, _this.token) || other.token == _this.token)&&(identical(other.url, _this.url) || other.url == _this.url));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is IssuedCalendarFeed&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.filter, _this.filter) || other.filter == _this.filter)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.revokedAt, _this.revokedAt) || other.revokedAt == _this.revokedAt)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId)&&(identical(other.token, _this.token) || other.token == _this.token)&&(identical(other.url, _this.url) || other.url == _this.url));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as IssuedCalendarFeed;
-  return Object.hash(runtimeType,_this.actorId,_this.createdAt,_this.filter,_this.id,_this.path,_this.revokedAt,_this.tenantId,_this.token,_this.url);
+  return Object.hash(runtimeType,_this.actorId,_this.createdAt,_this.expiresAt,_this.filter,_this.id,_this.path,_this.revokedAt,_this.tenantId,_this.token,_this.url);
 }
 
 @override
 String toString() {
   final _this = this as IssuedCalendarFeed;
-  return 'IssuedCalendarFeed(actorId: ${_this.actorId}, createdAt: ${_this.createdAt}, filter: ${_this.filter}, id: ${_this.id}, path: ${_this.path}, revokedAt: ${_this.revokedAt}, tenantId: ${_this.tenantId}, token: ${_this.token}, url: ${_this.url})';
+  return 'IssuedCalendarFeed(actorId: ${_this.actorId}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, filter: ${_this.filter}, id: ${_this.id}, path: ${_this.path}, revokedAt: ${_this.revokedAt}, tenantId: ${_this.tenantId}, token: ${_this.token}, url: ${_this.url})';
 }
 
 
@@ -24118,7 +27095,7 @@ abstract mixin class $IssuedCalendarFeedCopyWith<$Res>  {
   factory $IssuedCalendarFeedCopyWith(IssuedCalendarFeed value, $Res Function(IssuedCalendarFeed) _then) = _$IssuedCalendarFeedCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'filter') String filter,@JsonKey(name: 'id') String id,@JsonKey(name: 'path') String path,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'token') String token,@JsonKey(name: 'url') String url
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'filter') String filter,@JsonKey(name: 'id') String id,@JsonKey(name: 'path') String path,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'token') String token,@JsonKey(name: 'url') String url
 });
 
 
@@ -24135,10 +27112,11 @@ class _$IssuedCalendarFeedCopyWithImpl<$Res>
 
 /// Create a copy of IssuedCalendarFeed
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? actorId = null,Object? createdAt = freezed,Object? filter = null,Object? id = null,Object? path = null,Object? revokedAt = freezed,Object? tenantId = null,Object? token = null,Object? url = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? filter = null,Object? id = null,Object? path = null,Object? revokedAt = freezed,Object? tenantId = null,Object? token = null,Object? url = null,}) {
   return _then(IssuedCalendarFeed(
 actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
 as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
 as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
@@ -24231,10 +27209,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'filter')  String filter, @JsonKey(name: 'id')  String id, @JsonKey(name: 'path')  String path, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token, @JsonKey(name: 'url')  String url)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'filter')  String filter, @JsonKey(name: 'id')  String id, @JsonKey(name: 'path')  String path, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token, @JsonKey(name: 'url')  String url)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _IssuedCalendarFeed() when $default != null:
-return $default(_that.actorId,_that.createdAt,_that.filter,_that.id,_that.path,_that.revokedAt,_that.tenantId,_that.token,_that.url);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.filter,_that.id,_that.path,_that.revokedAt,_that.tenantId,_that.token,_that.url);case _:
   return orElse();
 
 }
@@ -24252,10 +27230,10 @@ return $default(_that.actorId,_that.createdAt,_that.filter,_that.id,_that.path,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'filter')  String filter, @JsonKey(name: 'id')  String id, @JsonKey(name: 'path')  String path, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token, @JsonKey(name: 'url')  String url)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'filter')  String filter, @JsonKey(name: 'id')  String id, @JsonKey(name: 'path')  String path, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token, @JsonKey(name: 'url')  String url)  $default,) {final _that = this;
 switch (_that) {
 case _IssuedCalendarFeed():
-return $default(_that.actorId,_that.createdAt,_that.filter,_that.id,_that.path,_that.revokedAt,_that.tenantId,_that.token,_that.url);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.filter,_that.id,_that.path,_that.revokedAt,_that.tenantId,_that.token,_that.url);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -24272,10 +27250,10 @@ return $default(_that.actorId,_that.createdAt,_that.filter,_that.id,_that.path,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'filter')  String filter, @JsonKey(name: 'id')  String id, @JsonKey(name: 'path')  String path, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token, @JsonKey(name: 'url')  String url)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'filter')  String filter, @JsonKey(name: 'id')  String id, @JsonKey(name: 'path')  String path, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token, @JsonKey(name: 'url')  String url)?  $default,) {final _that = this;
 switch (_that) {
 case _IssuedCalendarFeed() when $default != null:
-return $default(_that.actorId,_that.createdAt,_that.filter,_that.id,_that.path,_that.revokedAt,_that.tenantId,_that.token,_that.url);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.filter,_that.id,_that.path,_that.revokedAt,_that.tenantId,_that.token,_that.url);case _:
   return null;
 
 }
@@ -24287,13 +27265,17 @@ return $default(_that.actorId,_that.createdAt,_that.filter,_that.id,_that.path,_
 @JsonSerializable()
 
 class _IssuedCalendarFeed implements IssuedCalendarFeed {
-  const _IssuedCalendarFeed({@JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'filter') this.filter = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'path') this.path = '', @JsonKey(name: 'revoked_at')@TixDateTime() this.revokedAt, @JsonKey(name: 'tenant_id') this.tenantId = '', @JsonKey(name: 'token') this.token = '', @JsonKey(name: 'url') this.url = ''});
+  const _IssuedCalendarFeed({@JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'expires_at')@TixDateTime() this.expiresAt, @JsonKey(name: 'filter') this.filter = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'path') this.path = '', @JsonKey(name: 'revoked_at')@TixDateTime() this.revokedAt, @JsonKey(name: 'tenant_id') this.tenantId = '', @JsonKey(name: 'token') this.token = '', @JsonKey(name: 'url') this.url = ''});
   factory _IssuedCalendarFeed.fromJson(Map<String, dynamic> json) => _$IssuedCalendarFeedFromJson(json);
 
 /// ActorID is the feed's owner, whose access it reads with.
 @override@JsonKey(name: 'actor_id') final  String actorId;
 /// CreatedAt is when this secret was issued, RFC 3339.
 @override@JsonKey(name: 'created_at')@TixDateTime() final  DateTime? createdAt;
+/// ExpiresAt is when the feed stops answering, RFC 3339, absent when it does
+/// not expire. Only a feed minted with an expiring API token has one: it ends
+/// with that token.
+@override@JsonKey(name: 'expires_at')@TixDateTime() final  DateTime? expiresAt;
 /// Filter is the task filter expression the feed selects with. Empty means the
 /// tasks assigned to the owner that are not finished.
 @override@JsonKey(name: 'filter') final  String filter;
@@ -24327,18 +27309,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _IssuedCalendarFeed&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.id, id) || other.id == id)&&(identical(other.path, path) || other.path == path)&&(identical(other.revokedAt, revokedAt) || other.revokedAt == revokedAt)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.token, token) || other.token == token)&&(identical(other.url, url) || other.url == url));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _IssuedCalendarFeed&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.id, id) || other.id == id)&&(identical(other.path, path) || other.path == path)&&(identical(other.revokedAt, revokedAt) || other.revokedAt == revokedAt)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.token, token) || other.token == token)&&(identical(other.url, url) || other.url == url));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,actorId,createdAt,filter,id,path,revokedAt,tenantId,token,url);
+    return Object.hash(runtimeType,actorId,createdAt,expiresAt,filter,id,path,revokedAt,tenantId,token,url);
 }
 
 @override
 String toString() {
-    return 'IssuedCalendarFeed(actorId: $actorId, createdAt: $createdAt, filter: $filter, id: $id, path: $path, revokedAt: $revokedAt, tenantId: $tenantId, token: $token, url: $url)';
+    return 'IssuedCalendarFeed(actorId: $actorId, createdAt: $createdAt, expiresAt: $expiresAt, filter: $filter, id: $id, path: $path, revokedAt: $revokedAt, tenantId: $tenantId, token: $token, url: $url)';
 }
 
 
@@ -24349,7 +27331,7 @@ abstract mixin class _$IssuedCalendarFeedCopyWith<$Res> implements $IssuedCalend
   factory _$IssuedCalendarFeedCopyWith(_IssuedCalendarFeed value, $Res Function(_IssuedCalendarFeed) _then) = __$IssuedCalendarFeedCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'filter') String filter,@JsonKey(name: 'id') String id,@JsonKey(name: 'path') String path,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'token') String token,@JsonKey(name: 'url') String url
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'filter') String filter,@JsonKey(name: 'id') String id,@JsonKey(name: 'path') String path,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'token') String token,@JsonKey(name: 'url') String url
 });
 
 
@@ -24366,10 +27348,11 @@ class __$IssuedCalendarFeedCopyWithImpl<$Res>
 
 /// Create a copy of IssuedCalendarFeed
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? actorId = null,Object? createdAt = freezed,Object? filter = null,Object? id = null,Object? path = null,Object? revokedAt = freezed,Object? tenantId = null,Object? token = null,Object? url = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? filter = null,Object? id = null,Object? path = null,Object? revokedAt = freezed,Object? tenantId = null,Object? token = null,Object? url = null,}) {
   return _then(_IssuedCalendarFeed(
 actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
 as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
 as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
@@ -24377,6 +27360,359 @@ as String,revokedAt: freezed == revokedAt ? _self.revokedAt : revokedAt // ignor
 as DateTime?,tenantId: null == tenantId ? _self.tenantId : tenantId // ignore: cast_nullable_to_non_nullable
 as String,token: null == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
 as String,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$IssuedDAVPassword {
+
+/// ActorID is its owner.
+@JsonKey(name: 'actor_id') String get actorId;/// DAVCollections is which calendar collections an app password exposes.
+@JsonKey(name: 'collections') String get collections;/// CreatedAt is when it was issued.
+@JsonKey(name: 'created_at')@TixDateTime() DateTime? get createdAt;/// ExpiresAt is when it stops working, absent when it does not expire.
+@JsonKey(name: 'expires_at')@TixDateTime() DateTime? get expiresAt;/// ID identifies the app password; it is the identifier of the API token behind
+/// it.
+@JsonKey(name: 'id') String get id;/// LastUsedAt is when a client last signed in with it.
+@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? get lastUsedAt;/// Name is the name its owner gave it, unique among their live app passwords.
+@JsonKey(name: 'name') String get name;/// Password is the secret a client signs in with, shown once.
+@JsonKey(name: 'password') String get password;/// Path is the CalDAV context root, /dav/.
+@JsonKey(name: 'path') String get path;/// ReadOnly keeps it from changing tasks, whatever its owner's role allows.
+@JsonKey(name: 'read_only') bool get readOnly;/// RevokedAt is when it was revoked, absent while it is live.
+@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? get revokedAt;/// Scopes are the token's scopes, caldav alone.
+@JsonKey(name: 'scopes') List<String> get scopes;/// TokenName is the name of the API token behind it, as tix token ls shows it.
+@JsonKey(name: 'token_name') String get tokenName;/// URL is Path made absolute, empty when the surface does not know its own
+/// address.
+@JsonKey(name: 'url') String get url;/// Username is the Basic username to sign in with.
+@JsonKey(name: 'username') String get username;
+/// Create a copy of IssuedDAVPassword
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$IssuedDAVPasswordCopyWith<IssuedDAVPassword> get copyWith => _$IssuedDAVPasswordCopyWithImpl<IssuedDAVPassword>(this as IssuedDAVPassword, _$identity);
+
+  /// Serializes this IssuedDAVPassword to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as IssuedDAVPassword;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is IssuedDAVPassword&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.collections, _this.collections) || other.collections == _this.collections)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.lastUsedAt, _this.lastUsedAt) || other.lastUsedAt == _this.lastUsedAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.readOnly, _this.readOnly) || other.readOnly == _this.readOnly)&&(identical(other.revokedAt, _this.revokedAt) || other.revokedAt == _this.revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.tokenName, _this.tokenName) || other.tokenName == _this.tokenName)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.username, _this.username) || other.username == _this.username));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as IssuedDAVPassword;
+  return Object.hash(runtimeType,_this.actorId,_this.collections,_this.createdAt,_this.expiresAt,_this.id,_this.lastUsedAt,_this.name,_this.password,_this.path,_this.readOnly,_this.revokedAt,const DeepCollectionEquality().hash(_this.scopes),_this.tokenName,_this.url,_this.username);
+}
+
+@override
+String toString() {
+  final _this = this as IssuedDAVPassword;
+  return 'IssuedDAVPassword(actorId: ${_this.actorId}, collections: ${_this.collections}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, id: ${_this.id}, lastUsedAt: ${_this.lastUsedAt}, name: ${_this.name}, password: ${_this.password}, path: ${_this.path}, readOnly: ${_this.readOnly}, revokedAt: ${_this.revokedAt}, scopes: ${_this.scopes}, tokenName: ${_this.tokenName}, url: ${_this.url}, username: ${_this.username})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $IssuedDAVPasswordCopyWith<$Res>  {
+  factory $IssuedDAVPasswordCopyWith(IssuedDAVPassword value, $Res Function(IssuedDAVPassword) _then) = _$IssuedDAVPasswordCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'collections') String collections,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'password') String password,@JsonKey(name: 'path') String path,@JsonKey(name: 'read_only') bool readOnly,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'token_name') String tokenName,@JsonKey(name: 'url') String url,@JsonKey(name: 'username') String username
+});
+
+
+
+
+}
+/// @nodoc
+class _$IssuedDAVPasswordCopyWithImpl<$Res>
+    implements $IssuedDAVPasswordCopyWith<$Res> {
+  _$IssuedDAVPasswordCopyWithImpl(this._self, this._then);
+
+  final IssuedDAVPassword _self;
+  final $Res Function(IssuedDAVPassword) _then;
+
+/// Create a copy of IssuedDAVPassword
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? actorId = null,Object? collections = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? lastUsedAt = freezed,Object? name = null,Object? password = null,Object? path = null,Object? readOnly = null,Object? revokedAt = freezed,Object? scopes = null,Object? tokenName = null,Object? url = null,Object? username = null,}) {
+  return _then(IssuedDAVPassword(
+actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
+as String,collections: null == collections ? _self.collections : collections // ignore: cast_nullable_to_non_nullable
+as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,lastUsedAt: freezed == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
+as String,path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
+as String,readOnly: null == readOnly ? _self.readOnly : readOnly // ignore: cast_nullable_to_non_nullable
+as bool,revokedAt: freezed == revokedAt ? _self.revokedAt : revokedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,scopes: null == scopes ? _self.scopes : scopes // ignore: cast_nullable_to_non_nullable
+as List<String>,tokenName: null == tokenName ? _self.tokenName : tokenName // ignore: cast_nullable_to_non_nullable
+as String,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
+as String,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [IssuedDAVPassword].
+extension IssuedDAVPasswordPatterns on IssuedDAVPassword {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _IssuedDAVPassword value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _IssuedDAVPassword() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _IssuedDAVPassword value)  $default,){
+final _that = this;
+switch (_that) {
+case _IssuedDAVPassword():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _IssuedDAVPassword value)?  $default,){
+final _that = this;
+switch (_that) {
+case _IssuedDAVPassword() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'collections')  String collections, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'password')  String password, @JsonKey(name: 'path')  String path, @JsonKey(name: 'read_only')  bool readOnly, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'token_name')  String tokenName, @JsonKey(name: 'url')  String url, @JsonKey(name: 'username')  String username)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _IssuedDAVPassword() when $default != null:
+return $default(_that.actorId,_that.collections,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.password,_that.path,_that.readOnly,_that.revokedAt,_that.scopes,_that.tokenName,_that.url,_that.username);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'collections')  String collections, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'password')  String password, @JsonKey(name: 'path')  String path, @JsonKey(name: 'read_only')  bool readOnly, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'token_name')  String tokenName, @JsonKey(name: 'url')  String url, @JsonKey(name: 'username')  String username)  $default,) {final _that = this;
+switch (_that) {
+case _IssuedDAVPassword():
+return $default(_that.actorId,_that.collections,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.password,_that.path,_that.readOnly,_that.revokedAt,_that.scopes,_that.tokenName,_that.url,_that.username);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'collections')  String collections, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'password')  String password, @JsonKey(name: 'path')  String path, @JsonKey(name: 'read_only')  bool readOnly, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'token_name')  String tokenName, @JsonKey(name: 'url')  String url, @JsonKey(name: 'username')  String username)?  $default,) {final _that = this;
+switch (_that) {
+case _IssuedDAVPassword() when $default != null:
+return $default(_that.actorId,_that.collections,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.password,_that.path,_that.readOnly,_that.revokedAt,_that.scopes,_that.tokenName,_that.url,_that.username);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _IssuedDAVPassword implements IssuedDAVPassword {
+  const _IssuedDAVPassword({@JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'collections') this.collections = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'expires_at')@TixDateTime() this.expiresAt, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'last_used_at')@TixDateTime() this.lastUsedAt, @JsonKey(name: 'name') this.name = '', @JsonKey(name: 'password') this.password = '', @JsonKey(name: 'path') this.path = '', @JsonKey(name: 'read_only') this.readOnly = false, @JsonKey(name: 'revoked_at')@TixDateTime() this.revokedAt, @JsonKey(name: 'scopes')  List<String> scopes = const <String>[], @JsonKey(name: 'token_name') this.tokenName = '', @JsonKey(name: 'url') this.url = '', @JsonKey(name: 'username') this.username = ''}): _scopes = scopes;
+  factory _IssuedDAVPassword.fromJson(Map<String, dynamic> json) => _$IssuedDAVPasswordFromJson(json);
+
+/// ActorID is its owner.
+@override@JsonKey(name: 'actor_id') final  String actorId;
+/// DAVCollections is which calendar collections an app password exposes.
+@override@JsonKey(name: 'collections') final  String collections;
+/// CreatedAt is when it was issued.
+@override@JsonKey(name: 'created_at')@TixDateTime() final  DateTime? createdAt;
+/// ExpiresAt is when it stops working, absent when it does not expire.
+@override@JsonKey(name: 'expires_at')@TixDateTime() final  DateTime? expiresAt;
+/// ID identifies the app password; it is the identifier of the API token behind
+/// it.
+@override@JsonKey(name: 'id') final  String id;
+/// LastUsedAt is when a client last signed in with it.
+@override@JsonKey(name: 'last_used_at')@TixDateTime() final  DateTime? lastUsedAt;
+/// Name is the name its owner gave it, unique among their live app passwords.
+@override@JsonKey(name: 'name') final  String name;
+/// Password is the secret a client signs in with, shown once.
+@override@JsonKey(name: 'password') final  String password;
+/// Path is the CalDAV context root, /dav/.
+@override@JsonKey(name: 'path') final  String path;
+/// ReadOnly keeps it from changing tasks, whatever its owner's role allows.
+@override@JsonKey(name: 'read_only') final  bool readOnly;
+/// RevokedAt is when it was revoked, absent while it is live.
+@override@JsonKey(name: 'revoked_at')@TixDateTime() final  DateTime? revokedAt;
+/// Scopes are the token's scopes, caldav alone.
+ final  List<String> _scopes;
+/// Scopes are the token's scopes, caldav alone.
+@override@JsonKey(name: 'scopes') List<String> get scopes {
+  if (_scopes is EqualUnmodifiableListView) return _scopes;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_scopes);
+}
+
+/// TokenName is the name of the API token behind it, as tix token ls shows it.
+@override@JsonKey(name: 'token_name') final  String tokenName;
+/// URL is Path made absolute, empty when the surface does not know its own
+/// address.
+@override@JsonKey(name: 'url') final  String url;
+/// Username is the Basic username to sign in with.
+@override@JsonKey(name: 'username') final  String username;
+
+/// Create a copy of IssuedDAVPassword
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$IssuedDAVPasswordCopyWith<_IssuedDAVPassword> get copyWith => __$IssuedDAVPasswordCopyWithImpl<_IssuedDAVPassword>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$IssuedDAVPasswordToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _IssuedDAVPassword&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.collections, collections) || other.collections == collections)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.id, id) || other.id == id)&&(identical(other.lastUsedAt, lastUsedAt) || other.lastUsedAt == lastUsedAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.password, password) || other.password == password)&&(identical(other.path, path) || other.path == path)&&(identical(other.readOnly, readOnly) || other.readOnly == readOnly)&&(identical(other.revokedAt, revokedAt) || other.revokedAt == revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.tokenName, tokenName) || other.tokenName == tokenName)&&(identical(other.url, url) || other.url == url)&&(identical(other.username, username) || other.username == username));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,actorId,collections,createdAt,expiresAt,id,lastUsedAt,name,password,path,readOnly,revokedAt,const DeepCollectionEquality().hash(_scopes),tokenName,url,username);
+}
+
+@override
+String toString() {
+    return 'IssuedDAVPassword(actorId: $actorId, collections: $collections, createdAt: $createdAt, expiresAt: $expiresAt, id: $id, lastUsedAt: $lastUsedAt, name: $name, password: $password, path: $path, readOnly: $readOnly, revokedAt: $revokedAt, scopes: $scopes, tokenName: $tokenName, url: $url, username: $username)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$IssuedDAVPasswordCopyWith<$Res> implements $IssuedDAVPasswordCopyWith<$Res> {
+  factory _$IssuedDAVPasswordCopyWith(_IssuedDAVPassword value, $Res Function(_IssuedDAVPassword) _then) = __$IssuedDAVPasswordCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'collections') String collections,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'password') String password,@JsonKey(name: 'path') String path,@JsonKey(name: 'read_only') bool readOnly,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'token_name') String tokenName,@JsonKey(name: 'url') String url,@JsonKey(name: 'username') String username
+});
+
+
+
+
+}
+/// @nodoc
+class __$IssuedDAVPasswordCopyWithImpl<$Res>
+    implements _$IssuedDAVPasswordCopyWith<$Res> {
+  __$IssuedDAVPasswordCopyWithImpl(this._self, this._then);
+
+  final _IssuedDAVPassword _self;
+  final $Res Function(_IssuedDAVPassword) _then;
+
+/// Create a copy of IssuedDAVPassword
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? actorId = null,Object? collections = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? lastUsedAt = freezed,Object? name = null,Object? password = null,Object? path = null,Object? readOnly = null,Object? revokedAt = freezed,Object? scopes = null,Object? tokenName = null,Object? url = null,Object? username = null,}) {
+  return _then(_IssuedDAVPassword(
+actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
+as String,collections: null == collections ? _self.collections : collections // ignore: cast_nullable_to_non_nullable
+as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,lastUsedAt: freezed == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
+as String,path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
+as String,readOnly: null == readOnly ? _self.readOnly : readOnly // ignore: cast_nullable_to_non_nullable
+as bool,revokedAt: freezed == revokedAt ? _self.revokedAt : revokedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,scopes: null == scopes ? _self._scopes : scopes // ignore: cast_nullable_to_non_nullable
+as List<String>,tokenName: null == tokenName ? _self.tokenName : tokenName // ignore: cast_nullable_to_non_nullable
+as String,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
+as String,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -25075,7 +28411,9 @@ mixin _$IssuedToken {
 @JsonKey(name: 'last_used_at')@TixDateTime() DateTime? get lastUsedAt;/// Name is the label given to the token when it was created.
 @JsonKey(name: 'name') String get name;/// ProjectID restricts the token to one project when set. Empty means every
 /// project the actor can reach.
-@JsonKey(name: 'project_id') String get projectId;/// RevokedAt is when the token was revoked, RFC 3339. A revoked token never
+@JsonKey(name: 'project_id') String get projectId;/// RequireClaim refuses a change to a task unless the token's actor holds a
+/// live claim on it. Set when the token is minted; rotation keeps it.
+@JsonKey(name: 'require_claim') bool get requireClaim;/// RevokedAt is when the token was revoked, RFC 3339. A revoked token never
 /// authenticates again. A time still to come is a rotated token's grace window:
 /// it works until then.
 @JsonKey(name: 'revoked_at')@TixDateTime() DateTime? get revokedAt;/// Scopes are the permissions the token carries; a request outside them is
@@ -25097,20 +28435,20 @@ $IssuedTokenCopyWith<IssuedToken> get copyWith => _$IssuedTokenCopyWithImpl<Issu
 @override
 bool operator ==(Object other) {
   final _this = this as IssuedToken;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is IssuedToken&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.lastUsedAt, _this.lastUsedAt) || other.lastUsedAt == _this.lastUsedAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.revokedAt, _this.revokedAt) || other.revokedAt == _this.revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId)&&(identical(other.token, _this.token) || other.token == _this.token));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is IssuedToken&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.lastUsedAt, _this.lastUsedAt) || other.lastUsedAt == _this.lastUsedAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.requireClaim, _this.requireClaim) || other.requireClaim == _this.requireClaim)&&(identical(other.revokedAt, _this.revokedAt) || other.revokedAt == _this.revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId)&&(identical(other.token, _this.token) || other.token == _this.token));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as IssuedToken;
-  return Object.hash(runtimeType,_this.actorId,_this.createdAt,_this.expiresAt,_this.id,_this.lastUsedAt,_this.name,_this.projectId,_this.revokedAt,const DeepCollectionEquality().hash(_this.scopes),_this.tenantId,_this.token);
+  return Object.hash(runtimeType,_this.actorId,_this.createdAt,_this.expiresAt,_this.id,_this.lastUsedAt,_this.name,_this.projectId,_this.requireClaim,_this.revokedAt,const DeepCollectionEquality().hash(_this.scopes),_this.tenantId,_this.token);
 }
 
 @override
 String toString() {
   final _this = this as IssuedToken;
-  return 'IssuedToken(actorId: ${_this.actorId}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, id: ${_this.id}, lastUsedAt: ${_this.lastUsedAt}, name: ${_this.name}, projectId: ${_this.projectId}, revokedAt: ${_this.revokedAt}, scopes: ${_this.scopes}, tenantId: ${_this.tenantId}, token: ${_this.token})';
+  return 'IssuedToken(actorId: ${_this.actorId}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, id: ${_this.id}, lastUsedAt: ${_this.lastUsedAt}, name: ${_this.name}, projectId: ${_this.projectId}, requireClaim: ${_this.requireClaim}, revokedAt: ${_this.revokedAt}, scopes: ${_this.scopes}, tenantId: ${_this.tenantId}, token: ${_this.token})';
 }
 
 
@@ -25121,7 +28459,7 @@ abstract mixin class $IssuedTokenCopyWith<$Res>  {
   factory $IssuedTokenCopyWith(IssuedToken value, $Res Function(IssuedToken) _then) = _$IssuedTokenCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'token') String token
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'require_claim') bool requireClaim,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'token') String token
 });
 
 
@@ -25138,7 +28476,7 @@ class _$IssuedTokenCopyWithImpl<$Res>
 
 /// Create a copy of IssuedToken
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? lastUsedAt = freezed,Object? name = null,Object? projectId = null,Object? revokedAt = freezed,Object? scopes = null,Object? tenantId = null,Object? token = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? lastUsedAt = freezed,Object? name = null,Object? projectId = null,Object? requireClaim = null,Object? revokedAt = freezed,Object? scopes = null,Object? tenantId = null,Object? token = null,}) {
   return _then(IssuedToken(
 actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
 as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
@@ -25147,7 +28485,8 @@ as DateTime?,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_null
 as String,lastUsedAt: freezed == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
-as String,revokedAt: freezed == revokedAt ? _self.revokedAt : revokedAt // ignore: cast_nullable_to_non_nullable
+as String,requireClaim: null == requireClaim ? _self.requireClaim : requireClaim // ignore: cast_nullable_to_non_nullable
+as bool,revokedAt: freezed == revokedAt ? _self.revokedAt : revokedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,scopes: null == scopes ? _self.scopes : scopes // ignore: cast_nullable_to_non_nullable
 as List<String>,tenantId: null == tenantId ? _self.tenantId : tenantId // ignore: cast_nullable_to_non_nullable
 as String,token: null == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
@@ -25236,10 +28575,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _IssuedToken() when $default != null:
-return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.revokedAt,_that.scopes,_that.tenantId,_that.token);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId,_that.token);case _:
   return orElse();
 
 }
@@ -25257,10 +28596,10 @@ return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.las
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token)  $default,) {final _that = this;
 switch (_that) {
 case _IssuedToken():
-return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.revokedAt,_that.scopes,_that.tenantId,_that.token);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId,_that.token);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -25277,10 +28616,10 @@ return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.las
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token)?  $default,) {final _that = this;
 switch (_that) {
 case _IssuedToken() when $default != null:
-return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.revokedAt,_that.scopes,_that.tenantId,_that.token);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId,_that.token);case _:
   return null;
 
 }
@@ -25292,7 +28631,7 @@ return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.las
 @JsonSerializable()
 
 class _IssuedToken implements IssuedToken {
-  const _IssuedToken({@JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'expires_at')@TixDateTime() this.expiresAt, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'last_used_at')@TixDateTime() this.lastUsedAt, @JsonKey(name: 'name') this.name = '', @JsonKey(name: 'project_id') this.projectId = '', @JsonKey(name: 'revoked_at')@TixDateTime() this.revokedAt, @JsonKey(name: 'scopes')  List<String> scopes = const <String>[], @JsonKey(name: 'tenant_id') this.tenantId = '', @JsonKey(name: 'token') this.token = ''}): _scopes = scopes;
+  const _IssuedToken({@JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'expires_at')@TixDateTime() this.expiresAt, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'last_used_at')@TixDateTime() this.lastUsedAt, @JsonKey(name: 'name') this.name = '', @JsonKey(name: 'project_id') this.projectId = '', @JsonKey(name: 'require_claim') this.requireClaim = false, @JsonKey(name: 'revoked_at')@TixDateTime() this.revokedAt, @JsonKey(name: 'scopes')  List<String> scopes = const <String>[], @JsonKey(name: 'tenant_id') this.tenantId = '', @JsonKey(name: 'token') this.token = ''}): _scopes = scopes;
   factory _IssuedToken.fromJson(Map<String, dynamic> json) => _$IssuedTokenFromJson(json);
 
 /// ActorID is the actor the token acts as.
@@ -25313,6 +28652,9 @@ class _IssuedToken implements IssuedToken {
 /// ProjectID restricts the token to one project when set. Empty means every
 /// project the actor can reach.
 @override@JsonKey(name: 'project_id') final  String projectId;
+/// RequireClaim refuses a change to a task unless the token's actor holds a
+/// live claim on it. Set when the token is minted; rotation keeps it.
+@override@JsonKey(name: 'require_claim') final  bool requireClaim;
 /// RevokedAt is when the token was revoked, RFC 3339. A revoked token never
 /// authenticates again. A time still to come is a rotated token's grace window:
 /// it works until then.
@@ -25347,18 +28689,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _IssuedToken&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.id, id) || other.id == id)&&(identical(other.lastUsedAt, lastUsedAt) || other.lastUsedAt == lastUsedAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.revokedAt, revokedAt) || other.revokedAt == revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.token, token) || other.token == token));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _IssuedToken&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.id, id) || other.id == id)&&(identical(other.lastUsedAt, lastUsedAt) || other.lastUsedAt == lastUsedAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.requireClaim, requireClaim) || other.requireClaim == requireClaim)&&(identical(other.revokedAt, revokedAt) || other.revokedAt == revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.token, token) || other.token == token));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,actorId,createdAt,expiresAt,id,lastUsedAt,name,projectId,revokedAt,const DeepCollectionEquality().hash(_scopes),tenantId,token);
+    return Object.hash(runtimeType,actorId,createdAt,expiresAt,id,lastUsedAt,name,projectId,requireClaim,revokedAt,const DeepCollectionEquality().hash(_scopes),tenantId,token);
 }
 
 @override
 String toString() {
-    return 'IssuedToken(actorId: $actorId, createdAt: $createdAt, expiresAt: $expiresAt, id: $id, lastUsedAt: $lastUsedAt, name: $name, projectId: $projectId, revokedAt: $revokedAt, scopes: $scopes, tenantId: $tenantId, token: $token)';
+    return 'IssuedToken(actorId: $actorId, createdAt: $createdAt, expiresAt: $expiresAt, id: $id, lastUsedAt: $lastUsedAt, name: $name, projectId: $projectId, requireClaim: $requireClaim, revokedAt: $revokedAt, scopes: $scopes, tenantId: $tenantId, token: $token)';
 }
 
 
@@ -25369,7 +28711,7 @@ abstract mixin class _$IssuedTokenCopyWith<$Res> implements $IssuedTokenCopyWith
   factory _$IssuedTokenCopyWith(_IssuedToken value, $Res Function(_IssuedToken) _then) = __$IssuedTokenCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'token') String token
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'require_claim') bool requireClaim,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'token') String token
 });
 
 
@@ -25386,7 +28728,7 @@ class __$IssuedTokenCopyWithImpl<$Res>
 
 /// Create a copy of IssuedToken
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? lastUsedAt = freezed,Object? name = null,Object? projectId = null,Object? revokedAt = freezed,Object? scopes = null,Object? tenantId = null,Object? token = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? lastUsedAt = freezed,Object? name = null,Object? projectId = null,Object? requireClaim = null,Object? revokedAt = freezed,Object? scopes = null,Object? tenantId = null,Object? token = null,}) {
   return _then(_IssuedToken(
 actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
 as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
@@ -25395,7 +28737,8 @@ as DateTime?,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_null
 as String,lastUsedAt: freezed == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
-as String,revokedAt: freezed == revokedAt ? _self.revokedAt : revokedAt // ignore: cast_nullable_to_non_nullable
+as String,requireClaim: null == requireClaim ? _self.requireClaim : requireClaim // ignore: cast_nullable_to_non_nullable
+as bool,revokedAt: freezed == revokedAt ? _self.revokedAt : revokedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,scopes: null == scopes ? _self._scopes : scopes // ignore: cast_nullable_to_non_nullable
 as List<String>,tenantId: null == tenantId ? _self.tenantId : tenantId // ignore: cast_nullable_to_non_nullable
 as String,token: null == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
@@ -26329,9 +29672,13 @@ as String?,
 mixin _$LoginResult {
 
 /// Challenge is set when a second factor or a new password is still needed.
-@JsonKey(name: 'challenge') TOTPChallenge? get challenge;/// RecoveryCodes is set once, when a sign-in completed by enrolling. The caller
+@JsonKey(name: 'challenge') TOTPChallenge? get challenge;/// Next is the screen a browser sign-in through a provider returns to, as the
+/// sign-in began with it.
+@JsonKey(name: 'next') String get next;/// RecoveryCodes is set once, when a sign-in completed by enrolling. The caller
 /// must show them and cannot ask for them again.
-@JsonKey(name: 'recovery_codes') List<String> get recoveryCodes;/// SecondFactorDue is set on a session minted for a person who holds no factor
+@JsonKey(name: 'recovery_codes') List<String> get recoveryCodes;/// Remember carries a provider sign-in's keep me signed in choice to the second
+/// factor step that completes it.
+@JsonKey(name: 'remember') bool get remember;/// SecondFactorDue is set on a session minted for a person who holds no factor
 /// under the tenant's second factor policy: when the policy starts refusing
 /// them, RFC 3339. A time already past means the session can do nothing but
 /// enrol.
@@ -26350,20 +29697,20 @@ $LoginResultCopyWith<LoginResult> get copyWith => _$LoginResultCopyWithImpl<Logi
 @override
 bool operator ==(Object other) {
   final _this = this as LoginResult;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginResult&&(identical(other.challenge, _this.challenge) || other.challenge == _this.challenge)&&const DeepCollectionEquality().equals(other.recoveryCodes, _this.recoveryCodes)&&(identical(other.secondFactorDue, _this.secondFactorDue) || other.secondFactorDue == _this.secondFactorDue)&&(identical(other.session, _this.session) || other.session == _this.session));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginResult&&(identical(other.challenge, _this.challenge) || other.challenge == _this.challenge)&&(identical(other.next, _this.next) || other.next == _this.next)&&const DeepCollectionEquality().equals(other.recoveryCodes, _this.recoveryCodes)&&(identical(other.remember, _this.remember) || other.remember == _this.remember)&&(identical(other.secondFactorDue, _this.secondFactorDue) || other.secondFactorDue == _this.secondFactorDue)&&(identical(other.session, _this.session) || other.session == _this.session));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as LoginResult;
-  return Object.hash(runtimeType,_this.challenge,const DeepCollectionEquality().hash(_this.recoveryCodes),_this.secondFactorDue,_this.session);
+  return Object.hash(runtimeType,_this.challenge,_this.next,const DeepCollectionEquality().hash(_this.recoveryCodes),_this.remember,_this.secondFactorDue,_this.session);
 }
 
 @override
 String toString() {
   final _this = this as LoginResult;
-  return 'LoginResult(challenge: ${_this.challenge}, recoveryCodes: ${_this.recoveryCodes}, secondFactorDue: ${_this.secondFactorDue}, session: ${_this.session})';
+  return 'LoginResult(challenge: ${_this.challenge}, next: ${_this.next}, recoveryCodes: ${_this.recoveryCodes}, remember: ${_this.remember}, secondFactorDue: ${_this.secondFactorDue}, session: ${_this.session})';
 }
 
 
@@ -26374,7 +29721,7 @@ abstract mixin class $LoginResultCopyWith<$Res>  {
   factory $LoginResultCopyWith(LoginResult value, $Res Function(LoginResult) _then) = _$LoginResultCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'challenge') TOTPChallenge? challenge,@JsonKey(name: 'recovery_codes') List<String> recoveryCodes,@JsonKey(name: 'second_factor_due')@TixDateTime() DateTime? secondFactorDue,@JsonKey(name: 'session') AuthSession? session
+@JsonKey(name: 'challenge') TOTPChallenge? challenge,@JsonKey(name: 'next') String next,@JsonKey(name: 'recovery_codes') List<String> recoveryCodes,@JsonKey(name: 'remember') bool remember,@JsonKey(name: 'second_factor_due')@TixDateTime() DateTime? secondFactorDue,@JsonKey(name: 'session') AuthSession? session
 });
 
 
@@ -26391,11 +29738,13 @@ class _$LoginResultCopyWithImpl<$Res>
 
 /// Create a copy of LoginResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? challenge = freezed,Object? recoveryCodes = null,Object? secondFactorDue = freezed,Object? session = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? challenge = freezed,Object? next = null,Object? recoveryCodes = null,Object? remember = null,Object? secondFactorDue = freezed,Object? session = freezed,}) {
   return _then(LoginResult(
 challenge: freezed == challenge ? _self.challenge : challenge // ignore: cast_nullable_to_non_nullable
-as TOTPChallenge?,recoveryCodes: null == recoveryCodes ? _self.recoveryCodes : recoveryCodes // ignore: cast_nullable_to_non_nullable
-as List<String>,secondFactorDue: freezed == secondFactorDue ? _self.secondFactorDue : secondFactorDue // ignore: cast_nullable_to_non_nullable
+as TOTPChallenge?,next: null == next ? _self.next : next // ignore: cast_nullable_to_non_nullable
+as String,recoveryCodes: null == recoveryCodes ? _self.recoveryCodes : recoveryCodes // ignore: cast_nullable_to_non_nullable
+as List<String>,remember: null == remember ? _self.remember : remember // ignore: cast_nullable_to_non_nullable
+as bool,secondFactorDue: freezed == secondFactorDue ? _self.secondFactorDue : secondFactorDue // ignore: cast_nullable_to_non_nullable
 as DateTime?,session: freezed == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
 as AuthSession?,
   ));
@@ -26506,10 +29855,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'challenge')  TOTPChallenge? challenge, @JsonKey(name: 'recovery_codes')  List<String> recoveryCodes, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'session')  AuthSession? session)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'challenge')  TOTPChallenge? challenge, @JsonKey(name: 'next')  String next, @JsonKey(name: 'recovery_codes')  List<String> recoveryCodes, @JsonKey(name: 'remember')  bool remember, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'session')  AuthSession? session)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LoginResult() when $default != null:
-return $default(_that.challenge,_that.recoveryCodes,_that.secondFactorDue,_that.session);case _:
+return $default(_that.challenge,_that.next,_that.recoveryCodes,_that.remember,_that.secondFactorDue,_that.session);case _:
   return orElse();
 
 }
@@ -26527,10 +29876,10 @@ return $default(_that.challenge,_that.recoveryCodes,_that.secondFactorDue,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'challenge')  TOTPChallenge? challenge, @JsonKey(name: 'recovery_codes')  List<String> recoveryCodes, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'session')  AuthSession? session)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'challenge')  TOTPChallenge? challenge, @JsonKey(name: 'next')  String next, @JsonKey(name: 'recovery_codes')  List<String> recoveryCodes, @JsonKey(name: 'remember')  bool remember, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'session')  AuthSession? session)  $default,) {final _that = this;
 switch (_that) {
 case _LoginResult():
-return $default(_that.challenge,_that.recoveryCodes,_that.secondFactorDue,_that.session);case _:
+return $default(_that.challenge,_that.next,_that.recoveryCodes,_that.remember,_that.secondFactorDue,_that.session);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -26547,10 +29896,10 @@ return $default(_that.challenge,_that.recoveryCodes,_that.secondFactorDue,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'challenge')  TOTPChallenge? challenge, @JsonKey(name: 'recovery_codes')  List<String> recoveryCodes, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'session')  AuthSession? session)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'challenge')  TOTPChallenge? challenge, @JsonKey(name: 'next')  String next, @JsonKey(name: 'recovery_codes')  List<String> recoveryCodes, @JsonKey(name: 'remember')  bool remember, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'session')  AuthSession? session)?  $default,) {final _that = this;
 switch (_that) {
 case _LoginResult() when $default != null:
-return $default(_that.challenge,_that.recoveryCodes,_that.secondFactorDue,_that.session);case _:
+return $default(_that.challenge,_that.next,_that.recoveryCodes,_that.remember,_that.secondFactorDue,_that.session);case _:
   return null;
 
 }
@@ -26562,11 +29911,14 @@ return $default(_that.challenge,_that.recoveryCodes,_that.secondFactorDue,_that.
 @JsonSerializable()
 
 class _LoginResult implements LoginResult {
-  const _LoginResult({@JsonKey(name: 'challenge') this.challenge, @JsonKey(name: 'recovery_codes')  List<String> recoveryCodes = const <String>[], @JsonKey(name: 'second_factor_due')@TixDateTime() this.secondFactorDue, @JsonKey(name: 'session') this.session}): _recoveryCodes = recoveryCodes;
+  const _LoginResult({@JsonKey(name: 'challenge') this.challenge, @JsonKey(name: 'next') this.next = '', @JsonKey(name: 'recovery_codes')  List<String> recoveryCodes = const <String>[], @JsonKey(name: 'remember') this.remember = false, @JsonKey(name: 'second_factor_due')@TixDateTime() this.secondFactorDue, @JsonKey(name: 'session') this.session}): _recoveryCodes = recoveryCodes;
   factory _LoginResult.fromJson(Map<String, dynamic> json) => _$LoginResultFromJson(json);
 
 /// Challenge is set when a second factor or a new password is still needed.
 @override@JsonKey(name: 'challenge') final  TOTPChallenge? challenge;
+/// Next is the screen a browser sign-in through a provider returns to, as the
+/// sign-in began with it.
+@override@JsonKey(name: 'next') final  String next;
 /// RecoveryCodes is set once, when a sign-in completed by enrolling. The caller
 /// must show them and cannot ask for them again.
  final  List<String> _recoveryCodes;
@@ -26578,6 +29930,9 @@ class _LoginResult implements LoginResult {
   return EqualUnmodifiableListView(_recoveryCodes);
 }
 
+/// Remember carries a provider sign-in's keep me signed in choice to the second
+/// factor step that completes it.
+@override@JsonKey(name: 'remember') final  bool remember;
 /// SecondFactorDue is set on a session minted for a person who holds no factor
 /// under the tenant's second factor policy: when the policy starts refusing
 /// them, RFC 3339. A time already past means the session can do nothing but
@@ -26599,18 +29954,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginResult&&(identical(other.challenge, challenge) || other.challenge == challenge)&&const DeepCollectionEquality().equals(other.recoveryCodes, _recoveryCodes)&&(identical(other.secondFactorDue, secondFactorDue) || other.secondFactorDue == secondFactorDue)&&(identical(other.session, session) || other.session == session));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginResult&&(identical(other.challenge, challenge) || other.challenge == challenge)&&(identical(other.next, next) || other.next == next)&&const DeepCollectionEquality().equals(other.recoveryCodes, _recoveryCodes)&&(identical(other.remember, remember) || other.remember == remember)&&(identical(other.secondFactorDue, secondFactorDue) || other.secondFactorDue == secondFactorDue)&&(identical(other.session, session) || other.session == session));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,challenge,const DeepCollectionEquality().hash(_recoveryCodes),secondFactorDue,session);
+    return Object.hash(runtimeType,challenge,next,const DeepCollectionEquality().hash(_recoveryCodes),remember,secondFactorDue,session);
 }
 
 @override
 String toString() {
-    return 'LoginResult(challenge: $challenge, recoveryCodes: $recoveryCodes, secondFactorDue: $secondFactorDue, session: $session)';
+    return 'LoginResult(challenge: $challenge, next: $next, recoveryCodes: $recoveryCodes, remember: $remember, secondFactorDue: $secondFactorDue, session: $session)';
 }
 
 
@@ -26621,7 +29976,7 @@ abstract mixin class _$LoginResultCopyWith<$Res> implements $LoginResultCopyWith
   factory _$LoginResultCopyWith(_LoginResult value, $Res Function(_LoginResult) _then) = __$LoginResultCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'challenge') TOTPChallenge? challenge,@JsonKey(name: 'recovery_codes') List<String> recoveryCodes,@JsonKey(name: 'second_factor_due')@TixDateTime() DateTime? secondFactorDue,@JsonKey(name: 'session') AuthSession? session
+@JsonKey(name: 'challenge') TOTPChallenge? challenge,@JsonKey(name: 'next') String next,@JsonKey(name: 'recovery_codes') List<String> recoveryCodes,@JsonKey(name: 'remember') bool remember,@JsonKey(name: 'second_factor_due')@TixDateTime() DateTime? secondFactorDue,@JsonKey(name: 'session') AuthSession? session
 });
 
 
@@ -26638,11 +29993,13 @@ class __$LoginResultCopyWithImpl<$Res>
 
 /// Create a copy of LoginResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? challenge = freezed,Object? recoveryCodes = null,Object? secondFactorDue = freezed,Object? session = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? challenge = freezed,Object? next = null,Object? recoveryCodes = null,Object? remember = null,Object? secondFactorDue = freezed,Object? session = freezed,}) {
   return _then(_LoginResult(
 challenge: freezed == challenge ? _self.challenge : challenge // ignore: cast_nullable_to_non_nullable
-as TOTPChallenge?,recoveryCodes: null == recoveryCodes ? _self._recoveryCodes : recoveryCodes // ignore: cast_nullable_to_non_nullable
-as List<String>,secondFactorDue: freezed == secondFactorDue ? _self.secondFactorDue : secondFactorDue // ignore: cast_nullable_to_non_nullable
+as TOTPChallenge?,next: null == next ? _self.next : next // ignore: cast_nullable_to_non_nullable
+as String,recoveryCodes: null == recoveryCodes ? _self._recoveryCodes : recoveryCodes // ignore: cast_nullable_to_non_nullable
+as List<String>,remember: null == remember ? _self.remember : remember // ignore: cast_nullable_to_non_nullable
+as bool,secondFactorDue: freezed == secondFactorDue ? _self.secondFactorDue : secondFactorDue // ignore: cast_nullable_to_non_nullable
 as DateTime?,session: freezed == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
 as AuthSession?,
   ));
@@ -27509,6 +30866,288 @@ class __$NumberingLagCopyWithImpl<$Res>
 counter: null == counter ? _self.counter : counter // ignore: cast_nullable_to_non_nullable
 as int,highest: null == highest ? _self.highest : highest // ignore: cast_nullable_to_non_nullable
 as int,project: null == project ? _self.project : project // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$OpenDependency {
+
+/// Ref is the human reference of the task waited for.
+@JsonKey(name: 'ref') String get ref;/// Status is the workflow status of the task waited for.
+@JsonKey(name: 'status') String get status;/// Title is the title of the task waited for.
+@JsonKey(name: 'title') String get title;
+/// Create a copy of OpenDependency
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OpenDependencyCopyWith<OpenDependency> get copyWith => _$OpenDependencyCopyWithImpl<OpenDependency>(this as OpenDependency, _$identity);
+
+  /// Serializes this OpenDependency to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as OpenDependency;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OpenDependency&&(identical(other.ref, _this.ref) || other.ref == _this.ref)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.title, _this.title) || other.title == _this.title));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as OpenDependency;
+  return Object.hash(runtimeType,_this.ref,_this.status,_this.title);
+}
+
+@override
+String toString() {
+  final _this = this as OpenDependency;
+  return 'OpenDependency(ref: ${_this.ref}, status: ${_this.status}, title: ${_this.title})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $OpenDependencyCopyWith<$Res>  {
+  factory $OpenDependencyCopyWith(OpenDependency value, $Res Function(OpenDependency) _then) = _$OpenDependencyCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'ref') String ref,@JsonKey(name: 'status') String status,@JsonKey(name: 'title') String title
+});
+
+
+
+
+}
+/// @nodoc
+class _$OpenDependencyCopyWithImpl<$Res>
+    implements $OpenDependencyCopyWith<$Res> {
+  _$OpenDependencyCopyWithImpl(this._self, this._then);
+
+  final OpenDependency _self;
+  final $Res Function(OpenDependency) _then;
+
+/// Create a copy of OpenDependency
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? ref = null,Object? status = null,Object? title = null,}) {
+  return _then(OpenDependency(
+ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
+as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [OpenDependency].
+extension OpenDependencyPatterns on OpenDependency {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _OpenDependency value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _OpenDependency() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _OpenDependency value)  $default,){
+final _that = this;
+switch (_that) {
+case _OpenDependency():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _OpenDependency value)?  $default,){
+final _that = this;
+switch (_that) {
+case _OpenDependency() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'ref')  String ref, @JsonKey(name: 'status')  String status, @JsonKey(name: 'title')  String title)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _OpenDependency() when $default != null:
+return $default(_that.ref,_that.status,_that.title);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'ref')  String ref, @JsonKey(name: 'status')  String status, @JsonKey(name: 'title')  String title)  $default,) {final _that = this;
+switch (_that) {
+case _OpenDependency():
+return $default(_that.ref,_that.status,_that.title);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'ref')  String ref, @JsonKey(name: 'status')  String status, @JsonKey(name: 'title')  String title)?  $default,) {final _that = this;
+switch (_that) {
+case _OpenDependency() when $default != null:
+return $default(_that.ref,_that.status,_that.title);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _OpenDependency implements OpenDependency {
+  const _OpenDependency({@JsonKey(name: 'ref') this.ref = '', @JsonKey(name: 'status') this.status = '', @JsonKey(name: 'title') this.title = ''});
+  factory _OpenDependency.fromJson(Map<String, dynamic> json) => _$OpenDependencyFromJson(json);
+
+/// Ref is the human reference of the task waited for.
+@override@JsonKey(name: 'ref') final  String ref;
+/// Status is the workflow status of the task waited for.
+@override@JsonKey(name: 'status') final  String status;
+/// Title is the title of the task waited for.
+@override@JsonKey(name: 'title') final  String title;
+
+/// Create a copy of OpenDependency
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$OpenDependencyCopyWith<_OpenDependency> get copyWith => __$OpenDependencyCopyWithImpl<_OpenDependency>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$OpenDependencyToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OpenDependency&&(identical(other.ref, ref) || other.ref == ref)&&(identical(other.status, status) || other.status == status)&&(identical(other.title, title) || other.title == title));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,ref,status,title);
+}
+
+@override
+String toString() {
+    return 'OpenDependency(ref: $ref, status: $status, title: $title)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$OpenDependencyCopyWith<$Res> implements $OpenDependencyCopyWith<$Res> {
+  factory _$OpenDependencyCopyWith(_OpenDependency value, $Res Function(_OpenDependency) _then) = __$OpenDependencyCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'ref') String ref,@JsonKey(name: 'status') String status,@JsonKey(name: 'title') String title
+});
+
+
+
+
+}
+/// @nodoc
+class __$OpenDependencyCopyWithImpl<$Res>
+    implements _$OpenDependencyCopyWith<$Res> {
+  __$OpenDependencyCopyWithImpl(this._self, this._then);
+
+  final _OpenDependency _self;
+  final $Res Function(_OpenDependency) _then;
+
+/// Create a copy of OpenDependency
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? ref = null,Object? status = null,Object? title = null,}) {
+  return _then(_OpenDependency(
+ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
+as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -32025,6 +35664,288 @@ as String?,
 
 
 /// @nodoc
+mixin _$RetiringCertificate {
+
+/// Fingerprint is the SHA-256 of the certificate, in hex.
+@JsonKey(name: 'fingerprint') String get fingerprint;/// Since is the first refresh that found it gone from the metadata.
+@JsonKey(name: 'since')@TixDateTime() DateTime? get since;/// Until is when it stops being trusted.
+@JsonKey(name: 'until')@TixDateTime() DateTime? get until;
+/// Create a copy of RetiringCertificate
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RetiringCertificateCopyWith<RetiringCertificate> get copyWith => _$RetiringCertificateCopyWithImpl<RetiringCertificate>(this as RetiringCertificate, _$identity);
+
+  /// Serializes this RetiringCertificate to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as RetiringCertificate;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RetiringCertificate&&(identical(other.fingerprint, _this.fingerprint) || other.fingerprint == _this.fingerprint)&&(identical(other.since, _this.since) || other.since == _this.since)&&(identical(other.until, _this.until) || other.until == _this.until));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as RetiringCertificate;
+  return Object.hash(runtimeType,_this.fingerprint,_this.since,_this.until);
+}
+
+@override
+String toString() {
+  final _this = this as RetiringCertificate;
+  return 'RetiringCertificate(fingerprint: ${_this.fingerprint}, since: ${_this.since}, until: ${_this.until})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RetiringCertificateCopyWith<$Res>  {
+  factory $RetiringCertificateCopyWith(RetiringCertificate value, $Res Function(RetiringCertificate) _then) = _$RetiringCertificateCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'fingerprint') String fingerprint,@JsonKey(name: 'since')@TixDateTime() DateTime? since,@JsonKey(name: 'until')@TixDateTime() DateTime? until
+});
+
+
+
+
+}
+/// @nodoc
+class _$RetiringCertificateCopyWithImpl<$Res>
+    implements $RetiringCertificateCopyWith<$Res> {
+  _$RetiringCertificateCopyWithImpl(this._self, this._then);
+
+  final RetiringCertificate _self;
+  final $Res Function(RetiringCertificate) _then;
+
+/// Create a copy of RetiringCertificate
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? fingerprint = null,Object? since = freezed,Object? until = freezed,}) {
+  return _then(RetiringCertificate(
+fingerprint: null == fingerprint ? _self.fingerprint : fingerprint // ignore: cast_nullable_to_non_nullable
+as String,since: freezed == since ? _self.since : since // ignore: cast_nullable_to_non_nullable
+as DateTime?,until: freezed == until ? _self.until : until // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [RetiringCertificate].
+extension RetiringCertificatePatterns on RetiringCertificate {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _RetiringCertificate value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _RetiringCertificate() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _RetiringCertificate value)  $default,){
+final _that = this;
+switch (_that) {
+case _RetiringCertificate():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _RetiringCertificate value)?  $default,){
+final _that = this;
+switch (_that) {
+case _RetiringCertificate() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'fingerprint')  String fingerprint, @JsonKey(name: 'since')@TixDateTime()  DateTime? since, @JsonKey(name: 'until')@TixDateTime()  DateTime? until)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _RetiringCertificate() when $default != null:
+return $default(_that.fingerprint,_that.since,_that.until);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'fingerprint')  String fingerprint, @JsonKey(name: 'since')@TixDateTime()  DateTime? since, @JsonKey(name: 'until')@TixDateTime()  DateTime? until)  $default,) {final _that = this;
+switch (_that) {
+case _RetiringCertificate():
+return $default(_that.fingerprint,_that.since,_that.until);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'fingerprint')  String fingerprint, @JsonKey(name: 'since')@TixDateTime()  DateTime? since, @JsonKey(name: 'until')@TixDateTime()  DateTime? until)?  $default,) {final _that = this;
+switch (_that) {
+case _RetiringCertificate() when $default != null:
+return $default(_that.fingerprint,_that.since,_that.until);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _RetiringCertificate implements RetiringCertificate {
+  const _RetiringCertificate({@JsonKey(name: 'fingerprint') this.fingerprint = '', @JsonKey(name: 'since')@TixDateTime() this.since, @JsonKey(name: 'until')@TixDateTime() this.until});
+  factory _RetiringCertificate.fromJson(Map<String, dynamic> json) => _$RetiringCertificateFromJson(json);
+
+/// Fingerprint is the SHA-256 of the certificate, in hex.
+@override@JsonKey(name: 'fingerprint') final  String fingerprint;
+/// Since is the first refresh that found it gone from the metadata.
+@override@JsonKey(name: 'since')@TixDateTime() final  DateTime? since;
+/// Until is when it stops being trusted.
+@override@JsonKey(name: 'until')@TixDateTime() final  DateTime? until;
+
+/// Create a copy of RetiringCertificate
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$RetiringCertificateCopyWith<_RetiringCertificate> get copyWith => __$RetiringCertificateCopyWithImpl<_RetiringCertificate>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$RetiringCertificateToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RetiringCertificate&&(identical(other.fingerprint, fingerprint) || other.fingerprint == fingerprint)&&(identical(other.since, since) || other.since == since)&&(identical(other.until, until) || other.until == until));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,fingerprint,since,until);
+}
+
+@override
+String toString() {
+    return 'RetiringCertificate(fingerprint: $fingerprint, since: $since, until: $until)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$RetiringCertificateCopyWith<$Res> implements $RetiringCertificateCopyWith<$Res> {
+  factory _$RetiringCertificateCopyWith(_RetiringCertificate value, $Res Function(_RetiringCertificate) _then) = __$RetiringCertificateCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'fingerprint') String fingerprint,@JsonKey(name: 'since')@TixDateTime() DateTime? since,@JsonKey(name: 'until')@TixDateTime() DateTime? until
+});
+
+
+
+
+}
+/// @nodoc
+class __$RetiringCertificateCopyWithImpl<$Res>
+    implements _$RetiringCertificateCopyWith<$Res> {
+  __$RetiringCertificateCopyWithImpl(this._self, this._then);
+
+  final _RetiringCertificate _self;
+  final $Res Function(_RetiringCertificate) _then;
+
+/// Create a copy of RetiringCertificate
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? fingerprint = null,Object? since = freezed,Object? until = freezed,}) {
+  return _then(_RetiringCertificate(
+fingerprint: null == fingerprint ? _self.fingerprint : fingerprint // ignore: cast_nullable_to_non_nullable
+as String,since: freezed == since ? _self.since : since // ignore: cast_nullable_to_non_nullable
+as DateTime?,until: freezed == until ? _self.until : until // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$RotateTokenInput {
 
 /// ActorID, when set, is the actor the token must belong to, by identifier or
@@ -33264,6 +37185,1193 @@ as String?,
 
 
 /// @nodoc
+mixin _$SAMLMetadataRefresh {
+
+/// Added and Removed count the signing certificates the read changed.
+@JsonKey(name: 'added') int get added;/// At is when the metadata was last read.
+@JsonKey(name: 'at')@TixDateTime() DateTime? get at;/// Error is why the read failed; the stored settings stayed.
+@JsonKey(name: 'error') String get error;/// Next is when the server reads it again; absent when refresh is off.
+@JsonKey(name: 'next')@TixDateTime() DateTime? get next;@JsonKey(name: 'removed') int get removed;/// Result is updated, unchanged or failed.
+@JsonKey(name: 'result') String get result;
+/// Create a copy of SAMLMetadataRefresh
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SAMLMetadataRefreshCopyWith<SAMLMetadataRefresh> get copyWith => _$SAMLMetadataRefreshCopyWithImpl<SAMLMetadataRefresh>(this as SAMLMetadataRefresh, _$identity);
+
+  /// Serializes this SAMLMetadataRefresh to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SAMLMetadataRefresh;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SAMLMetadataRefresh&&(identical(other.added, _this.added) || other.added == _this.added)&&(identical(other.at, _this.at) || other.at == _this.at)&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.next, _this.next) || other.next == _this.next)&&(identical(other.removed, _this.removed) || other.removed == _this.removed)&&(identical(other.result, _this.result) || other.result == _this.result));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SAMLMetadataRefresh;
+  return Object.hash(runtimeType,_this.added,_this.at,_this.error,_this.next,_this.removed,_this.result);
+}
+
+@override
+String toString() {
+  final _this = this as SAMLMetadataRefresh;
+  return 'SAMLMetadataRefresh(added: ${_this.added}, at: ${_this.at}, error: ${_this.error}, next: ${_this.next}, removed: ${_this.removed}, result: ${_this.result})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SAMLMetadataRefreshCopyWith<$Res>  {
+  factory $SAMLMetadataRefreshCopyWith(SAMLMetadataRefresh value, $Res Function(SAMLMetadataRefresh) _then) = _$SAMLMetadataRefreshCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'added') int added,@JsonKey(name: 'at')@TixDateTime() DateTime? at,@JsonKey(name: 'error') String error,@JsonKey(name: 'next')@TixDateTime() DateTime? next,@JsonKey(name: 'removed') int removed,@JsonKey(name: 'result') String result
+});
+
+
+
+
+}
+/// @nodoc
+class _$SAMLMetadataRefreshCopyWithImpl<$Res>
+    implements $SAMLMetadataRefreshCopyWith<$Res> {
+  _$SAMLMetadataRefreshCopyWithImpl(this._self, this._then);
+
+  final SAMLMetadataRefresh _self;
+  final $Res Function(SAMLMetadataRefresh) _then;
+
+/// Create a copy of SAMLMetadataRefresh
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? added = null,Object? at = freezed,Object? error = null,Object? next = freezed,Object? removed = null,Object? result = null,}) {
+  return _then(SAMLMetadataRefresh(
+added: null == added ? _self.added : added // ignore: cast_nullable_to_non_nullable
+as int,at: freezed == at ? _self.at : at // ignore: cast_nullable_to_non_nullable
+as DateTime?,error: null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as String,next: freezed == next ? _self.next : next // ignore: cast_nullable_to_non_nullable
+as DateTime?,removed: null == removed ? _self.removed : removed // ignore: cast_nullable_to_non_nullable
+as int,result: null == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SAMLMetadataRefresh].
+extension SAMLMetadataRefreshPatterns on SAMLMetadataRefresh {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SAMLMetadataRefresh value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SAMLMetadataRefresh() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SAMLMetadataRefresh value)  $default,){
+final _that = this;
+switch (_that) {
+case _SAMLMetadataRefresh():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SAMLMetadataRefresh value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SAMLMetadataRefresh() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'added')  int added, @JsonKey(name: 'at')@TixDateTime()  DateTime? at, @JsonKey(name: 'error')  String error, @JsonKey(name: 'next')@TixDateTime()  DateTime? next, @JsonKey(name: 'removed')  int removed, @JsonKey(name: 'result')  String result)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SAMLMetadataRefresh() when $default != null:
+return $default(_that.added,_that.at,_that.error,_that.next,_that.removed,_that.result);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'added')  int added, @JsonKey(name: 'at')@TixDateTime()  DateTime? at, @JsonKey(name: 'error')  String error, @JsonKey(name: 'next')@TixDateTime()  DateTime? next, @JsonKey(name: 'removed')  int removed, @JsonKey(name: 'result')  String result)  $default,) {final _that = this;
+switch (_that) {
+case _SAMLMetadataRefresh():
+return $default(_that.added,_that.at,_that.error,_that.next,_that.removed,_that.result);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'added')  int added, @JsonKey(name: 'at')@TixDateTime()  DateTime? at, @JsonKey(name: 'error')  String error, @JsonKey(name: 'next')@TixDateTime()  DateTime? next, @JsonKey(name: 'removed')  int removed, @JsonKey(name: 'result')  String result)?  $default,) {final _that = this;
+switch (_that) {
+case _SAMLMetadataRefresh() when $default != null:
+return $default(_that.added,_that.at,_that.error,_that.next,_that.removed,_that.result);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SAMLMetadataRefresh implements SAMLMetadataRefresh {
+  const _SAMLMetadataRefresh({@JsonKey(name: 'added') this.added = 0, @JsonKey(name: 'at')@TixDateTime() this.at, @JsonKey(name: 'error') this.error = '', @JsonKey(name: 'next')@TixDateTime() this.next, @JsonKey(name: 'removed') this.removed = 0, @JsonKey(name: 'result') this.result = ''});
+  factory _SAMLMetadataRefresh.fromJson(Map<String, dynamic> json) => _$SAMLMetadataRefreshFromJson(json);
+
+/// Added and Removed count the signing certificates the read changed.
+@override@JsonKey(name: 'added') final  int added;
+/// At is when the metadata was last read.
+@override@JsonKey(name: 'at')@TixDateTime() final  DateTime? at;
+/// Error is why the read failed; the stored settings stayed.
+@override@JsonKey(name: 'error') final  String error;
+/// Next is when the server reads it again; absent when refresh is off.
+@override@JsonKey(name: 'next')@TixDateTime() final  DateTime? next;
+@override@JsonKey(name: 'removed') final  int removed;
+/// Result is updated, unchanged or failed.
+@override@JsonKey(name: 'result') final  String result;
+
+/// Create a copy of SAMLMetadataRefresh
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SAMLMetadataRefreshCopyWith<_SAMLMetadataRefresh> get copyWith => __$SAMLMetadataRefreshCopyWithImpl<_SAMLMetadataRefresh>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SAMLMetadataRefreshToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SAMLMetadataRefresh&&(identical(other.added, added) || other.added == added)&&(identical(other.at, at) || other.at == at)&&(identical(other.error, error) || other.error == error)&&(identical(other.next, next) || other.next == next)&&(identical(other.removed, removed) || other.removed == removed)&&(identical(other.result, result) || other.result == result));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,added,at,error,next,removed,result);
+}
+
+@override
+String toString() {
+    return 'SAMLMetadataRefresh(added: $added, at: $at, error: $error, next: $next, removed: $removed, result: $result)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SAMLMetadataRefreshCopyWith<$Res> implements $SAMLMetadataRefreshCopyWith<$Res> {
+  factory _$SAMLMetadataRefreshCopyWith(_SAMLMetadataRefresh value, $Res Function(_SAMLMetadataRefresh) _then) = __$SAMLMetadataRefreshCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'added') int added,@JsonKey(name: 'at')@TixDateTime() DateTime? at,@JsonKey(name: 'error') String error,@JsonKey(name: 'next')@TixDateTime() DateTime? next,@JsonKey(name: 'removed') int removed,@JsonKey(name: 'result') String result
+});
+
+
+
+
+}
+/// @nodoc
+class __$SAMLMetadataRefreshCopyWithImpl<$Res>
+    implements _$SAMLMetadataRefreshCopyWith<$Res> {
+  __$SAMLMetadataRefreshCopyWithImpl(this._self, this._then);
+
+  final _SAMLMetadataRefresh _self;
+  final $Res Function(_SAMLMetadataRefresh) _then;
+
+/// Create a copy of SAMLMetadataRefresh
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? added = null,Object? at = freezed,Object? error = null,Object? next = freezed,Object? removed = null,Object? result = null,}) {
+  return _then(_SAMLMetadataRefresh(
+added: null == added ? _self.added : added // ignore: cast_nullable_to_non_nullable
+as int,at: freezed == at ? _self.at : at // ignore: cast_nullable_to_non_nullable
+as DateTime?,error: null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as String,next: freezed == next ? _self.next : next // ignore: cast_nullable_to_non_nullable
+as DateTime?,removed: null == removed ? _self.removed : removed // ignore: cast_nullable_to_non_nullable
+as int,result: null == result ? _self.result : result // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SCIMGroupRole {
+
+/// CreatedAt is when the mapping was made, RFC 3339.
+@JsonKey(name: 'created_at')@TixDateTime() DateTime? get createdAt;/// Group is the group's display name; it matches ignoring case.
+@JsonKey(name: 'group') String get group;/// Role is the role the group's provisioned members are given.
+@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? get role;
+/// Create a copy of SCIMGroupRole
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SCIMGroupRoleCopyWith<SCIMGroupRole> get copyWith => _$SCIMGroupRoleCopyWithImpl<SCIMGroupRole>(this as SCIMGroupRole, _$identity);
+
+  /// Serializes this SCIMGroupRole to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SCIMGroupRole;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SCIMGroupRole&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.group, _this.group) || other.group == _this.group)&&(identical(other.role, _this.role) || other.role == _this.role));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SCIMGroupRole;
+  return Object.hash(runtimeType,_this.createdAt,_this.group,_this.role);
+}
+
+@override
+String toString() {
+  final _this = this as SCIMGroupRole;
+  return 'SCIMGroupRole(createdAt: ${_this.createdAt}, group: ${_this.group}, role: ${_this.role})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SCIMGroupRoleCopyWith<$Res>  {
+  factory $SCIMGroupRoleCopyWith(SCIMGroupRole value, $Res Function(SCIMGroupRole) _then) = _$SCIMGroupRoleCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'group') String group,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role
+});
+
+
+
+
+}
+/// @nodoc
+class _$SCIMGroupRoleCopyWithImpl<$Res>
+    implements $SCIMGroupRoleCopyWith<$Res> {
+  _$SCIMGroupRoleCopyWithImpl(this._self, this._then);
+
+  final SCIMGroupRole _self;
+  final $Res Function(SCIMGroupRole) _then;
+
+/// Create a copy of SCIMGroupRole
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? createdAt = freezed,Object? group = null,Object? role = freezed,}) {
+  return _then(SCIMGroupRole(
+createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,group: null == group ? _self.group : group // ignore: cast_nullable_to_non_nullable
+as String,role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as Role?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SCIMGroupRole].
+extension SCIMGroupRolePatterns on SCIMGroupRole {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SCIMGroupRole value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SCIMGroupRole() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SCIMGroupRole value)  $default,){
+final _that = this;
+switch (_that) {
+case _SCIMGroupRole():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SCIMGroupRole value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SCIMGroupRole() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'group')  String group, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SCIMGroupRole() when $default != null:
+return $default(_that.createdAt,_that.group,_that.role);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'group')  String group, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role)  $default,) {final _that = this;
+switch (_that) {
+case _SCIMGroupRole():
+return $default(_that.createdAt,_that.group,_that.role);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'group')  String group, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role)?  $default,) {final _that = this;
+switch (_that) {
+case _SCIMGroupRole() when $default != null:
+return $default(_that.createdAt,_that.group,_that.role);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SCIMGroupRole implements SCIMGroupRole {
+  const _SCIMGroupRole({@JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'group') this.group = '', @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.role});
+  factory _SCIMGroupRole.fromJson(Map<String, dynamic> json) => _$SCIMGroupRoleFromJson(json);
+
+/// CreatedAt is when the mapping was made, RFC 3339.
+@override@JsonKey(name: 'created_at')@TixDateTime() final  DateTime? createdAt;
+/// Group is the group's display name; it matches ignoring case.
+@override@JsonKey(name: 'group') final  String group;
+/// Role is the role the group's provisioned members are given.
+@override@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  Role? role;
+
+/// Create a copy of SCIMGroupRole
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SCIMGroupRoleCopyWith<_SCIMGroupRole> get copyWith => __$SCIMGroupRoleCopyWithImpl<_SCIMGroupRole>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SCIMGroupRoleToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SCIMGroupRole&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.group, group) || other.group == group)&&(identical(other.role, role) || other.role == role));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,createdAt,group,role);
+}
+
+@override
+String toString() {
+    return 'SCIMGroupRole(createdAt: $createdAt, group: $group, role: $role)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SCIMGroupRoleCopyWith<$Res> implements $SCIMGroupRoleCopyWith<$Res> {
+  factory _$SCIMGroupRoleCopyWith(_SCIMGroupRole value, $Res Function(_SCIMGroupRole) _then) = __$SCIMGroupRoleCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'group') String group,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role
+});
+
+
+
+
+}
+/// @nodoc
+class __$SCIMGroupRoleCopyWithImpl<$Res>
+    implements _$SCIMGroupRoleCopyWith<$Res> {
+  __$SCIMGroupRoleCopyWithImpl(this._self, this._then);
+
+  final _SCIMGroupRole _self;
+  final $Res Function(_SCIMGroupRole) _then;
+
+/// Create a copy of SCIMGroupRole
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? createdAt = freezed,Object? group = null,Object? role = freezed,}) {
+  return _then(_SCIMGroupRole(
+createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,group: null == group ? _self.group : group // ignore: cast_nullable_to_non_nullable
+as String,role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as Role?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SCIMGroupRoleInput {
+
+/// Group is the SCIM group's display name. Required.
+@JsonKey(name: 'group') String? get group;/// Role is viewer, member or admin. Required.
+@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? get role;
+/// Create a copy of SCIMGroupRoleInput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SCIMGroupRoleInputCopyWith<SCIMGroupRoleInput> get copyWith => _$SCIMGroupRoleInputCopyWithImpl<SCIMGroupRoleInput>(this as SCIMGroupRoleInput, _$identity);
+
+  /// Serializes this SCIMGroupRoleInput to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SCIMGroupRoleInput;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SCIMGroupRoleInput&&(identical(other.group, _this.group) || other.group == _this.group)&&(identical(other.role, _this.role) || other.role == _this.role));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SCIMGroupRoleInput;
+  return Object.hash(runtimeType,_this.group,_this.role);
+}
+
+@override
+String toString() {
+  final _this = this as SCIMGroupRoleInput;
+  return 'SCIMGroupRoleInput(group: ${_this.group}, role: ${_this.role})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SCIMGroupRoleInputCopyWith<$Res>  {
+  factory $SCIMGroupRoleInputCopyWith(SCIMGroupRoleInput value, $Res Function(SCIMGroupRoleInput) _then) = _$SCIMGroupRoleInputCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'group') String? group,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role
+});
+
+
+
+
+}
+/// @nodoc
+class _$SCIMGroupRoleInputCopyWithImpl<$Res>
+    implements $SCIMGroupRoleInputCopyWith<$Res> {
+  _$SCIMGroupRoleInputCopyWithImpl(this._self, this._then);
+
+  final SCIMGroupRoleInput _self;
+  final $Res Function(SCIMGroupRoleInput) _then;
+
+/// Create a copy of SCIMGroupRoleInput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? group = freezed,Object? role = freezed,}) {
+  return _then(SCIMGroupRoleInput(
+group: freezed == group ? _self.group : group // ignore: cast_nullable_to_non_nullable
+as String?,role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as Role?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SCIMGroupRoleInput].
+extension SCIMGroupRoleInputPatterns on SCIMGroupRoleInput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SCIMGroupRoleInput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SCIMGroupRoleInput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SCIMGroupRoleInput value)  $default,){
+final _that = this;
+switch (_that) {
+case _SCIMGroupRoleInput():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SCIMGroupRoleInput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SCIMGroupRoleInput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'group')  String? group, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SCIMGroupRoleInput() when $default != null:
+return $default(_that.group,_that.role);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'group')  String? group, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role)  $default,) {final _that = this;
+switch (_that) {
+case _SCIMGroupRoleInput():
+return $default(_that.group,_that.role);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'group')  String? group, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role)?  $default,) {final _that = this;
+switch (_that) {
+case _SCIMGroupRoleInput() when $default != null:
+return $default(_that.group,_that.role);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SCIMGroupRoleInput implements SCIMGroupRoleInput {
+  const _SCIMGroupRoleInput({@JsonKey(name: 'group') this.group, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.role});
+  factory _SCIMGroupRoleInput.fromJson(Map<String, dynamic> json) => _$SCIMGroupRoleInputFromJson(json);
+
+/// Group is the SCIM group's display name. Required.
+@override@JsonKey(name: 'group') final  String? group;
+/// Role is viewer, member or admin. Required.
+@override@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  Role? role;
+
+/// Create a copy of SCIMGroupRoleInput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SCIMGroupRoleInputCopyWith<_SCIMGroupRoleInput> get copyWith => __$SCIMGroupRoleInputCopyWithImpl<_SCIMGroupRoleInput>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SCIMGroupRoleInputToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SCIMGroupRoleInput&&(identical(other.group, group) || other.group == group)&&(identical(other.role, role) || other.role == role));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,group,role);
+}
+
+@override
+String toString() {
+    return 'SCIMGroupRoleInput(group: $group, role: $role)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SCIMGroupRoleInputCopyWith<$Res> implements $SCIMGroupRoleInputCopyWith<$Res> {
+  factory _$SCIMGroupRoleInputCopyWith(_SCIMGroupRoleInput value, $Res Function(_SCIMGroupRoleInput) _then) = __$SCIMGroupRoleInputCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'group') String? group,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role
+});
+
+
+
+
+}
+/// @nodoc
+class __$SCIMGroupRoleInputCopyWithImpl<$Res>
+    implements _$SCIMGroupRoleInputCopyWith<$Res> {
+  __$SCIMGroupRoleInputCopyWithImpl(this._self, this._then);
+
+  final _SCIMGroupRoleInput _self;
+  final $Res Function(_SCIMGroupRoleInput) _then;
+
+/// Create a copy of SCIMGroupRoleInput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? group = freezed,Object? role = freezed,}) {
+  return _then(_SCIMGroupRoleInput(
+group: freezed == group ? _self.group : group // ignore: cast_nullable_to_non_nullable
+as String?,role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as Role?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SCIMSettings {
+
+/// AgentID is the provisioning agent's actor, once SCIM has been enabled.
+@JsonKey(name: 'agent_id') String get agentId;/// Enabled reports whether the SCIM endpoints answer for this tenant.
+@JsonKey(name: 'enabled') bool get enabled;/// GroupRoles are the group to role mappings, by group name.
+@JsonKey(name: 'group_roles') List<SCIMGroupRole> get groupRoles;@JsonKey(name: 'groups') int get groups;/// LastActivityAt is when a provider last changed anything, RFC 3339.
+@JsonKey(name: 'last_activity_at')@TixDateTime() DateTime? get lastActivityAt;/// Path is where the endpoints are served, /scim/v2.
+@JsonKey(name: 'path') String get path;/// Token is a newly minted token's value, present once, on the answer to the
+/// call that minted it.
+@JsonKey(name: 'token') String get token;/// Tokens are the provisioning agent's live tokens, as metadata.
+@JsonKey(name: 'tokens') List<APIToken> get tokens;/// URL is the absolute endpoint to give an identity provider, when the surface
+/// answering knows the address it was reached at.
+@JsonKey(name: 'url') String get url;/// Users and Groups count what a provider has pushed.
+@JsonKey(name: 'users') int get users;
+/// Create a copy of SCIMSettings
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SCIMSettingsCopyWith<SCIMSettings> get copyWith => _$SCIMSettingsCopyWithImpl<SCIMSettings>(this as SCIMSettings, _$identity);
+
+  /// Serializes this SCIMSettings to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SCIMSettings;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SCIMSettings&&(identical(other.agentId, _this.agentId) || other.agentId == _this.agentId)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&const DeepCollectionEquality().equals(other.groupRoles, _this.groupRoles)&&(identical(other.groups, _this.groups) || other.groups == _this.groups)&&(identical(other.lastActivityAt, _this.lastActivityAt) || other.lastActivityAt == _this.lastActivityAt)&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.token, _this.token) || other.token == _this.token)&&const DeepCollectionEquality().equals(other.tokens, _this.tokens)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.users, _this.users) || other.users == _this.users));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SCIMSettings;
+  return Object.hash(runtimeType,_this.agentId,_this.enabled,const DeepCollectionEquality().hash(_this.groupRoles),_this.groups,_this.lastActivityAt,_this.path,_this.token,const DeepCollectionEquality().hash(_this.tokens),_this.url,_this.users);
+}
+
+@override
+String toString() {
+  final _this = this as SCIMSettings;
+  return 'SCIMSettings(agentId: ${_this.agentId}, enabled: ${_this.enabled}, groupRoles: ${_this.groupRoles}, groups: ${_this.groups}, lastActivityAt: ${_this.lastActivityAt}, path: ${_this.path}, token: ${_this.token}, tokens: ${_this.tokens}, url: ${_this.url}, users: ${_this.users})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SCIMSettingsCopyWith<$Res>  {
+  factory $SCIMSettingsCopyWith(SCIMSettings value, $Res Function(SCIMSettings) _then) = _$SCIMSettingsCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'agent_id') String agentId,@JsonKey(name: 'enabled') bool enabled,@JsonKey(name: 'group_roles') List<SCIMGroupRole> groupRoles,@JsonKey(name: 'groups') int groups,@JsonKey(name: 'last_activity_at')@TixDateTime() DateTime? lastActivityAt,@JsonKey(name: 'path') String path,@JsonKey(name: 'token') String token,@JsonKey(name: 'tokens') List<APIToken> tokens,@JsonKey(name: 'url') String url,@JsonKey(name: 'users') int users
+});
+
+
+
+
+}
+/// @nodoc
+class _$SCIMSettingsCopyWithImpl<$Res>
+    implements $SCIMSettingsCopyWith<$Res> {
+  _$SCIMSettingsCopyWithImpl(this._self, this._then);
+
+  final SCIMSettings _self;
+  final $Res Function(SCIMSettings) _then;
+
+/// Create a copy of SCIMSettings
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? agentId = null,Object? enabled = null,Object? groupRoles = null,Object? groups = null,Object? lastActivityAt = freezed,Object? path = null,Object? token = null,Object? tokens = null,Object? url = null,Object? users = null,}) {
+  return _then(SCIMSettings(
+agentId: null == agentId ? _self.agentId : agentId // ignore: cast_nullable_to_non_nullable
+as String,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
+as bool,groupRoles: null == groupRoles ? _self.groupRoles : groupRoles // ignore: cast_nullable_to_non_nullable
+as List<SCIMGroupRole>,groups: null == groups ? _self.groups : groups // ignore: cast_nullable_to_non_nullable
+as int,lastActivityAt: freezed == lastActivityAt ? _self.lastActivityAt : lastActivityAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
+as String,token: null == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
+as String,tokens: null == tokens ? _self.tokens : tokens // ignore: cast_nullable_to_non_nullable
+as List<APIToken>,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
+as String,users: null == users ? _self.users : users // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SCIMSettings].
+extension SCIMSettingsPatterns on SCIMSettings {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SCIMSettings value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SCIMSettings() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SCIMSettings value)  $default,){
+final _that = this;
+switch (_that) {
+case _SCIMSettings():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SCIMSettings value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SCIMSettings() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'agent_id')  String agentId, @JsonKey(name: 'enabled')  bool enabled, @JsonKey(name: 'group_roles')  List<SCIMGroupRole> groupRoles, @JsonKey(name: 'groups')  int groups, @JsonKey(name: 'last_activity_at')@TixDateTime()  DateTime? lastActivityAt, @JsonKey(name: 'path')  String path, @JsonKey(name: 'token')  String token, @JsonKey(name: 'tokens')  List<APIToken> tokens, @JsonKey(name: 'url')  String url, @JsonKey(name: 'users')  int users)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SCIMSettings() when $default != null:
+return $default(_that.agentId,_that.enabled,_that.groupRoles,_that.groups,_that.lastActivityAt,_that.path,_that.token,_that.tokens,_that.url,_that.users);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'agent_id')  String agentId, @JsonKey(name: 'enabled')  bool enabled, @JsonKey(name: 'group_roles')  List<SCIMGroupRole> groupRoles, @JsonKey(name: 'groups')  int groups, @JsonKey(name: 'last_activity_at')@TixDateTime()  DateTime? lastActivityAt, @JsonKey(name: 'path')  String path, @JsonKey(name: 'token')  String token, @JsonKey(name: 'tokens')  List<APIToken> tokens, @JsonKey(name: 'url')  String url, @JsonKey(name: 'users')  int users)  $default,) {final _that = this;
+switch (_that) {
+case _SCIMSettings():
+return $default(_that.agentId,_that.enabled,_that.groupRoles,_that.groups,_that.lastActivityAt,_that.path,_that.token,_that.tokens,_that.url,_that.users);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'agent_id')  String agentId, @JsonKey(name: 'enabled')  bool enabled, @JsonKey(name: 'group_roles')  List<SCIMGroupRole> groupRoles, @JsonKey(name: 'groups')  int groups, @JsonKey(name: 'last_activity_at')@TixDateTime()  DateTime? lastActivityAt, @JsonKey(name: 'path')  String path, @JsonKey(name: 'token')  String token, @JsonKey(name: 'tokens')  List<APIToken> tokens, @JsonKey(name: 'url')  String url, @JsonKey(name: 'users')  int users)?  $default,) {final _that = this;
+switch (_that) {
+case _SCIMSettings() when $default != null:
+return $default(_that.agentId,_that.enabled,_that.groupRoles,_that.groups,_that.lastActivityAt,_that.path,_that.token,_that.tokens,_that.url,_that.users);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SCIMSettings implements SCIMSettings {
+  const _SCIMSettings({@JsonKey(name: 'agent_id') this.agentId = '', @JsonKey(name: 'enabled') this.enabled = false, @JsonKey(name: 'group_roles')  List<SCIMGroupRole> groupRoles = const <SCIMGroupRole>[], @JsonKey(name: 'groups') this.groups = 0, @JsonKey(name: 'last_activity_at')@TixDateTime() this.lastActivityAt, @JsonKey(name: 'path') this.path = '', @JsonKey(name: 'token') this.token = '', @JsonKey(name: 'tokens')  List<APIToken> tokens = const <APIToken>[], @JsonKey(name: 'url') this.url = '', @JsonKey(name: 'users') this.users = 0}): _groupRoles = groupRoles,_tokens = tokens;
+  factory _SCIMSettings.fromJson(Map<String, dynamic> json) => _$SCIMSettingsFromJson(json);
+
+/// AgentID is the provisioning agent's actor, once SCIM has been enabled.
+@override@JsonKey(name: 'agent_id') final  String agentId;
+/// Enabled reports whether the SCIM endpoints answer for this tenant.
+@override@JsonKey(name: 'enabled') final  bool enabled;
+/// GroupRoles are the group to role mappings, by group name.
+ final  List<SCIMGroupRole> _groupRoles;
+/// GroupRoles are the group to role mappings, by group name.
+@override@JsonKey(name: 'group_roles') List<SCIMGroupRole> get groupRoles {
+  if (_groupRoles is EqualUnmodifiableListView) return _groupRoles;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_groupRoles);
+}
+
+@override@JsonKey(name: 'groups') final  int groups;
+/// LastActivityAt is when a provider last changed anything, RFC 3339.
+@override@JsonKey(name: 'last_activity_at')@TixDateTime() final  DateTime? lastActivityAt;
+/// Path is where the endpoints are served, /scim/v2.
+@override@JsonKey(name: 'path') final  String path;
+/// Token is a newly minted token's value, present once, on the answer to the
+/// call that minted it.
+@override@JsonKey(name: 'token') final  String token;
+/// Tokens are the provisioning agent's live tokens, as metadata.
+ final  List<APIToken> _tokens;
+/// Tokens are the provisioning agent's live tokens, as metadata.
+@override@JsonKey(name: 'tokens') List<APIToken> get tokens {
+  if (_tokens is EqualUnmodifiableListView) return _tokens;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_tokens);
+}
+
+/// URL is the absolute endpoint to give an identity provider, when the surface
+/// answering knows the address it was reached at.
+@override@JsonKey(name: 'url') final  String url;
+/// Users and Groups count what a provider has pushed.
+@override@JsonKey(name: 'users') final  int users;
+
+/// Create a copy of SCIMSettings
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SCIMSettingsCopyWith<_SCIMSettings> get copyWith => __$SCIMSettingsCopyWithImpl<_SCIMSettings>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SCIMSettingsToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SCIMSettings&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.enabled, enabled) || other.enabled == enabled)&&const DeepCollectionEquality().equals(other.groupRoles, _groupRoles)&&(identical(other.groups, groups) || other.groups == groups)&&(identical(other.lastActivityAt, lastActivityAt) || other.lastActivityAt == lastActivityAt)&&(identical(other.path, path) || other.path == path)&&(identical(other.token, token) || other.token == token)&&const DeepCollectionEquality().equals(other.tokens, _tokens)&&(identical(other.url, url) || other.url == url)&&(identical(other.users, users) || other.users == users));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,agentId,enabled,const DeepCollectionEquality().hash(_groupRoles),groups,lastActivityAt,path,token,const DeepCollectionEquality().hash(_tokens),url,users);
+}
+
+@override
+String toString() {
+    return 'SCIMSettings(agentId: $agentId, enabled: $enabled, groupRoles: $groupRoles, groups: $groups, lastActivityAt: $lastActivityAt, path: $path, token: $token, tokens: $tokens, url: $url, users: $users)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SCIMSettingsCopyWith<$Res> implements $SCIMSettingsCopyWith<$Res> {
+  factory _$SCIMSettingsCopyWith(_SCIMSettings value, $Res Function(_SCIMSettings) _then) = __$SCIMSettingsCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'agent_id') String agentId,@JsonKey(name: 'enabled') bool enabled,@JsonKey(name: 'group_roles') List<SCIMGroupRole> groupRoles,@JsonKey(name: 'groups') int groups,@JsonKey(name: 'last_activity_at')@TixDateTime() DateTime? lastActivityAt,@JsonKey(name: 'path') String path,@JsonKey(name: 'token') String token,@JsonKey(name: 'tokens') List<APIToken> tokens,@JsonKey(name: 'url') String url,@JsonKey(name: 'users') int users
+});
+
+
+
+
+}
+/// @nodoc
+class __$SCIMSettingsCopyWithImpl<$Res>
+    implements _$SCIMSettingsCopyWith<$Res> {
+  __$SCIMSettingsCopyWithImpl(this._self, this._then);
+
+  final _SCIMSettings _self;
+  final $Res Function(_SCIMSettings) _then;
+
+/// Create a copy of SCIMSettings
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? agentId = null,Object? enabled = null,Object? groupRoles = null,Object? groups = null,Object? lastActivityAt = freezed,Object? path = null,Object? token = null,Object? tokens = null,Object? url = null,Object? users = null,}) {
+  return _then(_SCIMSettings(
+agentId: null == agentId ? _self.agentId : agentId // ignore: cast_nullable_to_non_nullable
+as String,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
+as bool,groupRoles: null == groupRoles ? _self._groupRoles : groupRoles // ignore: cast_nullable_to_non_nullable
+as List<SCIMGroupRole>,groups: null == groups ? _self.groups : groups // ignore: cast_nullable_to_non_nullable
+as int,lastActivityAt: freezed == lastActivityAt ? _self.lastActivityAt : lastActivityAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
+as String,token: null == token ? _self.token : token // ignore: cast_nullable_to_non_nullable
+as String,tokens: null == tokens ? _self._tokens : tokens // ignore: cast_nullable_to_non_nullable
+as List<APIToken>,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
+as String,users: null == users ? _self.users : users // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$SSHChallenge {
 
 /// ExpiresAt is when the nonce stops being accepted, two minutes after issue,
@@ -34163,6 +39271,1395 @@ as String?,publicKey: freezed == publicKey ? _self.publicKey : publicKey // igno
 as String?,signature: freezed == signature ? _self.signature : signature // ignore: cast_nullable_to_non_nullable
 as String?,tenant: freezed == tenant ? _self.tenant : tenant // ignore: cast_nullable_to_non_nullable
 as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SSOBegin {
+
+/// AuthURL is the provider's authorization address to open.
+@JsonKey(name: 'auth_url') String get authUrl;/// ExpiresAt is when the flow can no longer be completed.
+@JsonKey(name: 'expires_at')@TixDateTime() DateTime? get expiresAt;/// Flow is the sealed sign-in state, handed back to complete it.
+@JsonKey(name: 'flow') String get flow;/// SSOKind is the protocol a sign-in provider speaks.
+@JsonKey(name: 'kind') String get kind;/// State is the value the provider returns with the code, or the RelayState of
+/// a SAML request.
+@JsonKey(name: 'state') String get state;
+/// Create a copy of SSOBegin
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SSOBeginCopyWith<SSOBegin> get copyWith => _$SSOBeginCopyWithImpl<SSOBegin>(this as SSOBegin, _$identity);
+
+  /// Serializes this SSOBegin to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SSOBegin;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SSOBegin&&(identical(other.authUrl, _this.authUrl) || other.authUrl == _this.authUrl)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.flow, _this.flow) || other.flow == _this.flow)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.state, _this.state) || other.state == _this.state));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SSOBegin;
+  return Object.hash(runtimeType,_this.authUrl,_this.expiresAt,_this.flow,_this.kind,_this.state);
+}
+
+@override
+String toString() {
+  final _this = this as SSOBegin;
+  return 'SSOBegin(authUrl: ${_this.authUrl}, expiresAt: ${_this.expiresAt}, flow: ${_this.flow}, kind: ${_this.kind}, state: ${_this.state})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SSOBeginCopyWith<$Res>  {
+  factory $SSOBeginCopyWith(SSOBegin value, $Res Function(SSOBegin) _then) = _$SSOBeginCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'auth_url') String authUrl,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'flow') String flow,@JsonKey(name: 'kind') String kind,@JsonKey(name: 'state') String state
+});
+
+
+
+
+}
+/// @nodoc
+class _$SSOBeginCopyWithImpl<$Res>
+    implements $SSOBeginCopyWith<$Res> {
+  _$SSOBeginCopyWithImpl(this._self, this._then);
+
+  final SSOBegin _self;
+  final $Res Function(SSOBegin) _then;
+
+/// Create a copy of SSOBegin
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? authUrl = null,Object? expiresAt = freezed,Object? flow = null,Object? kind = null,Object? state = null,}) {
+  return _then(SSOBegin(
+authUrl: null == authUrl ? _self.authUrl : authUrl // ignore: cast_nullable_to_non_nullable
+as String,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,flow: null == flow ? _self.flow : flow // ignore: cast_nullable_to_non_nullable
+as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as String,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SSOBegin].
+extension SSOBeginPatterns on SSOBegin {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SSOBegin value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SSOBegin() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SSOBegin value)  $default,){
+final _that = this;
+switch (_that) {
+case _SSOBegin():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SSOBegin value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SSOBegin() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'auth_url')  String authUrl, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'flow')  String flow, @JsonKey(name: 'kind')  String kind, @JsonKey(name: 'state')  String state)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SSOBegin() when $default != null:
+return $default(_that.authUrl,_that.expiresAt,_that.flow,_that.kind,_that.state);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'auth_url')  String authUrl, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'flow')  String flow, @JsonKey(name: 'kind')  String kind, @JsonKey(name: 'state')  String state)  $default,) {final _that = this;
+switch (_that) {
+case _SSOBegin():
+return $default(_that.authUrl,_that.expiresAt,_that.flow,_that.kind,_that.state);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'auth_url')  String authUrl, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'flow')  String flow, @JsonKey(name: 'kind')  String kind, @JsonKey(name: 'state')  String state)?  $default,) {final _that = this;
+switch (_that) {
+case _SSOBegin() when $default != null:
+return $default(_that.authUrl,_that.expiresAt,_that.flow,_that.kind,_that.state);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SSOBegin implements SSOBegin {
+  const _SSOBegin({@JsonKey(name: 'auth_url') this.authUrl = '', @JsonKey(name: 'expires_at')@TixDateTime() this.expiresAt, @JsonKey(name: 'flow') this.flow = '', @JsonKey(name: 'kind') this.kind = '', @JsonKey(name: 'state') this.state = ''});
+  factory _SSOBegin.fromJson(Map<String, dynamic> json) => _$SSOBeginFromJson(json);
+
+/// AuthURL is the provider's authorization address to open.
+@override@JsonKey(name: 'auth_url') final  String authUrl;
+/// ExpiresAt is when the flow can no longer be completed.
+@override@JsonKey(name: 'expires_at')@TixDateTime() final  DateTime? expiresAt;
+/// Flow is the sealed sign-in state, handed back to complete it.
+@override@JsonKey(name: 'flow') final  String flow;
+/// SSOKind is the protocol a sign-in provider speaks.
+@override@JsonKey(name: 'kind') final  String kind;
+/// State is the value the provider returns with the code, or the RelayState of
+/// a SAML request.
+@override@JsonKey(name: 'state') final  String state;
+
+/// Create a copy of SSOBegin
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SSOBeginCopyWith<_SSOBegin> get copyWith => __$SSOBeginCopyWithImpl<_SSOBegin>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SSOBeginToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SSOBegin&&(identical(other.authUrl, authUrl) || other.authUrl == authUrl)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.flow, flow) || other.flow == flow)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.state, state) || other.state == state));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,authUrl,expiresAt,flow,kind,state);
+}
+
+@override
+String toString() {
+    return 'SSOBegin(authUrl: $authUrl, expiresAt: $expiresAt, flow: $flow, kind: $kind, state: $state)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SSOBeginCopyWith<$Res> implements $SSOBeginCopyWith<$Res> {
+  factory _$SSOBeginCopyWith(_SSOBegin value, $Res Function(_SSOBegin) _then) = __$SSOBeginCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'auth_url') String authUrl,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'flow') String flow,@JsonKey(name: 'kind') String kind,@JsonKey(name: 'state') String state
+});
+
+
+
+
+}
+/// @nodoc
+class __$SSOBeginCopyWithImpl<$Res>
+    implements _$SSOBeginCopyWith<$Res> {
+  __$SSOBeginCopyWithImpl(this._self, this._then);
+
+  final _SSOBegin _self;
+  final $Res Function(_SSOBegin) _then;
+
+/// Create a copy of SSOBegin
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? authUrl = null,Object? expiresAt = freezed,Object? flow = null,Object? kind = null,Object? state = null,}) {
+  return _then(_SSOBegin(
+authUrl: null == authUrl ? _self.authUrl : authUrl // ignore: cast_nullable_to_non_nullable
+as String,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,flow: null == flow ? _self.flow : flow // ignore: cast_nullable_to_non_nullable
+as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as String,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SSOExchangeInput {
+
+/// Code is the one-time code the browser handed the app's redirect.
+@JsonKey(name: 'code') String? get code;/// CodeVerifier is the PKCE verifier whose S256 challenge started the sign-in.
+@JsonKey(name: 'code_verifier') String? get codeVerifier;
+/// Create a copy of SSOExchangeInput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SSOExchangeInputCopyWith<SSOExchangeInput> get copyWith => _$SSOExchangeInputCopyWithImpl<SSOExchangeInput>(this as SSOExchangeInput, _$identity);
+
+  /// Serializes this SSOExchangeInput to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SSOExchangeInput;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SSOExchangeInput&&(identical(other.code, _this.code) || other.code == _this.code)&&(identical(other.codeVerifier, _this.codeVerifier) || other.codeVerifier == _this.codeVerifier));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SSOExchangeInput;
+  return Object.hash(runtimeType,_this.code,_this.codeVerifier);
+}
+
+@override
+String toString() {
+  final _this = this as SSOExchangeInput;
+  return 'SSOExchangeInput(code: ${_this.code}, codeVerifier: ${_this.codeVerifier})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SSOExchangeInputCopyWith<$Res>  {
+  factory $SSOExchangeInputCopyWith(SSOExchangeInput value, $Res Function(SSOExchangeInput) _then) = _$SSOExchangeInputCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'code') String? code,@JsonKey(name: 'code_verifier') String? codeVerifier
+});
+
+
+
+
+}
+/// @nodoc
+class _$SSOExchangeInputCopyWithImpl<$Res>
+    implements $SSOExchangeInputCopyWith<$Res> {
+  _$SSOExchangeInputCopyWithImpl(this._self, this._then);
+
+  final SSOExchangeInput _self;
+  final $Res Function(SSOExchangeInput) _then;
+
+/// Create a copy of SSOExchangeInput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? code = freezed,Object? codeVerifier = freezed,}) {
+  return _then(SSOExchangeInput(
+code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String?,codeVerifier: freezed == codeVerifier ? _self.codeVerifier : codeVerifier // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SSOExchangeInput].
+extension SSOExchangeInputPatterns on SSOExchangeInput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SSOExchangeInput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SSOExchangeInput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SSOExchangeInput value)  $default,){
+final _that = this;
+switch (_that) {
+case _SSOExchangeInput():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SSOExchangeInput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SSOExchangeInput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'code')  String? code, @JsonKey(name: 'code_verifier')  String? codeVerifier)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SSOExchangeInput() when $default != null:
+return $default(_that.code,_that.codeVerifier);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'code')  String? code, @JsonKey(name: 'code_verifier')  String? codeVerifier)  $default,) {final _that = this;
+switch (_that) {
+case _SSOExchangeInput():
+return $default(_that.code,_that.codeVerifier);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'code')  String? code, @JsonKey(name: 'code_verifier')  String? codeVerifier)?  $default,) {final _that = this;
+switch (_that) {
+case _SSOExchangeInput() when $default != null:
+return $default(_that.code,_that.codeVerifier);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SSOExchangeInput implements SSOExchangeInput {
+  const _SSOExchangeInput({@JsonKey(name: 'code') this.code, @JsonKey(name: 'code_verifier') this.codeVerifier});
+  factory _SSOExchangeInput.fromJson(Map<String, dynamic> json) => _$SSOExchangeInputFromJson(json);
+
+/// Code is the one-time code the browser handed the app's redirect.
+@override@JsonKey(name: 'code') final  String? code;
+/// CodeVerifier is the PKCE verifier whose S256 challenge started the sign-in.
+@override@JsonKey(name: 'code_verifier') final  String? codeVerifier;
+
+/// Create a copy of SSOExchangeInput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SSOExchangeInputCopyWith<_SSOExchangeInput> get copyWith => __$SSOExchangeInputCopyWithImpl<_SSOExchangeInput>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SSOExchangeInputToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SSOExchangeInput&&(identical(other.code, code) || other.code == code)&&(identical(other.codeVerifier, codeVerifier) || other.codeVerifier == codeVerifier));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,code,codeVerifier);
+}
+
+@override
+String toString() {
+    return 'SSOExchangeInput(code: $code, codeVerifier: $codeVerifier)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SSOExchangeInputCopyWith<$Res> implements $SSOExchangeInputCopyWith<$Res> {
+  factory _$SSOExchangeInputCopyWith(_SSOExchangeInput value, $Res Function(_SSOExchangeInput) _then) = __$SSOExchangeInputCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'code') String? code,@JsonKey(name: 'code_verifier') String? codeVerifier
+});
+
+
+
+
+}
+/// @nodoc
+class __$SSOExchangeInputCopyWithImpl<$Res>
+    implements _$SSOExchangeInputCopyWith<$Res> {
+  __$SSOExchangeInputCopyWithImpl(this._self, this._then);
+
+  final _SSOExchangeInput _self;
+  final $Res Function(_SSOExchangeInput) _then;
+
+/// Create a copy of SSOExchangeInput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? code = freezed,Object? codeVerifier = freezed,}) {
+  return _then(_SSOExchangeInput(
+code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String?,codeVerifier: freezed == codeVerifier ? _self.codeVerifier : codeVerifier // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SSOProvider {
+
+/// AllowIdPInitiated accepts a SAML response that answers no request.
+@JsonKey(name: 'allow_idp_initiated') bool get allowIdpInitiated;/// AllowedDomains restricts sign-in to emails at these domains; empty is any.
+@JsonKey(name: 'allowed_domains') List<String> get allowedDomains;/// AllowedOrgs restricts a GitHub provider to members of these organisations.
+@JsonKey(name: 'allowed_orgs') List<String> get allowedOrgs;@JsonKey(name: 'api_url') String get apiUrl;/// AutoCreate creates an account for a verified email nobody holds.
+@JsonKey(name: 'auto_create') bool get autoCreate;/// ClientID is the client registered with the provider.
+@JsonKey(name: 'client_id') String get clientId;@JsonKey(name: 'created_at')@TixDateTime() DateTime? get createdAt;/// DefaultRole is the role a created person gets when no group maps.
+@JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? get defaultRole;/// DisplayName is the name on the "Sign in with" button.
+@JsonKey(name: 'display_name') String get displayName;/// EmailClaim, NameClaim, UsernameClaim and GroupsClaim name the ID token
+/// claims read; empty is email, name, preferred_username and groups.
+@JsonKey(name: 'email_claim') String get emailClaim;/// Enabled reports whether the provider is offered at sign-in.
+@JsonKey(name: 'enabled') bool get enabled;@JsonKey(name: 'groups_claim') String get groupsClaim;/// ID is the provider's identifier.
+@JsonKey(name: 'id') String get id;/// IdPCertificates are the PEM certificates the IdP signs with.
+@JsonKey(name: 'idp_certificates') List<String> get idpCertificates;/// IdPRetiring are the certificates the IdP's metadata stopped naming, still
+/// trusted until their overlap ends.
+@JsonKey(name: 'idp_certificates_retiring') List<RetiringCertificate> get idpCertificatesRetiring;/// IdPEntityID is the SAML IdP's entity id, the issuer of its responses.
+@JsonKey(name: 'idp_entity_id') String get idpEntityId;/// IdPMetadataURL is where a SAML provider's IdP metadata was read.
+@JsonKey(name: 'idp_metadata_url') String get idpMetadataUrl;/// IdPPinned names the IdP settings an admin set, which a metadata refresh
+/// leaves alone: idp_entity_id, idp_sso_url, idp_certificates.
+@JsonKey(name: 'idp_pinned') List<String> get idpPinned;/// IdPSSOURL is the SAML IdP's HTTP-Redirect sign-in address.
+@JsonKey(name: 'idp_sso_url') String get idpSsoUrl;/// Issuer is the OIDC issuer, whose discovery document is read.
+@JsonKey(name: 'issuer') String get issuer;/// Key is the provider's short name in the tenant, used in addresses, on the
+/// command line and in a session's sign-in method.
+@JsonKey(name: 'key') String get key;/// SSOKind is the protocol a sign-in provider speaks.
+@JsonKey(name: 'kind') String get kind;/// MetadataRefresh is how the last read of the IdP metadata went.
+@JsonKey(name: 'metadata_refresh') SAMLMetadataRefresh? get metadataRefresh;/// MetadataURL is a SAML provider's metadata address, when known.
+@JsonKey(name: 'metadata_url') String get metadataUrl;/// MFAValues are the amr or acr values trust_mfa accepts as a second factor.
+@JsonKey(name: 'mfa_values') List<String> get mfaValues;@JsonKey(name: 'name_claim') String get nameClaim;/// NameIDFormat is the NameID format requested; empty lets the IdP choose.
+@JsonKey(name: 'name_id_format') String get nameIdFormat;/// RedirectURL is the address to register with the provider, when the server
+/// knows its public address. For a SAML provider it is the assertion consumer
+/// service.
+@JsonKey(name: 'redirect_url') String get redirectUrl;/// RoleMapping maps a group, or a GitHub organisation, to a tenant role.
+@JsonKey(name: 'role_mapping') Map<String, String> get roleMapping;/// Scopes are the OAuth scopes requested.
+@JsonKey(name: 'scopes') List<String> get scopes;/// SecretHint is the stored secret's last four characters, for a long one.
+@JsonKey(name: 'secret_hint') String get secretHint;/// SecretSet reports that a client secret is stored.
+@JsonKey(name: 'secret_set') bool get secretSet;/// SPEntityID overrides tix's entity id; empty is the metadata address.
+@JsonKey(name: 'sp_entity_id') String get spEntityId;/// TrustMFA skips the tenant's second factor when the provider asserts one.
+@JsonKey(name: 'trust_mfa') bool get trustMfa;@JsonKey(name: 'updated_at')@TixDateTime() DateTime? get updatedAt;@JsonKey(name: 'username_claim') String get usernameClaim;/// WebURL and APIURL point a GitHub provider at GitHub Enterprise Server; empty
+/// is github.com.
+@JsonKey(name: 'web_url') String get webUrl;
+/// Create a copy of SSOProvider
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SSOProviderCopyWith<SSOProvider> get copyWith => _$SSOProviderCopyWithImpl<SSOProvider>(this as SSOProvider, _$identity);
+
+  /// Serializes this SSOProvider to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SSOProvider;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SSOProvider&&(identical(other.allowIdpInitiated, _this.allowIdpInitiated) || other.allowIdpInitiated == _this.allowIdpInitiated)&&const DeepCollectionEquality().equals(other.allowedDomains, _this.allowedDomains)&&const DeepCollectionEquality().equals(other.allowedOrgs, _this.allowedOrgs)&&(identical(other.apiUrl, _this.apiUrl) || other.apiUrl == _this.apiUrl)&&(identical(other.autoCreate, _this.autoCreate) || other.autoCreate == _this.autoCreate)&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.defaultRole, _this.defaultRole) || other.defaultRole == _this.defaultRole)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.emailClaim, _this.emailClaim) || other.emailClaim == _this.emailClaim)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&(identical(other.groupsClaim, _this.groupsClaim) || other.groupsClaim == _this.groupsClaim)&&(identical(other.id, _this.id) || other.id == _this.id)&&const DeepCollectionEquality().equals(other.idpCertificates, _this.idpCertificates)&&const DeepCollectionEquality().equals(other.idpCertificatesRetiring, _this.idpCertificatesRetiring)&&(identical(other.idpEntityId, _this.idpEntityId) || other.idpEntityId == _this.idpEntityId)&&(identical(other.idpMetadataUrl, _this.idpMetadataUrl) || other.idpMetadataUrl == _this.idpMetadataUrl)&&const DeepCollectionEquality().equals(other.idpPinned, _this.idpPinned)&&(identical(other.idpSsoUrl, _this.idpSsoUrl) || other.idpSsoUrl == _this.idpSsoUrl)&&(identical(other.issuer, _this.issuer) || other.issuer == _this.issuer)&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.metadataRefresh, _this.metadataRefresh) || other.metadataRefresh == _this.metadataRefresh)&&(identical(other.metadataUrl, _this.metadataUrl) || other.metadataUrl == _this.metadataUrl)&&const DeepCollectionEquality().equals(other.mfaValues, _this.mfaValues)&&(identical(other.nameClaim, _this.nameClaim) || other.nameClaim == _this.nameClaim)&&(identical(other.nameIdFormat, _this.nameIdFormat) || other.nameIdFormat == _this.nameIdFormat)&&(identical(other.redirectUrl, _this.redirectUrl) || other.redirectUrl == _this.redirectUrl)&&const DeepCollectionEquality().equals(other.roleMapping, _this.roleMapping)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.secretHint, _this.secretHint) || other.secretHint == _this.secretHint)&&(identical(other.secretSet, _this.secretSet) || other.secretSet == _this.secretSet)&&(identical(other.spEntityId, _this.spEntityId) || other.spEntityId == _this.spEntityId)&&(identical(other.trustMfa, _this.trustMfa) || other.trustMfa == _this.trustMfa)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.usernameClaim, _this.usernameClaim) || other.usernameClaim == _this.usernameClaim)&&(identical(other.webUrl, _this.webUrl) || other.webUrl == _this.webUrl));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SSOProvider;
+  return Object.hashAll([runtimeType,_this.allowIdpInitiated,const DeepCollectionEquality().hash(_this.allowedDomains),const DeepCollectionEquality().hash(_this.allowedOrgs),_this.apiUrl,_this.autoCreate,_this.clientId,_this.createdAt,_this.defaultRole,_this.displayName,_this.emailClaim,_this.enabled,_this.groupsClaim,_this.id,const DeepCollectionEquality().hash(_this.idpCertificates),const DeepCollectionEquality().hash(_this.idpCertificatesRetiring),_this.idpEntityId,_this.idpMetadataUrl,const DeepCollectionEquality().hash(_this.idpPinned),_this.idpSsoUrl,_this.issuer,_this.key,_this.kind,_this.metadataRefresh,_this.metadataUrl,const DeepCollectionEquality().hash(_this.mfaValues),_this.nameClaim,_this.nameIdFormat,_this.redirectUrl,const DeepCollectionEquality().hash(_this.roleMapping),const DeepCollectionEquality().hash(_this.scopes),_this.secretHint,_this.secretSet,_this.spEntityId,_this.trustMfa,_this.updatedAt,_this.usernameClaim,_this.webUrl]);
+}
+
+@override
+String toString() {
+  final _this = this as SSOProvider;
+  return 'SSOProvider(allowIdpInitiated: ${_this.allowIdpInitiated}, allowedDomains: ${_this.allowedDomains}, allowedOrgs: ${_this.allowedOrgs}, apiUrl: ${_this.apiUrl}, autoCreate: ${_this.autoCreate}, clientId: ${_this.clientId}, createdAt: ${_this.createdAt}, defaultRole: ${_this.defaultRole}, displayName: ${_this.displayName}, emailClaim: ${_this.emailClaim}, enabled: ${_this.enabled}, groupsClaim: ${_this.groupsClaim}, id: ${_this.id}, idpCertificates: ${_this.idpCertificates}, idpCertificatesRetiring: ${_this.idpCertificatesRetiring}, idpEntityId: ${_this.idpEntityId}, idpMetadataUrl: ${_this.idpMetadataUrl}, idpPinned: ${_this.idpPinned}, idpSsoUrl: ${_this.idpSsoUrl}, issuer: ${_this.issuer}, key: ${_this.key}, kind: ${_this.kind}, metadataRefresh: ${_this.metadataRefresh}, metadataUrl: ${_this.metadataUrl}, mfaValues: ${_this.mfaValues}, nameClaim: ${_this.nameClaim}, nameIdFormat: ${_this.nameIdFormat}, redirectUrl: ${_this.redirectUrl}, roleMapping: ${_this.roleMapping}, scopes: ${_this.scopes}, secretHint: ${_this.secretHint}, secretSet: ${_this.secretSet}, spEntityId: ${_this.spEntityId}, trustMfa: ${_this.trustMfa}, updatedAt: ${_this.updatedAt}, usernameClaim: ${_this.usernameClaim}, webUrl: ${_this.webUrl})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SSOProviderCopyWith<$Res>  {
+  factory $SSOProviderCopyWith(SSOProvider value, $Res Function(SSOProvider) _then) = _$SSOProviderCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'allow_idp_initiated') bool allowIdpInitiated,@JsonKey(name: 'allowed_domains') List<String> allowedDomains,@JsonKey(name: 'allowed_orgs') List<String> allowedOrgs,@JsonKey(name: 'api_url') String apiUrl,@JsonKey(name: 'auto_create') bool autoCreate,@JsonKey(name: 'client_id') String clientId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? defaultRole,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email_claim') String emailClaim,@JsonKey(name: 'enabled') bool enabled,@JsonKey(name: 'groups_claim') String groupsClaim,@JsonKey(name: 'id') String id,@JsonKey(name: 'idp_certificates') List<String> idpCertificates,@JsonKey(name: 'idp_certificates_retiring') List<RetiringCertificate> idpCertificatesRetiring,@JsonKey(name: 'idp_entity_id') String idpEntityId,@JsonKey(name: 'idp_metadata_url') String idpMetadataUrl,@JsonKey(name: 'idp_pinned') List<String> idpPinned,@JsonKey(name: 'idp_sso_url') String idpSsoUrl,@JsonKey(name: 'issuer') String issuer,@JsonKey(name: 'key') String key,@JsonKey(name: 'kind') String kind,@JsonKey(name: 'metadata_refresh') SAMLMetadataRefresh? metadataRefresh,@JsonKey(name: 'metadata_url') String metadataUrl,@JsonKey(name: 'mfa_values') List<String> mfaValues,@JsonKey(name: 'name_claim') String nameClaim,@JsonKey(name: 'name_id_format') String nameIdFormat,@JsonKey(name: 'redirect_url') String redirectUrl,@JsonKey(name: 'role_mapping') Map<String, String> roleMapping,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'secret_hint') String secretHint,@JsonKey(name: 'secret_set') bool secretSet,@JsonKey(name: 'sp_entity_id') String spEntityId,@JsonKey(name: 'trust_mfa') bool trustMfa,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt,@JsonKey(name: 'username_claim') String usernameClaim,@JsonKey(name: 'web_url') String webUrl
+});
+
+
+$SAMLMetadataRefreshCopyWith<$Res>? get metadataRefresh;
+
+}
+/// @nodoc
+class _$SSOProviderCopyWithImpl<$Res>
+    implements $SSOProviderCopyWith<$Res> {
+  _$SSOProviderCopyWithImpl(this._self, this._then);
+
+  final SSOProvider _self;
+  final $Res Function(SSOProvider) _then;
+
+/// Create a copy of SSOProvider
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? allowIdpInitiated = null,Object? allowedDomains = null,Object? allowedOrgs = null,Object? apiUrl = null,Object? autoCreate = null,Object? clientId = null,Object? createdAt = freezed,Object? defaultRole = freezed,Object? displayName = null,Object? emailClaim = null,Object? enabled = null,Object? groupsClaim = null,Object? id = null,Object? idpCertificates = null,Object? idpCertificatesRetiring = null,Object? idpEntityId = null,Object? idpMetadataUrl = null,Object? idpPinned = null,Object? idpSsoUrl = null,Object? issuer = null,Object? key = null,Object? kind = null,Object? metadataRefresh = freezed,Object? metadataUrl = null,Object? mfaValues = null,Object? nameClaim = null,Object? nameIdFormat = null,Object? redirectUrl = null,Object? roleMapping = null,Object? scopes = null,Object? secretHint = null,Object? secretSet = null,Object? spEntityId = null,Object? trustMfa = null,Object? updatedAt = freezed,Object? usernameClaim = null,Object? webUrl = null,}) {
+  return _then(SSOProvider(
+allowIdpInitiated: null == allowIdpInitiated ? _self.allowIdpInitiated : allowIdpInitiated // ignore: cast_nullable_to_non_nullable
+as bool,allowedDomains: null == allowedDomains ? _self.allowedDomains : allowedDomains // ignore: cast_nullable_to_non_nullable
+as List<String>,allowedOrgs: null == allowedOrgs ? _self.allowedOrgs : allowedOrgs // ignore: cast_nullable_to_non_nullable
+as List<String>,apiUrl: null == apiUrl ? _self.apiUrl : apiUrl // ignore: cast_nullable_to_non_nullable
+as String,autoCreate: null == autoCreate ? _self.autoCreate : autoCreate // ignore: cast_nullable_to_non_nullable
+as bool,clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
+as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,defaultRole: freezed == defaultRole ? _self.defaultRole : defaultRole // ignore: cast_nullable_to_non_nullable
+as Role?,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String,emailClaim: null == emailClaim ? _self.emailClaim : emailClaim // ignore: cast_nullable_to_non_nullable
+as String,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
+as bool,groupsClaim: null == groupsClaim ? _self.groupsClaim : groupsClaim // ignore: cast_nullable_to_non_nullable
+as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,idpCertificates: null == idpCertificates ? _self.idpCertificates : idpCertificates // ignore: cast_nullable_to_non_nullable
+as List<String>,idpCertificatesRetiring: null == idpCertificatesRetiring ? _self.idpCertificatesRetiring : idpCertificatesRetiring // ignore: cast_nullable_to_non_nullable
+as List<RetiringCertificate>,idpEntityId: null == idpEntityId ? _self.idpEntityId : idpEntityId // ignore: cast_nullable_to_non_nullable
+as String,idpMetadataUrl: null == idpMetadataUrl ? _self.idpMetadataUrl : idpMetadataUrl // ignore: cast_nullable_to_non_nullable
+as String,idpPinned: null == idpPinned ? _self.idpPinned : idpPinned // ignore: cast_nullable_to_non_nullable
+as List<String>,idpSsoUrl: null == idpSsoUrl ? _self.idpSsoUrl : idpSsoUrl // ignore: cast_nullable_to_non_nullable
+as String,issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
+as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as String,metadataRefresh: freezed == metadataRefresh ? _self.metadataRefresh : metadataRefresh // ignore: cast_nullable_to_non_nullable
+as SAMLMetadataRefresh?,metadataUrl: null == metadataUrl ? _self.metadataUrl : metadataUrl // ignore: cast_nullable_to_non_nullable
+as String,mfaValues: null == mfaValues ? _self.mfaValues : mfaValues // ignore: cast_nullable_to_non_nullable
+as List<String>,nameClaim: null == nameClaim ? _self.nameClaim : nameClaim // ignore: cast_nullable_to_non_nullable
+as String,nameIdFormat: null == nameIdFormat ? _self.nameIdFormat : nameIdFormat // ignore: cast_nullable_to_non_nullable
+as String,redirectUrl: null == redirectUrl ? _self.redirectUrl : redirectUrl // ignore: cast_nullable_to_non_nullable
+as String,roleMapping: null == roleMapping ? _self.roleMapping : roleMapping // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,scopes: null == scopes ? _self.scopes : scopes // ignore: cast_nullable_to_non_nullable
+as List<String>,secretHint: null == secretHint ? _self.secretHint : secretHint // ignore: cast_nullable_to_non_nullable
+as String,secretSet: null == secretSet ? _self.secretSet : secretSet // ignore: cast_nullable_to_non_nullable
+as bool,spEntityId: null == spEntityId ? _self.spEntityId : spEntityId // ignore: cast_nullable_to_non_nullable
+as String,trustMfa: null == trustMfa ? _self.trustMfa : trustMfa // ignore: cast_nullable_to_non_nullable
+as bool,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,usernameClaim: null == usernameClaim ? _self.usernameClaim : usernameClaim // ignore: cast_nullable_to_non_nullable
+as String,webUrl: null == webUrl ? _self.webUrl : webUrl // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+/// Create a copy of SSOProvider
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SAMLMetadataRefreshCopyWith<$Res>? get metadataRefresh {
+    if (_self.metadataRefresh == null) {
+    return null;
+  }
+
+  return $SAMLMetadataRefreshCopyWith<$Res>(_self.metadataRefresh!, (value) {
+    return _then(_self.copyWith(metadataRefresh: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [SSOProvider].
+extension SSOProviderPatterns on SSOProvider {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SSOProvider value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SSOProvider() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SSOProvider value)  $default,){
+final _that = this;
+switch (_that) {
+case _SSOProvider():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SSOProvider value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SSOProvider() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'allow_idp_initiated')  bool allowIdpInitiated, @JsonKey(name: 'allowed_domains')  List<String> allowedDomains, @JsonKey(name: 'allowed_orgs')  List<String> allowedOrgs, @JsonKey(name: 'api_url')  String apiUrl, @JsonKey(name: 'auto_create')  bool autoCreate, @JsonKey(name: 'client_id')  String clientId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? defaultRole, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email_claim')  String emailClaim, @JsonKey(name: 'enabled')  bool enabled, @JsonKey(name: 'groups_claim')  String groupsClaim, @JsonKey(name: 'id')  String id, @JsonKey(name: 'idp_certificates')  List<String> idpCertificates, @JsonKey(name: 'idp_certificates_retiring')  List<RetiringCertificate> idpCertificatesRetiring, @JsonKey(name: 'idp_entity_id')  String idpEntityId, @JsonKey(name: 'idp_metadata_url')  String idpMetadataUrl, @JsonKey(name: 'idp_pinned')  List<String> idpPinned, @JsonKey(name: 'idp_sso_url')  String idpSsoUrl, @JsonKey(name: 'issuer')  String issuer, @JsonKey(name: 'key')  String key, @JsonKey(name: 'kind')  String kind, @JsonKey(name: 'metadata_refresh')  SAMLMetadataRefresh? metadataRefresh, @JsonKey(name: 'metadata_url')  String metadataUrl, @JsonKey(name: 'mfa_values')  List<String> mfaValues, @JsonKey(name: 'name_claim')  String nameClaim, @JsonKey(name: 'name_id_format')  String nameIdFormat, @JsonKey(name: 'redirect_url')  String redirectUrl, @JsonKey(name: 'role_mapping')  Map<String, String> roleMapping, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'secret_hint')  String secretHint, @JsonKey(name: 'secret_set')  bool secretSet, @JsonKey(name: 'sp_entity_id')  String spEntityId, @JsonKey(name: 'trust_mfa')  bool trustMfa, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt, @JsonKey(name: 'username_claim')  String usernameClaim, @JsonKey(name: 'web_url')  String webUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SSOProvider() when $default != null:
+return $default(_that.allowIdpInitiated,_that.allowedDomains,_that.allowedOrgs,_that.apiUrl,_that.autoCreate,_that.clientId,_that.createdAt,_that.defaultRole,_that.displayName,_that.emailClaim,_that.enabled,_that.groupsClaim,_that.id,_that.idpCertificates,_that.idpCertificatesRetiring,_that.idpEntityId,_that.idpMetadataUrl,_that.idpPinned,_that.idpSsoUrl,_that.issuer,_that.key,_that.kind,_that.metadataRefresh,_that.metadataUrl,_that.mfaValues,_that.nameClaim,_that.nameIdFormat,_that.redirectUrl,_that.roleMapping,_that.scopes,_that.secretHint,_that.secretSet,_that.spEntityId,_that.trustMfa,_that.updatedAt,_that.usernameClaim,_that.webUrl);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'allow_idp_initiated')  bool allowIdpInitiated, @JsonKey(name: 'allowed_domains')  List<String> allowedDomains, @JsonKey(name: 'allowed_orgs')  List<String> allowedOrgs, @JsonKey(name: 'api_url')  String apiUrl, @JsonKey(name: 'auto_create')  bool autoCreate, @JsonKey(name: 'client_id')  String clientId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? defaultRole, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email_claim')  String emailClaim, @JsonKey(name: 'enabled')  bool enabled, @JsonKey(name: 'groups_claim')  String groupsClaim, @JsonKey(name: 'id')  String id, @JsonKey(name: 'idp_certificates')  List<String> idpCertificates, @JsonKey(name: 'idp_certificates_retiring')  List<RetiringCertificate> idpCertificatesRetiring, @JsonKey(name: 'idp_entity_id')  String idpEntityId, @JsonKey(name: 'idp_metadata_url')  String idpMetadataUrl, @JsonKey(name: 'idp_pinned')  List<String> idpPinned, @JsonKey(name: 'idp_sso_url')  String idpSsoUrl, @JsonKey(name: 'issuer')  String issuer, @JsonKey(name: 'key')  String key, @JsonKey(name: 'kind')  String kind, @JsonKey(name: 'metadata_refresh')  SAMLMetadataRefresh? metadataRefresh, @JsonKey(name: 'metadata_url')  String metadataUrl, @JsonKey(name: 'mfa_values')  List<String> mfaValues, @JsonKey(name: 'name_claim')  String nameClaim, @JsonKey(name: 'name_id_format')  String nameIdFormat, @JsonKey(name: 'redirect_url')  String redirectUrl, @JsonKey(name: 'role_mapping')  Map<String, String> roleMapping, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'secret_hint')  String secretHint, @JsonKey(name: 'secret_set')  bool secretSet, @JsonKey(name: 'sp_entity_id')  String spEntityId, @JsonKey(name: 'trust_mfa')  bool trustMfa, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt, @JsonKey(name: 'username_claim')  String usernameClaim, @JsonKey(name: 'web_url')  String webUrl)  $default,) {final _that = this;
+switch (_that) {
+case _SSOProvider():
+return $default(_that.allowIdpInitiated,_that.allowedDomains,_that.allowedOrgs,_that.apiUrl,_that.autoCreate,_that.clientId,_that.createdAt,_that.defaultRole,_that.displayName,_that.emailClaim,_that.enabled,_that.groupsClaim,_that.id,_that.idpCertificates,_that.idpCertificatesRetiring,_that.idpEntityId,_that.idpMetadataUrl,_that.idpPinned,_that.idpSsoUrl,_that.issuer,_that.key,_that.kind,_that.metadataRefresh,_that.metadataUrl,_that.mfaValues,_that.nameClaim,_that.nameIdFormat,_that.redirectUrl,_that.roleMapping,_that.scopes,_that.secretHint,_that.secretSet,_that.spEntityId,_that.trustMfa,_that.updatedAt,_that.usernameClaim,_that.webUrl);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'allow_idp_initiated')  bool allowIdpInitiated, @JsonKey(name: 'allowed_domains')  List<String> allowedDomains, @JsonKey(name: 'allowed_orgs')  List<String> allowedOrgs, @JsonKey(name: 'api_url')  String apiUrl, @JsonKey(name: 'auto_create')  bool autoCreate, @JsonKey(name: 'client_id')  String clientId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? defaultRole, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email_claim')  String emailClaim, @JsonKey(name: 'enabled')  bool enabled, @JsonKey(name: 'groups_claim')  String groupsClaim, @JsonKey(name: 'id')  String id, @JsonKey(name: 'idp_certificates')  List<String> idpCertificates, @JsonKey(name: 'idp_certificates_retiring')  List<RetiringCertificate> idpCertificatesRetiring, @JsonKey(name: 'idp_entity_id')  String idpEntityId, @JsonKey(name: 'idp_metadata_url')  String idpMetadataUrl, @JsonKey(name: 'idp_pinned')  List<String> idpPinned, @JsonKey(name: 'idp_sso_url')  String idpSsoUrl, @JsonKey(name: 'issuer')  String issuer, @JsonKey(name: 'key')  String key, @JsonKey(name: 'kind')  String kind, @JsonKey(name: 'metadata_refresh')  SAMLMetadataRefresh? metadataRefresh, @JsonKey(name: 'metadata_url')  String metadataUrl, @JsonKey(name: 'mfa_values')  List<String> mfaValues, @JsonKey(name: 'name_claim')  String nameClaim, @JsonKey(name: 'name_id_format')  String nameIdFormat, @JsonKey(name: 'redirect_url')  String redirectUrl, @JsonKey(name: 'role_mapping')  Map<String, String> roleMapping, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'secret_hint')  String secretHint, @JsonKey(name: 'secret_set')  bool secretSet, @JsonKey(name: 'sp_entity_id')  String spEntityId, @JsonKey(name: 'trust_mfa')  bool trustMfa, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt, @JsonKey(name: 'username_claim')  String usernameClaim, @JsonKey(name: 'web_url')  String webUrl)?  $default,) {final _that = this;
+switch (_that) {
+case _SSOProvider() when $default != null:
+return $default(_that.allowIdpInitiated,_that.allowedDomains,_that.allowedOrgs,_that.apiUrl,_that.autoCreate,_that.clientId,_that.createdAt,_that.defaultRole,_that.displayName,_that.emailClaim,_that.enabled,_that.groupsClaim,_that.id,_that.idpCertificates,_that.idpCertificatesRetiring,_that.idpEntityId,_that.idpMetadataUrl,_that.idpPinned,_that.idpSsoUrl,_that.issuer,_that.key,_that.kind,_that.metadataRefresh,_that.metadataUrl,_that.mfaValues,_that.nameClaim,_that.nameIdFormat,_that.redirectUrl,_that.roleMapping,_that.scopes,_that.secretHint,_that.secretSet,_that.spEntityId,_that.trustMfa,_that.updatedAt,_that.usernameClaim,_that.webUrl);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SSOProvider implements SSOProvider {
+  const _SSOProvider({@JsonKey(name: 'allow_idp_initiated') this.allowIdpInitiated = false, @JsonKey(name: 'allowed_domains')  List<String> allowedDomains = const <String>[], @JsonKey(name: 'allowed_orgs')  List<String> allowedOrgs = const <String>[], @JsonKey(name: 'api_url') this.apiUrl = '', @JsonKey(name: 'auto_create') this.autoCreate = false, @JsonKey(name: 'client_id') this.clientId = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.defaultRole, @JsonKey(name: 'display_name') this.displayName = '', @JsonKey(name: 'email_claim') this.emailClaim = '', @JsonKey(name: 'enabled') this.enabled = false, @JsonKey(name: 'groups_claim') this.groupsClaim = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'idp_certificates')  List<String> idpCertificates = const <String>[], @JsonKey(name: 'idp_certificates_retiring')  List<RetiringCertificate> idpCertificatesRetiring = const <RetiringCertificate>[], @JsonKey(name: 'idp_entity_id') this.idpEntityId = '', @JsonKey(name: 'idp_metadata_url') this.idpMetadataUrl = '', @JsonKey(name: 'idp_pinned')  List<String> idpPinned = const <String>[], @JsonKey(name: 'idp_sso_url') this.idpSsoUrl = '', @JsonKey(name: 'issuer') this.issuer = '', @JsonKey(name: 'key') this.key = '', @JsonKey(name: 'kind') this.kind = '', @JsonKey(name: 'metadata_refresh') this.metadataRefresh, @JsonKey(name: 'metadata_url') this.metadataUrl = '', @JsonKey(name: 'mfa_values')  List<String> mfaValues = const <String>[], @JsonKey(name: 'name_claim') this.nameClaim = '', @JsonKey(name: 'name_id_format') this.nameIdFormat = '', @JsonKey(name: 'redirect_url') this.redirectUrl = '', @JsonKey(name: 'role_mapping')  Map<String, String> roleMapping = const <String, String>{}, @JsonKey(name: 'scopes')  List<String> scopes = const <String>[], @JsonKey(name: 'secret_hint') this.secretHint = '', @JsonKey(name: 'secret_set') this.secretSet = false, @JsonKey(name: 'sp_entity_id') this.spEntityId = '', @JsonKey(name: 'trust_mfa') this.trustMfa = false, @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt, @JsonKey(name: 'username_claim') this.usernameClaim = '', @JsonKey(name: 'web_url') this.webUrl = ''}): _allowedDomains = allowedDomains,_allowedOrgs = allowedOrgs,_idpCertificates = idpCertificates,_idpCertificatesRetiring = idpCertificatesRetiring,_idpPinned = idpPinned,_mfaValues = mfaValues,_roleMapping = roleMapping,_scopes = scopes;
+  factory _SSOProvider.fromJson(Map<String, dynamic> json) => _$SSOProviderFromJson(json);
+
+/// AllowIdPInitiated accepts a SAML response that answers no request.
+@override@JsonKey(name: 'allow_idp_initiated') final  bool allowIdpInitiated;
+/// AllowedDomains restricts sign-in to emails at these domains; empty is any.
+ final  List<String> _allowedDomains;
+/// AllowedDomains restricts sign-in to emails at these domains; empty is any.
+@override@JsonKey(name: 'allowed_domains') List<String> get allowedDomains {
+  if (_allowedDomains is EqualUnmodifiableListView) return _allowedDomains;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_allowedDomains);
+}
+
+/// AllowedOrgs restricts a GitHub provider to members of these organisations.
+ final  List<String> _allowedOrgs;
+/// AllowedOrgs restricts a GitHub provider to members of these organisations.
+@override@JsonKey(name: 'allowed_orgs') List<String> get allowedOrgs {
+  if (_allowedOrgs is EqualUnmodifiableListView) return _allowedOrgs;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_allowedOrgs);
+}
+
+@override@JsonKey(name: 'api_url') final  String apiUrl;
+/// AutoCreate creates an account for a verified email nobody holds.
+@override@JsonKey(name: 'auto_create') final  bool autoCreate;
+/// ClientID is the client registered with the provider.
+@override@JsonKey(name: 'client_id') final  String clientId;
+@override@JsonKey(name: 'created_at')@TixDateTime() final  DateTime? createdAt;
+/// DefaultRole is the role a created person gets when no group maps.
+@override@JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  Role? defaultRole;
+/// DisplayName is the name on the "Sign in with" button.
+@override@JsonKey(name: 'display_name') final  String displayName;
+/// EmailClaim, NameClaim, UsernameClaim and GroupsClaim name the ID token
+/// claims read; empty is email, name, preferred_username and groups.
+@override@JsonKey(name: 'email_claim') final  String emailClaim;
+/// Enabled reports whether the provider is offered at sign-in.
+@override@JsonKey(name: 'enabled') final  bool enabled;
+@override@JsonKey(name: 'groups_claim') final  String groupsClaim;
+/// ID is the provider's identifier.
+@override@JsonKey(name: 'id') final  String id;
+/// IdPCertificates are the PEM certificates the IdP signs with.
+ final  List<String> _idpCertificates;
+/// IdPCertificates are the PEM certificates the IdP signs with.
+@override@JsonKey(name: 'idp_certificates') List<String> get idpCertificates {
+  if (_idpCertificates is EqualUnmodifiableListView) return _idpCertificates;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_idpCertificates);
+}
+
+/// IdPRetiring are the certificates the IdP's metadata stopped naming, still
+/// trusted until their overlap ends.
+ final  List<RetiringCertificate> _idpCertificatesRetiring;
+/// IdPRetiring are the certificates the IdP's metadata stopped naming, still
+/// trusted until their overlap ends.
+@override@JsonKey(name: 'idp_certificates_retiring') List<RetiringCertificate> get idpCertificatesRetiring {
+  if (_idpCertificatesRetiring is EqualUnmodifiableListView) return _idpCertificatesRetiring;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_idpCertificatesRetiring);
+}
+
+/// IdPEntityID is the SAML IdP's entity id, the issuer of its responses.
+@override@JsonKey(name: 'idp_entity_id') final  String idpEntityId;
+/// IdPMetadataURL is where a SAML provider's IdP metadata was read.
+@override@JsonKey(name: 'idp_metadata_url') final  String idpMetadataUrl;
+/// IdPPinned names the IdP settings an admin set, which a metadata refresh
+/// leaves alone: idp_entity_id, idp_sso_url, idp_certificates.
+ final  List<String> _idpPinned;
+/// IdPPinned names the IdP settings an admin set, which a metadata refresh
+/// leaves alone: idp_entity_id, idp_sso_url, idp_certificates.
+@override@JsonKey(name: 'idp_pinned') List<String> get idpPinned {
+  if (_idpPinned is EqualUnmodifiableListView) return _idpPinned;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_idpPinned);
+}
+
+/// IdPSSOURL is the SAML IdP's HTTP-Redirect sign-in address.
+@override@JsonKey(name: 'idp_sso_url') final  String idpSsoUrl;
+/// Issuer is the OIDC issuer, whose discovery document is read.
+@override@JsonKey(name: 'issuer') final  String issuer;
+/// Key is the provider's short name in the tenant, used in addresses, on the
+/// command line and in a session's sign-in method.
+@override@JsonKey(name: 'key') final  String key;
+/// SSOKind is the protocol a sign-in provider speaks.
+@override@JsonKey(name: 'kind') final  String kind;
+/// MetadataRefresh is how the last read of the IdP metadata went.
+@override@JsonKey(name: 'metadata_refresh') final  SAMLMetadataRefresh? metadataRefresh;
+/// MetadataURL is a SAML provider's metadata address, when known.
+@override@JsonKey(name: 'metadata_url') final  String metadataUrl;
+/// MFAValues are the amr or acr values trust_mfa accepts as a second factor.
+ final  List<String> _mfaValues;
+/// MFAValues are the amr or acr values trust_mfa accepts as a second factor.
+@override@JsonKey(name: 'mfa_values') List<String> get mfaValues {
+  if (_mfaValues is EqualUnmodifiableListView) return _mfaValues;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_mfaValues);
+}
+
+@override@JsonKey(name: 'name_claim') final  String nameClaim;
+/// NameIDFormat is the NameID format requested; empty lets the IdP choose.
+@override@JsonKey(name: 'name_id_format') final  String nameIdFormat;
+/// RedirectURL is the address to register with the provider, when the server
+/// knows its public address. For a SAML provider it is the assertion consumer
+/// service.
+@override@JsonKey(name: 'redirect_url') final  String redirectUrl;
+/// RoleMapping maps a group, or a GitHub organisation, to a tenant role.
+ final  Map<String, String> _roleMapping;
+/// RoleMapping maps a group, or a GitHub organisation, to a tenant role.
+@override@JsonKey(name: 'role_mapping') Map<String, String> get roleMapping {
+  if (_roleMapping is EqualUnmodifiableMapView) return _roleMapping;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_roleMapping);
+}
+
+/// Scopes are the OAuth scopes requested.
+ final  List<String> _scopes;
+/// Scopes are the OAuth scopes requested.
+@override@JsonKey(name: 'scopes') List<String> get scopes {
+  if (_scopes is EqualUnmodifiableListView) return _scopes;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_scopes);
+}
+
+/// SecretHint is the stored secret's last four characters, for a long one.
+@override@JsonKey(name: 'secret_hint') final  String secretHint;
+/// SecretSet reports that a client secret is stored.
+@override@JsonKey(name: 'secret_set') final  bool secretSet;
+/// SPEntityID overrides tix's entity id; empty is the metadata address.
+@override@JsonKey(name: 'sp_entity_id') final  String spEntityId;
+/// TrustMFA skips the tenant's second factor when the provider asserts one.
+@override@JsonKey(name: 'trust_mfa') final  bool trustMfa;
+@override@JsonKey(name: 'updated_at')@TixDateTime() final  DateTime? updatedAt;
+@override@JsonKey(name: 'username_claim') final  String usernameClaim;
+/// WebURL and APIURL point a GitHub provider at GitHub Enterprise Server; empty
+/// is github.com.
+@override@JsonKey(name: 'web_url') final  String webUrl;
+
+/// Create a copy of SSOProvider
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SSOProviderCopyWith<_SSOProvider> get copyWith => __$SSOProviderCopyWithImpl<_SSOProvider>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SSOProviderToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SSOProvider&&(identical(other.allowIdpInitiated, allowIdpInitiated) || other.allowIdpInitiated == allowIdpInitiated)&&const DeepCollectionEquality().equals(other.allowedDomains, _allowedDomains)&&const DeepCollectionEquality().equals(other.allowedOrgs, _allowedOrgs)&&(identical(other.apiUrl, apiUrl) || other.apiUrl == apiUrl)&&(identical(other.autoCreate, autoCreate) || other.autoCreate == autoCreate)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.defaultRole, defaultRole) || other.defaultRole == defaultRole)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.emailClaim, emailClaim) || other.emailClaim == emailClaim)&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.groupsClaim, groupsClaim) || other.groupsClaim == groupsClaim)&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.idpCertificates, _idpCertificates)&&const DeepCollectionEquality().equals(other.idpCertificatesRetiring, _idpCertificatesRetiring)&&(identical(other.idpEntityId, idpEntityId) || other.idpEntityId == idpEntityId)&&(identical(other.idpMetadataUrl, idpMetadataUrl) || other.idpMetadataUrl == idpMetadataUrl)&&const DeepCollectionEquality().equals(other.idpPinned, _idpPinned)&&(identical(other.idpSsoUrl, idpSsoUrl) || other.idpSsoUrl == idpSsoUrl)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.key, key) || other.key == key)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.metadataRefresh, metadataRefresh) || other.metadataRefresh == metadataRefresh)&&(identical(other.metadataUrl, metadataUrl) || other.metadataUrl == metadataUrl)&&const DeepCollectionEquality().equals(other.mfaValues, _mfaValues)&&(identical(other.nameClaim, nameClaim) || other.nameClaim == nameClaim)&&(identical(other.nameIdFormat, nameIdFormat) || other.nameIdFormat == nameIdFormat)&&(identical(other.redirectUrl, redirectUrl) || other.redirectUrl == redirectUrl)&&const DeepCollectionEquality().equals(other.roleMapping, _roleMapping)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.secretHint, secretHint) || other.secretHint == secretHint)&&(identical(other.secretSet, secretSet) || other.secretSet == secretSet)&&(identical(other.spEntityId, spEntityId) || other.spEntityId == spEntityId)&&(identical(other.trustMfa, trustMfa) || other.trustMfa == trustMfa)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.usernameClaim, usernameClaim) || other.usernameClaim == usernameClaim)&&(identical(other.webUrl, webUrl) || other.webUrl == webUrl));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hashAll([runtimeType,allowIdpInitiated,const DeepCollectionEquality().hash(_allowedDomains),const DeepCollectionEquality().hash(_allowedOrgs),apiUrl,autoCreate,clientId,createdAt,defaultRole,displayName,emailClaim,enabled,groupsClaim,id,const DeepCollectionEquality().hash(_idpCertificates),const DeepCollectionEquality().hash(_idpCertificatesRetiring),idpEntityId,idpMetadataUrl,const DeepCollectionEquality().hash(_idpPinned),idpSsoUrl,issuer,key,kind,metadataRefresh,metadataUrl,const DeepCollectionEquality().hash(_mfaValues),nameClaim,nameIdFormat,redirectUrl,const DeepCollectionEquality().hash(_roleMapping),const DeepCollectionEquality().hash(_scopes),secretHint,secretSet,spEntityId,trustMfa,updatedAt,usernameClaim,webUrl]);
+}
+
+@override
+String toString() {
+    return 'SSOProvider(allowIdpInitiated: $allowIdpInitiated, allowedDomains: $allowedDomains, allowedOrgs: $allowedOrgs, apiUrl: $apiUrl, autoCreate: $autoCreate, clientId: $clientId, createdAt: $createdAt, defaultRole: $defaultRole, displayName: $displayName, emailClaim: $emailClaim, enabled: $enabled, groupsClaim: $groupsClaim, id: $id, idpCertificates: $idpCertificates, idpCertificatesRetiring: $idpCertificatesRetiring, idpEntityId: $idpEntityId, idpMetadataUrl: $idpMetadataUrl, idpPinned: $idpPinned, idpSsoUrl: $idpSsoUrl, issuer: $issuer, key: $key, kind: $kind, metadataRefresh: $metadataRefresh, metadataUrl: $metadataUrl, mfaValues: $mfaValues, nameClaim: $nameClaim, nameIdFormat: $nameIdFormat, redirectUrl: $redirectUrl, roleMapping: $roleMapping, scopes: $scopes, secretHint: $secretHint, secretSet: $secretSet, spEntityId: $spEntityId, trustMfa: $trustMfa, updatedAt: $updatedAt, usernameClaim: $usernameClaim, webUrl: $webUrl)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SSOProviderCopyWith<$Res> implements $SSOProviderCopyWith<$Res> {
+  factory _$SSOProviderCopyWith(_SSOProvider value, $Res Function(_SSOProvider) _then) = __$SSOProviderCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'allow_idp_initiated') bool allowIdpInitiated,@JsonKey(name: 'allowed_domains') List<String> allowedDomains,@JsonKey(name: 'allowed_orgs') List<String> allowedOrgs,@JsonKey(name: 'api_url') String apiUrl,@JsonKey(name: 'auto_create') bool autoCreate,@JsonKey(name: 'client_id') String clientId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? defaultRole,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email_claim') String emailClaim,@JsonKey(name: 'enabled') bool enabled,@JsonKey(name: 'groups_claim') String groupsClaim,@JsonKey(name: 'id') String id,@JsonKey(name: 'idp_certificates') List<String> idpCertificates,@JsonKey(name: 'idp_certificates_retiring') List<RetiringCertificate> idpCertificatesRetiring,@JsonKey(name: 'idp_entity_id') String idpEntityId,@JsonKey(name: 'idp_metadata_url') String idpMetadataUrl,@JsonKey(name: 'idp_pinned') List<String> idpPinned,@JsonKey(name: 'idp_sso_url') String idpSsoUrl,@JsonKey(name: 'issuer') String issuer,@JsonKey(name: 'key') String key,@JsonKey(name: 'kind') String kind,@JsonKey(name: 'metadata_refresh') SAMLMetadataRefresh? metadataRefresh,@JsonKey(name: 'metadata_url') String metadataUrl,@JsonKey(name: 'mfa_values') List<String> mfaValues,@JsonKey(name: 'name_claim') String nameClaim,@JsonKey(name: 'name_id_format') String nameIdFormat,@JsonKey(name: 'redirect_url') String redirectUrl,@JsonKey(name: 'role_mapping') Map<String, String> roleMapping,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'secret_hint') String secretHint,@JsonKey(name: 'secret_set') bool secretSet,@JsonKey(name: 'sp_entity_id') String spEntityId,@JsonKey(name: 'trust_mfa') bool trustMfa,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt,@JsonKey(name: 'username_claim') String usernameClaim,@JsonKey(name: 'web_url') String webUrl
+});
+
+
+@override $SAMLMetadataRefreshCopyWith<$Res>? get metadataRefresh;
+
+}
+/// @nodoc
+class __$SSOProviderCopyWithImpl<$Res>
+    implements _$SSOProviderCopyWith<$Res> {
+  __$SSOProviderCopyWithImpl(this._self, this._then);
+
+  final _SSOProvider _self;
+  final $Res Function(_SSOProvider) _then;
+
+/// Create a copy of SSOProvider
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? allowIdpInitiated = null,Object? allowedDomains = null,Object? allowedOrgs = null,Object? apiUrl = null,Object? autoCreate = null,Object? clientId = null,Object? createdAt = freezed,Object? defaultRole = freezed,Object? displayName = null,Object? emailClaim = null,Object? enabled = null,Object? groupsClaim = null,Object? id = null,Object? idpCertificates = null,Object? idpCertificatesRetiring = null,Object? idpEntityId = null,Object? idpMetadataUrl = null,Object? idpPinned = null,Object? idpSsoUrl = null,Object? issuer = null,Object? key = null,Object? kind = null,Object? metadataRefresh = freezed,Object? metadataUrl = null,Object? mfaValues = null,Object? nameClaim = null,Object? nameIdFormat = null,Object? redirectUrl = null,Object? roleMapping = null,Object? scopes = null,Object? secretHint = null,Object? secretSet = null,Object? spEntityId = null,Object? trustMfa = null,Object? updatedAt = freezed,Object? usernameClaim = null,Object? webUrl = null,}) {
+  return _then(_SSOProvider(
+allowIdpInitiated: null == allowIdpInitiated ? _self.allowIdpInitiated : allowIdpInitiated // ignore: cast_nullable_to_non_nullable
+as bool,allowedDomains: null == allowedDomains ? _self._allowedDomains : allowedDomains // ignore: cast_nullable_to_non_nullable
+as List<String>,allowedOrgs: null == allowedOrgs ? _self._allowedOrgs : allowedOrgs // ignore: cast_nullable_to_non_nullable
+as List<String>,apiUrl: null == apiUrl ? _self.apiUrl : apiUrl // ignore: cast_nullable_to_non_nullable
+as String,autoCreate: null == autoCreate ? _self.autoCreate : autoCreate // ignore: cast_nullable_to_non_nullable
+as bool,clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
+as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,defaultRole: freezed == defaultRole ? _self.defaultRole : defaultRole // ignore: cast_nullable_to_non_nullable
+as Role?,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String,emailClaim: null == emailClaim ? _self.emailClaim : emailClaim // ignore: cast_nullable_to_non_nullable
+as String,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
+as bool,groupsClaim: null == groupsClaim ? _self.groupsClaim : groupsClaim // ignore: cast_nullable_to_non_nullable
+as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,idpCertificates: null == idpCertificates ? _self._idpCertificates : idpCertificates // ignore: cast_nullable_to_non_nullable
+as List<String>,idpCertificatesRetiring: null == idpCertificatesRetiring ? _self._idpCertificatesRetiring : idpCertificatesRetiring // ignore: cast_nullable_to_non_nullable
+as List<RetiringCertificate>,idpEntityId: null == idpEntityId ? _self.idpEntityId : idpEntityId // ignore: cast_nullable_to_non_nullable
+as String,idpMetadataUrl: null == idpMetadataUrl ? _self.idpMetadataUrl : idpMetadataUrl // ignore: cast_nullable_to_non_nullable
+as String,idpPinned: null == idpPinned ? _self._idpPinned : idpPinned // ignore: cast_nullable_to_non_nullable
+as List<String>,idpSsoUrl: null == idpSsoUrl ? _self.idpSsoUrl : idpSsoUrl // ignore: cast_nullable_to_non_nullable
+as String,issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
+as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as String,metadataRefresh: freezed == metadataRefresh ? _self.metadataRefresh : metadataRefresh // ignore: cast_nullable_to_non_nullable
+as SAMLMetadataRefresh?,metadataUrl: null == metadataUrl ? _self.metadataUrl : metadataUrl // ignore: cast_nullable_to_non_nullable
+as String,mfaValues: null == mfaValues ? _self._mfaValues : mfaValues // ignore: cast_nullable_to_non_nullable
+as List<String>,nameClaim: null == nameClaim ? _self.nameClaim : nameClaim // ignore: cast_nullable_to_non_nullable
+as String,nameIdFormat: null == nameIdFormat ? _self.nameIdFormat : nameIdFormat // ignore: cast_nullable_to_non_nullable
+as String,redirectUrl: null == redirectUrl ? _self.redirectUrl : redirectUrl // ignore: cast_nullable_to_non_nullable
+as String,roleMapping: null == roleMapping ? _self._roleMapping : roleMapping // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,scopes: null == scopes ? _self._scopes : scopes // ignore: cast_nullable_to_non_nullable
+as List<String>,secretHint: null == secretHint ? _self.secretHint : secretHint // ignore: cast_nullable_to_non_nullable
+as String,secretSet: null == secretSet ? _self.secretSet : secretSet // ignore: cast_nullable_to_non_nullable
+as bool,spEntityId: null == spEntityId ? _self.spEntityId : spEntityId // ignore: cast_nullable_to_non_nullable
+as String,trustMfa: null == trustMfa ? _self.trustMfa : trustMfa // ignore: cast_nullable_to_non_nullable
+as bool,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,usernameClaim: null == usernameClaim ? _self.usernameClaim : usernameClaim // ignore: cast_nullable_to_non_nullable
+as String,webUrl: null == webUrl ? _self.webUrl : webUrl // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+/// Create a copy of SSOProvider
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SAMLMetadataRefreshCopyWith<$Res>? get metadataRefresh {
+    if (_self.metadataRefresh == null) {
+    return null;
+  }
+
+  return $SAMLMetadataRefreshCopyWith<$Res>(_self.metadataRefresh!, (value) {
+    return _then(_self.copyWith(metadataRefresh: value));
+  });
+}
+}
+
+
+/// @nodoc
+mixin _$SSOProviderOption {
+
+/// DisplayName is the name on the button.
+@JsonKey(name: 'display_name') String get displayName;/// Key is the provider's short name, which starts a sign-in through it.
+@JsonKey(name: 'key') String get key;/// SSOKind is the protocol a sign-in provider speaks.
+@JsonKey(name: 'kind') String get kind;
+/// Create a copy of SSOProviderOption
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SSOProviderOptionCopyWith<SSOProviderOption> get copyWith => _$SSOProviderOptionCopyWithImpl<SSOProviderOption>(this as SSOProviderOption, _$identity);
+
+  /// Serializes this SSOProviderOption to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SSOProviderOption;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SSOProviderOption&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.kind, _this.kind) || other.kind == _this.kind));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SSOProviderOption;
+  return Object.hash(runtimeType,_this.displayName,_this.key,_this.kind);
+}
+
+@override
+String toString() {
+  final _this = this as SSOProviderOption;
+  return 'SSOProviderOption(displayName: ${_this.displayName}, key: ${_this.key}, kind: ${_this.kind})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SSOProviderOptionCopyWith<$Res>  {
+  factory $SSOProviderOptionCopyWith(SSOProviderOption value, $Res Function(SSOProviderOption) _then) = _$SSOProviderOptionCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'key') String key,@JsonKey(name: 'kind') String kind
+});
+
+
+
+
+}
+/// @nodoc
+class _$SSOProviderOptionCopyWithImpl<$Res>
+    implements $SSOProviderOptionCopyWith<$Res> {
+  _$SSOProviderOptionCopyWithImpl(this._self, this._then);
+
+  final SSOProviderOption _self;
+  final $Res Function(SSOProviderOption) _then;
+
+/// Create a copy of SSOProviderOption
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? displayName = null,Object? key = null,Object? kind = null,}) {
+  return _then(SSOProviderOption(
+displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SSOProviderOption].
+extension SSOProviderOptionPatterns on SSOProviderOption {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SSOProviderOption value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SSOProviderOption() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SSOProviderOption value)  $default,){
+final _that = this;
+switch (_that) {
+case _SSOProviderOption():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SSOProviderOption value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SSOProviderOption() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'key')  String key, @JsonKey(name: 'kind')  String kind)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SSOProviderOption() when $default != null:
+return $default(_that.displayName,_that.key,_that.kind);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'key')  String key, @JsonKey(name: 'kind')  String kind)  $default,) {final _that = this;
+switch (_that) {
+case _SSOProviderOption():
+return $default(_that.displayName,_that.key,_that.kind);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'key')  String key, @JsonKey(name: 'kind')  String kind)?  $default,) {final _that = this;
+switch (_that) {
+case _SSOProviderOption() when $default != null:
+return $default(_that.displayName,_that.key,_that.kind);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SSOProviderOption implements SSOProviderOption {
+  const _SSOProviderOption({@JsonKey(name: 'display_name') this.displayName = '', @JsonKey(name: 'key') this.key = '', @JsonKey(name: 'kind') this.kind = ''});
+  factory _SSOProviderOption.fromJson(Map<String, dynamic> json) => _$SSOProviderOptionFromJson(json);
+
+/// DisplayName is the name on the button.
+@override@JsonKey(name: 'display_name') final  String displayName;
+/// Key is the provider's short name, which starts a sign-in through it.
+@override@JsonKey(name: 'key') final  String key;
+/// SSOKind is the protocol a sign-in provider speaks.
+@override@JsonKey(name: 'kind') final  String kind;
+
+/// Create a copy of SSOProviderOption
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SSOProviderOptionCopyWith<_SSOProviderOption> get copyWith => __$SSOProviderOptionCopyWithImpl<_SSOProviderOption>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SSOProviderOptionToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SSOProviderOption&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.key, key) || other.key == key)&&(identical(other.kind, kind) || other.kind == kind));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,displayName,key,kind);
+}
+
+@override
+String toString() {
+    return 'SSOProviderOption(displayName: $displayName, key: $key, kind: $kind)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SSOProviderOptionCopyWith<$Res> implements $SSOProviderOptionCopyWith<$Res> {
+  factory _$SSOProviderOptionCopyWith(_SSOProviderOption value, $Res Function(_SSOProviderOption) _then) = __$SSOProviderOptionCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'key') String key,@JsonKey(name: 'kind') String kind
+});
+
+
+
+
+}
+/// @nodoc
+class __$SSOProviderOptionCopyWithImpl<$Res>
+    implements _$SSOProviderOptionCopyWith<$Res> {
+  __$SSOProviderOptionCopyWithImpl(this._self, this._then);
+
+  final _SSOProviderOption _self;
+  final $Res Function(_SSOProviderOption) _then;
+
+/// Create a copy of SSOProviderOption
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? displayName = null,Object? key = null,Object? kind = null,}) {
+  return _then(_SSOProviderOption(
+displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -36931,6 +43428,299 @@ as String,serverRememberTtl: null == serverRememberTtl ? _self.serverRememberTtl
 as String,serverTtl: null == serverTtl ? _self.serverTtl : serverTtl // ignore: cast_nullable_to_non_nullable
 as String,ttl: null == ttl ? _self.ttl : ttl // ignore: cast_nullable_to_non_nullable
 as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SignInOptions {
+
+/// AppSignIn reports that a native app may sign in through these providers in
+/// the system browser: the server lists at least one app redirect in
+/// auth.sso_app_redirects.
+@JsonKey(name: 'app_sign_in') bool get appSignIn;/// PasswordLogin is a tenant's password sign-in policy.
+@JsonKey(name: 'password_login') String get passwordLogin;/// Providers are the tenant's enabled providers.
+@JsonKey(name: 'providers') List<SSOProviderOption> get providers;
+/// Create a copy of SignInOptions
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SignInOptionsCopyWith<SignInOptions> get copyWith => _$SignInOptionsCopyWithImpl<SignInOptions>(this as SignInOptions, _$identity);
+
+  /// Serializes this SignInOptions to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SignInOptions;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignInOptions&&(identical(other.appSignIn, _this.appSignIn) || other.appSignIn == _this.appSignIn)&&(identical(other.passwordLogin, _this.passwordLogin) || other.passwordLogin == _this.passwordLogin)&&const DeepCollectionEquality().equals(other.providers, _this.providers));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SignInOptions;
+  return Object.hash(runtimeType,_this.appSignIn,_this.passwordLogin,const DeepCollectionEquality().hash(_this.providers));
+}
+
+@override
+String toString() {
+  final _this = this as SignInOptions;
+  return 'SignInOptions(appSignIn: ${_this.appSignIn}, passwordLogin: ${_this.passwordLogin}, providers: ${_this.providers})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SignInOptionsCopyWith<$Res>  {
+  factory $SignInOptionsCopyWith(SignInOptions value, $Res Function(SignInOptions) _then) = _$SignInOptionsCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'app_sign_in') bool appSignIn,@JsonKey(name: 'password_login') String passwordLogin,@JsonKey(name: 'providers') List<SSOProviderOption> providers
+});
+
+
+
+
+}
+/// @nodoc
+class _$SignInOptionsCopyWithImpl<$Res>
+    implements $SignInOptionsCopyWith<$Res> {
+  _$SignInOptionsCopyWithImpl(this._self, this._then);
+
+  final SignInOptions _self;
+  final $Res Function(SignInOptions) _then;
+
+/// Create a copy of SignInOptions
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? appSignIn = null,Object? passwordLogin = null,Object? providers = null,}) {
+  return _then(SignInOptions(
+appSignIn: null == appSignIn ? _self.appSignIn : appSignIn // ignore: cast_nullable_to_non_nullable
+as bool,passwordLogin: null == passwordLogin ? _self.passwordLogin : passwordLogin // ignore: cast_nullable_to_non_nullable
+as String,providers: null == providers ? _self.providers : providers // ignore: cast_nullable_to_non_nullable
+as List<SSOProviderOption>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SignInOptions].
+extension SignInOptionsPatterns on SignInOptions {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SignInOptions value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SignInOptions() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SignInOptions value)  $default,){
+final _that = this;
+switch (_that) {
+case _SignInOptions():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SignInOptions value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SignInOptions() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'app_sign_in')  bool appSignIn, @JsonKey(name: 'password_login')  String passwordLogin, @JsonKey(name: 'providers')  List<SSOProviderOption> providers)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SignInOptions() when $default != null:
+return $default(_that.appSignIn,_that.passwordLogin,_that.providers);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'app_sign_in')  bool appSignIn, @JsonKey(name: 'password_login')  String passwordLogin, @JsonKey(name: 'providers')  List<SSOProviderOption> providers)  $default,) {final _that = this;
+switch (_that) {
+case _SignInOptions():
+return $default(_that.appSignIn,_that.passwordLogin,_that.providers);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'app_sign_in')  bool appSignIn, @JsonKey(name: 'password_login')  String passwordLogin, @JsonKey(name: 'providers')  List<SSOProviderOption> providers)?  $default,) {final _that = this;
+switch (_that) {
+case _SignInOptions() when $default != null:
+return $default(_that.appSignIn,_that.passwordLogin,_that.providers);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SignInOptions implements SignInOptions {
+  const _SignInOptions({@JsonKey(name: 'app_sign_in') this.appSignIn = false, @JsonKey(name: 'password_login') this.passwordLogin = '', @JsonKey(name: 'providers')  List<SSOProviderOption> providers = const <SSOProviderOption>[]}): _providers = providers;
+  factory _SignInOptions.fromJson(Map<String, dynamic> json) => _$SignInOptionsFromJson(json);
+
+/// AppSignIn reports that a native app may sign in through these providers in
+/// the system browser: the server lists at least one app redirect in
+/// auth.sso_app_redirects.
+@override@JsonKey(name: 'app_sign_in') final  bool appSignIn;
+/// PasswordLogin is a tenant's password sign-in policy.
+@override@JsonKey(name: 'password_login') final  String passwordLogin;
+/// Providers are the tenant's enabled providers.
+ final  List<SSOProviderOption> _providers;
+/// Providers are the tenant's enabled providers.
+@override@JsonKey(name: 'providers') List<SSOProviderOption> get providers {
+  if (_providers is EqualUnmodifiableListView) return _providers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_providers);
+}
+
+
+/// Create a copy of SignInOptions
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SignInOptionsCopyWith<_SignInOptions> get copyWith => __$SignInOptionsCopyWithImpl<_SignInOptions>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SignInOptionsToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SignInOptions&&(identical(other.appSignIn, appSignIn) || other.appSignIn == appSignIn)&&(identical(other.passwordLogin, passwordLogin) || other.passwordLogin == passwordLogin)&&const DeepCollectionEquality().equals(other.providers, _providers));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,appSignIn,passwordLogin,const DeepCollectionEquality().hash(_providers));
+}
+
+@override
+String toString() {
+    return 'SignInOptions(appSignIn: $appSignIn, passwordLogin: $passwordLogin, providers: $providers)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SignInOptionsCopyWith<$Res> implements $SignInOptionsCopyWith<$Res> {
+  factory _$SignInOptionsCopyWith(_SignInOptions value, $Res Function(_SignInOptions) _then) = __$SignInOptionsCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'app_sign_in') bool appSignIn,@JsonKey(name: 'password_login') String passwordLogin,@JsonKey(name: 'providers') List<SSOProviderOption> providers
+});
+
+
+
+
+}
+/// @nodoc
+class __$SignInOptionsCopyWithImpl<$Res>
+    implements _$SignInOptionsCopyWith<$Res> {
+  __$SignInOptionsCopyWithImpl(this._self, this._then);
+
+  final _SignInOptions _self;
+  final $Res Function(_SignInOptions) _then;
+
+/// Create a copy of SignInOptions
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? appSignIn = null,Object? passwordLogin = null,Object? providers = null,}) {
+  return _then(_SignInOptions(
+appSignIn: null == appSignIn ? _self.appSignIn : appSignIn // ignore: cast_nullable_to_non_nullable
+as bool,passwordLogin: null == passwordLogin ? _self.passwordLogin : passwordLogin // ignore: cast_nullable_to_non_nullable
+as String,providers: null == providers ? _self._providers : providers // ignore: cast_nullable_to_non_nullable
+as List<SSOProviderOption>,
   ));
 }
 
@@ -45843,14 +52633,15 @@ mixin _$Task {
 @JsonKey(name: 'claimed_by_actor_id') String get claimedByActorId;/// CompletedAt is when the task reached a terminal state, RFC 3339. Cleared
 /// when it leaves one.
 @JsonKey(name: 'completed_at')@TixDateTime() DateTime? get completedAt;/// CopiedFromID names the task this one was copied from, when the copy was
-/// asked to keep that link.
+/// asked to keep that link and the reader may read that task.
 @JsonKey(name: 'copied_from_id') String get copiedFromId;/// CreatedAt is when the task was created, RFC 3339.
 @JsonKey(name: 'created_at')@TixDateTime() DateTime? get createdAt;/// CreatorActorID is the actor who created the task.
 @JsonKey(name: 'creator_actor_id') String get creatorActorId;/// CustomFields holds the values of the project's custom fields, keyed by field
 /// key.
 @JsonKey(name: 'custom_fields') Map<String, Object?> get customFields;/// DeletedAt is when the task was moved to the trash, RFC 3339. Absent on a
 /// live task.
-@JsonKey(name: 'deleted_at')@TixDateTime() DateTime? get deletedAt;/// DependsOn lists the IDs of the tasks this one waits for.
+@JsonKey(name: 'deleted_at')@TixDateTime() DateTime? get deletedAt;/// DependsOn lists the IDs of the tasks this one waits for that the reader may
+/// read.
 @JsonKey(name: 'depends_on') List<String> get dependsOn;/// DueAt is when the task is due, RFC 3339. Absent when it has no due date.
 @JsonKey(name: 'due_at')@TixDateTime() DateTime? get dueAt;/// ID is the task's unique identifier.
 @JsonKey(name: 'id') String get id;/// Lease is how long a claim on this task holds when the claim names no ttl of
@@ -45861,14 +52652,20 @@ mixin _$Task {
 /// fact that a holder dropped the task survives the clearing.
 @JsonKey(name: 'lease_expired_at')@TixDateTime() DateTime? get leaseExpiredAt;/// LeaseExpiredByActorID is the actor whose claim ran out at LeaseExpiredAt.
 @JsonKey(name: 'lease_expired_by_actor_id') String get leaseExpiredByActorId;/// LeaseExpiresAt is when the current claim runs out unless renewed, RFC 3339.
-@JsonKey(name: 'lease_expires_at')@TixDateTime() DateTime? get leaseExpiresAt;/// ParentID is the ID of the task this one is a subtask of. Empty for a top-
-/// level task.
+@JsonKey(name: 'lease_expires_at')@TixDateTime() DateTime? get leaseExpiresAt;/// OpenDependencies names the tasks this one still depends on that are neither
+/// finished nor deleted, when a move has just put it in a state that completes
+/// work. Only the answer to that move sets it, so it is absent from reads,
+/// audit snapshots, events and exports, and a move to a cancelled state never
+/// sets it.
+@JsonKey(name: 'open_dependencies') List<OpenDependency> get openDependencies;/// ParentID is the ID of the task this one is a subtask of. Empty for a top-
+/// level task, and when the reader may not read the parent.
 @JsonKey(name: 'parent_id') String get parentId;/// Priority orders tasks in a queue.
 @JsonKey(name: 'priority') int get priority;/// ProjectID is the project the task belongs to.
 @JsonKey(name: 'project_id') String get projectId;/// Recurrence is the canonical repeat rule, empty for a task that does not
 /// repeat. Finishing a repeating task spawns its next occurrence.
 @JsonKey(name: 'recurrence') String get recurrence;/// RecurrenceNextID is the ID of the occurrence this task spawned when it was
-/// finished. Once set, the task never spawns again.
+/// finished. Once set, the task never spawns again. Empty when the reader may
+/// not read that occurrence.
 @JsonKey(name: 'recurrence_next_id') String get recurrenceNextId;/// Ref is the human reference, the project key and Seq such as "INFRA-42".
 /// Anywhere a task is named, Ref or ID is accepted.
 @JsonKey(name: 'ref') String get ref;/// Seq is the task's number within its project, the numeric part of Ref.
@@ -45888,7 +52685,8 @@ mixin _$Task {
 @JsonKey(name: 'updated_at')@TixDateTime() DateTime? get updatedAt;/// Version increases by one on every change. Pass it back on an update to have
 /// a stale write refused with a conflict.
 @JsonKey(name: 'version') int get version;/// WaitingOn names, by reference, the unfinished tasks that make this one
-/// Blocked, in reference order. Empty when Blocked is false.
+/// Blocked, in reference order, leaving out those the reader may not read.
+/// Empty when Blocked is false, and may be empty when it is true.
 @JsonKey(name: 'waiting_on') List<String> get waitingOn;/// WebURL is the address of the task's screen in the browser interface, set
 /// when the server is configured with the address it is reached at
 /// (server.public_url). Only a read sets it, so it is absent from audit
@@ -45907,20 +52705,20 @@ $TaskCopyWith<Task> get copyWith => _$TaskCopyWithImpl<Task>(this as Task, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as Task;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Task&&(identical(other.assigneeActorId, _this.assigneeActorId) || other.assigneeActorId == _this.assigneeActorId)&&(identical(other.blocked, _this.blocked) || other.blocked == _this.blocked)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.checklist, _this.checklist) || other.checklist == _this.checklist)&&(identical(other.claimCount, _this.claimCount) || other.claimCount == _this.claimCount)&&(identical(other.claimedAt, _this.claimedAt) || other.claimedAt == _this.claimedAt)&&(identical(other.claimedByActorId, _this.claimedByActorId) || other.claimedByActorId == _this.claimedByActorId)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&(identical(other.copiedFromId, _this.copiedFromId) || other.copiedFromId == _this.copiedFromId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.creatorActorId, _this.creatorActorId) || other.creatorActorId == _this.creatorActorId)&&const DeepCollectionEquality().equals(other.customFields, _this.customFields)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt)&&const DeepCollectionEquality().equals(other.dependsOn, _this.dependsOn)&&(identical(other.dueAt, _this.dueAt) || other.dueAt == _this.dueAt)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.lease, _this.lease) || other.lease == _this.lease)&&(identical(other.leaseExpiredAt, _this.leaseExpiredAt) || other.leaseExpiredAt == _this.leaseExpiredAt)&&(identical(other.leaseExpiredByActorId, _this.leaseExpiredByActorId) || other.leaseExpiredByActorId == _this.leaseExpiredByActorId)&&(identical(other.leaseExpiresAt, _this.leaseExpiresAt) || other.leaseExpiresAt == _this.leaseExpiresAt)&&(identical(other.parentId, _this.parentId) || other.parentId == _this.parentId)&&(identical(other.priority, _this.priority) || other.priority == _this.priority)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.recurrence, _this.recurrence) || other.recurrence == _this.recurrence)&&(identical(other.recurrenceNextId, _this.recurrenceNextId) || other.recurrenceNextId == _this.recurrenceNextId)&&(identical(other.ref, _this.ref) || other.ref == _this.ref)&&(identical(other.seq, _this.seq) || other.seq == _this.seq)&&(identical(other.snoozedByActorId, _this.snoozedByActorId) || other.snoozedByActorId == _this.snoozedByActorId)&&(identical(other.snoozedUntil, _this.snoozedUntil) || other.snoozedUntil == _this.snoozedUntil)&&(identical(other.starred, _this.starred) || other.starred == _this.starred)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.version, _this.version) || other.version == _this.version)&&const DeepCollectionEquality().equals(other.waitingOn, _this.waitingOn)&&(identical(other.webUrl, _this.webUrl) || other.webUrl == _this.webUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Task&&(identical(other.assigneeActorId, _this.assigneeActorId) || other.assigneeActorId == _this.assigneeActorId)&&(identical(other.blocked, _this.blocked) || other.blocked == _this.blocked)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.checklist, _this.checklist) || other.checklist == _this.checklist)&&(identical(other.claimCount, _this.claimCount) || other.claimCount == _this.claimCount)&&(identical(other.claimedAt, _this.claimedAt) || other.claimedAt == _this.claimedAt)&&(identical(other.claimedByActorId, _this.claimedByActorId) || other.claimedByActorId == _this.claimedByActorId)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&(identical(other.copiedFromId, _this.copiedFromId) || other.copiedFromId == _this.copiedFromId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.creatorActorId, _this.creatorActorId) || other.creatorActorId == _this.creatorActorId)&&const DeepCollectionEquality().equals(other.customFields, _this.customFields)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt)&&const DeepCollectionEquality().equals(other.dependsOn, _this.dependsOn)&&(identical(other.dueAt, _this.dueAt) || other.dueAt == _this.dueAt)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.lease, _this.lease) || other.lease == _this.lease)&&(identical(other.leaseExpiredAt, _this.leaseExpiredAt) || other.leaseExpiredAt == _this.leaseExpiredAt)&&(identical(other.leaseExpiredByActorId, _this.leaseExpiredByActorId) || other.leaseExpiredByActorId == _this.leaseExpiredByActorId)&&(identical(other.leaseExpiresAt, _this.leaseExpiresAt) || other.leaseExpiresAt == _this.leaseExpiresAt)&&const DeepCollectionEquality().equals(other.openDependencies, _this.openDependencies)&&(identical(other.parentId, _this.parentId) || other.parentId == _this.parentId)&&(identical(other.priority, _this.priority) || other.priority == _this.priority)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.recurrence, _this.recurrence) || other.recurrence == _this.recurrence)&&(identical(other.recurrenceNextId, _this.recurrenceNextId) || other.recurrenceNextId == _this.recurrenceNextId)&&(identical(other.ref, _this.ref) || other.ref == _this.ref)&&(identical(other.seq, _this.seq) || other.seq == _this.seq)&&(identical(other.snoozedByActorId, _this.snoozedByActorId) || other.snoozedByActorId == _this.snoozedByActorId)&&(identical(other.snoozedUntil, _this.snoozedUntil) || other.snoozedUntil == _this.snoozedUntil)&&(identical(other.starred, _this.starred) || other.starred == _this.starred)&&(identical(other.startedAt, _this.startedAt) || other.startedAt == _this.startedAt)&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.version, _this.version) || other.version == _this.version)&&const DeepCollectionEquality().equals(other.waitingOn, _this.waitingOn)&&(identical(other.webUrl, _this.webUrl) || other.webUrl == _this.webUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Task;
-  return Object.hashAll([runtimeType,_this.assigneeActorId,_this.blocked,_this.body,_this.checklist,_this.claimCount,_this.claimedAt,_this.claimedByActorId,_this.completedAt,_this.copiedFromId,_this.createdAt,_this.creatorActorId,const DeepCollectionEquality().hash(_this.customFields),_this.deletedAt,const DeepCollectionEquality().hash(_this.dependsOn),_this.dueAt,_this.id,_this.lease,_this.leaseExpiredAt,_this.leaseExpiredByActorId,_this.leaseExpiresAt,_this.parentId,_this.priority,_this.projectId,_this.recurrence,_this.recurrenceNextId,_this.ref,_this.seq,_this.snoozedByActorId,_this.snoozedUntil,_this.starred,_this.startedAt,_this.status,const DeepCollectionEquality().hash(_this.tags),_this.tenantId,_this.title,_this.updatedAt,_this.version,const DeepCollectionEquality().hash(_this.waitingOn),_this.webUrl]);
+  return Object.hashAll([runtimeType,_this.assigneeActorId,_this.blocked,_this.body,_this.checklist,_this.claimCount,_this.claimedAt,_this.claimedByActorId,_this.completedAt,_this.copiedFromId,_this.createdAt,_this.creatorActorId,const DeepCollectionEquality().hash(_this.customFields),_this.deletedAt,const DeepCollectionEquality().hash(_this.dependsOn),_this.dueAt,_this.id,_this.lease,_this.leaseExpiredAt,_this.leaseExpiredByActorId,_this.leaseExpiresAt,const DeepCollectionEquality().hash(_this.openDependencies),_this.parentId,_this.priority,_this.projectId,_this.recurrence,_this.recurrenceNextId,_this.ref,_this.seq,_this.snoozedByActorId,_this.snoozedUntil,_this.starred,_this.startedAt,_this.status,const DeepCollectionEquality().hash(_this.tags),_this.tenantId,_this.title,_this.updatedAt,_this.version,const DeepCollectionEquality().hash(_this.waitingOn),_this.webUrl]);
 }
 
 @override
 String toString() {
   final _this = this as Task;
-  return 'Task(assigneeActorId: ${_this.assigneeActorId}, blocked: ${_this.blocked}, body: ${_this.body}, checklist: ${_this.checklist}, claimCount: ${_this.claimCount}, claimedAt: ${_this.claimedAt}, claimedByActorId: ${_this.claimedByActorId}, completedAt: ${_this.completedAt}, copiedFromId: ${_this.copiedFromId}, createdAt: ${_this.createdAt}, creatorActorId: ${_this.creatorActorId}, customFields: ${_this.customFields}, deletedAt: ${_this.deletedAt}, dependsOn: ${_this.dependsOn}, dueAt: ${_this.dueAt}, id: ${_this.id}, lease: ${_this.lease}, leaseExpiredAt: ${_this.leaseExpiredAt}, leaseExpiredByActorId: ${_this.leaseExpiredByActorId}, leaseExpiresAt: ${_this.leaseExpiresAt}, parentId: ${_this.parentId}, priority: ${_this.priority}, projectId: ${_this.projectId}, recurrence: ${_this.recurrence}, recurrenceNextId: ${_this.recurrenceNextId}, ref: ${_this.ref}, seq: ${_this.seq}, snoozedByActorId: ${_this.snoozedByActorId}, snoozedUntil: ${_this.snoozedUntil}, starred: ${_this.starred}, startedAt: ${_this.startedAt}, status: ${_this.status}, tags: ${_this.tags}, tenantId: ${_this.tenantId}, title: ${_this.title}, updatedAt: ${_this.updatedAt}, version: ${_this.version}, waitingOn: ${_this.waitingOn}, webUrl: ${_this.webUrl})';
+  return 'Task(assigneeActorId: ${_this.assigneeActorId}, blocked: ${_this.blocked}, body: ${_this.body}, checklist: ${_this.checklist}, claimCount: ${_this.claimCount}, claimedAt: ${_this.claimedAt}, claimedByActorId: ${_this.claimedByActorId}, completedAt: ${_this.completedAt}, copiedFromId: ${_this.copiedFromId}, createdAt: ${_this.createdAt}, creatorActorId: ${_this.creatorActorId}, customFields: ${_this.customFields}, deletedAt: ${_this.deletedAt}, dependsOn: ${_this.dependsOn}, dueAt: ${_this.dueAt}, id: ${_this.id}, lease: ${_this.lease}, leaseExpiredAt: ${_this.leaseExpiredAt}, leaseExpiredByActorId: ${_this.leaseExpiredByActorId}, leaseExpiresAt: ${_this.leaseExpiresAt}, openDependencies: ${_this.openDependencies}, parentId: ${_this.parentId}, priority: ${_this.priority}, projectId: ${_this.projectId}, recurrence: ${_this.recurrence}, recurrenceNextId: ${_this.recurrenceNextId}, ref: ${_this.ref}, seq: ${_this.seq}, snoozedByActorId: ${_this.snoozedByActorId}, snoozedUntil: ${_this.snoozedUntil}, starred: ${_this.starred}, startedAt: ${_this.startedAt}, status: ${_this.status}, tags: ${_this.tags}, tenantId: ${_this.tenantId}, title: ${_this.title}, updatedAt: ${_this.updatedAt}, version: ${_this.version}, waitingOn: ${_this.waitingOn}, webUrl: ${_this.webUrl})';
 }
 
 
@@ -45931,7 +52729,7 @@ abstract mixin class $TaskCopyWith<$Res>  {
   factory $TaskCopyWith(Task value, $Res Function(Task) _then) = _$TaskCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'assignee_actor_id') String assigneeActorId,@JsonKey(name: 'blocked') bool blocked,@JsonKey(name: 'body') String body,@JsonKey(name: 'checklist') Checklist? checklist,@JsonKey(name: 'claim_count') int claimCount,@JsonKey(name: 'claimed_at')@TixDateTime() DateTime? claimedAt,@JsonKey(name: 'claimed_by_actor_id') String claimedByActorId,@JsonKey(name: 'completed_at')@TixDateTime() DateTime? completedAt,@JsonKey(name: 'copied_from_id') String copiedFromId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'creator_actor_id') String creatorActorId,@JsonKey(name: 'custom_fields') Map<String, Object?> customFields,@JsonKey(name: 'deleted_at')@TixDateTime() DateTime? deletedAt,@JsonKey(name: 'depends_on') List<String> dependsOn,@JsonKey(name: 'due_at')@TixDateTime() DateTime? dueAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'lease') String lease,@JsonKey(name: 'lease_expired_at')@TixDateTime() DateTime? leaseExpiredAt,@JsonKey(name: 'lease_expired_by_actor_id') String leaseExpiredByActorId,@JsonKey(name: 'lease_expires_at')@TixDateTime() DateTime? leaseExpiresAt,@JsonKey(name: 'parent_id') String parentId,@JsonKey(name: 'priority') int priority,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'recurrence') String recurrence,@JsonKey(name: 'recurrence_next_id') String recurrenceNextId,@JsonKey(name: 'ref') String ref,@JsonKey(name: 'seq') int seq,@JsonKey(name: 'snoozed_by_actor_id') String snoozedByActorId,@JsonKey(name: 'snoozed_until')@TixDateTime() DateTime? snoozedUntil,@JsonKey(name: 'starred') bool starred,@JsonKey(name: 'started_at')@TixDateTime() DateTime? startedAt,@JsonKey(name: 'status') String status,@JsonKey(name: 'tags') List<String> tags,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'title') String title,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt,@JsonKey(name: 'version') int version,@JsonKey(name: 'waiting_on') List<String> waitingOn,@JsonKey(name: 'web_url') String webUrl
+@JsonKey(name: 'assignee_actor_id') String assigneeActorId,@JsonKey(name: 'blocked') bool blocked,@JsonKey(name: 'body') String body,@JsonKey(name: 'checklist') Checklist? checklist,@JsonKey(name: 'claim_count') int claimCount,@JsonKey(name: 'claimed_at')@TixDateTime() DateTime? claimedAt,@JsonKey(name: 'claimed_by_actor_id') String claimedByActorId,@JsonKey(name: 'completed_at')@TixDateTime() DateTime? completedAt,@JsonKey(name: 'copied_from_id') String copiedFromId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'creator_actor_id') String creatorActorId,@JsonKey(name: 'custom_fields') Map<String, Object?> customFields,@JsonKey(name: 'deleted_at')@TixDateTime() DateTime? deletedAt,@JsonKey(name: 'depends_on') List<String> dependsOn,@JsonKey(name: 'due_at')@TixDateTime() DateTime? dueAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'lease') String lease,@JsonKey(name: 'lease_expired_at')@TixDateTime() DateTime? leaseExpiredAt,@JsonKey(name: 'lease_expired_by_actor_id') String leaseExpiredByActorId,@JsonKey(name: 'lease_expires_at')@TixDateTime() DateTime? leaseExpiresAt,@JsonKey(name: 'open_dependencies') List<OpenDependency> openDependencies,@JsonKey(name: 'parent_id') String parentId,@JsonKey(name: 'priority') int priority,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'recurrence') String recurrence,@JsonKey(name: 'recurrence_next_id') String recurrenceNextId,@JsonKey(name: 'ref') String ref,@JsonKey(name: 'seq') int seq,@JsonKey(name: 'snoozed_by_actor_id') String snoozedByActorId,@JsonKey(name: 'snoozed_until')@TixDateTime() DateTime? snoozedUntil,@JsonKey(name: 'starred') bool starred,@JsonKey(name: 'started_at')@TixDateTime() DateTime? startedAt,@JsonKey(name: 'status') String status,@JsonKey(name: 'tags') List<String> tags,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'title') String title,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt,@JsonKey(name: 'version') int version,@JsonKey(name: 'waiting_on') List<String> waitingOn,@JsonKey(name: 'web_url') String webUrl
 });
 
 
@@ -45948,7 +52746,7 @@ class _$TaskCopyWithImpl<$Res>
 
 /// Create a copy of Task
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? assigneeActorId = null,Object? blocked = null,Object? body = null,Object? checklist = freezed,Object? claimCount = null,Object? claimedAt = freezed,Object? claimedByActorId = null,Object? completedAt = freezed,Object? copiedFromId = null,Object? createdAt = freezed,Object? creatorActorId = null,Object? customFields = null,Object? deletedAt = freezed,Object? dependsOn = null,Object? dueAt = freezed,Object? id = null,Object? lease = null,Object? leaseExpiredAt = freezed,Object? leaseExpiredByActorId = null,Object? leaseExpiresAt = freezed,Object? parentId = null,Object? priority = null,Object? projectId = null,Object? recurrence = null,Object? recurrenceNextId = null,Object? ref = null,Object? seq = null,Object? snoozedByActorId = null,Object? snoozedUntil = freezed,Object? starred = null,Object? startedAt = freezed,Object? status = null,Object? tags = null,Object? tenantId = null,Object? title = null,Object? updatedAt = freezed,Object? version = null,Object? waitingOn = null,Object? webUrl = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? assigneeActorId = null,Object? blocked = null,Object? body = null,Object? checklist = freezed,Object? claimCount = null,Object? claimedAt = freezed,Object? claimedByActorId = null,Object? completedAt = freezed,Object? copiedFromId = null,Object? createdAt = freezed,Object? creatorActorId = null,Object? customFields = null,Object? deletedAt = freezed,Object? dependsOn = null,Object? dueAt = freezed,Object? id = null,Object? lease = null,Object? leaseExpiredAt = freezed,Object? leaseExpiredByActorId = null,Object? leaseExpiresAt = freezed,Object? openDependencies = null,Object? parentId = null,Object? priority = null,Object? projectId = null,Object? recurrence = null,Object? recurrenceNextId = null,Object? ref = null,Object? seq = null,Object? snoozedByActorId = null,Object? snoozedUntil = freezed,Object? starred = null,Object? startedAt = freezed,Object? status = null,Object? tags = null,Object? tenantId = null,Object? title = null,Object? updatedAt = freezed,Object? version = null,Object? waitingOn = null,Object? webUrl = null,}) {
   return _then(Task(
 assigneeActorId: null == assigneeActorId ? _self.assigneeActorId : assigneeActorId // ignore: cast_nullable_to_non_nullable
 as String,blocked: null == blocked ? _self.blocked : blocked // ignore: cast_nullable_to_non_nullable
@@ -45970,7 +52768,8 @@ as String,lease: null == lease ? _self.lease : lease // ignore: cast_nullable_to
 as String,leaseExpiredAt: freezed == leaseExpiredAt ? _self.leaseExpiredAt : leaseExpiredAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,leaseExpiredByActorId: null == leaseExpiredByActorId ? _self.leaseExpiredByActorId : leaseExpiredByActorId // ignore: cast_nullable_to_non_nullable
 as String,leaseExpiresAt: freezed == leaseExpiresAt ? _self.leaseExpiresAt : leaseExpiresAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,parentId: null == parentId ? _self.parentId : parentId // ignore: cast_nullable_to_non_nullable
+as DateTime?,openDependencies: null == openDependencies ? _self.openDependencies : openDependencies // ignore: cast_nullable_to_non_nullable
+as List<OpenDependency>,parentId: null == parentId ? _self.parentId : parentId // ignore: cast_nullable_to_non_nullable
 as String,priority: null == priority ? _self.priority : priority // ignore: cast_nullable_to_non_nullable
 as int,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
 as String,recurrence: null == recurrence ? _self.recurrence : recurrence // ignore: cast_nullable_to_non_nullable
@@ -46086,10 +52885,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'assignee_actor_id')  String assigneeActorId, @JsonKey(name: 'blocked')  bool blocked, @JsonKey(name: 'body')  String body, @JsonKey(name: 'checklist')  Checklist? checklist, @JsonKey(name: 'claim_count')  int claimCount, @JsonKey(name: 'claimed_at')@TixDateTime()  DateTime? claimedAt, @JsonKey(name: 'claimed_by_actor_id')  String claimedByActorId, @JsonKey(name: 'completed_at')@TixDateTime()  DateTime? completedAt, @JsonKey(name: 'copied_from_id')  String copiedFromId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'creator_actor_id')  String creatorActorId, @JsonKey(name: 'custom_fields')  Map<String, Object?> customFields, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'depends_on')  List<String> dependsOn, @JsonKey(name: 'due_at')@TixDateTime()  DateTime? dueAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'lease')  String lease, @JsonKey(name: 'lease_expired_at')@TixDateTime()  DateTime? leaseExpiredAt, @JsonKey(name: 'lease_expired_by_actor_id')  String leaseExpiredByActorId, @JsonKey(name: 'lease_expires_at')@TixDateTime()  DateTime? leaseExpiresAt, @JsonKey(name: 'parent_id')  String parentId, @JsonKey(name: 'priority')  int priority, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'recurrence')  String recurrence, @JsonKey(name: 'recurrence_next_id')  String recurrenceNextId, @JsonKey(name: 'ref')  String ref, @JsonKey(name: 'seq')  int seq, @JsonKey(name: 'snoozed_by_actor_id')  String snoozedByActorId, @JsonKey(name: 'snoozed_until')@TixDateTime()  DateTime? snoozedUntil, @JsonKey(name: 'starred')  bool starred, @JsonKey(name: 'started_at')@TixDateTime()  DateTime? startedAt, @JsonKey(name: 'status')  String status, @JsonKey(name: 'tags')  List<String> tags, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'title')  String title, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt, @JsonKey(name: 'version')  int version, @JsonKey(name: 'waiting_on')  List<String> waitingOn, @JsonKey(name: 'web_url')  String webUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'assignee_actor_id')  String assigneeActorId, @JsonKey(name: 'blocked')  bool blocked, @JsonKey(name: 'body')  String body, @JsonKey(name: 'checklist')  Checklist? checklist, @JsonKey(name: 'claim_count')  int claimCount, @JsonKey(name: 'claimed_at')@TixDateTime()  DateTime? claimedAt, @JsonKey(name: 'claimed_by_actor_id')  String claimedByActorId, @JsonKey(name: 'completed_at')@TixDateTime()  DateTime? completedAt, @JsonKey(name: 'copied_from_id')  String copiedFromId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'creator_actor_id')  String creatorActorId, @JsonKey(name: 'custom_fields')  Map<String, Object?> customFields, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'depends_on')  List<String> dependsOn, @JsonKey(name: 'due_at')@TixDateTime()  DateTime? dueAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'lease')  String lease, @JsonKey(name: 'lease_expired_at')@TixDateTime()  DateTime? leaseExpiredAt, @JsonKey(name: 'lease_expired_by_actor_id')  String leaseExpiredByActorId, @JsonKey(name: 'lease_expires_at')@TixDateTime()  DateTime? leaseExpiresAt, @JsonKey(name: 'open_dependencies')  List<OpenDependency> openDependencies, @JsonKey(name: 'parent_id')  String parentId, @JsonKey(name: 'priority')  int priority, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'recurrence')  String recurrence, @JsonKey(name: 'recurrence_next_id')  String recurrenceNextId, @JsonKey(name: 'ref')  String ref, @JsonKey(name: 'seq')  int seq, @JsonKey(name: 'snoozed_by_actor_id')  String snoozedByActorId, @JsonKey(name: 'snoozed_until')@TixDateTime()  DateTime? snoozedUntil, @JsonKey(name: 'starred')  bool starred, @JsonKey(name: 'started_at')@TixDateTime()  DateTime? startedAt, @JsonKey(name: 'status')  String status, @JsonKey(name: 'tags')  List<String> tags, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'title')  String title, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt, @JsonKey(name: 'version')  int version, @JsonKey(name: 'waiting_on')  List<String> waitingOn, @JsonKey(name: 'web_url')  String webUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Task() when $default != null:
-return $default(_that.assigneeActorId,_that.blocked,_that.body,_that.checklist,_that.claimCount,_that.claimedAt,_that.claimedByActorId,_that.completedAt,_that.copiedFromId,_that.createdAt,_that.creatorActorId,_that.customFields,_that.deletedAt,_that.dependsOn,_that.dueAt,_that.id,_that.lease,_that.leaseExpiredAt,_that.leaseExpiredByActorId,_that.leaseExpiresAt,_that.parentId,_that.priority,_that.projectId,_that.recurrence,_that.recurrenceNextId,_that.ref,_that.seq,_that.snoozedByActorId,_that.snoozedUntil,_that.starred,_that.startedAt,_that.status,_that.tags,_that.tenantId,_that.title,_that.updatedAt,_that.version,_that.waitingOn,_that.webUrl);case _:
+return $default(_that.assigneeActorId,_that.blocked,_that.body,_that.checklist,_that.claimCount,_that.claimedAt,_that.claimedByActorId,_that.completedAt,_that.copiedFromId,_that.createdAt,_that.creatorActorId,_that.customFields,_that.deletedAt,_that.dependsOn,_that.dueAt,_that.id,_that.lease,_that.leaseExpiredAt,_that.leaseExpiredByActorId,_that.leaseExpiresAt,_that.openDependencies,_that.parentId,_that.priority,_that.projectId,_that.recurrence,_that.recurrenceNextId,_that.ref,_that.seq,_that.snoozedByActorId,_that.snoozedUntil,_that.starred,_that.startedAt,_that.status,_that.tags,_that.tenantId,_that.title,_that.updatedAt,_that.version,_that.waitingOn,_that.webUrl);case _:
   return orElse();
 
 }
@@ -46107,10 +52906,10 @@ return $default(_that.assigneeActorId,_that.blocked,_that.body,_that.checklist,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'assignee_actor_id')  String assigneeActorId, @JsonKey(name: 'blocked')  bool blocked, @JsonKey(name: 'body')  String body, @JsonKey(name: 'checklist')  Checklist? checklist, @JsonKey(name: 'claim_count')  int claimCount, @JsonKey(name: 'claimed_at')@TixDateTime()  DateTime? claimedAt, @JsonKey(name: 'claimed_by_actor_id')  String claimedByActorId, @JsonKey(name: 'completed_at')@TixDateTime()  DateTime? completedAt, @JsonKey(name: 'copied_from_id')  String copiedFromId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'creator_actor_id')  String creatorActorId, @JsonKey(name: 'custom_fields')  Map<String, Object?> customFields, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'depends_on')  List<String> dependsOn, @JsonKey(name: 'due_at')@TixDateTime()  DateTime? dueAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'lease')  String lease, @JsonKey(name: 'lease_expired_at')@TixDateTime()  DateTime? leaseExpiredAt, @JsonKey(name: 'lease_expired_by_actor_id')  String leaseExpiredByActorId, @JsonKey(name: 'lease_expires_at')@TixDateTime()  DateTime? leaseExpiresAt, @JsonKey(name: 'parent_id')  String parentId, @JsonKey(name: 'priority')  int priority, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'recurrence')  String recurrence, @JsonKey(name: 'recurrence_next_id')  String recurrenceNextId, @JsonKey(name: 'ref')  String ref, @JsonKey(name: 'seq')  int seq, @JsonKey(name: 'snoozed_by_actor_id')  String snoozedByActorId, @JsonKey(name: 'snoozed_until')@TixDateTime()  DateTime? snoozedUntil, @JsonKey(name: 'starred')  bool starred, @JsonKey(name: 'started_at')@TixDateTime()  DateTime? startedAt, @JsonKey(name: 'status')  String status, @JsonKey(name: 'tags')  List<String> tags, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'title')  String title, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt, @JsonKey(name: 'version')  int version, @JsonKey(name: 'waiting_on')  List<String> waitingOn, @JsonKey(name: 'web_url')  String webUrl)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'assignee_actor_id')  String assigneeActorId, @JsonKey(name: 'blocked')  bool blocked, @JsonKey(name: 'body')  String body, @JsonKey(name: 'checklist')  Checklist? checklist, @JsonKey(name: 'claim_count')  int claimCount, @JsonKey(name: 'claimed_at')@TixDateTime()  DateTime? claimedAt, @JsonKey(name: 'claimed_by_actor_id')  String claimedByActorId, @JsonKey(name: 'completed_at')@TixDateTime()  DateTime? completedAt, @JsonKey(name: 'copied_from_id')  String copiedFromId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'creator_actor_id')  String creatorActorId, @JsonKey(name: 'custom_fields')  Map<String, Object?> customFields, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'depends_on')  List<String> dependsOn, @JsonKey(name: 'due_at')@TixDateTime()  DateTime? dueAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'lease')  String lease, @JsonKey(name: 'lease_expired_at')@TixDateTime()  DateTime? leaseExpiredAt, @JsonKey(name: 'lease_expired_by_actor_id')  String leaseExpiredByActorId, @JsonKey(name: 'lease_expires_at')@TixDateTime()  DateTime? leaseExpiresAt, @JsonKey(name: 'open_dependencies')  List<OpenDependency> openDependencies, @JsonKey(name: 'parent_id')  String parentId, @JsonKey(name: 'priority')  int priority, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'recurrence')  String recurrence, @JsonKey(name: 'recurrence_next_id')  String recurrenceNextId, @JsonKey(name: 'ref')  String ref, @JsonKey(name: 'seq')  int seq, @JsonKey(name: 'snoozed_by_actor_id')  String snoozedByActorId, @JsonKey(name: 'snoozed_until')@TixDateTime()  DateTime? snoozedUntil, @JsonKey(name: 'starred')  bool starred, @JsonKey(name: 'started_at')@TixDateTime()  DateTime? startedAt, @JsonKey(name: 'status')  String status, @JsonKey(name: 'tags')  List<String> tags, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'title')  String title, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt, @JsonKey(name: 'version')  int version, @JsonKey(name: 'waiting_on')  List<String> waitingOn, @JsonKey(name: 'web_url')  String webUrl)  $default,) {final _that = this;
 switch (_that) {
 case _Task():
-return $default(_that.assigneeActorId,_that.blocked,_that.body,_that.checklist,_that.claimCount,_that.claimedAt,_that.claimedByActorId,_that.completedAt,_that.copiedFromId,_that.createdAt,_that.creatorActorId,_that.customFields,_that.deletedAt,_that.dependsOn,_that.dueAt,_that.id,_that.lease,_that.leaseExpiredAt,_that.leaseExpiredByActorId,_that.leaseExpiresAt,_that.parentId,_that.priority,_that.projectId,_that.recurrence,_that.recurrenceNextId,_that.ref,_that.seq,_that.snoozedByActorId,_that.snoozedUntil,_that.starred,_that.startedAt,_that.status,_that.tags,_that.tenantId,_that.title,_that.updatedAt,_that.version,_that.waitingOn,_that.webUrl);case _:
+return $default(_that.assigneeActorId,_that.blocked,_that.body,_that.checklist,_that.claimCount,_that.claimedAt,_that.claimedByActorId,_that.completedAt,_that.copiedFromId,_that.createdAt,_that.creatorActorId,_that.customFields,_that.deletedAt,_that.dependsOn,_that.dueAt,_that.id,_that.lease,_that.leaseExpiredAt,_that.leaseExpiredByActorId,_that.leaseExpiresAt,_that.openDependencies,_that.parentId,_that.priority,_that.projectId,_that.recurrence,_that.recurrenceNextId,_that.ref,_that.seq,_that.snoozedByActorId,_that.snoozedUntil,_that.starred,_that.startedAt,_that.status,_that.tags,_that.tenantId,_that.title,_that.updatedAt,_that.version,_that.waitingOn,_that.webUrl);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -46127,10 +52926,10 @@ return $default(_that.assigneeActorId,_that.blocked,_that.body,_that.checklist,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'assignee_actor_id')  String assigneeActorId, @JsonKey(name: 'blocked')  bool blocked, @JsonKey(name: 'body')  String body, @JsonKey(name: 'checklist')  Checklist? checklist, @JsonKey(name: 'claim_count')  int claimCount, @JsonKey(name: 'claimed_at')@TixDateTime()  DateTime? claimedAt, @JsonKey(name: 'claimed_by_actor_id')  String claimedByActorId, @JsonKey(name: 'completed_at')@TixDateTime()  DateTime? completedAt, @JsonKey(name: 'copied_from_id')  String copiedFromId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'creator_actor_id')  String creatorActorId, @JsonKey(name: 'custom_fields')  Map<String, Object?> customFields, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'depends_on')  List<String> dependsOn, @JsonKey(name: 'due_at')@TixDateTime()  DateTime? dueAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'lease')  String lease, @JsonKey(name: 'lease_expired_at')@TixDateTime()  DateTime? leaseExpiredAt, @JsonKey(name: 'lease_expired_by_actor_id')  String leaseExpiredByActorId, @JsonKey(name: 'lease_expires_at')@TixDateTime()  DateTime? leaseExpiresAt, @JsonKey(name: 'parent_id')  String parentId, @JsonKey(name: 'priority')  int priority, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'recurrence')  String recurrence, @JsonKey(name: 'recurrence_next_id')  String recurrenceNextId, @JsonKey(name: 'ref')  String ref, @JsonKey(name: 'seq')  int seq, @JsonKey(name: 'snoozed_by_actor_id')  String snoozedByActorId, @JsonKey(name: 'snoozed_until')@TixDateTime()  DateTime? snoozedUntil, @JsonKey(name: 'starred')  bool starred, @JsonKey(name: 'started_at')@TixDateTime()  DateTime? startedAt, @JsonKey(name: 'status')  String status, @JsonKey(name: 'tags')  List<String> tags, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'title')  String title, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt, @JsonKey(name: 'version')  int version, @JsonKey(name: 'waiting_on')  List<String> waitingOn, @JsonKey(name: 'web_url')  String webUrl)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'assignee_actor_id')  String assigneeActorId, @JsonKey(name: 'blocked')  bool blocked, @JsonKey(name: 'body')  String body, @JsonKey(name: 'checklist')  Checklist? checklist, @JsonKey(name: 'claim_count')  int claimCount, @JsonKey(name: 'claimed_at')@TixDateTime()  DateTime? claimedAt, @JsonKey(name: 'claimed_by_actor_id')  String claimedByActorId, @JsonKey(name: 'completed_at')@TixDateTime()  DateTime? completedAt, @JsonKey(name: 'copied_from_id')  String copiedFromId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'creator_actor_id')  String creatorActorId, @JsonKey(name: 'custom_fields')  Map<String, Object?> customFields, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'depends_on')  List<String> dependsOn, @JsonKey(name: 'due_at')@TixDateTime()  DateTime? dueAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'lease')  String lease, @JsonKey(name: 'lease_expired_at')@TixDateTime()  DateTime? leaseExpiredAt, @JsonKey(name: 'lease_expired_by_actor_id')  String leaseExpiredByActorId, @JsonKey(name: 'lease_expires_at')@TixDateTime()  DateTime? leaseExpiresAt, @JsonKey(name: 'open_dependencies')  List<OpenDependency> openDependencies, @JsonKey(name: 'parent_id')  String parentId, @JsonKey(name: 'priority')  int priority, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'recurrence')  String recurrence, @JsonKey(name: 'recurrence_next_id')  String recurrenceNextId, @JsonKey(name: 'ref')  String ref, @JsonKey(name: 'seq')  int seq, @JsonKey(name: 'snoozed_by_actor_id')  String snoozedByActorId, @JsonKey(name: 'snoozed_until')@TixDateTime()  DateTime? snoozedUntil, @JsonKey(name: 'starred')  bool starred, @JsonKey(name: 'started_at')@TixDateTime()  DateTime? startedAt, @JsonKey(name: 'status')  String status, @JsonKey(name: 'tags')  List<String> tags, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'title')  String title, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt, @JsonKey(name: 'version')  int version, @JsonKey(name: 'waiting_on')  List<String> waitingOn, @JsonKey(name: 'web_url')  String webUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _Task() when $default != null:
-return $default(_that.assigneeActorId,_that.blocked,_that.body,_that.checklist,_that.claimCount,_that.claimedAt,_that.claimedByActorId,_that.completedAt,_that.copiedFromId,_that.createdAt,_that.creatorActorId,_that.customFields,_that.deletedAt,_that.dependsOn,_that.dueAt,_that.id,_that.lease,_that.leaseExpiredAt,_that.leaseExpiredByActorId,_that.leaseExpiresAt,_that.parentId,_that.priority,_that.projectId,_that.recurrence,_that.recurrenceNextId,_that.ref,_that.seq,_that.snoozedByActorId,_that.snoozedUntil,_that.starred,_that.startedAt,_that.status,_that.tags,_that.tenantId,_that.title,_that.updatedAt,_that.version,_that.waitingOn,_that.webUrl);case _:
+return $default(_that.assigneeActorId,_that.blocked,_that.body,_that.checklist,_that.claimCount,_that.claimedAt,_that.claimedByActorId,_that.completedAt,_that.copiedFromId,_that.createdAt,_that.creatorActorId,_that.customFields,_that.deletedAt,_that.dependsOn,_that.dueAt,_that.id,_that.lease,_that.leaseExpiredAt,_that.leaseExpiredByActorId,_that.leaseExpiresAt,_that.openDependencies,_that.parentId,_that.priority,_that.projectId,_that.recurrence,_that.recurrenceNextId,_that.ref,_that.seq,_that.snoozedByActorId,_that.snoozedUntil,_that.starred,_that.startedAt,_that.status,_that.tags,_that.tenantId,_that.title,_that.updatedAt,_that.version,_that.waitingOn,_that.webUrl);case _:
   return null;
 
 }
@@ -46142,7 +52941,7 @@ return $default(_that.assigneeActorId,_that.blocked,_that.body,_that.checklist,_
 @JsonSerializable()
 
 class _Task implements Task {
-  const _Task({@JsonKey(name: 'assignee_actor_id') this.assigneeActorId = '', @JsonKey(name: 'blocked') this.blocked = false, @JsonKey(name: 'body') this.body = '', @JsonKey(name: 'checklist') this.checklist, @JsonKey(name: 'claim_count') this.claimCount = 0, @JsonKey(name: 'claimed_at')@TixDateTime() this.claimedAt, @JsonKey(name: 'claimed_by_actor_id') this.claimedByActorId = '', @JsonKey(name: 'completed_at')@TixDateTime() this.completedAt, @JsonKey(name: 'copied_from_id') this.copiedFromId = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'creator_actor_id') this.creatorActorId = '', @JsonKey(name: 'custom_fields')  Map<String, Object?> customFields = const <String, Object?>{}, @JsonKey(name: 'deleted_at')@TixDateTime() this.deletedAt, @JsonKey(name: 'depends_on')  List<String> dependsOn = const <String>[], @JsonKey(name: 'due_at')@TixDateTime() this.dueAt, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'lease') this.lease = '', @JsonKey(name: 'lease_expired_at')@TixDateTime() this.leaseExpiredAt, @JsonKey(name: 'lease_expired_by_actor_id') this.leaseExpiredByActorId = '', @JsonKey(name: 'lease_expires_at')@TixDateTime() this.leaseExpiresAt, @JsonKey(name: 'parent_id') this.parentId = '', @JsonKey(name: 'priority') this.priority = 0, @JsonKey(name: 'project_id') this.projectId = '', @JsonKey(name: 'recurrence') this.recurrence = '', @JsonKey(name: 'recurrence_next_id') this.recurrenceNextId = '', @JsonKey(name: 'ref') this.ref = '', @JsonKey(name: 'seq') this.seq = 0, @JsonKey(name: 'snoozed_by_actor_id') this.snoozedByActorId = '', @JsonKey(name: 'snoozed_until')@TixDateTime() this.snoozedUntil, @JsonKey(name: 'starred') this.starred = false, @JsonKey(name: 'started_at')@TixDateTime() this.startedAt, @JsonKey(name: 'status') this.status = '', @JsonKey(name: 'tags')  List<String> tags = const <String>[], @JsonKey(name: 'tenant_id') this.tenantId = '', @JsonKey(name: 'title') this.title = '', @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt, @JsonKey(name: 'version') this.version = 0, @JsonKey(name: 'waiting_on')  List<String> waitingOn = const <String>[], @JsonKey(name: 'web_url') this.webUrl = ''}): _customFields = customFields,_dependsOn = dependsOn,_tags = tags,_waitingOn = waitingOn;
+  const _Task({@JsonKey(name: 'assignee_actor_id') this.assigneeActorId = '', @JsonKey(name: 'blocked') this.blocked = false, @JsonKey(name: 'body') this.body = '', @JsonKey(name: 'checklist') this.checklist, @JsonKey(name: 'claim_count') this.claimCount = 0, @JsonKey(name: 'claimed_at')@TixDateTime() this.claimedAt, @JsonKey(name: 'claimed_by_actor_id') this.claimedByActorId = '', @JsonKey(name: 'completed_at')@TixDateTime() this.completedAt, @JsonKey(name: 'copied_from_id') this.copiedFromId = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'creator_actor_id') this.creatorActorId = '', @JsonKey(name: 'custom_fields')  Map<String, Object?> customFields = const <String, Object?>{}, @JsonKey(name: 'deleted_at')@TixDateTime() this.deletedAt, @JsonKey(name: 'depends_on')  List<String> dependsOn = const <String>[], @JsonKey(name: 'due_at')@TixDateTime() this.dueAt, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'lease') this.lease = '', @JsonKey(name: 'lease_expired_at')@TixDateTime() this.leaseExpiredAt, @JsonKey(name: 'lease_expired_by_actor_id') this.leaseExpiredByActorId = '', @JsonKey(name: 'lease_expires_at')@TixDateTime() this.leaseExpiresAt, @JsonKey(name: 'open_dependencies')  List<OpenDependency> openDependencies = const <OpenDependency>[], @JsonKey(name: 'parent_id') this.parentId = '', @JsonKey(name: 'priority') this.priority = 0, @JsonKey(name: 'project_id') this.projectId = '', @JsonKey(name: 'recurrence') this.recurrence = '', @JsonKey(name: 'recurrence_next_id') this.recurrenceNextId = '', @JsonKey(name: 'ref') this.ref = '', @JsonKey(name: 'seq') this.seq = 0, @JsonKey(name: 'snoozed_by_actor_id') this.snoozedByActorId = '', @JsonKey(name: 'snoozed_until')@TixDateTime() this.snoozedUntil, @JsonKey(name: 'starred') this.starred = false, @JsonKey(name: 'started_at')@TixDateTime() this.startedAt, @JsonKey(name: 'status') this.status = '', @JsonKey(name: 'tags')  List<String> tags = const <String>[], @JsonKey(name: 'tenant_id') this.tenantId = '', @JsonKey(name: 'title') this.title = '', @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt, @JsonKey(name: 'version') this.version = 0, @JsonKey(name: 'waiting_on')  List<String> waitingOn = const <String>[], @JsonKey(name: 'web_url') this.webUrl = ''}): _customFields = customFields,_dependsOn = dependsOn,_openDependencies = openDependencies,_tags = tags,_waitingOn = waitingOn;
   factory _Task.fromJson(Map<String, dynamic> json) => _$TaskFromJson(json);
 
 /// AssigneeActorID is the actor the task is assigned to. Empty when unassigned.
@@ -46168,7 +52967,7 @@ class _Task implements Task {
 /// when it leaves one.
 @override@JsonKey(name: 'completed_at')@TixDateTime() final  DateTime? completedAt;
 /// CopiedFromID names the task this one was copied from, when the copy was
-/// asked to keep that link.
+/// asked to keep that link and the reader may read that task.
 @override@JsonKey(name: 'copied_from_id') final  String copiedFromId;
 /// CreatedAt is when the task was created, RFC 3339.
 @override@JsonKey(name: 'created_at')@TixDateTime() final  DateTime? createdAt;
@@ -46188,9 +52987,11 @@ class _Task implements Task {
 /// DeletedAt is when the task was moved to the trash, RFC 3339. Absent on a
 /// live task.
 @override@JsonKey(name: 'deleted_at')@TixDateTime() final  DateTime? deletedAt;
-/// DependsOn lists the IDs of the tasks this one waits for.
+/// DependsOn lists the IDs of the tasks this one waits for that the reader may
+/// read.
  final  List<String> _dependsOn;
-/// DependsOn lists the IDs of the tasks this one waits for.
+/// DependsOn lists the IDs of the tasks this one waits for that the reader may
+/// read.
 @override@JsonKey(name: 'depends_on') List<String> get dependsOn {
   if (_dependsOn is EqualUnmodifiableListView) return _dependsOn;
   // ignore: implicit_dynamic_type
@@ -46213,8 +53014,25 @@ class _Task implements Task {
 @override@JsonKey(name: 'lease_expired_by_actor_id') final  String leaseExpiredByActorId;
 /// LeaseExpiresAt is when the current claim runs out unless renewed, RFC 3339.
 @override@JsonKey(name: 'lease_expires_at')@TixDateTime() final  DateTime? leaseExpiresAt;
+/// OpenDependencies names the tasks this one still depends on that are neither
+/// finished nor deleted, when a move has just put it in a state that completes
+/// work. Only the answer to that move sets it, so it is absent from reads,
+/// audit snapshots, events and exports, and a move to a cancelled state never
+/// sets it.
+ final  List<OpenDependency> _openDependencies;
+/// OpenDependencies names the tasks this one still depends on that are neither
+/// finished nor deleted, when a move has just put it in a state that completes
+/// work. Only the answer to that move sets it, so it is absent from reads,
+/// audit snapshots, events and exports, and a move to a cancelled state never
+/// sets it.
+@override@JsonKey(name: 'open_dependencies') List<OpenDependency> get openDependencies {
+  if (_openDependencies is EqualUnmodifiableListView) return _openDependencies;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_openDependencies);
+}
+
 /// ParentID is the ID of the task this one is a subtask of. Empty for a top-
-/// level task.
+/// level task, and when the reader may not read the parent.
 @override@JsonKey(name: 'parent_id') final  String parentId;
 /// Priority orders tasks in a queue.
 @override@JsonKey(name: 'priority') final  int priority;
@@ -46224,7 +53042,8 @@ class _Task implements Task {
 /// repeat. Finishing a repeating task spawns its next occurrence.
 @override@JsonKey(name: 'recurrence') final  String recurrence;
 /// RecurrenceNextID is the ID of the occurrence this task spawned when it was
-/// finished. Once set, the task never spawns again.
+/// finished. Once set, the task never spawns again. Empty when the reader may
+/// not read that occurrence.
 @override@JsonKey(name: 'recurrence_next_id') final  String recurrenceNextId;
 /// Ref is the human reference, the project key and Seq such as "INFRA-42".
 /// Anywhere a task is named, Ref or ID is accepted.
@@ -46264,10 +53083,12 @@ class _Task implements Task {
 /// a stale write refused with a conflict.
 @override@JsonKey(name: 'version') final  int version;
 /// WaitingOn names, by reference, the unfinished tasks that make this one
-/// Blocked, in reference order. Empty when Blocked is false.
+/// Blocked, in reference order, leaving out those the reader may not read.
+/// Empty when Blocked is false, and may be empty when it is true.
  final  List<String> _waitingOn;
 /// WaitingOn names, by reference, the unfinished tasks that make this one
-/// Blocked, in reference order. Empty when Blocked is false.
+/// Blocked, in reference order, leaving out those the reader may not read.
+/// Empty when Blocked is false, and may be empty when it is true.
 @override@JsonKey(name: 'waiting_on') List<String> get waitingOn {
   if (_waitingOn is EqualUnmodifiableListView) return _waitingOn;
   // ignore: implicit_dynamic_type
@@ -46293,18 +53114,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Task&&(identical(other.assigneeActorId, assigneeActorId) || other.assigneeActorId == assigneeActorId)&&(identical(other.blocked, blocked) || other.blocked == blocked)&&(identical(other.body, body) || other.body == body)&&(identical(other.checklist, checklist) || other.checklist == checklist)&&(identical(other.claimCount, claimCount) || other.claimCount == claimCount)&&(identical(other.claimedAt, claimedAt) || other.claimedAt == claimedAt)&&(identical(other.claimedByActorId, claimedByActorId) || other.claimedByActorId == claimedByActorId)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.copiedFromId, copiedFromId) || other.copiedFromId == copiedFromId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.creatorActorId, creatorActorId) || other.creatorActorId == creatorActorId)&&const DeepCollectionEquality().equals(other.customFields, _customFields)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&const DeepCollectionEquality().equals(other.dependsOn, _dependsOn)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.id, id) || other.id == id)&&(identical(other.lease, lease) || other.lease == lease)&&(identical(other.leaseExpiredAt, leaseExpiredAt) || other.leaseExpiredAt == leaseExpiredAt)&&(identical(other.leaseExpiredByActorId, leaseExpiredByActorId) || other.leaseExpiredByActorId == leaseExpiredByActorId)&&(identical(other.leaseExpiresAt, leaseExpiresAt) || other.leaseExpiresAt == leaseExpiresAt)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.recurrence, recurrence) || other.recurrence == recurrence)&&(identical(other.recurrenceNextId, recurrenceNextId) || other.recurrenceNextId == recurrenceNextId)&&(identical(other.ref, ref) || other.ref == ref)&&(identical(other.seq, seq) || other.seq == seq)&&(identical(other.snoozedByActorId, snoozedByActorId) || other.snoozedByActorId == snoozedByActorId)&&(identical(other.snoozedUntil, snoozedUntil) || other.snoozedUntil == snoozedUntil)&&(identical(other.starred, starred) || other.starred == starred)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.title, title) || other.title == title)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.version, version) || other.version == version)&&const DeepCollectionEquality().equals(other.waitingOn, _waitingOn)&&(identical(other.webUrl, webUrl) || other.webUrl == webUrl));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Task&&(identical(other.assigneeActorId, assigneeActorId) || other.assigneeActorId == assigneeActorId)&&(identical(other.blocked, blocked) || other.blocked == blocked)&&(identical(other.body, body) || other.body == body)&&(identical(other.checklist, checklist) || other.checklist == checklist)&&(identical(other.claimCount, claimCount) || other.claimCount == claimCount)&&(identical(other.claimedAt, claimedAt) || other.claimedAt == claimedAt)&&(identical(other.claimedByActorId, claimedByActorId) || other.claimedByActorId == claimedByActorId)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.copiedFromId, copiedFromId) || other.copiedFromId == copiedFromId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.creatorActorId, creatorActorId) || other.creatorActorId == creatorActorId)&&const DeepCollectionEquality().equals(other.customFields, _customFields)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&const DeepCollectionEquality().equals(other.dependsOn, _dependsOn)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.id, id) || other.id == id)&&(identical(other.lease, lease) || other.lease == lease)&&(identical(other.leaseExpiredAt, leaseExpiredAt) || other.leaseExpiredAt == leaseExpiredAt)&&(identical(other.leaseExpiredByActorId, leaseExpiredByActorId) || other.leaseExpiredByActorId == leaseExpiredByActorId)&&(identical(other.leaseExpiresAt, leaseExpiresAt) || other.leaseExpiresAt == leaseExpiresAt)&&const DeepCollectionEquality().equals(other.openDependencies, _openDependencies)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.recurrence, recurrence) || other.recurrence == recurrence)&&(identical(other.recurrenceNextId, recurrenceNextId) || other.recurrenceNextId == recurrenceNextId)&&(identical(other.ref, ref) || other.ref == ref)&&(identical(other.seq, seq) || other.seq == seq)&&(identical(other.snoozedByActorId, snoozedByActorId) || other.snoozedByActorId == snoozedByActorId)&&(identical(other.snoozedUntil, snoozedUntil) || other.snoozedUntil == snoozedUntil)&&(identical(other.starred, starred) || other.starred == starred)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.title, title) || other.title == title)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.version, version) || other.version == version)&&const DeepCollectionEquality().equals(other.waitingOn, _waitingOn)&&(identical(other.webUrl, webUrl) || other.webUrl == webUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,assigneeActorId,blocked,body,checklist,claimCount,claimedAt,claimedByActorId,completedAt,copiedFromId,createdAt,creatorActorId,const DeepCollectionEquality().hash(_customFields),deletedAt,const DeepCollectionEquality().hash(_dependsOn),dueAt,id,lease,leaseExpiredAt,leaseExpiredByActorId,leaseExpiresAt,parentId,priority,projectId,recurrence,recurrenceNextId,ref,seq,snoozedByActorId,snoozedUntil,starred,startedAt,status,const DeepCollectionEquality().hash(_tags),tenantId,title,updatedAt,version,const DeepCollectionEquality().hash(_waitingOn),webUrl]);
+    return Object.hashAll([runtimeType,assigneeActorId,blocked,body,checklist,claimCount,claimedAt,claimedByActorId,completedAt,copiedFromId,createdAt,creatorActorId,const DeepCollectionEquality().hash(_customFields),deletedAt,const DeepCollectionEquality().hash(_dependsOn),dueAt,id,lease,leaseExpiredAt,leaseExpiredByActorId,leaseExpiresAt,const DeepCollectionEquality().hash(_openDependencies),parentId,priority,projectId,recurrence,recurrenceNextId,ref,seq,snoozedByActorId,snoozedUntil,starred,startedAt,status,const DeepCollectionEquality().hash(_tags),tenantId,title,updatedAt,version,const DeepCollectionEquality().hash(_waitingOn),webUrl]);
 }
 
 @override
 String toString() {
-    return 'Task(assigneeActorId: $assigneeActorId, blocked: $blocked, body: $body, checklist: $checklist, claimCount: $claimCount, claimedAt: $claimedAt, claimedByActorId: $claimedByActorId, completedAt: $completedAt, copiedFromId: $copiedFromId, createdAt: $createdAt, creatorActorId: $creatorActorId, customFields: $customFields, deletedAt: $deletedAt, dependsOn: $dependsOn, dueAt: $dueAt, id: $id, lease: $lease, leaseExpiredAt: $leaseExpiredAt, leaseExpiredByActorId: $leaseExpiredByActorId, leaseExpiresAt: $leaseExpiresAt, parentId: $parentId, priority: $priority, projectId: $projectId, recurrence: $recurrence, recurrenceNextId: $recurrenceNextId, ref: $ref, seq: $seq, snoozedByActorId: $snoozedByActorId, snoozedUntil: $snoozedUntil, starred: $starred, startedAt: $startedAt, status: $status, tags: $tags, tenantId: $tenantId, title: $title, updatedAt: $updatedAt, version: $version, waitingOn: $waitingOn, webUrl: $webUrl)';
+    return 'Task(assigneeActorId: $assigneeActorId, blocked: $blocked, body: $body, checklist: $checklist, claimCount: $claimCount, claimedAt: $claimedAt, claimedByActorId: $claimedByActorId, completedAt: $completedAt, copiedFromId: $copiedFromId, createdAt: $createdAt, creatorActorId: $creatorActorId, customFields: $customFields, deletedAt: $deletedAt, dependsOn: $dependsOn, dueAt: $dueAt, id: $id, lease: $lease, leaseExpiredAt: $leaseExpiredAt, leaseExpiredByActorId: $leaseExpiredByActorId, leaseExpiresAt: $leaseExpiresAt, openDependencies: $openDependencies, parentId: $parentId, priority: $priority, projectId: $projectId, recurrence: $recurrence, recurrenceNextId: $recurrenceNextId, ref: $ref, seq: $seq, snoozedByActorId: $snoozedByActorId, snoozedUntil: $snoozedUntil, starred: $starred, startedAt: $startedAt, status: $status, tags: $tags, tenantId: $tenantId, title: $title, updatedAt: $updatedAt, version: $version, waitingOn: $waitingOn, webUrl: $webUrl)';
 }
 
 
@@ -46315,7 +53136,7 @@ abstract mixin class _$TaskCopyWith<$Res> implements $TaskCopyWith<$Res> {
   factory _$TaskCopyWith(_Task value, $Res Function(_Task) _then) = __$TaskCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'assignee_actor_id') String assigneeActorId,@JsonKey(name: 'blocked') bool blocked,@JsonKey(name: 'body') String body,@JsonKey(name: 'checklist') Checklist? checklist,@JsonKey(name: 'claim_count') int claimCount,@JsonKey(name: 'claimed_at')@TixDateTime() DateTime? claimedAt,@JsonKey(name: 'claimed_by_actor_id') String claimedByActorId,@JsonKey(name: 'completed_at')@TixDateTime() DateTime? completedAt,@JsonKey(name: 'copied_from_id') String copiedFromId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'creator_actor_id') String creatorActorId,@JsonKey(name: 'custom_fields') Map<String, Object?> customFields,@JsonKey(name: 'deleted_at')@TixDateTime() DateTime? deletedAt,@JsonKey(name: 'depends_on') List<String> dependsOn,@JsonKey(name: 'due_at')@TixDateTime() DateTime? dueAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'lease') String lease,@JsonKey(name: 'lease_expired_at')@TixDateTime() DateTime? leaseExpiredAt,@JsonKey(name: 'lease_expired_by_actor_id') String leaseExpiredByActorId,@JsonKey(name: 'lease_expires_at')@TixDateTime() DateTime? leaseExpiresAt,@JsonKey(name: 'parent_id') String parentId,@JsonKey(name: 'priority') int priority,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'recurrence') String recurrence,@JsonKey(name: 'recurrence_next_id') String recurrenceNextId,@JsonKey(name: 'ref') String ref,@JsonKey(name: 'seq') int seq,@JsonKey(name: 'snoozed_by_actor_id') String snoozedByActorId,@JsonKey(name: 'snoozed_until')@TixDateTime() DateTime? snoozedUntil,@JsonKey(name: 'starred') bool starred,@JsonKey(name: 'started_at')@TixDateTime() DateTime? startedAt,@JsonKey(name: 'status') String status,@JsonKey(name: 'tags') List<String> tags,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'title') String title,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt,@JsonKey(name: 'version') int version,@JsonKey(name: 'waiting_on') List<String> waitingOn,@JsonKey(name: 'web_url') String webUrl
+@JsonKey(name: 'assignee_actor_id') String assigneeActorId,@JsonKey(name: 'blocked') bool blocked,@JsonKey(name: 'body') String body,@JsonKey(name: 'checklist') Checklist? checklist,@JsonKey(name: 'claim_count') int claimCount,@JsonKey(name: 'claimed_at')@TixDateTime() DateTime? claimedAt,@JsonKey(name: 'claimed_by_actor_id') String claimedByActorId,@JsonKey(name: 'completed_at')@TixDateTime() DateTime? completedAt,@JsonKey(name: 'copied_from_id') String copiedFromId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'creator_actor_id') String creatorActorId,@JsonKey(name: 'custom_fields') Map<String, Object?> customFields,@JsonKey(name: 'deleted_at')@TixDateTime() DateTime? deletedAt,@JsonKey(name: 'depends_on') List<String> dependsOn,@JsonKey(name: 'due_at')@TixDateTime() DateTime? dueAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'lease') String lease,@JsonKey(name: 'lease_expired_at')@TixDateTime() DateTime? leaseExpiredAt,@JsonKey(name: 'lease_expired_by_actor_id') String leaseExpiredByActorId,@JsonKey(name: 'lease_expires_at')@TixDateTime() DateTime? leaseExpiresAt,@JsonKey(name: 'open_dependencies') List<OpenDependency> openDependencies,@JsonKey(name: 'parent_id') String parentId,@JsonKey(name: 'priority') int priority,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'recurrence') String recurrence,@JsonKey(name: 'recurrence_next_id') String recurrenceNextId,@JsonKey(name: 'ref') String ref,@JsonKey(name: 'seq') int seq,@JsonKey(name: 'snoozed_by_actor_id') String snoozedByActorId,@JsonKey(name: 'snoozed_until')@TixDateTime() DateTime? snoozedUntil,@JsonKey(name: 'starred') bool starred,@JsonKey(name: 'started_at')@TixDateTime() DateTime? startedAt,@JsonKey(name: 'status') String status,@JsonKey(name: 'tags') List<String> tags,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'title') String title,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt,@JsonKey(name: 'version') int version,@JsonKey(name: 'waiting_on') List<String> waitingOn,@JsonKey(name: 'web_url') String webUrl
 });
 
 
@@ -46332,7 +53153,7 @@ class __$TaskCopyWithImpl<$Res>
 
 /// Create a copy of Task
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? assigneeActorId = null,Object? blocked = null,Object? body = null,Object? checklist = freezed,Object? claimCount = null,Object? claimedAt = freezed,Object? claimedByActorId = null,Object? completedAt = freezed,Object? copiedFromId = null,Object? createdAt = freezed,Object? creatorActorId = null,Object? customFields = null,Object? deletedAt = freezed,Object? dependsOn = null,Object? dueAt = freezed,Object? id = null,Object? lease = null,Object? leaseExpiredAt = freezed,Object? leaseExpiredByActorId = null,Object? leaseExpiresAt = freezed,Object? parentId = null,Object? priority = null,Object? projectId = null,Object? recurrence = null,Object? recurrenceNextId = null,Object? ref = null,Object? seq = null,Object? snoozedByActorId = null,Object? snoozedUntil = freezed,Object? starred = null,Object? startedAt = freezed,Object? status = null,Object? tags = null,Object? tenantId = null,Object? title = null,Object? updatedAt = freezed,Object? version = null,Object? waitingOn = null,Object? webUrl = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? assigneeActorId = null,Object? blocked = null,Object? body = null,Object? checklist = freezed,Object? claimCount = null,Object? claimedAt = freezed,Object? claimedByActorId = null,Object? completedAt = freezed,Object? copiedFromId = null,Object? createdAt = freezed,Object? creatorActorId = null,Object? customFields = null,Object? deletedAt = freezed,Object? dependsOn = null,Object? dueAt = freezed,Object? id = null,Object? lease = null,Object? leaseExpiredAt = freezed,Object? leaseExpiredByActorId = null,Object? leaseExpiresAt = freezed,Object? openDependencies = null,Object? parentId = null,Object? priority = null,Object? projectId = null,Object? recurrence = null,Object? recurrenceNextId = null,Object? ref = null,Object? seq = null,Object? snoozedByActorId = null,Object? snoozedUntil = freezed,Object? starred = null,Object? startedAt = freezed,Object? status = null,Object? tags = null,Object? tenantId = null,Object? title = null,Object? updatedAt = freezed,Object? version = null,Object? waitingOn = null,Object? webUrl = null,}) {
   return _then(_Task(
 assigneeActorId: null == assigneeActorId ? _self.assigneeActorId : assigneeActorId // ignore: cast_nullable_to_non_nullable
 as String,blocked: null == blocked ? _self.blocked : blocked // ignore: cast_nullable_to_non_nullable
@@ -46354,7 +53175,8 @@ as String,lease: null == lease ? _self.lease : lease // ignore: cast_nullable_to
 as String,leaseExpiredAt: freezed == leaseExpiredAt ? _self.leaseExpiredAt : leaseExpiredAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,leaseExpiredByActorId: null == leaseExpiredByActorId ? _self.leaseExpiredByActorId : leaseExpiredByActorId // ignore: cast_nullable_to_non_nullable
 as String,leaseExpiresAt: freezed == leaseExpiresAt ? _self.leaseExpiresAt : leaseExpiresAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,parentId: null == parentId ? _self.parentId : parentId // ignore: cast_nullable_to_non_nullable
+as DateTime?,openDependencies: null == openDependencies ? _self._openDependencies : openDependencies // ignore: cast_nullable_to_non_nullable
+as List<OpenDependency>,parentId: null == parentId ? _self.parentId : parentId // ignore: cast_nullable_to_non_nullable
 as String,priority: null == priority ? _self.priority : priority // ignore: cast_nullable_to_non_nullable
 as int,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
 as String,recurrence: null == recurrence ? _self.recurrence : recurrence // ignore: cast_nullable_to_non_nullable
@@ -49988,7 +56810,8 @@ mixin _$Tenant {
 @JsonKey(name: 'mfa_policy') String get mfaPolicy;/// MFARequiredAt is when the policy last turned required, RFC 3339. Absent
 /// while it is off.
 @JsonKey(name: 'mfa_required_at')@TixDateTime() DateTime? get mfaRequiredAt;/// Name is the tenant's display name.
-@JsonKey(name: 'name') String get name;/// RequireTOTPCLI requires a second factor when signing in from the command
+@JsonKey(name: 'name') String get name;/// PasswordLogin is a tenant's password sign-in policy.
+@JsonKey(name: 'password_login') String get passwordLogin;/// RequireTOTPCLI requires a second factor when signing in from the command
 /// line. Defaults to false.
 @JsonKey(name: 'require_totp_cli') bool get requireTotpCli;/// RequireTOTPSSH requires a second factor when opening the board over SSH, on
 /// top of the key. Defaults to false.
@@ -50025,20 +56848,20 @@ $TenantCopyWith<Tenant> get copyWith => _$TenantCopyWithImpl<Tenant>(this as Ten
 @override
 bool operator ==(Object other) {
   final _this = this as Tenant;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Tenant&&(identical(other.artifactMaxBytes, _this.artifactMaxBytes) || other.artifactMaxBytes == _this.artifactMaxBytes)&&const DeepCollectionEquality().equals(other.artifactTypes, _this.artifactTypes)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.iconImage, _this.iconImage) || other.iconImage == _this.iconImage)&&(identical(other.iconName, _this.iconName) || other.iconName == _this.iconName)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.leaseDefault, _this.leaseDefault) || other.leaseDefault == _this.leaseDefault)&&(identical(other.leaseMax, _this.leaseMax) || other.leaseMax == _this.leaseMax)&&(identical(other.mfaGrace, _this.mfaGrace) || other.mfaGrace == _this.mfaGrace)&&(identical(other.mfaPolicy, _this.mfaPolicy) || other.mfaPolicy == _this.mfaPolicy)&&(identical(other.mfaRequiredAt, _this.mfaRequiredAt) || other.mfaRequiredAt == _this.mfaRequiredAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.requireTotpCli, _this.requireTotpCli) || other.requireTotpCli == _this.requireTotpCli)&&(identical(other.requireTotpSsh, _this.requireTotpSsh) || other.requireTotpSsh == _this.requireTotpSsh)&&(identical(other.requireTotpWeb, _this.requireTotpWeb) || other.requireTotpWeb == _this.requireTotpWeb)&&(identical(other.sessionIdleTimeout, _this.sessionIdleTimeout) || other.sessionIdleTimeout == _this.sessionIdleTimeout)&&(identical(other.sessionRememberOff, _this.sessionRememberOff) || other.sessionRememberOff == _this.sessionRememberOff)&&(identical(other.sessionRememberTtl, _this.sessionRememberTtl) || other.sessionRememberTtl == _this.sessionRememberTtl)&&(identical(other.sessionTtl, _this.sessionTtl) || other.sessionTtl == _this.sessionTtl)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.timeFormat, _this.timeFormat) || other.timeFormat == _this.timeFormat)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.trashOff, _this.trashOff) || other.trashOff == _this.trashOff)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Tenant&&(identical(other.artifactMaxBytes, _this.artifactMaxBytes) || other.artifactMaxBytes == _this.artifactMaxBytes)&&const DeepCollectionEquality().equals(other.artifactTypes, _this.artifactTypes)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.iconImage, _this.iconImage) || other.iconImage == _this.iconImage)&&(identical(other.iconName, _this.iconName) || other.iconName == _this.iconName)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.leaseDefault, _this.leaseDefault) || other.leaseDefault == _this.leaseDefault)&&(identical(other.leaseMax, _this.leaseMax) || other.leaseMax == _this.leaseMax)&&(identical(other.mfaGrace, _this.mfaGrace) || other.mfaGrace == _this.mfaGrace)&&(identical(other.mfaPolicy, _this.mfaPolicy) || other.mfaPolicy == _this.mfaPolicy)&&(identical(other.mfaRequiredAt, _this.mfaRequiredAt) || other.mfaRequiredAt == _this.mfaRequiredAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.passwordLogin, _this.passwordLogin) || other.passwordLogin == _this.passwordLogin)&&(identical(other.requireTotpCli, _this.requireTotpCli) || other.requireTotpCli == _this.requireTotpCli)&&(identical(other.requireTotpSsh, _this.requireTotpSsh) || other.requireTotpSsh == _this.requireTotpSsh)&&(identical(other.requireTotpWeb, _this.requireTotpWeb) || other.requireTotpWeb == _this.requireTotpWeb)&&(identical(other.sessionIdleTimeout, _this.sessionIdleTimeout) || other.sessionIdleTimeout == _this.sessionIdleTimeout)&&(identical(other.sessionRememberOff, _this.sessionRememberOff) || other.sessionRememberOff == _this.sessionRememberOff)&&(identical(other.sessionRememberTtl, _this.sessionRememberTtl) || other.sessionRememberTtl == _this.sessionRememberTtl)&&(identical(other.sessionTtl, _this.sessionTtl) || other.sessionTtl == _this.sessionTtl)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.timeFormat, _this.timeFormat) || other.timeFormat == _this.timeFormat)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.trashOff, _this.trashOff) || other.trashOff == _this.trashOff)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Tenant;
-  return Object.hashAll([runtimeType,_this.artifactMaxBytes,const DeepCollectionEquality().hash(_this.artifactTypes),_this.createdAt,_this.deletedAt,_this.icon,_this.iconImage,_this.iconName,_this.id,_this.key,_this.leaseDefault,_this.leaseMax,_this.mfaGrace,_this.mfaPolicy,_this.mfaRequiredAt,_this.name,_this.requireTotpCli,_this.requireTotpSsh,_this.requireTotpWeb,_this.sessionIdleTimeout,_this.sessionRememberOff,_this.sessionRememberTtl,_this.sessionTtl,_this.theme,_this.timeFormat,_this.timezone,_this.trashOff,_this.updatedAt]);
+  return Object.hashAll([runtimeType,_this.artifactMaxBytes,const DeepCollectionEquality().hash(_this.artifactTypes),_this.createdAt,_this.deletedAt,_this.icon,_this.iconImage,_this.iconName,_this.id,_this.key,_this.leaseDefault,_this.leaseMax,_this.mfaGrace,_this.mfaPolicy,_this.mfaRequiredAt,_this.name,_this.passwordLogin,_this.requireTotpCli,_this.requireTotpSsh,_this.requireTotpWeb,_this.sessionIdleTimeout,_this.sessionRememberOff,_this.sessionRememberTtl,_this.sessionTtl,_this.theme,_this.timeFormat,_this.timezone,_this.trashOff,_this.updatedAt]);
 }
 
 @override
 String toString() {
   final _this = this as Tenant;
-  return 'Tenant(artifactMaxBytes: ${_this.artifactMaxBytes}, artifactTypes: ${_this.artifactTypes}, createdAt: ${_this.createdAt}, deletedAt: ${_this.deletedAt}, icon: ${_this.icon}, iconImage: ${_this.iconImage}, iconName: ${_this.iconName}, id: ${_this.id}, key: ${_this.key}, leaseDefault: ${_this.leaseDefault}, leaseMax: ${_this.leaseMax}, mfaGrace: ${_this.mfaGrace}, mfaPolicy: ${_this.mfaPolicy}, mfaRequiredAt: ${_this.mfaRequiredAt}, name: ${_this.name}, requireTotpCli: ${_this.requireTotpCli}, requireTotpSsh: ${_this.requireTotpSsh}, requireTotpWeb: ${_this.requireTotpWeb}, sessionIdleTimeout: ${_this.sessionIdleTimeout}, sessionRememberOff: ${_this.sessionRememberOff}, sessionRememberTtl: ${_this.sessionRememberTtl}, sessionTtl: ${_this.sessionTtl}, theme: ${_this.theme}, timeFormat: ${_this.timeFormat}, timezone: ${_this.timezone}, trashOff: ${_this.trashOff}, updatedAt: ${_this.updatedAt})';
+  return 'Tenant(artifactMaxBytes: ${_this.artifactMaxBytes}, artifactTypes: ${_this.artifactTypes}, createdAt: ${_this.createdAt}, deletedAt: ${_this.deletedAt}, icon: ${_this.icon}, iconImage: ${_this.iconImage}, iconName: ${_this.iconName}, id: ${_this.id}, key: ${_this.key}, leaseDefault: ${_this.leaseDefault}, leaseMax: ${_this.leaseMax}, mfaGrace: ${_this.mfaGrace}, mfaPolicy: ${_this.mfaPolicy}, mfaRequiredAt: ${_this.mfaRequiredAt}, name: ${_this.name}, passwordLogin: ${_this.passwordLogin}, requireTotpCli: ${_this.requireTotpCli}, requireTotpSsh: ${_this.requireTotpSsh}, requireTotpWeb: ${_this.requireTotpWeb}, sessionIdleTimeout: ${_this.sessionIdleTimeout}, sessionRememberOff: ${_this.sessionRememberOff}, sessionRememberTtl: ${_this.sessionRememberTtl}, sessionTtl: ${_this.sessionTtl}, theme: ${_this.theme}, timeFormat: ${_this.timeFormat}, timezone: ${_this.timezone}, trashOff: ${_this.trashOff}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -50049,7 +56872,7 @@ abstract mixin class $TenantCopyWith<$Res>  {
   factory $TenantCopyWith(Tenant value, $Res Function(Tenant) _then) = _$TenantCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'artifact_max_bytes') int artifactMaxBytes,@JsonKey(name: 'artifact_types') List<String> artifactTypes,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'deleted_at')@TixDateTime() DateTime? deletedAt,@JsonKey(name: 'icon') String icon,@JsonKey(name: 'icon_image') String iconImage,@JsonKey(name: 'icon_name') String iconName,@JsonKey(name: 'id') String id,@JsonKey(name: 'key') String key,@JsonKey(name: 'lease_default') String leaseDefault,@JsonKey(name: 'lease_max') String leaseMax,@JsonKey(name: 'mfa_grace') String mfaGrace,@JsonKey(name: 'mfa_policy') String mfaPolicy,@JsonKey(name: 'mfa_required_at')@TixDateTime() DateTime? mfaRequiredAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'require_totp_cli') bool requireTotpCli,@JsonKey(name: 'require_totp_ssh') bool requireTotpSsh,@JsonKey(name: 'require_totp_web') bool requireTotpWeb,@JsonKey(name: 'session_idle_timeout') String sessionIdleTimeout,@JsonKey(name: 'session_remember_off') bool sessionRememberOff,@JsonKey(name: 'session_remember_ttl') String sessionRememberTtl,@JsonKey(name: 'session_ttl') String sessionTtl,@JsonKey(name: 'theme') String theme,@JsonKey(name: 'time_format') String timeFormat,@JsonKey(name: 'timezone') String timezone,@JsonKey(name: 'trash_off') bool trashOff,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
+@JsonKey(name: 'artifact_max_bytes') int artifactMaxBytes,@JsonKey(name: 'artifact_types') List<String> artifactTypes,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'deleted_at')@TixDateTime() DateTime? deletedAt,@JsonKey(name: 'icon') String icon,@JsonKey(name: 'icon_image') String iconImage,@JsonKey(name: 'icon_name') String iconName,@JsonKey(name: 'id') String id,@JsonKey(name: 'key') String key,@JsonKey(name: 'lease_default') String leaseDefault,@JsonKey(name: 'lease_max') String leaseMax,@JsonKey(name: 'mfa_grace') String mfaGrace,@JsonKey(name: 'mfa_policy') String mfaPolicy,@JsonKey(name: 'mfa_required_at')@TixDateTime() DateTime? mfaRequiredAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'password_login') String passwordLogin,@JsonKey(name: 'require_totp_cli') bool requireTotpCli,@JsonKey(name: 'require_totp_ssh') bool requireTotpSsh,@JsonKey(name: 'require_totp_web') bool requireTotpWeb,@JsonKey(name: 'session_idle_timeout') String sessionIdleTimeout,@JsonKey(name: 'session_remember_off') bool sessionRememberOff,@JsonKey(name: 'session_remember_ttl') String sessionRememberTtl,@JsonKey(name: 'session_ttl') String sessionTtl,@JsonKey(name: 'theme') String theme,@JsonKey(name: 'time_format') String timeFormat,@JsonKey(name: 'timezone') String timezone,@JsonKey(name: 'trash_off') bool trashOff,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
 });
 
 
@@ -50066,7 +56889,7 @@ class _$TenantCopyWithImpl<$Res>
 
 /// Create a copy of Tenant
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? artifactMaxBytes = null,Object? artifactTypes = null,Object? createdAt = freezed,Object? deletedAt = freezed,Object? icon = null,Object? iconImage = null,Object? iconName = null,Object? id = null,Object? key = null,Object? leaseDefault = null,Object? leaseMax = null,Object? mfaGrace = null,Object? mfaPolicy = null,Object? mfaRequiredAt = freezed,Object? name = null,Object? requireTotpCli = null,Object? requireTotpSsh = null,Object? requireTotpWeb = null,Object? sessionIdleTimeout = null,Object? sessionRememberOff = null,Object? sessionRememberTtl = null,Object? sessionTtl = null,Object? theme = null,Object? timeFormat = null,Object? timezone = null,Object? trashOff = null,Object? updatedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? artifactMaxBytes = null,Object? artifactTypes = null,Object? createdAt = freezed,Object? deletedAt = freezed,Object? icon = null,Object? iconImage = null,Object? iconName = null,Object? id = null,Object? key = null,Object? leaseDefault = null,Object? leaseMax = null,Object? mfaGrace = null,Object? mfaPolicy = null,Object? mfaRequiredAt = freezed,Object? name = null,Object? passwordLogin = null,Object? requireTotpCli = null,Object? requireTotpSsh = null,Object? requireTotpWeb = null,Object? sessionIdleTimeout = null,Object? sessionRememberOff = null,Object? sessionRememberTtl = null,Object? sessionTtl = null,Object? theme = null,Object? timeFormat = null,Object? timezone = null,Object? trashOff = null,Object? updatedAt = freezed,}) {
   return _then(Tenant(
 artifactMaxBytes: null == artifactMaxBytes ? _self.artifactMaxBytes : artifactMaxBytes // ignore: cast_nullable_to_non_nullable
 as int,artifactTypes: null == artifactTypes ? _self.artifactTypes : artifactTypes // ignore: cast_nullable_to_non_nullable
@@ -50083,6 +56906,7 @@ as String,mfaGrace: null == mfaGrace ? _self.mfaGrace : mfaGrace // ignore: cast
 as String,mfaPolicy: null == mfaPolicy ? _self.mfaPolicy : mfaPolicy // ignore: cast_nullable_to_non_nullable
 as String,mfaRequiredAt: freezed == mfaRequiredAt ? _self.mfaRequiredAt : mfaRequiredAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,passwordLogin: null == passwordLogin ? _self.passwordLogin : passwordLogin // ignore: cast_nullable_to_non_nullable
 as String,requireTotpCli: null == requireTotpCli ? _self.requireTotpCli : requireTotpCli // ignore: cast_nullable_to_non_nullable
 as bool,requireTotpSsh: null == requireTotpSsh ? _self.requireTotpSsh : requireTotpSsh // ignore: cast_nullable_to_non_nullable
 as bool,requireTotpWeb: null == requireTotpWeb ? _self.requireTotpWeb : requireTotpWeb // ignore: cast_nullable_to_non_nullable
@@ -50180,10 +57004,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'artifact_max_bytes')  int artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String> artifactTypes, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'mfa_grace')  String mfaGrace, @JsonKey(name: 'mfa_policy')  String mfaPolicy, @JsonKey(name: 'mfa_required_at')@TixDateTime()  DateTime? mfaRequiredAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'require_totp_cli')  bool requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String sessionIdleTimeout, @JsonKey(name: 'session_remember_off')  bool sessionRememberOff, @JsonKey(name: 'session_remember_ttl')  String sessionRememberTtl, @JsonKey(name: 'session_ttl')  String sessionTtl, @JsonKey(name: 'theme')  String theme, @JsonKey(name: 'time_format')  String timeFormat, @JsonKey(name: 'timezone')  String timezone, @JsonKey(name: 'trash_off')  bool trashOff, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'artifact_max_bytes')  int artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String> artifactTypes, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'mfa_grace')  String mfaGrace, @JsonKey(name: 'mfa_policy')  String mfaPolicy, @JsonKey(name: 'mfa_required_at')@TixDateTime()  DateTime? mfaRequiredAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'password_login')  String passwordLogin, @JsonKey(name: 'require_totp_cli')  bool requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String sessionIdleTimeout, @JsonKey(name: 'session_remember_off')  bool sessionRememberOff, @JsonKey(name: 'session_remember_ttl')  String sessionRememberTtl, @JsonKey(name: 'session_ttl')  String sessionTtl, @JsonKey(name: 'theme')  String theme, @JsonKey(name: 'time_format')  String timeFormat, @JsonKey(name: 'timezone')  String timezone, @JsonKey(name: 'trash_off')  bool trashOff, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Tenant() when $default != null:
-return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.createdAt,_that.deletedAt,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.key,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.mfaRequiredAt,_that.name,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberOff,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff,_that.updatedAt);case _:
+return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.createdAt,_that.deletedAt,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.key,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.mfaRequiredAt,_that.name,_that.passwordLogin,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberOff,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -50201,10 +57025,10 @@ return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.createdAt,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'artifact_max_bytes')  int artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String> artifactTypes, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'mfa_grace')  String mfaGrace, @JsonKey(name: 'mfa_policy')  String mfaPolicy, @JsonKey(name: 'mfa_required_at')@TixDateTime()  DateTime? mfaRequiredAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'require_totp_cli')  bool requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String sessionIdleTimeout, @JsonKey(name: 'session_remember_off')  bool sessionRememberOff, @JsonKey(name: 'session_remember_ttl')  String sessionRememberTtl, @JsonKey(name: 'session_ttl')  String sessionTtl, @JsonKey(name: 'theme')  String theme, @JsonKey(name: 'time_format')  String timeFormat, @JsonKey(name: 'timezone')  String timezone, @JsonKey(name: 'trash_off')  bool trashOff, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'artifact_max_bytes')  int artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String> artifactTypes, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'mfa_grace')  String mfaGrace, @JsonKey(name: 'mfa_policy')  String mfaPolicy, @JsonKey(name: 'mfa_required_at')@TixDateTime()  DateTime? mfaRequiredAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'password_login')  String passwordLogin, @JsonKey(name: 'require_totp_cli')  bool requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String sessionIdleTimeout, @JsonKey(name: 'session_remember_off')  bool sessionRememberOff, @JsonKey(name: 'session_remember_ttl')  String sessionRememberTtl, @JsonKey(name: 'session_ttl')  String sessionTtl, @JsonKey(name: 'theme')  String theme, @JsonKey(name: 'time_format')  String timeFormat, @JsonKey(name: 'timezone')  String timezone, @JsonKey(name: 'trash_off')  bool trashOff, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _Tenant():
-return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.createdAt,_that.deletedAt,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.key,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.mfaRequiredAt,_that.name,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberOff,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff,_that.updatedAt);case _:
+return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.createdAt,_that.deletedAt,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.key,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.mfaRequiredAt,_that.name,_that.passwordLogin,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberOff,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -50221,10 +57045,10 @@ return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.createdAt,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'artifact_max_bytes')  int artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String> artifactTypes, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'mfa_grace')  String mfaGrace, @JsonKey(name: 'mfa_policy')  String mfaPolicy, @JsonKey(name: 'mfa_required_at')@TixDateTime()  DateTime? mfaRequiredAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'require_totp_cli')  bool requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String sessionIdleTimeout, @JsonKey(name: 'session_remember_off')  bool sessionRememberOff, @JsonKey(name: 'session_remember_ttl')  String sessionRememberTtl, @JsonKey(name: 'session_ttl')  String sessionTtl, @JsonKey(name: 'theme')  String theme, @JsonKey(name: 'time_format')  String timeFormat, @JsonKey(name: 'timezone')  String timezone, @JsonKey(name: 'trash_off')  bool trashOff, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'artifact_max_bytes')  int artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String> artifactTypes, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'deleted_at')@TixDateTime()  DateTime? deletedAt, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'mfa_grace')  String mfaGrace, @JsonKey(name: 'mfa_policy')  String mfaPolicy, @JsonKey(name: 'mfa_required_at')@TixDateTime()  DateTime? mfaRequiredAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'password_login')  String passwordLogin, @JsonKey(name: 'require_totp_cli')  bool requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String sessionIdleTimeout, @JsonKey(name: 'session_remember_off')  bool sessionRememberOff, @JsonKey(name: 'session_remember_ttl')  String sessionRememberTtl, @JsonKey(name: 'session_ttl')  String sessionTtl, @JsonKey(name: 'theme')  String theme, @JsonKey(name: 'time_format')  String timeFormat, @JsonKey(name: 'timezone')  String timezone, @JsonKey(name: 'trash_off')  bool trashOff, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Tenant() when $default != null:
-return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.createdAt,_that.deletedAt,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.key,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.mfaRequiredAt,_that.name,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberOff,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff,_that.updatedAt);case _:
+return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.createdAt,_that.deletedAt,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.key,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.mfaRequiredAt,_that.name,_that.passwordLogin,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberOff,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff,_that.updatedAt);case _:
   return null;
 
 }
@@ -50236,7 +57060,7 @@ return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.createdAt,_that
 @JsonSerializable()
 
 class _Tenant implements Tenant {
-  const _Tenant({@JsonKey(name: 'artifact_max_bytes') this.artifactMaxBytes = 0, @JsonKey(name: 'artifact_types')  List<String> artifactTypes = const <String>[], @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'deleted_at')@TixDateTime() this.deletedAt, @JsonKey(name: 'icon') this.icon = '', @JsonKey(name: 'icon_image') this.iconImage = '', @JsonKey(name: 'icon_name') this.iconName = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'key') this.key = '', @JsonKey(name: 'lease_default') this.leaseDefault = '', @JsonKey(name: 'lease_max') this.leaseMax = '', @JsonKey(name: 'mfa_grace') this.mfaGrace = '', @JsonKey(name: 'mfa_policy') this.mfaPolicy = '', @JsonKey(name: 'mfa_required_at')@TixDateTime() this.mfaRequiredAt, @JsonKey(name: 'name') this.name = '', @JsonKey(name: 'require_totp_cli') this.requireTotpCli = false, @JsonKey(name: 'require_totp_ssh') this.requireTotpSsh = false, @JsonKey(name: 'require_totp_web') this.requireTotpWeb = false, @JsonKey(name: 'session_idle_timeout') this.sessionIdleTimeout = '', @JsonKey(name: 'session_remember_off') this.sessionRememberOff = false, @JsonKey(name: 'session_remember_ttl') this.sessionRememberTtl = '', @JsonKey(name: 'session_ttl') this.sessionTtl = '', @JsonKey(name: 'theme') this.theme = '', @JsonKey(name: 'time_format') this.timeFormat = '', @JsonKey(name: 'timezone') this.timezone = '', @JsonKey(name: 'trash_off') this.trashOff = false, @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt}): _artifactTypes = artifactTypes;
+  const _Tenant({@JsonKey(name: 'artifact_max_bytes') this.artifactMaxBytes = 0, @JsonKey(name: 'artifact_types')  List<String> artifactTypes = const <String>[], @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'deleted_at')@TixDateTime() this.deletedAt, @JsonKey(name: 'icon') this.icon = '', @JsonKey(name: 'icon_image') this.iconImage = '', @JsonKey(name: 'icon_name') this.iconName = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'key') this.key = '', @JsonKey(name: 'lease_default') this.leaseDefault = '', @JsonKey(name: 'lease_max') this.leaseMax = '', @JsonKey(name: 'mfa_grace') this.mfaGrace = '', @JsonKey(name: 'mfa_policy') this.mfaPolicy = '', @JsonKey(name: 'mfa_required_at')@TixDateTime() this.mfaRequiredAt, @JsonKey(name: 'name') this.name = '', @JsonKey(name: 'password_login') this.passwordLogin = '', @JsonKey(name: 'require_totp_cli') this.requireTotpCli = false, @JsonKey(name: 'require_totp_ssh') this.requireTotpSsh = false, @JsonKey(name: 'require_totp_web') this.requireTotpWeb = false, @JsonKey(name: 'session_idle_timeout') this.sessionIdleTimeout = '', @JsonKey(name: 'session_remember_off') this.sessionRememberOff = false, @JsonKey(name: 'session_remember_ttl') this.sessionRememberTtl = '', @JsonKey(name: 'session_ttl') this.sessionTtl = '', @JsonKey(name: 'theme') this.theme = '', @JsonKey(name: 'time_format') this.timeFormat = '', @JsonKey(name: 'timezone') this.timezone = '', @JsonKey(name: 'trash_off') this.trashOff = false, @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt}): _artifactTypes = artifactTypes;
   factory _Tenant.fromJson(Map<String, dynamic> json) => _$TenantFromJson(json);
 
 /// ArtifactMaxBytes is the largest artifact blob this tenant accepts. It can
@@ -50291,6 +57115,8 @@ class _Tenant implements Tenant {
 @override@JsonKey(name: 'mfa_required_at')@TixDateTime() final  DateTime? mfaRequiredAt;
 /// Name is the tenant's display name.
 @override@JsonKey(name: 'name') final  String name;
+/// PasswordLogin is a tenant's password sign-in policy.
+@override@JsonKey(name: 'password_login') final  String passwordLogin;
 /// RequireTOTPCLI requires a second factor when signing in from the command
 /// line. Defaults to false.
 @override@JsonKey(name: 'require_totp_cli') final  bool requireTotpCli;
@@ -50340,18 +57166,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Tenant&&(identical(other.artifactMaxBytes, artifactMaxBytes) || other.artifactMaxBytes == artifactMaxBytes)&&const DeepCollectionEquality().equals(other.artifactTypes, _artifactTypes)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.iconImage, iconImage) || other.iconImage == iconImage)&&(identical(other.iconName, iconName) || other.iconName == iconName)&&(identical(other.id, id) || other.id == id)&&(identical(other.key, key) || other.key == key)&&(identical(other.leaseDefault, leaseDefault) || other.leaseDefault == leaseDefault)&&(identical(other.leaseMax, leaseMax) || other.leaseMax == leaseMax)&&(identical(other.mfaGrace, mfaGrace) || other.mfaGrace == mfaGrace)&&(identical(other.mfaPolicy, mfaPolicy) || other.mfaPolicy == mfaPolicy)&&(identical(other.mfaRequiredAt, mfaRequiredAt) || other.mfaRequiredAt == mfaRequiredAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.requireTotpCli, requireTotpCli) || other.requireTotpCli == requireTotpCli)&&(identical(other.requireTotpSsh, requireTotpSsh) || other.requireTotpSsh == requireTotpSsh)&&(identical(other.requireTotpWeb, requireTotpWeb) || other.requireTotpWeb == requireTotpWeb)&&(identical(other.sessionIdleTimeout, sessionIdleTimeout) || other.sessionIdleTimeout == sessionIdleTimeout)&&(identical(other.sessionRememberOff, sessionRememberOff) || other.sessionRememberOff == sessionRememberOff)&&(identical(other.sessionRememberTtl, sessionRememberTtl) || other.sessionRememberTtl == sessionRememberTtl)&&(identical(other.sessionTtl, sessionTtl) || other.sessionTtl == sessionTtl)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.timeFormat, timeFormat) || other.timeFormat == timeFormat)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.trashOff, trashOff) || other.trashOff == trashOff)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Tenant&&(identical(other.artifactMaxBytes, artifactMaxBytes) || other.artifactMaxBytes == artifactMaxBytes)&&const DeepCollectionEquality().equals(other.artifactTypes, _artifactTypes)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.iconImage, iconImage) || other.iconImage == iconImage)&&(identical(other.iconName, iconName) || other.iconName == iconName)&&(identical(other.id, id) || other.id == id)&&(identical(other.key, key) || other.key == key)&&(identical(other.leaseDefault, leaseDefault) || other.leaseDefault == leaseDefault)&&(identical(other.leaseMax, leaseMax) || other.leaseMax == leaseMax)&&(identical(other.mfaGrace, mfaGrace) || other.mfaGrace == mfaGrace)&&(identical(other.mfaPolicy, mfaPolicy) || other.mfaPolicy == mfaPolicy)&&(identical(other.mfaRequiredAt, mfaRequiredAt) || other.mfaRequiredAt == mfaRequiredAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.passwordLogin, passwordLogin) || other.passwordLogin == passwordLogin)&&(identical(other.requireTotpCli, requireTotpCli) || other.requireTotpCli == requireTotpCli)&&(identical(other.requireTotpSsh, requireTotpSsh) || other.requireTotpSsh == requireTotpSsh)&&(identical(other.requireTotpWeb, requireTotpWeb) || other.requireTotpWeb == requireTotpWeb)&&(identical(other.sessionIdleTimeout, sessionIdleTimeout) || other.sessionIdleTimeout == sessionIdleTimeout)&&(identical(other.sessionRememberOff, sessionRememberOff) || other.sessionRememberOff == sessionRememberOff)&&(identical(other.sessionRememberTtl, sessionRememberTtl) || other.sessionRememberTtl == sessionRememberTtl)&&(identical(other.sessionTtl, sessionTtl) || other.sessionTtl == sessionTtl)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.timeFormat, timeFormat) || other.timeFormat == timeFormat)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.trashOff, trashOff) || other.trashOff == trashOff)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,artifactMaxBytes,const DeepCollectionEquality().hash(_artifactTypes),createdAt,deletedAt,icon,iconImage,iconName,id,key,leaseDefault,leaseMax,mfaGrace,mfaPolicy,mfaRequiredAt,name,requireTotpCli,requireTotpSsh,requireTotpWeb,sessionIdleTimeout,sessionRememberOff,sessionRememberTtl,sessionTtl,theme,timeFormat,timezone,trashOff,updatedAt]);
+    return Object.hashAll([runtimeType,artifactMaxBytes,const DeepCollectionEquality().hash(_artifactTypes),createdAt,deletedAt,icon,iconImage,iconName,id,key,leaseDefault,leaseMax,mfaGrace,mfaPolicy,mfaRequiredAt,name,passwordLogin,requireTotpCli,requireTotpSsh,requireTotpWeb,sessionIdleTimeout,sessionRememberOff,sessionRememberTtl,sessionTtl,theme,timeFormat,timezone,trashOff,updatedAt]);
 }
 
 @override
 String toString() {
-    return 'Tenant(artifactMaxBytes: $artifactMaxBytes, artifactTypes: $artifactTypes, createdAt: $createdAt, deletedAt: $deletedAt, icon: $icon, iconImage: $iconImage, iconName: $iconName, id: $id, key: $key, leaseDefault: $leaseDefault, leaseMax: $leaseMax, mfaGrace: $mfaGrace, mfaPolicy: $mfaPolicy, mfaRequiredAt: $mfaRequiredAt, name: $name, requireTotpCli: $requireTotpCli, requireTotpSsh: $requireTotpSsh, requireTotpWeb: $requireTotpWeb, sessionIdleTimeout: $sessionIdleTimeout, sessionRememberOff: $sessionRememberOff, sessionRememberTtl: $sessionRememberTtl, sessionTtl: $sessionTtl, theme: $theme, timeFormat: $timeFormat, timezone: $timezone, trashOff: $trashOff, updatedAt: $updatedAt)';
+    return 'Tenant(artifactMaxBytes: $artifactMaxBytes, artifactTypes: $artifactTypes, createdAt: $createdAt, deletedAt: $deletedAt, icon: $icon, iconImage: $iconImage, iconName: $iconName, id: $id, key: $key, leaseDefault: $leaseDefault, leaseMax: $leaseMax, mfaGrace: $mfaGrace, mfaPolicy: $mfaPolicy, mfaRequiredAt: $mfaRequiredAt, name: $name, passwordLogin: $passwordLogin, requireTotpCli: $requireTotpCli, requireTotpSsh: $requireTotpSsh, requireTotpWeb: $requireTotpWeb, sessionIdleTimeout: $sessionIdleTimeout, sessionRememberOff: $sessionRememberOff, sessionRememberTtl: $sessionRememberTtl, sessionTtl: $sessionTtl, theme: $theme, timeFormat: $timeFormat, timezone: $timezone, trashOff: $trashOff, updatedAt: $updatedAt)';
 }
 
 
@@ -50362,7 +57188,7 @@ abstract mixin class _$TenantCopyWith<$Res> implements $TenantCopyWith<$Res> {
   factory _$TenantCopyWith(_Tenant value, $Res Function(_Tenant) _then) = __$TenantCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'artifact_max_bytes') int artifactMaxBytes,@JsonKey(name: 'artifact_types') List<String> artifactTypes,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'deleted_at')@TixDateTime() DateTime? deletedAt,@JsonKey(name: 'icon') String icon,@JsonKey(name: 'icon_image') String iconImage,@JsonKey(name: 'icon_name') String iconName,@JsonKey(name: 'id') String id,@JsonKey(name: 'key') String key,@JsonKey(name: 'lease_default') String leaseDefault,@JsonKey(name: 'lease_max') String leaseMax,@JsonKey(name: 'mfa_grace') String mfaGrace,@JsonKey(name: 'mfa_policy') String mfaPolicy,@JsonKey(name: 'mfa_required_at')@TixDateTime() DateTime? mfaRequiredAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'require_totp_cli') bool requireTotpCli,@JsonKey(name: 'require_totp_ssh') bool requireTotpSsh,@JsonKey(name: 'require_totp_web') bool requireTotpWeb,@JsonKey(name: 'session_idle_timeout') String sessionIdleTimeout,@JsonKey(name: 'session_remember_off') bool sessionRememberOff,@JsonKey(name: 'session_remember_ttl') String sessionRememberTtl,@JsonKey(name: 'session_ttl') String sessionTtl,@JsonKey(name: 'theme') String theme,@JsonKey(name: 'time_format') String timeFormat,@JsonKey(name: 'timezone') String timezone,@JsonKey(name: 'trash_off') bool trashOff,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
+@JsonKey(name: 'artifact_max_bytes') int artifactMaxBytes,@JsonKey(name: 'artifact_types') List<String> artifactTypes,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'deleted_at')@TixDateTime() DateTime? deletedAt,@JsonKey(name: 'icon') String icon,@JsonKey(name: 'icon_image') String iconImage,@JsonKey(name: 'icon_name') String iconName,@JsonKey(name: 'id') String id,@JsonKey(name: 'key') String key,@JsonKey(name: 'lease_default') String leaseDefault,@JsonKey(name: 'lease_max') String leaseMax,@JsonKey(name: 'mfa_grace') String mfaGrace,@JsonKey(name: 'mfa_policy') String mfaPolicy,@JsonKey(name: 'mfa_required_at')@TixDateTime() DateTime? mfaRequiredAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'password_login') String passwordLogin,@JsonKey(name: 'require_totp_cli') bool requireTotpCli,@JsonKey(name: 'require_totp_ssh') bool requireTotpSsh,@JsonKey(name: 'require_totp_web') bool requireTotpWeb,@JsonKey(name: 'session_idle_timeout') String sessionIdleTimeout,@JsonKey(name: 'session_remember_off') bool sessionRememberOff,@JsonKey(name: 'session_remember_ttl') String sessionRememberTtl,@JsonKey(name: 'session_ttl') String sessionTtl,@JsonKey(name: 'theme') String theme,@JsonKey(name: 'time_format') String timeFormat,@JsonKey(name: 'timezone') String timezone,@JsonKey(name: 'trash_off') bool trashOff,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
 });
 
 
@@ -50379,7 +57205,7 @@ class __$TenantCopyWithImpl<$Res>
 
 /// Create a copy of Tenant
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? artifactMaxBytes = null,Object? artifactTypes = null,Object? createdAt = freezed,Object? deletedAt = freezed,Object? icon = null,Object? iconImage = null,Object? iconName = null,Object? id = null,Object? key = null,Object? leaseDefault = null,Object? leaseMax = null,Object? mfaGrace = null,Object? mfaPolicy = null,Object? mfaRequiredAt = freezed,Object? name = null,Object? requireTotpCli = null,Object? requireTotpSsh = null,Object? requireTotpWeb = null,Object? sessionIdleTimeout = null,Object? sessionRememberOff = null,Object? sessionRememberTtl = null,Object? sessionTtl = null,Object? theme = null,Object? timeFormat = null,Object? timezone = null,Object? trashOff = null,Object? updatedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? artifactMaxBytes = null,Object? artifactTypes = null,Object? createdAt = freezed,Object? deletedAt = freezed,Object? icon = null,Object? iconImage = null,Object? iconName = null,Object? id = null,Object? key = null,Object? leaseDefault = null,Object? leaseMax = null,Object? mfaGrace = null,Object? mfaPolicy = null,Object? mfaRequiredAt = freezed,Object? name = null,Object? passwordLogin = null,Object? requireTotpCli = null,Object? requireTotpSsh = null,Object? requireTotpWeb = null,Object? sessionIdleTimeout = null,Object? sessionRememberOff = null,Object? sessionRememberTtl = null,Object? sessionTtl = null,Object? theme = null,Object? timeFormat = null,Object? timezone = null,Object? trashOff = null,Object? updatedAt = freezed,}) {
   return _then(_Tenant(
 artifactMaxBytes: null == artifactMaxBytes ? _self.artifactMaxBytes : artifactMaxBytes // ignore: cast_nullable_to_non_nullable
 as int,artifactTypes: null == artifactTypes ? _self._artifactTypes : artifactTypes // ignore: cast_nullable_to_non_nullable
@@ -50396,6 +57222,7 @@ as String,mfaGrace: null == mfaGrace ? _self.mfaGrace : mfaGrace // ignore: cast
 as String,mfaPolicy: null == mfaPolicy ? _self.mfaPolicy : mfaPolicy // ignore: cast_nullable_to_non_nullable
 as String,mfaRequiredAt: freezed == mfaRequiredAt ? _self.mfaRequiredAt : mfaRequiredAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,passwordLogin: null == passwordLogin ? _self.passwordLogin : passwordLogin // ignore: cast_nullable_to_non_nullable
 as String,requireTotpCli: null == requireTotpCli ? _self.requireTotpCli : requireTotpCli // ignore: cast_nullable_to_non_nullable
 as bool,requireTotpSsh: null == requireTotpSsh ? _self.requireTotpSsh : requireTotpSsh // ignore: cast_nullable_to_non_nullable
 as bool,requireTotpWeb: null == requireTotpWeb ? _self.requireTotpWeb : requireTotpWeb // ignore: cast_nullable_to_non_nullable
@@ -50726,10 +57553,7 @@ mixin _$TenantUser {
 /// a new password before a session is minted.
 @JsonKey(name: 'require_password_change') bool get requirePasswordChange;/// Role is the user's role in that tenant; empty when they hold no membership
 /// there.
-@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? get role;/// SSOProvider names the single sign-on provider that vouches for the user.
-/// Empty for a password user.
-@JsonKey(name: 'sso_provider') String get ssoProvider;/// SSOSubject is the user's subject identifier at SSOProvider.
-@JsonKey(name: 'sso_subject') String get ssoSubject;/// TOTPEnrolled reports whether this user holds a confirmed second factor. It
+@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? get role;/// TOTPEnrolled reports whether this user holds a confirmed second factor. It
 /// is state, not a credential: nothing here can produce a code, and it is what
 /// lets an administrative listing say who holds one rather than only offering
 /// to clear it. Set by the listings and by GetUser; a user written back from
@@ -50749,20 +57573,20 @@ $TenantUserCopyWith<TenantUser> get copyWith => _$TenantUserCopyWithImpl<TenantU
 @override
 bool operator ==(Object other) {
   final _this = this as TenantUser;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TenantUser&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.disabledAt, _this.disabledAt) || other.disabledAt == _this.disabledAt)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.globalAdmin, _this.globalAdmin) || other.globalAdmin == _this.globalAdmin)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.removed, _this.removed) || other.removed == _this.removed)&&(identical(other.requirePasswordChange, _this.requirePasswordChange) || other.requirePasswordChange == _this.requirePasswordChange)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.ssoProvider, _this.ssoProvider) || other.ssoProvider == _this.ssoProvider)&&(identical(other.ssoSubject, _this.ssoSubject) || other.ssoSubject == _this.ssoSubject)&&(identical(other.totpEnrolled, _this.totpEnrolled) || other.totpEnrolled == _this.totpEnrolled)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TenantUser&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.disabledAt, _this.disabledAt) || other.disabledAt == _this.disabledAt)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.globalAdmin, _this.globalAdmin) || other.globalAdmin == _this.globalAdmin)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.removed, _this.removed) || other.removed == _this.removed)&&(identical(other.requirePasswordChange, _this.requirePasswordChange) || other.requirePasswordChange == _this.requirePasswordChange)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.totpEnrolled, _this.totpEnrolled) || other.totpEnrolled == _this.totpEnrolled)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TenantUser;
-  return Object.hash(runtimeType,_this.createdAt,_this.disabledAt,_this.displayName,_this.email,_this.globalAdmin,_this.id,_this.removed,_this.requirePasswordChange,_this.role,_this.ssoProvider,_this.ssoSubject,_this.totpEnrolled,_this.updatedAt);
+  return Object.hash(runtimeType,_this.createdAt,_this.disabledAt,_this.displayName,_this.email,_this.globalAdmin,_this.id,_this.removed,_this.requirePasswordChange,_this.role,_this.totpEnrolled,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as TenantUser;
-  return 'TenantUser(createdAt: ${_this.createdAt}, disabledAt: ${_this.disabledAt}, displayName: ${_this.displayName}, email: ${_this.email}, globalAdmin: ${_this.globalAdmin}, id: ${_this.id}, removed: ${_this.removed}, requirePasswordChange: ${_this.requirePasswordChange}, role: ${_this.role}, ssoProvider: ${_this.ssoProvider}, ssoSubject: ${_this.ssoSubject}, totpEnrolled: ${_this.totpEnrolled}, updatedAt: ${_this.updatedAt})';
+  return 'TenantUser(createdAt: ${_this.createdAt}, disabledAt: ${_this.disabledAt}, displayName: ${_this.displayName}, email: ${_this.email}, globalAdmin: ${_this.globalAdmin}, id: ${_this.id}, removed: ${_this.removed}, requirePasswordChange: ${_this.requirePasswordChange}, role: ${_this.role}, totpEnrolled: ${_this.totpEnrolled}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -50773,7 +57597,7 @@ abstract mixin class $TenantUserCopyWith<$Res>  {
   factory $TenantUserCopyWith(TenantUser value, $Res Function(TenantUser) _then) = _$TenantUserCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'disabled_at')@TixDateTime() DateTime? disabledAt,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'id') String id,@JsonKey(name: 'removed') bool removed,@JsonKey(name: 'require_password_change') bool requirePasswordChange,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role,@JsonKey(name: 'sso_provider') String ssoProvider,@JsonKey(name: 'sso_subject') String ssoSubject,@JsonKey(name: 'totp_enrolled') bool totpEnrolled,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
+@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'disabled_at')@TixDateTime() DateTime? disabledAt,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'id') String id,@JsonKey(name: 'removed') bool removed,@JsonKey(name: 'require_password_change') bool requirePasswordChange,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role,@JsonKey(name: 'totp_enrolled') bool totpEnrolled,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
 });
 
 
@@ -50790,7 +57614,7 @@ class _$TenantUserCopyWithImpl<$Res>
 
 /// Create a copy of TenantUser
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? createdAt = freezed,Object? disabledAt = freezed,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? id = null,Object? removed = null,Object? requirePasswordChange = null,Object? role = freezed,Object? ssoProvider = null,Object? ssoSubject = null,Object? totpEnrolled = null,Object? updatedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? createdAt = freezed,Object? disabledAt = freezed,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? id = null,Object? removed = null,Object? requirePasswordChange = null,Object? role = freezed,Object? totpEnrolled = null,Object? updatedAt = freezed,}) {
   return _then(TenantUser(
 createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,disabledAt: freezed == disabledAt ? _self.disabledAt : disabledAt // ignore: cast_nullable_to_non_nullable
@@ -50801,9 +57625,7 @@ as bool,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,removed: null == removed ? _self.removed : removed // ignore: cast_nullable_to_non_nullable
 as bool,requirePasswordChange: null == requirePasswordChange ? _self.requirePasswordChange : requirePasswordChange // ignore: cast_nullable_to_non_nullable
 as bool,role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
-as Role?,ssoProvider: null == ssoProvider ? _self.ssoProvider : ssoProvider // ignore: cast_nullable_to_non_nullable
-as String,ssoSubject: null == ssoSubject ? _self.ssoSubject : ssoSubject // ignore: cast_nullable_to_non_nullable
-as String,totpEnrolled: null == totpEnrolled ? _self.totpEnrolled : totpEnrolled // ignore: cast_nullable_to_non_nullable
+as Role?,totpEnrolled: null == totpEnrolled ? _self.totpEnrolled : totpEnrolled // ignore: cast_nullable_to_non_nullable
 as bool,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
@@ -50890,10 +57712,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'sso_provider')  String ssoProvider, @JsonKey(name: 'sso_subject')  String ssoSubject, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TenantUser() when $default != null:
-return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.role,_that.ssoProvider,_that.ssoSubject,_that.totpEnrolled,_that.updatedAt);case _:
+return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.role,_that.totpEnrolled,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -50911,10 +57733,10 @@ return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'sso_provider')  String ssoProvider, @JsonKey(name: 'sso_subject')  String ssoSubject, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _TenantUser():
-return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.role,_that.ssoProvider,_that.ssoSubject,_that.totpEnrolled,_that.updatedAt);case _:
+return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.role,_that.totpEnrolled,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -50931,10 +57753,10 @@ return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'sso_provider')  String ssoProvider, @JsonKey(name: 'sso_subject')  String ssoSubject, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _TenantUser() when $default != null:
-return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.role,_that.ssoProvider,_that.ssoSubject,_that.totpEnrolled,_that.updatedAt);case _:
+return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.role,_that.totpEnrolled,_that.updatedAt);case _:
   return null;
 
 }
@@ -50946,7 +57768,7 @@ return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_
 @JsonSerializable()
 
 class _TenantUser implements TenantUser {
-  const _TenantUser({@JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'disabled_at')@TixDateTime() this.disabledAt, @JsonKey(name: 'display_name') this.displayName = '', @JsonKey(name: 'email') this.email = '', @JsonKey(name: 'global_admin') this.globalAdmin = false, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'removed') this.removed = false, @JsonKey(name: 'require_password_change') this.requirePasswordChange = false, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.role, @JsonKey(name: 'sso_provider') this.ssoProvider = '', @JsonKey(name: 'sso_subject') this.ssoSubject = '', @JsonKey(name: 'totp_enrolled') this.totpEnrolled = false, @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt});
+  const _TenantUser({@JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'disabled_at')@TixDateTime() this.disabledAt, @JsonKey(name: 'display_name') this.displayName = '', @JsonKey(name: 'email') this.email = '', @JsonKey(name: 'global_admin') this.globalAdmin = false, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'removed') this.removed = false, @JsonKey(name: 'require_password_change') this.requirePasswordChange = false, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.role, @JsonKey(name: 'totp_enrolled') this.totpEnrolled = false, @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt});
   factory _TenantUser.fromJson(Map<String, dynamic> json) => _$TenantUserFromJson(json);
 
 /// CreatedAt is when the user was created, RFC 3339.
@@ -50974,11 +57796,6 @@ class _TenantUser implements TenantUser {
 /// Role is the user's role in that tenant; empty when they hold no membership
 /// there.
 @override@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  Role? role;
-/// SSOProvider names the single sign-on provider that vouches for the user.
-/// Empty for a password user.
-@override@JsonKey(name: 'sso_provider') final  String ssoProvider;
-/// SSOSubject is the user's subject identifier at SSOProvider.
-@override@JsonKey(name: 'sso_subject') final  String ssoSubject;
 /// TOTPEnrolled reports whether this user holds a confirmed second factor. It
 /// is state, not a credential: nothing here can produce a code, and it is what
 /// lets an administrative listing say who holds one rather than only offering
@@ -51001,18 +57818,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TenantUser&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.disabledAt, disabledAt) || other.disabledAt == disabledAt)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.email, email) || other.email == email)&&(identical(other.globalAdmin, globalAdmin) || other.globalAdmin == globalAdmin)&&(identical(other.id, id) || other.id == id)&&(identical(other.removed, removed) || other.removed == removed)&&(identical(other.requirePasswordChange, requirePasswordChange) || other.requirePasswordChange == requirePasswordChange)&&(identical(other.role, role) || other.role == role)&&(identical(other.ssoProvider, ssoProvider) || other.ssoProvider == ssoProvider)&&(identical(other.ssoSubject, ssoSubject) || other.ssoSubject == ssoSubject)&&(identical(other.totpEnrolled, totpEnrolled) || other.totpEnrolled == totpEnrolled)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TenantUser&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.disabledAt, disabledAt) || other.disabledAt == disabledAt)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.email, email) || other.email == email)&&(identical(other.globalAdmin, globalAdmin) || other.globalAdmin == globalAdmin)&&(identical(other.id, id) || other.id == id)&&(identical(other.removed, removed) || other.removed == removed)&&(identical(other.requirePasswordChange, requirePasswordChange) || other.requirePasswordChange == requirePasswordChange)&&(identical(other.role, role) || other.role == role)&&(identical(other.totpEnrolled, totpEnrolled) || other.totpEnrolled == totpEnrolled)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,createdAt,disabledAt,displayName,email,globalAdmin,id,removed,requirePasswordChange,role,ssoProvider,ssoSubject,totpEnrolled,updatedAt);
+    return Object.hash(runtimeType,createdAt,disabledAt,displayName,email,globalAdmin,id,removed,requirePasswordChange,role,totpEnrolled,updatedAt);
 }
 
 @override
 String toString() {
-    return 'TenantUser(createdAt: $createdAt, disabledAt: $disabledAt, displayName: $displayName, email: $email, globalAdmin: $globalAdmin, id: $id, removed: $removed, requirePasswordChange: $requirePasswordChange, role: $role, ssoProvider: $ssoProvider, ssoSubject: $ssoSubject, totpEnrolled: $totpEnrolled, updatedAt: $updatedAt)';
+    return 'TenantUser(createdAt: $createdAt, disabledAt: $disabledAt, displayName: $displayName, email: $email, globalAdmin: $globalAdmin, id: $id, removed: $removed, requirePasswordChange: $requirePasswordChange, role: $role, totpEnrolled: $totpEnrolled, updatedAt: $updatedAt)';
 }
 
 
@@ -51023,7 +57840,7 @@ abstract mixin class _$TenantUserCopyWith<$Res> implements $TenantUserCopyWith<$
   factory _$TenantUserCopyWith(_TenantUser value, $Res Function(_TenantUser) _then) = __$TenantUserCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'disabled_at')@TixDateTime() DateTime? disabledAt,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'id') String id,@JsonKey(name: 'removed') bool removed,@JsonKey(name: 'require_password_change') bool requirePasswordChange,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role,@JsonKey(name: 'sso_provider') String ssoProvider,@JsonKey(name: 'sso_subject') String ssoSubject,@JsonKey(name: 'totp_enrolled') bool totpEnrolled,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
+@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'disabled_at')@TixDateTime() DateTime? disabledAt,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'id') String id,@JsonKey(name: 'removed') bool removed,@JsonKey(name: 'require_password_change') bool requirePasswordChange,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role,@JsonKey(name: 'totp_enrolled') bool totpEnrolled,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
 });
 
 
@@ -51040,7 +57857,7 @@ class __$TenantUserCopyWithImpl<$Res>
 
 /// Create a copy of TenantUser
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? createdAt = freezed,Object? disabledAt = freezed,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? id = null,Object? removed = null,Object? requirePasswordChange = null,Object? role = freezed,Object? ssoProvider = null,Object? ssoSubject = null,Object? totpEnrolled = null,Object? updatedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? createdAt = freezed,Object? disabledAt = freezed,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? id = null,Object? removed = null,Object? requirePasswordChange = null,Object? role = freezed,Object? totpEnrolled = null,Object? updatedAt = freezed,}) {
   return _then(_TenantUser(
 createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,disabledAt: freezed == disabledAt ? _self.disabledAt : disabledAt // ignore: cast_nullable_to_non_nullable
@@ -51051,9 +57868,7 @@ as bool,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,removed: null == removed ? _self.removed : removed // ignore: cast_nullable_to_non_nullable
 as bool,requirePasswordChange: null == requirePasswordChange ? _self.requirePasswordChange : requirePasswordChange // ignore: cast_nullable_to_non_nullable
 as bool,role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
-as Role?,ssoProvider: null == ssoProvider ? _self.ssoProvider : ssoProvider // ignore: cast_nullable_to_non_nullable
-as String,ssoSubject: null == ssoSubject ? _self.ssoSubject : ssoSubject // ignore: cast_nullable_to_non_nullable
-as String,totpEnrolled: null == totpEnrolled ? _self.totpEnrolled : totpEnrolled // ignore: cast_nullable_to_non_nullable
+as Role?,totpEnrolled: null == totpEnrolled ? _self.totpEnrolled : totpEnrolled // ignore: cast_nullable_to_non_nullable
 as bool,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
@@ -52341,7 +59156,9 @@ mixin _$Transition {
 
 /// From is the state key the move starts from.
 @JsonKey(name: 'from') String? get from;/// RequiresComment refuses the move unless it carries a comment.
-@JsonKey(name: 'requires_comment') bool? get requiresComment;/// RequiresScope is a scope the actor must hold to make this move. Empty means
+@JsonKey(name: 'requires_comment') bool? get requiresComment;/// RequiresDependenciesDone refuses the move while the task depends on a task
+/// that is neither finished nor deleted.
+@JsonKey(name: 'requires_dependencies_done') bool? get requiresDependenciesDone;/// RequiresScope is a scope the actor must hold to make this move. Empty means
 /// no extra scope.
 @JsonKey(name: 'requires_scope', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Scope? get requiresScope;/// To is the state key the move ends in.
 @JsonKey(name: 'to') String? get to;
@@ -52358,20 +59175,20 @@ $TransitionCopyWith<Transition> get copyWith => _$TransitionCopyWithImpl<Transit
 @override
 bool operator ==(Object other) {
   final _this = this as Transition;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Transition&&(identical(other.from, _this.from) || other.from == _this.from)&&(identical(other.requiresComment, _this.requiresComment) || other.requiresComment == _this.requiresComment)&&(identical(other.requiresScope, _this.requiresScope) || other.requiresScope == _this.requiresScope)&&(identical(other.to, _this.to) || other.to == _this.to));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Transition&&(identical(other.from, _this.from) || other.from == _this.from)&&(identical(other.requiresComment, _this.requiresComment) || other.requiresComment == _this.requiresComment)&&(identical(other.requiresDependenciesDone, _this.requiresDependenciesDone) || other.requiresDependenciesDone == _this.requiresDependenciesDone)&&(identical(other.requiresScope, _this.requiresScope) || other.requiresScope == _this.requiresScope)&&(identical(other.to, _this.to) || other.to == _this.to));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Transition;
-  return Object.hash(runtimeType,_this.from,_this.requiresComment,_this.requiresScope,_this.to);
+  return Object.hash(runtimeType,_this.from,_this.requiresComment,_this.requiresDependenciesDone,_this.requiresScope,_this.to);
 }
 
 @override
 String toString() {
   final _this = this as Transition;
-  return 'Transition(from: ${_this.from}, requiresComment: ${_this.requiresComment}, requiresScope: ${_this.requiresScope}, to: ${_this.to})';
+  return 'Transition(from: ${_this.from}, requiresComment: ${_this.requiresComment}, requiresDependenciesDone: ${_this.requiresDependenciesDone}, requiresScope: ${_this.requiresScope}, to: ${_this.to})';
 }
 
 
@@ -52382,7 +59199,7 @@ abstract mixin class $TransitionCopyWith<$Res>  {
   factory $TransitionCopyWith(Transition value, $Res Function(Transition) _then) = _$TransitionCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'from') String? from,@JsonKey(name: 'requires_comment') bool? requiresComment,@JsonKey(name: 'requires_scope', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Scope? requiresScope,@JsonKey(name: 'to') String? to
+@JsonKey(name: 'from') String? from,@JsonKey(name: 'requires_comment') bool? requiresComment,@JsonKey(name: 'requires_dependencies_done') bool? requiresDependenciesDone,@JsonKey(name: 'requires_scope', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Scope? requiresScope,@JsonKey(name: 'to') String? to
 });
 
 
@@ -52399,10 +59216,11 @@ class _$TransitionCopyWithImpl<$Res>
 
 /// Create a copy of Transition
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? from = freezed,Object? requiresComment = freezed,Object? requiresScope = freezed,Object? to = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? from = freezed,Object? requiresComment = freezed,Object? requiresDependenciesDone = freezed,Object? requiresScope = freezed,Object? to = freezed,}) {
   return _then(Transition(
 from: freezed == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
 as String?,requiresComment: freezed == requiresComment ? _self.requiresComment : requiresComment // ignore: cast_nullable_to_non_nullable
+as bool?,requiresDependenciesDone: freezed == requiresDependenciesDone ? _self.requiresDependenciesDone : requiresDependenciesDone // ignore: cast_nullable_to_non_nullable
 as bool?,requiresScope: freezed == requiresScope ? _self.requiresScope : requiresScope // ignore: cast_nullable_to_non_nullable
 as Scope?,to: freezed == to ? _self.to : to // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -52490,10 +59308,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'from')  String? from, @JsonKey(name: 'requires_comment')  bool? requiresComment, @JsonKey(name: 'requires_scope', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Scope? requiresScope, @JsonKey(name: 'to')  String? to)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'from')  String? from, @JsonKey(name: 'requires_comment')  bool? requiresComment, @JsonKey(name: 'requires_dependencies_done')  bool? requiresDependenciesDone, @JsonKey(name: 'requires_scope', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Scope? requiresScope, @JsonKey(name: 'to')  String? to)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Transition() when $default != null:
-return $default(_that.from,_that.requiresComment,_that.requiresScope,_that.to);case _:
+return $default(_that.from,_that.requiresComment,_that.requiresDependenciesDone,_that.requiresScope,_that.to);case _:
   return orElse();
 
 }
@@ -52511,10 +59329,10 @@ return $default(_that.from,_that.requiresComment,_that.requiresScope,_that.to);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'from')  String? from, @JsonKey(name: 'requires_comment')  bool? requiresComment, @JsonKey(name: 'requires_scope', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Scope? requiresScope, @JsonKey(name: 'to')  String? to)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'from')  String? from, @JsonKey(name: 'requires_comment')  bool? requiresComment, @JsonKey(name: 'requires_dependencies_done')  bool? requiresDependenciesDone, @JsonKey(name: 'requires_scope', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Scope? requiresScope, @JsonKey(name: 'to')  String? to)  $default,) {final _that = this;
 switch (_that) {
 case _Transition():
-return $default(_that.from,_that.requiresComment,_that.requiresScope,_that.to);case _:
+return $default(_that.from,_that.requiresComment,_that.requiresDependenciesDone,_that.requiresScope,_that.to);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -52531,10 +59349,10 @@ return $default(_that.from,_that.requiresComment,_that.requiresScope,_that.to);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'from')  String? from, @JsonKey(name: 'requires_comment')  bool? requiresComment, @JsonKey(name: 'requires_scope', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Scope? requiresScope, @JsonKey(name: 'to')  String? to)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'from')  String? from, @JsonKey(name: 'requires_comment')  bool? requiresComment, @JsonKey(name: 'requires_dependencies_done')  bool? requiresDependenciesDone, @JsonKey(name: 'requires_scope', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Scope? requiresScope, @JsonKey(name: 'to')  String? to)?  $default,) {final _that = this;
 switch (_that) {
 case _Transition() when $default != null:
-return $default(_that.from,_that.requiresComment,_that.requiresScope,_that.to);case _:
+return $default(_that.from,_that.requiresComment,_that.requiresDependenciesDone,_that.requiresScope,_that.to);case _:
   return null;
 
 }
@@ -52546,13 +59364,16 @@ return $default(_that.from,_that.requiresComment,_that.requiresScope,_that.to);c
 @JsonSerializable()
 
 class _Transition implements Transition {
-  const _Transition({@JsonKey(name: 'from') this.from, @JsonKey(name: 'requires_comment') this.requiresComment, @JsonKey(name: 'requires_scope', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.requiresScope, @JsonKey(name: 'to') this.to});
+  const _Transition({@JsonKey(name: 'from') this.from, @JsonKey(name: 'requires_comment') this.requiresComment, @JsonKey(name: 'requires_dependencies_done') this.requiresDependenciesDone, @JsonKey(name: 'requires_scope', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.requiresScope, @JsonKey(name: 'to') this.to});
   factory _Transition.fromJson(Map<String, dynamic> json) => _$TransitionFromJson(json);
 
 /// From is the state key the move starts from.
 @override@JsonKey(name: 'from') final  String? from;
 /// RequiresComment refuses the move unless it carries a comment.
 @override@JsonKey(name: 'requires_comment') final  bool? requiresComment;
+/// RequiresDependenciesDone refuses the move while the task depends on a task
+/// that is neither finished nor deleted.
+@override@JsonKey(name: 'requires_dependencies_done') final  bool? requiresDependenciesDone;
 /// RequiresScope is a scope the actor must hold to make this move. Empty means
 /// no extra scope.
 @override@JsonKey(name: 'requires_scope', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  Scope? requiresScope;
@@ -52572,18 +59393,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Transition&&(identical(other.from, from) || other.from == from)&&(identical(other.requiresComment, requiresComment) || other.requiresComment == requiresComment)&&(identical(other.requiresScope, requiresScope) || other.requiresScope == requiresScope)&&(identical(other.to, to) || other.to == to));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Transition&&(identical(other.from, from) || other.from == from)&&(identical(other.requiresComment, requiresComment) || other.requiresComment == requiresComment)&&(identical(other.requiresDependenciesDone, requiresDependenciesDone) || other.requiresDependenciesDone == requiresDependenciesDone)&&(identical(other.requiresScope, requiresScope) || other.requiresScope == requiresScope)&&(identical(other.to, to) || other.to == to));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,from,requiresComment,requiresScope,to);
+    return Object.hash(runtimeType,from,requiresComment,requiresDependenciesDone,requiresScope,to);
 }
 
 @override
 String toString() {
-    return 'Transition(from: $from, requiresComment: $requiresComment, requiresScope: $requiresScope, to: $to)';
+    return 'Transition(from: $from, requiresComment: $requiresComment, requiresDependenciesDone: $requiresDependenciesDone, requiresScope: $requiresScope, to: $to)';
 }
 
 
@@ -52594,7 +59415,7 @@ abstract mixin class _$TransitionCopyWith<$Res> implements $TransitionCopyWith<$
   factory _$TransitionCopyWith(_Transition value, $Res Function(_Transition) _then) = __$TransitionCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'from') String? from,@JsonKey(name: 'requires_comment') bool? requiresComment,@JsonKey(name: 'requires_scope', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Scope? requiresScope,@JsonKey(name: 'to') String? to
+@JsonKey(name: 'from') String? from,@JsonKey(name: 'requires_comment') bool? requiresComment,@JsonKey(name: 'requires_dependencies_done') bool? requiresDependenciesDone,@JsonKey(name: 'requires_scope', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Scope? requiresScope,@JsonKey(name: 'to') String? to
 });
 
 
@@ -52611,10 +59432,11 @@ class __$TransitionCopyWithImpl<$Res>
 
 /// Create a copy of Transition
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? from = freezed,Object? requiresComment = freezed,Object? requiresScope = freezed,Object? to = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? from = freezed,Object? requiresComment = freezed,Object? requiresDependenciesDone = freezed,Object? requiresScope = freezed,Object? to = freezed,}) {
   return _then(_Transition(
 from: freezed == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
 as String?,requiresComment: freezed == requiresComment ? _self.requiresComment : requiresComment // ignore: cast_nullable_to_non_nullable
+as bool?,requiresDependenciesDone: freezed == requiresDependenciesDone ? _self.requiresDependenciesDone : requiresDependenciesDone // ignore: cast_nullable_to_non_nullable
 as bool?,requiresScope: freezed == requiresScope ? _self.requiresScope : requiresScope // ignore: cast_nullable_to_non_nullable
 as Scope?,to: freezed == to ? _self.to : to // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -53859,6 +60681,464 @@ $ProjectIconFileCopyWith<$Res>? get iconFile {
 
 
 /// @nodoc
+mixin _$UpdateSSOProviderInput {
+
+/// AllowIdPInitiated accepts SAML responses that answer no request.
+@JsonKey(name: 'allow_idp_initiated') bool? get allowIdpInitiated;/// AllowedDomains replaces the allowed email domains; empty clears them.
+@JsonKey(name: 'allowed_domains') List<String>? get allowedDomains;/// AllowedOrgs replaces the allowed GitHub organisations.
+@JsonKey(name: 'allowed_orgs') List<String>? get allowedOrgs;/// APIURL is a GitHub Enterprise Server API address.
+@JsonKey(name: 'api_url') String? get apiUrl;/// AutoCreate creates an account for a verified email nobody holds.
+@JsonKey(name: 'auto_create') bool? get autoCreate;/// ClientID is the client registered with the provider.
+@JsonKey(name: 'client_id') String? get clientId;/// ClientSecret replaces the stored secret; empty clears it.
+@JsonKey(name: 'client_secret') String? get clientSecret;/// DefaultRole is the role a created person gets.
+@JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? get defaultRole;/// DisplayName is the name on the sign-in button.
+@JsonKey(name: 'display_name') String? get displayName;/// EmailClaim names the claim read as the email.
+@JsonKey(name: 'email_claim') String? get emailClaim;/// Enabled switches the provider on or off.
+@JsonKey(name: 'enabled') bool? get enabled;/// GroupsClaim names the claim read as the groups.
+@JsonKey(name: 'groups_claim') String? get groupsClaim;/// IdPCertificates replaces the IdP's signing certificates.
+@JsonKey(name: 'idp_certificates') List<String>? get idpCertificates;/// IdPEntityID is the SAML IdP's entity id.
+@JsonKey(name: 'idp_entity_id') String? get idpEntityId;/// IdPMetadataURL is the SAML IdP's metadata address; giving it, even
+/// unchanged, reads the metadata again. Empty clears it.
+@JsonKey(name: 'idp_metadata_url') String? get idpMetadataUrl;/// IdPMetadataXML is a SAML metadata document to read the IdP from.
+@JsonKey(name: 'idp_metadata_xml') String? get idpMetadataXml;/// IdPSSOURL is the SAML IdP's HTTP-Redirect sign-in address.
+@JsonKey(name: 'idp_sso_url') String? get idpSsoUrl;/// Issuer is the OIDC issuer.
+@JsonKey(name: 'issuer') String? get issuer;/// MFAValues replaces the amr or acr values trust_mfa accepts.
+@JsonKey(name: 'mfa_values') List<String>? get mfaValues;/// NameClaim names the claim read as the display name.
+@JsonKey(name: 'name_claim') String? get nameClaim;/// NameIDFormat is the SAML NameID format to request.
+@JsonKey(name: 'name_id_format') String? get nameIdFormat;/// RoleMapping replaces the group mapping; empty clears it.
+@JsonKey(name: 'role_mapping') Map<String, String>? get roleMapping;/// Scopes replaces the requested scopes; empty is the default.
+@JsonKey(name: 'scopes') List<String>? get scopes;/// SPEntityID overrides tix's SAML entity id; empty is the default.
+@JsonKey(name: 'sp_entity_id') String? get spEntityId;/// TrustMFA skips the tenant's second factor when the provider asserts one.
+@JsonKey(name: 'trust_mfa') bool? get trustMfa;/// UsernameClaim names the claim read as the handle.
+@JsonKey(name: 'username_claim') String? get usernameClaim;/// WebURL is a GitHub Enterprise Server address.
+@JsonKey(name: 'web_url') String? get webUrl;
+/// Create a copy of UpdateSSOProviderInput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$UpdateSSOProviderInputCopyWith<UpdateSSOProviderInput> get copyWith => _$UpdateSSOProviderInputCopyWithImpl<UpdateSSOProviderInput>(this as UpdateSSOProviderInput, _$identity);
+
+  /// Serializes this UpdateSSOProviderInput to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as UpdateSSOProviderInput;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateSSOProviderInput&&(identical(other.allowIdpInitiated, _this.allowIdpInitiated) || other.allowIdpInitiated == _this.allowIdpInitiated)&&const DeepCollectionEquality().equals(other.allowedDomains, _this.allowedDomains)&&const DeepCollectionEquality().equals(other.allowedOrgs, _this.allowedOrgs)&&(identical(other.apiUrl, _this.apiUrl) || other.apiUrl == _this.apiUrl)&&(identical(other.autoCreate, _this.autoCreate) || other.autoCreate == _this.autoCreate)&&(identical(other.clientId, _this.clientId) || other.clientId == _this.clientId)&&(identical(other.clientSecret, _this.clientSecret) || other.clientSecret == _this.clientSecret)&&(identical(other.defaultRole, _this.defaultRole) || other.defaultRole == _this.defaultRole)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.emailClaim, _this.emailClaim) || other.emailClaim == _this.emailClaim)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&(identical(other.groupsClaim, _this.groupsClaim) || other.groupsClaim == _this.groupsClaim)&&const DeepCollectionEquality().equals(other.idpCertificates, _this.idpCertificates)&&(identical(other.idpEntityId, _this.idpEntityId) || other.idpEntityId == _this.idpEntityId)&&(identical(other.idpMetadataUrl, _this.idpMetadataUrl) || other.idpMetadataUrl == _this.idpMetadataUrl)&&(identical(other.idpMetadataXml, _this.idpMetadataXml) || other.idpMetadataXml == _this.idpMetadataXml)&&(identical(other.idpSsoUrl, _this.idpSsoUrl) || other.idpSsoUrl == _this.idpSsoUrl)&&(identical(other.issuer, _this.issuer) || other.issuer == _this.issuer)&&const DeepCollectionEquality().equals(other.mfaValues, _this.mfaValues)&&(identical(other.nameClaim, _this.nameClaim) || other.nameClaim == _this.nameClaim)&&(identical(other.nameIdFormat, _this.nameIdFormat) || other.nameIdFormat == _this.nameIdFormat)&&const DeepCollectionEquality().equals(other.roleMapping, _this.roleMapping)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.spEntityId, _this.spEntityId) || other.spEntityId == _this.spEntityId)&&(identical(other.trustMfa, _this.trustMfa) || other.trustMfa == _this.trustMfa)&&(identical(other.usernameClaim, _this.usernameClaim) || other.usernameClaim == _this.usernameClaim)&&(identical(other.webUrl, _this.webUrl) || other.webUrl == _this.webUrl));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as UpdateSSOProviderInput;
+  return Object.hashAll([runtimeType,_this.allowIdpInitiated,const DeepCollectionEquality().hash(_this.allowedDomains),const DeepCollectionEquality().hash(_this.allowedOrgs),_this.apiUrl,_this.autoCreate,_this.clientId,_this.clientSecret,_this.defaultRole,_this.displayName,_this.emailClaim,_this.enabled,_this.groupsClaim,const DeepCollectionEquality().hash(_this.idpCertificates),_this.idpEntityId,_this.idpMetadataUrl,_this.idpMetadataXml,_this.idpSsoUrl,_this.issuer,const DeepCollectionEquality().hash(_this.mfaValues),_this.nameClaim,_this.nameIdFormat,const DeepCollectionEquality().hash(_this.roleMapping),const DeepCollectionEquality().hash(_this.scopes),_this.spEntityId,_this.trustMfa,_this.usernameClaim,_this.webUrl]);
+}
+
+@override
+String toString() {
+  final _this = this as UpdateSSOProviderInput;
+  return 'UpdateSSOProviderInput(allowIdpInitiated: ${_this.allowIdpInitiated}, allowedDomains: ${_this.allowedDomains}, allowedOrgs: ${_this.allowedOrgs}, apiUrl: ${_this.apiUrl}, autoCreate: ${_this.autoCreate}, clientId: ${_this.clientId}, clientSecret: ${_this.clientSecret}, defaultRole: ${_this.defaultRole}, displayName: ${_this.displayName}, emailClaim: ${_this.emailClaim}, enabled: ${_this.enabled}, groupsClaim: ${_this.groupsClaim}, idpCertificates: ${_this.idpCertificates}, idpEntityId: ${_this.idpEntityId}, idpMetadataUrl: ${_this.idpMetadataUrl}, idpMetadataXml: ${_this.idpMetadataXml}, idpSsoUrl: ${_this.idpSsoUrl}, issuer: ${_this.issuer}, mfaValues: ${_this.mfaValues}, nameClaim: ${_this.nameClaim}, nameIdFormat: ${_this.nameIdFormat}, roleMapping: ${_this.roleMapping}, scopes: ${_this.scopes}, spEntityId: ${_this.spEntityId}, trustMfa: ${_this.trustMfa}, usernameClaim: ${_this.usernameClaim}, webUrl: ${_this.webUrl})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $UpdateSSOProviderInputCopyWith<$Res>  {
+  factory $UpdateSSOProviderInputCopyWith(UpdateSSOProviderInput value, $Res Function(UpdateSSOProviderInput) _then) = _$UpdateSSOProviderInputCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'allow_idp_initiated') bool? allowIdpInitiated,@JsonKey(name: 'allowed_domains') List<String>? allowedDomains,@JsonKey(name: 'allowed_orgs') List<String>? allowedOrgs,@JsonKey(name: 'api_url') String? apiUrl,@JsonKey(name: 'auto_create') bool? autoCreate,@JsonKey(name: 'client_id') String? clientId,@JsonKey(name: 'client_secret') String? clientSecret,@JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? defaultRole,@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'email_claim') String? emailClaim,@JsonKey(name: 'enabled') bool? enabled,@JsonKey(name: 'groups_claim') String? groupsClaim,@JsonKey(name: 'idp_certificates') List<String>? idpCertificates,@JsonKey(name: 'idp_entity_id') String? idpEntityId,@JsonKey(name: 'idp_metadata_url') String? idpMetadataUrl,@JsonKey(name: 'idp_metadata_xml') String? idpMetadataXml,@JsonKey(name: 'idp_sso_url') String? idpSsoUrl,@JsonKey(name: 'issuer') String? issuer,@JsonKey(name: 'mfa_values') List<String>? mfaValues,@JsonKey(name: 'name_claim') String? nameClaim,@JsonKey(name: 'name_id_format') String? nameIdFormat,@JsonKey(name: 'role_mapping') Map<String, String>? roleMapping,@JsonKey(name: 'scopes') List<String>? scopes,@JsonKey(name: 'sp_entity_id') String? spEntityId,@JsonKey(name: 'trust_mfa') bool? trustMfa,@JsonKey(name: 'username_claim') String? usernameClaim,@JsonKey(name: 'web_url') String? webUrl
+});
+
+
+
+
+}
+/// @nodoc
+class _$UpdateSSOProviderInputCopyWithImpl<$Res>
+    implements $UpdateSSOProviderInputCopyWith<$Res> {
+  _$UpdateSSOProviderInputCopyWithImpl(this._self, this._then);
+
+  final UpdateSSOProviderInput _self;
+  final $Res Function(UpdateSSOProviderInput) _then;
+
+/// Create a copy of UpdateSSOProviderInput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? allowIdpInitiated = freezed,Object? allowedDomains = freezed,Object? allowedOrgs = freezed,Object? apiUrl = freezed,Object? autoCreate = freezed,Object? clientId = freezed,Object? clientSecret = freezed,Object? defaultRole = freezed,Object? displayName = freezed,Object? emailClaim = freezed,Object? enabled = freezed,Object? groupsClaim = freezed,Object? idpCertificates = freezed,Object? idpEntityId = freezed,Object? idpMetadataUrl = freezed,Object? idpMetadataXml = freezed,Object? idpSsoUrl = freezed,Object? issuer = freezed,Object? mfaValues = freezed,Object? nameClaim = freezed,Object? nameIdFormat = freezed,Object? roleMapping = freezed,Object? scopes = freezed,Object? spEntityId = freezed,Object? trustMfa = freezed,Object? usernameClaim = freezed,Object? webUrl = freezed,}) {
+  return _then(UpdateSSOProviderInput(
+allowIdpInitiated: freezed == allowIdpInitiated ? _self.allowIdpInitiated : allowIdpInitiated // ignore: cast_nullable_to_non_nullable
+as bool?,allowedDomains: freezed == allowedDomains ? _self.allowedDomains : allowedDomains // ignore: cast_nullable_to_non_nullable
+as List<String>?,allowedOrgs: freezed == allowedOrgs ? _self.allowedOrgs : allowedOrgs // ignore: cast_nullable_to_non_nullable
+as List<String>?,apiUrl: freezed == apiUrl ? _self.apiUrl : apiUrl // ignore: cast_nullable_to_non_nullable
+as String?,autoCreate: freezed == autoCreate ? _self.autoCreate : autoCreate // ignore: cast_nullable_to_non_nullable
+as bool?,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
+as String?,clientSecret: freezed == clientSecret ? _self.clientSecret : clientSecret // ignore: cast_nullable_to_non_nullable
+as String?,defaultRole: freezed == defaultRole ? _self.defaultRole : defaultRole // ignore: cast_nullable_to_non_nullable
+as Role?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String?,emailClaim: freezed == emailClaim ? _self.emailClaim : emailClaim // ignore: cast_nullable_to_non_nullable
+as String?,enabled: freezed == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
+as bool?,groupsClaim: freezed == groupsClaim ? _self.groupsClaim : groupsClaim // ignore: cast_nullable_to_non_nullable
+as String?,idpCertificates: freezed == idpCertificates ? _self.idpCertificates : idpCertificates // ignore: cast_nullable_to_non_nullable
+as List<String>?,idpEntityId: freezed == idpEntityId ? _self.idpEntityId : idpEntityId // ignore: cast_nullable_to_non_nullable
+as String?,idpMetadataUrl: freezed == idpMetadataUrl ? _self.idpMetadataUrl : idpMetadataUrl // ignore: cast_nullable_to_non_nullable
+as String?,idpMetadataXml: freezed == idpMetadataXml ? _self.idpMetadataXml : idpMetadataXml // ignore: cast_nullable_to_non_nullable
+as String?,idpSsoUrl: freezed == idpSsoUrl ? _self.idpSsoUrl : idpSsoUrl // ignore: cast_nullable_to_non_nullable
+as String?,issuer: freezed == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
+as String?,mfaValues: freezed == mfaValues ? _self.mfaValues : mfaValues // ignore: cast_nullable_to_non_nullable
+as List<String>?,nameClaim: freezed == nameClaim ? _self.nameClaim : nameClaim // ignore: cast_nullable_to_non_nullable
+as String?,nameIdFormat: freezed == nameIdFormat ? _self.nameIdFormat : nameIdFormat // ignore: cast_nullable_to_non_nullable
+as String?,roleMapping: freezed == roleMapping ? _self.roleMapping : roleMapping // ignore: cast_nullable_to_non_nullable
+as Map<String, String>?,scopes: freezed == scopes ? _self.scopes : scopes // ignore: cast_nullable_to_non_nullable
+as List<String>?,spEntityId: freezed == spEntityId ? _self.spEntityId : spEntityId // ignore: cast_nullable_to_non_nullable
+as String?,trustMfa: freezed == trustMfa ? _self.trustMfa : trustMfa // ignore: cast_nullable_to_non_nullable
+as bool?,usernameClaim: freezed == usernameClaim ? _self.usernameClaim : usernameClaim // ignore: cast_nullable_to_non_nullable
+as String?,webUrl: freezed == webUrl ? _self.webUrl : webUrl // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [UpdateSSOProviderInput].
+extension UpdateSSOProviderInputPatterns on UpdateSSOProviderInput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _UpdateSSOProviderInput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _UpdateSSOProviderInput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _UpdateSSOProviderInput value)  $default,){
+final _that = this;
+switch (_that) {
+case _UpdateSSOProviderInput():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _UpdateSSOProviderInput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _UpdateSSOProviderInput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'allow_idp_initiated')  bool? allowIdpInitiated, @JsonKey(name: 'allowed_domains')  List<String>? allowedDomains, @JsonKey(name: 'allowed_orgs')  List<String>? allowedOrgs, @JsonKey(name: 'api_url')  String? apiUrl, @JsonKey(name: 'auto_create')  bool? autoCreate, @JsonKey(name: 'client_id')  String? clientId, @JsonKey(name: 'client_secret')  String? clientSecret, @JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? defaultRole, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'email_claim')  String? emailClaim, @JsonKey(name: 'enabled')  bool? enabled, @JsonKey(name: 'groups_claim')  String? groupsClaim, @JsonKey(name: 'idp_certificates')  List<String>? idpCertificates, @JsonKey(name: 'idp_entity_id')  String? idpEntityId, @JsonKey(name: 'idp_metadata_url')  String? idpMetadataUrl, @JsonKey(name: 'idp_metadata_xml')  String? idpMetadataXml, @JsonKey(name: 'idp_sso_url')  String? idpSsoUrl, @JsonKey(name: 'issuer')  String? issuer, @JsonKey(name: 'mfa_values')  List<String>? mfaValues, @JsonKey(name: 'name_claim')  String? nameClaim, @JsonKey(name: 'name_id_format')  String? nameIdFormat, @JsonKey(name: 'role_mapping')  Map<String, String>? roleMapping, @JsonKey(name: 'scopes')  List<String>? scopes, @JsonKey(name: 'sp_entity_id')  String? spEntityId, @JsonKey(name: 'trust_mfa')  bool? trustMfa, @JsonKey(name: 'username_claim')  String? usernameClaim, @JsonKey(name: 'web_url')  String? webUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _UpdateSSOProviderInput() when $default != null:
+return $default(_that.allowIdpInitiated,_that.allowedDomains,_that.allowedOrgs,_that.apiUrl,_that.autoCreate,_that.clientId,_that.clientSecret,_that.defaultRole,_that.displayName,_that.emailClaim,_that.enabled,_that.groupsClaim,_that.idpCertificates,_that.idpEntityId,_that.idpMetadataUrl,_that.idpMetadataXml,_that.idpSsoUrl,_that.issuer,_that.mfaValues,_that.nameClaim,_that.nameIdFormat,_that.roleMapping,_that.scopes,_that.spEntityId,_that.trustMfa,_that.usernameClaim,_that.webUrl);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'allow_idp_initiated')  bool? allowIdpInitiated, @JsonKey(name: 'allowed_domains')  List<String>? allowedDomains, @JsonKey(name: 'allowed_orgs')  List<String>? allowedOrgs, @JsonKey(name: 'api_url')  String? apiUrl, @JsonKey(name: 'auto_create')  bool? autoCreate, @JsonKey(name: 'client_id')  String? clientId, @JsonKey(name: 'client_secret')  String? clientSecret, @JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? defaultRole, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'email_claim')  String? emailClaim, @JsonKey(name: 'enabled')  bool? enabled, @JsonKey(name: 'groups_claim')  String? groupsClaim, @JsonKey(name: 'idp_certificates')  List<String>? idpCertificates, @JsonKey(name: 'idp_entity_id')  String? idpEntityId, @JsonKey(name: 'idp_metadata_url')  String? idpMetadataUrl, @JsonKey(name: 'idp_metadata_xml')  String? idpMetadataXml, @JsonKey(name: 'idp_sso_url')  String? idpSsoUrl, @JsonKey(name: 'issuer')  String? issuer, @JsonKey(name: 'mfa_values')  List<String>? mfaValues, @JsonKey(name: 'name_claim')  String? nameClaim, @JsonKey(name: 'name_id_format')  String? nameIdFormat, @JsonKey(name: 'role_mapping')  Map<String, String>? roleMapping, @JsonKey(name: 'scopes')  List<String>? scopes, @JsonKey(name: 'sp_entity_id')  String? spEntityId, @JsonKey(name: 'trust_mfa')  bool? trustMfa, @JsonKey(name: 'username_claim')  String? usernameClaim, @JsonKey(name: 'web_url')  String? webUrl)  $default,) {final _that = this;
+switch (_that) {
+case _UpdateSSOProviderInput():
+return $default(_that.allowIdpInitiated,_that.allowedDomains,_that.allowedOrgs,_that.apiUrl,_that.autoCreate,_that.clientId,_that.clientSecret,_that.defaultRole,_that.displayName,_that.emailClaim,_that.enabled,_that.groupsClaim,_that.idpCertificates,_that.idpEntityId,_that.idpMetadataUrl,_that.idpMetadataXml,_that.idpSsoUrl,_that.issuer,_that.mfaValues,_that.nameClaim,_that.nameIdFormat,_that.roleMapping,_that.scopes,_that.spEntityId,_that.trustMfa,_that.usernameClaim,_that.webUrl);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'allow_idp_initiated')  bool? allowIdpInitiated, @JsonKey(name: 'allowed_domains')  List<String>? allowedDomains, @JsonKey(name: 'allowed_orgs')  List<String>? allowedOrgs, @JsonKey(name: 'api_url')  String? apiUrl, @JsonKey(name: 'auto_create')  bool? autoCreate, @JsonKey(name: 'client_id')  String? clientId, @JsonKey(name: 'client_secret')  String? clientSecret, @JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? defaultRole, @JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'email_claim')  String? emailClaim, @JsonKey(name: 'enabled')  bool? enabled, @JsonKey(name: 'groups_claim')  String? groupsClaim, @JsonKey(name: 'idp_certificates')  List<String>? idpCertificates, @JsonKey(name: 'idp_entity_id')  String? idpEntityId, @JsonKey(name: 'idp_metadata_url')  String? idpMetadataUrl, @JsonKey(name: 'idp_metadata_xml')  String? idpMetadataXml, @JsonKey(name: 'idp_sso_url')  String? idpSsoUrl, @JsonKey(name: 'issuer')  String? issuer, @JsonKey(name: 'mfa_values')  List<String>? mfaValues, @JsonKey(name: 'name_claim')  String? nameClaim, @JsonKey(name: 'name_id_format')  String? nameIdFormat, @JsonKey(name: 'role_mapping')  Map<String, String>? roleMapping, @JsonKey(name: 'scopes')  List<String>? scopes, @JsonKey(name: 'sp_entity_id')  String? spEntityId, @JsonKey(name: 'trust_mfa')  bool? trustMfa, @JsonKey(name: 'username_claim')  String? usernameClaim, @JsonKey(name: 'web_url')  String? webUrl)?  $default,) {final _that = this;
+switch (_that) {
+case _UpdateSSOProviderInput() when $default != null:
+return $default(_that.allowIdpInitiated,_that.allowedDomains,_that.allowedOrgs,_that.apiUrl,_that.autoCreate,_that.clientId,_that.clientSecret,_that.defaultRole,_that.displayName,_that.emailClaim,_that.enabled,_that.groupsClaim,_that.idpCertificates,_that.idpEntityId,_that.idpMetadataUrl,_that.idpMetadataXml,_that.idpSsoUrl,_that.issuer,_that.mfaValues,_that.nameClaim,_that.nameIdFormat,_that.roleMapping,_that.scopes,_that.spEntityId,_that.trustMfa,_that.usernameClaim,_that.webUrl);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _UpdateSSOProviderInput implements UpdateSSOProviderInput {
+  const _UpdateSSOProviderInput({@JsonKey(name: 'allow_idp_initiated') this.allowIdpInitiated, @JsonKey(name: 'allowed_domains')  List<String>? allowedDomains, @JsonKey(name: 'allowed_orgs')  List<String>? allowedOrgs, @JsonKey(name: 'api_url') this.apiUrl, @JsonKey(name: 'auto_create') this.autoCreate, @JsonKey(name: 'client_id') this.clientId, @JsonKey(name: 'client_secret') this.clientSecret, @JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.defaultRole, @JsonKey(name: 'display_name') this.displayName, @JsonKey(name: 'email_claim') this.emailClaim, @JsonKey(name: 'enabled') this.enabled, @JsonKey(name: 'groups_claim') this.groupsClaim, @JsonKey(name: 'idp_certificates')  List<String>? idpCertificates, @JsonKey(name: 'idp_entity_id') this.idpEntityId, @JsonKey(name: 'idp_metadata_url') this.idpMetadataUrl, @JsonKey(name: 'idp_metadata_xml') this.idpMetadataXml, @JsonKey(name: 'idp_sso_url') this.idpSsoUrl, @JsonKey(name: 'issuer') this.issuer, @JsonKey(name: 'mfa_values')  List<String>? mfaValues, @JsonKey(name: 'name_claim') this.nameClaim, @JsonKey(name: 'name_id_format') this.nameIdFormat, @JsonKey(name: 'role_mapping')  Map<String, String>? roleMapping, @JsonKey(name: 'scopes')  List<String>? scopes, @JsonKey(name: 'sp_entity_id') this.spEntityId, @JsonKey(name: 'trust_mfa') this.trustMfa, @JsonKey(name: 'username_claim') this.usernameClaim, @JsonKey(name: 'web_url') this.webUrl}): _allowedDomains = allowedDomains,_allowedOrgs = allowedOrgs,_idpCertificates = idpCertificates,_mfaValues = mfaValues,_roleMapping = roleMapping,_scopes = scopes;
+  factory _UpdateSSOProviderInput.fromJson(Map<String, dynamic> json) => _$UpdateSSOProviderInputFromJson(json);
+
+/// AllowIdPInitiated accepts SAML responses that answer no request.
+@override@JsonKey(name: 'allow_idp_initiated') final  bool? allowIdpInitiated;
+/// AllowedDomains replaces the allowed email domains; empty clears them.
+ final  List<String>? _allowedDomains;
+/// AllowedDomains replaces the allowed email domains; empty clears them.
+@override@JsonKey(name: 'allowed_domains') List<String>? get allowedDomains {
+  final value = _allowedDomains;
+  if (value == null) return null;
+  if (_allowedDomains is EqualUnmodifiableListView) return _allowedDomains;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+/// AllowedOrgs replaces the allowed GitHub organisations.
+ final  List<String>? _allowedOrgs;
+/// AllowedOrgs replaces the allowed GitHub organisations.
+@override@JsonKey(name: 'allowed_orgs') List<String>? get allowedOrgs {
+  final value = _allowedOrgs;
+  if (value == null) return null;
+  if (_allowedOrgs is EqualUnmodifiableListView) return _allowedOrgs;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+/// APIURL is a GitHub Enterprise Server API address.
+@override@JsonKey(name: 'api_url') final  String? apiUrl;
+/// AutoCreate creates an account for a verified email nobody holds.
+@override@JsonKey(name: 'auto_create') final  bool? autoCreate;
+/// ClientID is the client registered with the provider.
+@override@JsonKey(name: 'client_id') final  String? clientId;
+/// ClientSecret replaces the stored secret; empty clears it.
+@override@JsonKey(name: 'client_secret') final  String? clientSecret;
+/// DefaultRole is the role a created person gets.
+@override@JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  Role? defaultRole;
+/// DisplayName is the name on the sign-in button.
+@override@JsonKey(name: 'display_name') final  String? displayName;
+/// EmailClaim names the claim read as the email.
+@override@JsonKey(name: 'email_claim') final  String? emailClaim;
+/// Enabled switches the provider on or off.
+@override@JsonKey(name: 'enabled') final  bool? enabled;
+/// GroupsClaim names the claim read as the groups.
+@override@JsonKey(name: 'groups_claim') final  String? groupsClaim;
+/// IdPCertificates replaces the IdP's signing certificates.
+ final  List<String>? _idpCertificates;
+/// IdPCertificates replaces the IdP's signing certificates.
+@override@JsonKey(name: 'idp_certificates') List<String>? get idpCertificates {
+  final value = _idpCertificates;
+  if (value == null) return null;
+  if (_idpCertificates is EqualUnmodifiableListView) return _idpCertificates;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+/// IdPEntityID is the SAML IdP's entity id.
+@override@JsonKey(name: 'idp_entity_id') final  String? idpEntityId;
+/// IdPMetadataURL is the SAML IdP's metadata address; giving it, even
+/// unchanged, reads the metadata again. Empty clears it.
+@override@JsonKey(name: 'idp_metadata_url') final  String? idpMetadataUrl;
+/// IdPMetadataXML is a SAML metadata document to read the IdP from.
+@override@JsonKey(name: 'idp_metadata_xml') final  String? idpMetadataXml;
+/// IdPSSOURL is the SAML IdP's HTTP-Redirect sign-in address.
+@override@JsonKey(name: 'idp_sso_url') final  String? idpSsoUrl;
+/// Issuer is the OIDC issuer.
+@override@JsonKey(name: 'issuer') final  String? issuer;
+/// MFAValues replaces the amr or acr values trust_mfa accepts.
+ final  List<String>? _mfaValues;
+/// MFAValues replaces the amr or acr values trust_mfa accepts.
+@override@JsonKey(name: 'mfa_values') List<String>? get mfaValues {
+  final value = _mfaValues;
+  if (value == null) return null;
+  if (_mfaValues is EqualUnmodifiableListView) return _mfaValues;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+/// NameClaim names the claim read as the display name.
+@override@JsonKey(name: 'name_claim') final  String? nameClaim;
+/// NameIDFormat is the SAML NameID format to request.
+@override@JsonKey(name: 'name_id_format') final  String? nameIdFormat;
+/// RoleMapping replaces the group mapping; empty clears it.
+ final  Map<String, String>? _roleMapping;
+/// RoleMapping replaces the group mapping; empty clears it.
+@override@JsonKey(name: 'role_mapping') Map<String, String>? get roleMapping {
+  final value = _roleMapping;
+  if (value == null) return null;
+  if (_roleMapping is EqualUnmodifiableMapView) return _roleMapping;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(value);
+}
+
+/// Scopes replaces the requested scopes; empty is the default.
+ final  List<String>? _scopes;
+/// Scopes replaces the requested scopes; empty is the default.
+@override@JsonKey(name: 'scopes') List<String>? get scopes {
+  final value = _scopes;
+  if (value == null) return null;
+  if (_scopes is EqualUnmodifiableListView) return _scopes;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+/// SPEntityID overrides tix's SAML entity id; empty is the default.
+@override@JsonKey(name: 'sp_entity_id') final  String? spEntityId;
+/// TrustMFA skips the tenant's second factor when the provider asserts one.
+@override@JsonKey(name: 'trust_mfa') final  bool? trustMfa;
+/// UsernameClaim names the claim read as the handle.
+@override@JsonKey(name: 'username_claim') final  String? usernameClaim;
+/// WebURL is a GitHub Enterprise Server address.
+@override@JsonKey(name: 'web_url') final  String? webUrl;
+
+/// Create a copy of UpdateSSOProviderInput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$UpdateSSOProviderInputCopyWith<_UpdateSSOProviderInput> get copyWith => __$UpdateSSOProviderInputCopyWithImpl<_UpdateSSOProviderInput>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$UpdateSSOProviderInputToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateSSOProviderInput&&(identical(other.allowIdpInitiated, allowIdpInitiated) || other.allowIdpInitiated == allowIdpInitiated)&&const DeepCollectionEquality().equals(other.allowedDomains, _allowedDomains)&&const DeepCollectionEquality().equals(other.allowedOrgs, _allowedOrgs)&&(identical(other.apiUrl, apiUrl) || other.apiUrl == apiUrl)&&(identical(other.autoCreate, autoCreate) || other.autoCreate == autoCreate)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.clientSecret, clientSecret) || other.clientSecret == clientSecret)&&(identical(other.defaultRole, defaultRole) || other.defaultRole == defaultRole)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.emailClaim, emailClaim) || other.emailClaim == emailClaim)&&(identical(other.enabled, enabled) || other.enabled == enabled)&&(identical(other.groupsClaim, groupsClaim) || other.groupsClaim == groupsClaim)&&const DeepCollectionEquality().equals(other.idpCertificates, _idpCertificates)&&(identical(other.idpEntityId, idpEntityId) || other.idpEntityId == idpEntityId)&&(identical(other.idpMetadataUrl, idpMetadataUrl) || other.idpMetadataUrl == idpMetadataUrl)&&(identical(other.idpMetadataXml, idpMetadataXml) || other.idpMetadataXml == idpMetadataXml)&&(identical(other.idpSsoUrl, idpSsoUrl) || other.idpSsoUrl == idpSsoUrl)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&const DeepCollectionEquality().equals(other.mfaValues, _mfaValues)&&(identical(other.nameClaim, nameClaim) || other.nameClaim == nameClaim)&&(identical(other.nameIdFormat, nameIdFormat) || other.nameIdFormat == nameIdFormat)&&const DeepCollectionEquality().equals(other.roleMapping, _roleMapping)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.spEntityId, spEntityId) || other.spEntityId == spEntityId)&&(identical(other.trustMfa, trustMfa) || other.trustMfa == trustMfa)&&(identical(other.usernameClaim, usernameClaim) || other.usernameClaim == usernameClaim)&&(identical(other.webUrl, webUrl) || other.webUrl == webUrl));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hashAll([runtimeType,allowIdpInitiated,const DeepCollectionEquality().hash(_allowedDomains),const DeepCollectionEquality().hash(_allowedOrgs),apiUrl,autoCreate,clientId,clientSecret,defaultRole,displayName,emailClaim,enabled,groupsClaim,const DeepCollectionEquality().hash(_idpCertificates),idpEntityId,idpMetadataUrl,idpMetadataXml,idpSsoUrl,issuer,const DeepCollectionEquality().hash(_mfaValues),nameClaim,nameIdFormat,const DeepCollectionEquality().hash(_roleMapping),const DeepCollectionEquality().hash(_scopes),spEntityId,trustMfa,usernameClaim,webUrl]);
+}
+
+@override
+String toString() {
+    return 'UpdateSSOProviderInput(allowIdpInitiated: $allowIdpInitiated, allowedDomains: $allowedDomains, allowedOrgs: $allowedOrgs, apiUrl: $apiUrl, autoCreate: $autoCreate, clientId: $clientId, clientSecret: $clientSecret, defaultRole: $defaultRole, displayName: $displayName, emailClaim: $emailClaim, enabled: $enabled, groupsClaim: $groupsClaim, idpCertificates: $idpCertificates, idpEntityId: $idpEntityId, idpMetadataUrl: $idpMetadataUrl, idpMetadataXml: $idpMetadataXml, idpSsoUrl: $idpSsoUrl, issuer: $issuer, mfaValues: $mfaValues, nameClaim: $nameClaim, nameIdFormat: $nameIdFormat, roleMapping: $roleMapping, scopes: $scopes, spEntityId: $spEntityId, trustMfa: $trustMfa, usernameClaim: $usernameClaim, webUrl: $webUrl)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$UpdateSSOProviderInputCopyWith<$Res> implements $UpdateSSOProviderInputCopyWith<$Res> {
+  factory _$UpdateSSOProviderInputCopyWith(_UpdateSSOProviderInput value, $Res Function(_UpdateSSOProviderInput) _then) = __$UpdateSSOProviderInputCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'allow_idp_initiated') bool? allowIdpInitiated,@JsonKey(name: 'allowed_domains') List<String>? allowedDomains,@JsonKey(name: 'allowed_orgs') List<String>? allowedOrgs,@JsonKey(name: 'api_url') String? apiUrl,@JsonKey(name: 'auto_create') bool? autoCreate,@JsonKey(name: 'client_id') String? clientId,@JsonKey(name: 'client_secret') String? clientSecret,@JsonKey(name: 'default_role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? defaultRole,@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'email_claim') String? emailClaim,@JsonKey(name: 'enabled') bool? enabled,@JsonKey(name: 'groups_claim') String? groupsClaim,@JsonKey(name: 'idp_certificates') List<String>? idpCertificates,@JsonKey(name: 'idp_entity_id') String? idpEntityId,@JsonKey(name: 'idp_metadata_url') String? idpMetadataUrl,@JsonKey(name: 'idp_metadata_xml') String? idpMetadataXml,@JsonKey(name: 'idp_sso_url') String? idpSsoUrl,@JsonKey(name: 'issuer') String? issuer,@JsonKey(name: 'mfa_values') List<String>? mfaValues,@JsonKey(name: 'name_claim') String? nameClaim,@JsonKey(name: 'name_id_format') String? nameIdFormat,@JsonKey(name: 'role_mapping') Map<String, String>? roleMapping,@JsonKey(name: 'scopes') List<String>? scopes,@JsonKey(name: 'sp_entity_id') String? spEntityId,@JsonKey(name: 'trust_mfa') bool? trustMfa,@JsonKey(name: 'username_claim') String? usernameClaim,@JsonKey(name: 'web_url') String? webUrl
+});
+
+
+
+
+}
+/// @nodoc
+class __$UpdateSSOProviderInputCopyWithImpl<$Res>
+    implements _$UpdateSSOProviderInputCopyWith<$Res> {
+  __$UpdateSSOProviderInputCopyWithImpl(this._self, this._then);
+
+  final _UpdateSSOProviderInput _self;
+  final $Res Function(_UpdateSSOProviderInput) _then;
+
+/// Create a copy of UpdateSSOProviderInput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? allowIdpInitiated = freezed,Object? allowedDomains = freezed,Object? allowedOrgs = freezed,Object? apiUrl = freezed,Object? autoCreate = freezed,Object? clientId = freezed,Object? clientSecret = freezed,Object? defaultRole = freezed,Object? displayName = freezed,Object? emailClaim = freezed,Object? enabled = freezed,Object? groupsClaim = freezed,Object? idpCertificates = freezed,Object? idpEntityId = freezed,Object? idpMetadataUrl = freezed,Object? idpMetadataXml = freezed,Object? idpSsoUrl = freezed,Object? issuer = freezed,Object? mfaValues = freezed,Object? nameClaim = freezed,Object? nameIdFormat = freezed,Object? roleMapping = freezed,Object? scopes = freezed,Object? spEntityId = freezed,Object? trustMfa = freezed,Object? usernameClaim = freezed,Object? webUrl = freezed,}) {
+  return _then(_UpdateSSOProviderInput(
+allowIdpInitiated: freezed == allowIdpInitiated ? _self.allowIdpInitiated : allowIdpInitiated // ignore: cast_nullable_to_non_nullable
+as bool?,allowedDomains: freezed == allowedDomains ? _self._allowedDomains : allowedDomains // ignore: cast_nullable_to_non_nullable
+as List<String>?,allowedOrgs: freezed == allowedOrgs ? _self._allowedOrgs : allowedOrgs // ignore: cast_nullable_to_non_nullable
+as List<String>?,apiUrl: freezed == apiUrl ? _self.apiUrl : apiUrl // ignore: cast_nullable_to_non_nullable
+as String?,autoCreate: freezed == autoCreate ? _self.autoCreate : autoCreate // ignore: cast_nullable_to_non_nullable
+as bool?,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
+as String?,clientSecret: freezed == clientSecret ? _self.clientSecret : clientSecret // ignore: cast_nullable_to_non_nullable
+as String?,defaultRole: freezed == defaultRole ? _self.defaultRole : defaultRole // ignore: cast_nullable_to_non_nullable
+as Role?,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String?,emailClaim: freezed == emailClaim ? _self.emailClaim : emailClaim // ignore: cast_nullable_to_non_nullable
+as String?,enabled: freezed == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
+as bool?,groupsClaim: freezed == groupsClaim ? _self.groupsClaim : groupsClaim // ignore: cast_nullable_to_non_nullable
+as String?,idpCertificates: freezed == idpCertificates ? _self._idpCertificates : idpCertificates // ignore: cast_nullable_to_non_nullable
+as List<String>?,idpEntityId: freezed == idpEntityId ? _self.idpEntityId : idpEntityId // ignore: cast_nullable_to_non_nullable
+as String?,idpMetadataUrl: freezed == idpMetadataUrl ? _self.idpMetadataUrl : idpMetadataUrl // ignore: cast_nullable_to_non_nullable
+as String?,idpMetadataXml: freezed == idpMetadataXml ? _self.idpMetadataXml : idpMetadataXml // ignore: cast_nullable_to_non_nullable
+as String?,idpSsoUrl: freezed == idpSsoUrl ? _self.idpSsoUrl : idpSsoUrl // ignore: cast_nullable_to_non_nullable
+as String?,issuer: freezed == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
+as String?,mfaValues: freezed == mfaValues ? _self._mfaValues : mfaValues // ignore: cast_nullable_to_non_nullable
+as List<String>?,nameClaim: freezed == nameClaim ? _self.nameClaim : nameClaim // ignore: cast_nullable_to_non_nullable
+as String?,nameIdFormat: freezed == nameIdFormat ? _self.nameIdFormat : nameIdFormat // ignore: cast_nullable_to_non_nullable
+as String?,roleMapping: freezed == roleMapping ? _self._roleMapping : roleMapping // ignore: cast_nullable_to_non_nullable
+as Map<String, String>?,scopes: freezed == scopes ? _self._scopes : scopes // ignore: cast_nullable_to_non_nullable
+as List<String>?,spEntityId: freezed == spEntityId ? _self.spEntityId : spEntityId // ignore: cast_nullable_to_non_nullable
+as String?,trustMfa: freezed == trustMfa ? _self.trustMfa : trustMfa // ignore: cast_nullable_to_non_nullable
+as bool?,usernameClaim: freezed == usernameClaim ? _self.usernameClaim : usernameClaim // ignore: cast_nullable_to_non_nullable
+as String?,webUrl: freezed == webUrl ? _self.webUrl : webUrl // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$UpdateTaskInput {
 
 /// AssigneeActorID assigns an actor by identifier or handle; empty unassigns
@@ -54578,7 +61858,8 @@ mixin _$UpdateTenantInput {
 /// omitted leaves it.
 @JsonKey(name: 'mfa_grace') String? get mfaGrace;/// MFAPolicy is a tenant's second factor policy.
 @JsonKey(name: 'mfa_policy') String? get mfaPolicy;/// Name renames the tenant; it must not be blank, and omitted leaves it.
-@JsonKey(name: 'name') String? get name;/// RequireTOTPCLI turns the second-factor requirement for command line sign-in
+@JsonKey(name: 'name') String? get name;/// PasswordLogin is a tenant's password sign-in policy.
+@JsonKey(name: 'password_login') String? get passwordLogin;/// RequireTOTPCLI turns the second-factor requirement for command line sign-in
 /// on or off; omitted leaves it alone.
 @JsonKey(name: 'require_totp_cli') bool? get requireTotpCli;/// RequireTOTPSSH turns the second-factor requirement for SSH sign-in on or
 /// off; omitted leaves it alone.
@@ -54622,20 +61903,20 @@ $UpdateTenantInputCopyWith<UpdateTenantInput> get copyWith => _$UpdateTenantInpu
 @override
 bool operator ==(Object other) {
   final _this = this as UpdateTenantInput;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateTenantInput&&(identical(other.artifactMaxBytes, _this.artifactMaxBytes) || other.artifactMaxBytes == _this.artifactMaxBytes)&&const DeepCollectionEquality().equals(other.artifactTypes, _this.artifactTypes)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.iconFile, _this.iconFile) || other.iconFile == _this.iconFile)&&(identical(other.iconName, _this.iconName) || other.iconName == _this.iconName)&&(identical(other.leaseDefault, _this.leaseDefault) || other.leaseDefault == _this.leaseDefault)&&(identical(other.leaseMax, _this.leaseMax) || other.leaseMax == _this.leaseMax)&&(identical(other.mfaGrace, _this.mfaGrace) || other.mfaGrace == _this.mfaGrace)&&(identical(other.mfaPolicy, _this.mfaPolicy) || other.mfaPolicy == _this.mfaPolicy)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.requireTotpCli, _this.requireTotpCli) || other.requireTotpCli == _this.requireTotpCli)&&(identical(other.requireTotpSsh, _this.requireTotpSsh) || other.requireTotpSsh == _this.requireTotpSsh)&&(identical(other.requireTotpWeb, _this.requireTotpWeb) || other.requireTotpWeb == _this.requireTotpWeb)&&(identical(other.sessionIdleTimeout, _this.sessionIdleTimeout) || other.sessionIdleTimeout == _this.sessionIdleTimeout)&&(identical(other.sessionRememberTtl, _this.sessionRememberTtl) || other.sessionRememberTtl == _this.sessionRememberTtl)&&(identical(other.sessionTtl, _this.sessionTtl) || other.sessionTtl == _this.sessionTtl)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.timeFormat, _this.timeFormat) || other.timeFormat == _this.timeFormat)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.trashOff, _this.trashOff) || other.trashOff == _this.trashOff));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UpdateTenantInput&&(identical(other.artifactMaxBytes, _this.artifactMaxBytes) || other.artifactMaxBytes == _this.artifactMaxBytes)&&const DeepCollectionEquality().equals(other.artifactTypes, _this.artifactTypes)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.iconFile, _this.iconFile) || other.iconFile == _this.iconFile)&&(identical(other.iconName, _this.iconName) || other.iconName == _this.iconName)&&(identical(other.leaseDefault, _this.leaseDefault) || other.leaseDefault == _this.leaseDefault)&&(identical(other.leaseMax, _this.leaseMax) || other.leaseMax == _this.leaseMax)&&(identical(other.mfaGrace, _this.mfaGrace) || other.mfaGrace == _this.mfaGrace)&&(identical(other.mfaPolicy, _this.mfaPolicy) || other.mfaPolicy == _this.mfaPolicy)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.passwordLogin, _this.passwordLogin) || other.passwordLogin == _this.passwordLogin)&&(identical(other.requireTotpCli, _this.requireTotpCli) || other.requireTotpCli == _this.requireTotpCli)&&(identical(other.requireTotpSsh, _this.requireTotpSsh) || other.requireTotpSsh == _this.requireTotpSsh)&&(identical(other.requireTotpWeb, _this.requireTotpWeb) || other.requireTotpWeb == _this.requireTotpWeb)&&(identical(other.sessionIdleTimeout, _this.sessionIdleTimeout) || other.sessionIdleTimeout == _this.sessionIdleTimeout)&&(identical(other.sessionRememberTtl, _this.sessionRememberTtl) || other.sessionRememberTtl == _this.sessionRememberTtl)&&(identical(other.sessionTtl, _this.sessionTtl) || other.sessionTtl == _this.sessionTtl)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.timeFormat, _this.timeFormat) || other.timeFormat == _this.timeFormat)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.trashOff, _this.trashOff) || other.trashOff == _this.trashOff));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as UpdateTenantInput;
-  return Object.hashAll([runtimeType,_this.artifactMaxBytes,const DeepCollectionEquality().hash(_this.artifactTypes),_this.icon,_this.iconFile,_this.iconName,_this.leaseDefault,_this.leaseMax,_this.mfaGrace,_this.mfaPolicy,_this.name,_this.requireTotpCli,_this.requireTotpSsh,_this.requireTotpWeb,_this.sessionIdleTimeout,_this.sessionRememberTtl,_this.sessionTtl,_this.theme,_this.timeFormat,_this.timezone,_this.trashOff]);
+  return Object.hashAll([runtimeType,_this.artifactMaxBytes,const DeepCollectionEquality().hash(_this.artifactTypes),_this.icon,_this.iconFile,_this.iconName,_this.leaseDefault,_this.leaseMax,_this.mfaGrace,_this.mfaPolicy,_this.name,_this.passwordLogin,_this.requireTotpCli,_this.requireTotpSsh,_this.requireTotpWeb,_this.sessionIdleTimeout,_this.sessionRememberTtl,_this.sessionTtl,_this.theme,_this.timeFormat,_this.timezone,_this.trashOff]);
 }
 
 @override
 String toString() {
   final _this = this as UpdateTenantInput;
-  return 'UpdateTenantInput(artifactMaxBytes: ${_this.artifactMaxBytes}, artifactTypes: ${_this.artifactTypes}, icon: ${_this.icon}, iconFile: ${_this.iconFile}, iconName: ${_this.iconName}, leaseDefault: ${_this.leaseDefault}, leaseMax: ${_this.leaseMax}, mfaGrace: ${_this.mfaGrace}, mfaPolicy: ${_this.mfaPolicy}, name: ${_this.name}, requireTotpCli: ${_this.requireTotpCli}, requireTotpSsh: ${_this.requireTotpSsh}, requireTotpWeb: ${_this.requireTotpWeb}, sessionIdleTimeout: ${_this.sessionIdleTimeout}, sessionRememberTtl: ${_this.sessionRememberTtl}, sessionTtl: ${_this.sessionTtl}, theme: ${_this.theme}, timeFormat: ${_this.timeFormat}, timezone: ${_this.timezone}, trashOff: ${_this.trashOff})';
+  return 'UpdateTenantInput(artifactMaxBytes: ${_this.artifactMaxBytes}, artifactTypes: ${_this.artifactTypes}, icon: ${_this.icon}, iconFile: ${_this.iconFile}, iconName: ${_this.iconName}, leaseDefault: ${_this.leaseDefault}, leaseMax: ${_this.leaseMax}, mfaGrace: ${_this.mfaGrace}, mfaPolicy: ${_this.mfaPolicy}, name: ${_this.name}, passwordLogin: ${_this.passwordLogin}, requireTotpCli: ${_this.requireTotpCli}, requireTotpSsh: ${_this.requireTotpSsh}, requireTotpWeb: ${_this.requireTotpWeb}, sessionIdleTimeout: ${_this.sessionIdleTimeout}, sessionRememberTtl: ${_this.sessionRememberTtl}, sessionTtl: ${_this.sessionTtl}, theme: ${_this.theme}, timeFormat: ${_this.timeFormat}, timezone: ${_this.timezone}, trashOff: ${_this.trashOff})';
 }
 
 
@@ -54646,7 +61927,7 @@ abstract mixin class $UpdateTenantInputCopyWith<$Res>  {
   factory $UpdateTenantInputCopyWith(UpdateTenantInput value, $Res Function(UpdateTenantInput) _then) = _$UpdateTenantInputCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'artifact_max_bytes') int? artifactMaxBytes,@JsonKey(name: 'artifact_types') List<String>? artifactTypes,@JsonKey(name: 'icon') String? icon,@JsonKey(name: 'icon_file') ProjectIconFile? iconFile,@JsonKey(name: 'icon_name') String? iconName,@JsonKey(name: 'lease_default') String? leaseDefault,@JsonKey(name: 'lease_max') String? leaseMax,@JsonKey(name: 'mfa_grace') String? mfaGrace,@JsonKey(name: 'mfa_policy') String? mfaPolicy,@JsonKey(name: 'name') String? name,@JsonKey(name: 'require_totp_cli') bool? requireTotpCli,@JsonKey(name: 'require_totp_ssh') bool? requireTotpSsh,@JsonKey(name: 'require_totp_web') bool? requireTotpWeb,@JsonKey(name: 'session_idle_timeout') String? sessionIdleTimeout,@JsonKey(name: 'session_remember_ttl') String? sessionRememberTtl,@JsonKey(name: 'session_ttl') String? sessionTtl,@JsonKey(name: 'theme') String? theme,@JsonKey(name: 'time_format') String? timeFormat,@JsonKey(name: 'timezone') String? timezone,@JsonKey(name: 'trash_off') bool? trashOff
+@JsonKey(name: 'artifact_max_bytes') int? artifactMaxBytes,@JsonKey(name: 'artifact_types') List<String>? artifactTypes,@JsonKey(name: 'icon') String? icon,@JsonKey(name: 'icon_file') ProjectIconFile? iconFile,@JsonKey(name: 'icon_name') String? iconName,@JsonKey(name: 'lease_default') String? leaseDefault,@JsonKey(name: 'lease_max') String? leaseMax,@JsonKey(name: 'mfa_grace') String? mfaGrace,@JsonKey(name: 'mfa_policy') String? mfaPolicy,@JsonKey(name: 'name') String? name,@JsonKey(name: 'password_login') String? passwordLogin,@JsonKey(name: 'require_totp_cli') bool? requireTotpCli,@JsonKey(name: 'require_totp_ssh') bool? requireTotpSsh,@JsonKey(name: 'require_totp_web') bool? requireTotpWeb,@JsonKey(name: 'session_idle_timeout') String? sessionIdleTimeout,@JsonKey(name: 'session_remember_ttl') String? sessionRememberTtl,@JsonKey(name: 'session_ttl') String? sessionTtl,@JsonKey(name: 'theme') String? theme,@JsonKey(name: 'time_format') String? timeFormat,@JsonKey(name: 'timezone') String? timezone,@JsonKey(name: 'trash_off') bool? trashOff
 });
 
 
@@ -54663,7 +61944,7 @@ class _$UpdateTenantInputCopyWithImpl<$Res>
 
 /// Create a copy of UpdateTenantInput
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? artifactMaxBytes = freezed,Object? artifactTypes = freezed,Object? icon = freezed,Object? iconFile = freezed,Object? iconName = freezed,Object? leaseDefault = freezed,Object? leaseMax = freezed,Object? mfaGrace = freezed,Object? mfaPolicy = freezed,Object? name = freezed,Object? requireTotpCli = freezed,Object? requireTotpSsh = freezed,Object? requireTotpWeb = freezed,Object? sessionIdleTimeout = freezed,Object? sessionRememberTtl = freezed,Object? sessionTtl = freezed,Object? theme = freezed,Object? timeFormat = freezed,Object? timezone = freezed,Object? trashOff = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? artifactMaxBytes = freezed,Object? artifactTypes = freezed,Object? icon = freezed,Object? iconFile = freezed,Object? iconName = freezed,Object? leaseDefault = freezed,Object? leaseMax = freezed,Object? mfaGrace = freezed,Object? mfaPolicy = freezed,Object? name = freezed,Object? passwordLogin = freezed,Object? requireTotpCli = freezed,Object? requireTotpSsh = freezed,Object? requireTotpWeb = freezed,Object? sessionIdleTimeout = freezed,Object? sessionRememberTtl = freezed,Object? sessionTtl = freezed,Object? theme = freezed,Object? timeFormat = freezed,Object? timezone = freezed,Object? trashOff = freezed,}) {
   return _then(UpdateTenantInput(
 artifactMaxBytes: freezed == artifactMaxBytes ? _self.artifactMaxBytes : artifactMaxBytes // ignore: cast_nullable_to_non_nullable
 as int?,artifactTypes: freezed == artifactTypes ? _self.artifactTypes : artifactTypes // ignore: cast_nullable_to_non_nullable
@@ -54675,6 +61956,7 @@ as String?,leaseMax: freezed == leaseMax ? _self.leaseMax : leaseMax // ignore: 
 as String?,mfaGrace: freezed == mfaGrace ? _self.mfaGrace : mfaGrace // ignore: cast_nullable_to_non_nullable
 as String?,mfaPolicy: freezed == mfaPolicy ? _self.mfaPolicy : mfaPolicy // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,passwordLogin: freezed == passwordLogin ? _self.passwordLogin : passwordLogin // ignore: cast_nullable_to_non_nullable
 as String?,requireTotpCli: freezed == requireTotpCli ? _self.requireTotpCli : requireTotpCli // ignore: cast_nullable_to_non_nullable
 as bool?,requireTotpSsh: freezed == requireTotpSsh ? _self.requireTotpSsh : requireTotpSsh // ignore: cast_nullable_to_non_nullable
 as bool?,requireTotpWeb: freezed == requireTotpWeb ? _self.requireTotpWeb : requireTotpWeb // ignore: cast_nullable_to_non_nullable
@@ -54782,10 +62064,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'artifact_max_bytes')  int? artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String>? artifactTypes, @JsonKey(name: 'icon')  String? icon, @JsonKey(name: 'icon_file')  ProjectIconFile? iconFile, @JsonKey(name: 'icon_name')  String? iconName, @JsonKey(name: 'lease_default')  String? leaseDefault, @JsonKey(name: 'lease_max')  String? leaseMax, @JsonKey(name: 'mfa_grace')  String? mfaGrace, @JsonKey(name: 'mfa_policy')  String? mfaPolicy, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'require_totp_cli')  bool? requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool? requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool? requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String? sessionIdleTimeout, @JsonKey(name: 'session_remember_ttl')  String? sessionRememberTtl, @JsonKey(name: 'session_ttl')  String? sessionTtl, @JsonKey(name: 'theme')  String? theme, @JsonKey(name: 'time_format')  String? timeFormat, @JsonKey(name: 'timezone')  String? timezone, @JsonKey(name: 'trash_off')  bool? trashOff)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'artifact_max_bytes')  int? artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String>? artifactTypes, @JsonKey(name: 'icon')  String? icon, @JsonKey(name: 'icon_file')  ProjectIconFile? iconFile, @JsonKey(name: 'icon_name')  String? iconName, @JsonKey(name: 'lease_default')  String? leaseDefault, @JsonKey(name: 'lease_max')  String? leaseMax, @JsonKey(name: 'mfa_grace')  String? mfaGrace, @JsonKey(name: 'mfa_policy')  String? mfaPolicy, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'password_login')  String? passwordLogin, @JsonKey(name: 'require_totp_cli')  bool? requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool? requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool? requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String? sessionIdleTimeout, @JsonKey(name: 'session_remember_ttl')  String? sessionRememberTtl, @JsonKey(name: 'session_ttl')  String? sessionTtl, @JsonKey(name: 'theme')  String? theme, @JsonKey(name: 'time_format')  String? timeFormat, @JsonKey(name: 'timezone')  String? timezone, @JsonKey(name: 'trash_off')  bool? trashOff)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UpdateTenantInput() when $default != null:
-return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.icon,_that.iconFile,_that.iconName,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.name,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff);case _:
+return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.icon,_that.iconFile,_that.iconName,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.name,_that.passwordLogin,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff);case _:
   return orElse();
 
 }
@@ -54803,10 +62085,10 @@ return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.icon,_that.icon
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'artifact_max_bytes')  int? artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String>? artifactTypes, @JsonKey(name: 'icon')  String? icon, @JsonKey(name: 'icon_file')  ProjectIconFile? iconFile, @JsonKey(name: 'icon_name')  String? iconName, @JsonKey(name: 'lease_default')  String? leaseDefault, @JsonKey(name: 'lease_max')  String? leaseMax, @JsonKey(name: 'mfa_grace')  String? mfaGrace, @JsonKey(name: 'mfa_policy')  String? mfaPolicy, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'require_totp_cli')  bool? requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool? requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool? requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String? sessionIdleTimeout, @JsonKey(name: 'session_remember_ttl')  String? sessionRememberTtl, @JsonKey(name: 'session_ttl')  String? sessionTtl, @JsonKey(name: 'theme')  String? theme, @JsonKey(name: 'time_format')  String? timeFormat, @JsonKey(name: 'timezone')  String? timezone, @JsonKey(name: 'trash_off')  bool? trashOff)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'artifact_max_bytes')  int? artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String>? artifactTypes, @JsonKey(name: 'icon')  String? icon, @JsonKey(name: 'icon_file')  ProjectIconFile? iconFile, @JsonKey(name: 'icon_name')  String? iconName, @JsonKey(name: 'lease_default')  String? leaseDefault, @JsonKey(name: 'lease_max')  String? leaseMax, @JsonKey(name: 'mfa_grace')  String? mfaGrace, @JsonKey(name: 'mfa_policy')  String? mfaPolicy, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'password_login')  String? passwordLogin, @JsonKey(name: 'require_totp_cli')  bool? requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool? requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool? requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String? sessionIdleTimeout, @JsonKey(name: 'session_remember_ttl')  String? sessionRememberTtl, @JsonKey(name: 'session_ttl')  String? sessionTtl, @JsonKey(name: 'theme')  String? theme, @JsonKey(name: 'time_format')  String? timeFormat, @JsonKey(name: 'timezone')  String? timezone, @JsonKey(name: 'trash_off')  bool? trashOff)  $default,) {final _that = this;
 switch (_that) {
 case _UpdateTenantInput():
-return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.icon,_that.iconFile,_that.iconName,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.name,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff);case _:
+return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.icon,_that.iconFile,_that.iconName,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.name,_that.passwordLogin,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -54823,10 +62105,10 @@ return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.icon,_that.icon
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'artifact_max_bytes')  int? artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String>? artifactTypes, @JsonKey(name: 'icon')  String? icon, @JsonKey(name: 'icon_file')  ProjectIconFile? iconFile, @JsonKey(name: 'icon_name')  String? iconName, @JsonKey(name: 'lease_default')  String? leaseDefault, @JsonKey(name: 'lease_max')  String? leaseMax, @JsonKey(name: 'mfa_grace')  String? mfaGrace, @JsonKey(name: 'mfa_policy')  String? mfaPolicy, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'require_totp_cli')  bool? requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool? requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool? requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String? sessionIdleTimeout, @JsonKey(name: 'session_remember_ttl')  String? sessionRememberTtl, @JsonKey(name: 'session_ttl')  String? sessionTtl, @JsonKey(name: 'theme')  String? theme, @JsonKey(name: 'time_format')  String? timeFormat, @JsonKey(name: 'timezone')  String? timezone, @JsonKey(name: 'trash_off')  bool? trashOff)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'artifact_max_bytes')  int? artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String>? artifactTypes, @JsonKey(name: 'icon')  String? icon, @JsonKey(name: 'icon_file')  ProjectIconFile? iconFile, @JsonKey(name: 'icon_name')  String? iconName, @JsonKey(name: 'lease_default')  String? leaseDefault, @JsonKey(name: 'lease_max')  String? leaseMax, @JsonKey(name: 'mfa_grace')  String? mfaGrace, @JsonKey(name: 'mfa_policy')  String? mfaPolicy, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'password_login')  String? passwordLogin, @JsonKey(name: 'require_totp_cli')  bool? requireTotpCli, @JsonKey(name: 'require_totp_ssh')  bool? requireTotpSsh, @JsonKey(name: 'require_totp_web')  bool? requireTotpWeb, @JsonKey(name: 'session_idle_timeout')  String? sessionIdleTimeout, @JsonKey(name: 'session_remember_ttl')  String? sessionRememberTtl, @JsonKey(name: 'session_ttl')  String? sessionTtl, @JsonKey(name: 'theme')  String? theme, @JsonKey(name: 'time_format')  String? timeFormat, @JsonKey(name: 'timezone')  String? timezone, @JsonKey(name: 'trash_off')  bool? trashOff)?  $default,) {final _that = this;
 switch (_that) {
 case _UpdateTenantInput() when $default != null:
-return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.icon,_that.iconFile,_that.iconName,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.name,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff);case _:
+return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.icon,_that.iconFile,_that.iconName,_that.leaseDefault,_that.leaseMax,_that.mfaGrace,_that.mfaPolicy,_that.name,_that.passwordLogin,_that.requireTotpCli,_that.requireTotpSsh,_that.requireTotpWeb,_that.sessionIdleTimeout,_that.sessionRememberTtl,_that.sessionTtl,_that.theme,_that.timeFormat,_that.timezone,_that.trashOff);case _:
   return null;
 
 }
@@ -54838,7 +62120,7 @@ return $default(_that.artifactMaxBytes,_that.artifactTypes,_that.icon,_that.icon
 @JsonSerializable()
 
 class _UpdateTenantInput implements UpdateTenantInput {
-  const _UpdateTenantInput({@JsonKey(name: 'artifact_max_bytes') this.artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String>? artifactTypes, @JsonKey(name: 'icon') this.icon, @JsonKey(name: 'icon_file') this.iconFile, @JsonKey(name: 'icon_name') this.iconName, @JsonKey(name: 'lease_default') this.leaseDefault, @JsonKey(name: 'lease_max') this.leaseMax, @JsonKey(name: 'mfa_grace') this.mfaGrace, @JsonKey(name: 'mfa_policy') this.mfaPolicy, @JsonKey(name: 'name') this.name, @JsonKey(name: 'require_totp_cli') this.requireTotpCli, @JsonKey(name: 'require_totp_ssh') this.requireTotpSsh, @JsonKey(name: 'require_totp_web') this.requireTotpWeb, @JsonKey(name: 'session_idle_timeout') this.sessionIdleTimeout, @JsonKey(name: 'session_remember_ttl') this.sessionRememberTtl, @JsonKey(name: 'session_ttl') this.sessionTtl, @JsonKey(name: 'theme') this.theme, @JsonKey(name: 'time_format') this.timeFormat, @JsonKey(name: 'timezone') this.timezone, @JsonKey(name: 'trash_off') this.trashOff}): _artifactTypes = artifactTypes;
+  const _UpdateTenantInput({@JsonKey(name: 'artifact_max_bytes') this.artifactMaxBytes, @JsonKey(name: 'artifact_types')  List<String>? artifactTypes, @JsonKey(name: 'icon') this.icon, @JsonKey(name: 'icon_file') this.iconFile, @JsonKey(name: 'icon_name') this.iconName, @JsonKey(name: 'lease_default') this.leaseDefault, @JsonKey(name: 'lease_max') this.leaseMax, @JsonKey(name: 'mfa_grace') this.mfaGrace, @JsonKey(name: 'mfa_policy') this.mfaPolicy, @JsonKey(name: 'name') this.name, @JsonKey(name: 'password_login') this.passwordLogin, @JsonKey(name: 'require_totp_cli') this.requireTotpCli, @JsonKey(name: 'require_totp_ssh') this.requireTotpSsh, @JsonKey(name: 'require_totp_web') this.requireTotpWeb, @JsonKey(name: 'session_idle_timeout') this.sessionIdleTimeout, @JsonKey(name: 'session_remember_ttl') this.sessionRememberTtl, @JsonKey(name: 'session_ttl') this.sessionTtl, @JsonKey(name: 'theme') this.theme, @JsonKey(name: 'time_format') this.timeFormat, @JsonKey(name: 'timezone') this.timezone, @JsonKey(name: 'trash_off') this.trashOff}): _artifactTypes = artifactTypes;
   factory _UpdateTenantInput.fromJson(Map<String, dynamic> json) => _$UpdateTenantInputFromJson(json);
 
 /// ArtifactMaxBytes lowers the largest artifact blob this tenant accepts below
@@ -54887,6 +62169,8 @@ class _UpdateTenantInput implements UpdateTenantInput {
 @override@JsonKey(name: 'mfa_policy') final  String? mfaPolicy;
 /// Name renames the tenant; it must not be blank, and omitted leaves it.
 @override@JsonKey(name: 'name') final  String? name;
+/// PasswordLogin is a tenant's password sign-in policy.
+@override@JsonKey(name: 'password_login') final  String? passwordLogin;
 /// RequireTOTPCLI turns the second-factor requirement for command line sign-in
 /// on or off; omitted leaves it alone.
 @override@JsonKey(name: 'require_totp_cli') final  bool? requireTotpCli;
@@ -54941,18 +62225,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateTenantInput&&(identical(other.artifactMaxBytes, artifactMaxBytes) || other.artifactMaxBytes == artifactMaxBytes)&&const DeepCollectionEquality().equals(other.artifactTypes, _artifactTypes)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.iconFile, iconFile) || other.iconFile == iconFile)&&(identical(other.iconName, iconName) || other.iconName == iconName)&&(identical(other.leaseDefault, leaseDefault) || other.leaseDefault == leaseDefault)&&(identical(other.leaseMax, leaseMax) || other.leaseMax == leaseMax)&&(identical(other.mfaGrace, mfaGrace) || other.mfaGrace == mfaGrace)&&(identical(other.mfaPolicy, mfaPolicy) || other.mfaPolicy == mfaPolicy)&&(identical(other.name, name) || other.name == name)&&(identical(other.requireTotpCli, requireTotpCli) || other.requireTotpCli == requireTotpCli)&&(identical(other.requireTotpSsh, requireTotpSsh) || other.requireTotpSsh == requireTotpSsh)&&(identical(other.requireTotpWeb, requireTotpWeb) || other.requireTotpWeb == requireTotpWeb)&&(identical(other.sessionIdleTimeout, sessionIdleTimeout) || other.sessionIdleTimeout == sessionIdleTimeout)&&(identical(other.sessionRememberTtl, sessionRememberTtl) || other.sessionRememberTtl == sessionRememberTtl)&&(identical(other.sessionTtl, sessionTtl) || other.sessionTtl == sessionTtl)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.timeFormat, timeFormat) || other.timeFormat == timeFormat)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.trashOff, trashOff) || other.trashOff == trashOff));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateTenantInput&&(identical(other.artifactMaxBytes, artifactMaxBytes) || other.artifactMaxBytes == artifactMaxBytes)&&const DeepCollectionEquality().equals(other.artifactTypes, _artifactTypes)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.iconFile, iconFile) || other.iconFile == iconFile)&&(identical(other.iconName, iconName) || other.iconName == iconName)&&(identical(other.leaseDefault, leaseDefault) || other.leaseDefault == leaseDefault)&&(identical(other.leaseMax, leaseMax) || other.leaseMax == leaseMax)&&(identical(other.mfaGrace, mfaGrace) || other.mfaGrace == mfaGrace)&&(identical(other.mfaPolicy, mfaPolicy) || other.mfaPolicy == mfaPolicy)&&(identical(other.name, name) || other.name == name)&&(identical(other.passwordLogin, passwordLogin) || other.passwordLogin == passwordLogin)&&(identical(other.requireTotpCli, requireTotpCli) || other.requireTotpCli == requireTotpCli)&&(identical(other.requireTotpSsh, requireTotpSsh) || other.requireTotpSsh == requireTotpSsh)&&(identical(other.requireTotpWeb, requireTotpWeb) || other.requireTotpWeb == requireTotpWeb)&&(identical(other.sessionIdleTimeout, sessionIdleTimeout) || other.sessionIdleTimeout == sessionIdleTimeout)&&(identical(other.sessionRememberTtl, sessionRememberTtl) || other.sessionRememberTtl == sessionRememberTtl)&&(identical(other.sessionTtl, sessionTtl) || other.sessionTtl == sessionTtl)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.timeFormat, timeFormat) || other.timeFormat == timeFormat)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.trashOff, trashOff) || other.trashOff == trashOff));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,artifactMaxBytes,const DeepCollectionEquality().hash(_artifactTypes),icon,iconFile,iconName,leaseDefault,leaseMax,mfaGrace,mfaPolicy,name,requireTotpCli,requireTotpSsh,requireTotpWeb,sessionIdleTimeout,sessionRememberTtl,sessionTtl,theme,timeFormat,timezone,trashOff]);
+    return Object.hashAll([runtimeType,artifactMaxBytes,const DeepCollectionEquality().hash(_artifactTypes),icon,iconFile,iconName,leaseDefault,leaseMax,mfaGrace,mfaPolicy,name,passwordLogin,requireTotpCli,requireTotpSsh,requireTotpWeb,sessionIdleTimeout,sessionRememberTtl,sessionTtl,theme,timeFormat,timezone,trashOff]);
 }
 
 @override
 String toString() {
-    return 'UpdateTenantInput(artifactMaxBytes: $artifactMaxBytes, artifactTypes: $artifactTypes, icon: $icon, iconFile: $iconFile, iconName: $iconName, leaseDefault: $leaseDefault, leaseMax: $leaseMax, mfaGrace: $mfaGrace, mfaPolicy: $mfaPolicy, name: $name, requireTotpCli: $requireTotpCli, requireTotpSsh: $requireTotpSsh, requireTotpWeb: $requireTotpWeb, sessionIdleTimeout: $sessionIdleTimeout, sessionRememberTtl: $sessionRememberTtl, sessionTtl: $sessionTtl, theme: $theme, timeFormat: $timeFormat, timezone: $timezone, trashOff: $trashOff)';
+    return 'UpdateTenantInput(artifactMaxBytes: $artifactMaxBytes, artifactTypes: $artifactTypes, icon: $icon, iconFile: $iconFile, iconName: $iconName, leaseDefault: $leaseDefault, leaseMax: $leaseMax, mfaGrace: $mfaGrace, mfaPolicy: $mfaPolicy, name: $name, passwordLogin: $passwordLogin, requireTotpCli: $requireTotpCli, requireTotpSsh: $requireTotpSsh, requireTotpWeb: $requireTotpWeb, sessionIdleTimeout: $sessionIdleTimeout, sessionRememberTtl: $sessionRememberTtl, sessionTtl: $sessionTtl, theme: $theme, timeFormat: $timeFormat, timezone: $timezone, trashOff: $trashOff)';
 }
 
 
@@ -54963,7 +62247,7 @@ abstract mixin class _$UpdateTenantInputCopyWith<$Res> implements $UpdateTenantI
   factory _$UpdateTenantInputCopyWith(_UpdateTenantInput value, $Res Function(_UpdateTenantInput) _then) = __$UpdateTenantInputCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'artifact_max_bytes') int? artifactMaxBytes,@JsonKey(name: 'artifact_types') List<String>? artifactTypes,@JsonKey(name: 'icon') String? icon,@JsonKey(name: 'icon_file') ProjectIconFile? iconFile,@JsonKey(name: 'icon_name') String? iconName,@JsonKey(name: 'lease_default') String? leaseDefault,@JsonKey(name: 'lease_max') String? leaseMax,@JsonKey(name: 'mfa_grace') String? mfaGrace,@JsonKey(name: 'mfa_policy') String? mfaPolicy,@JsonKey(name: 'name') String? name,@JsonKey(name: 'require_totp_cli') bool? requireTotpCli,@JsonKey(name: 'require_totp_ssh') bool? requireTotpSsh,@JsonKey(name: 'require_totp_web') bool? requireTotpWeb,@JsonKey(name: 'session_idle_timeout') String? sessionIdleTimeout,@JsonKey(name: 'session_remember_ttl') String? sessionRememberTtl,@JsonKey(name: 'session_ttl') String? sessionTtl,@JsonKey(name: 'theme') String? theme,@JsonKey(name: 'time_format') String? timeFormat,@JsonKey(name: 'timezone') String? timezone,@JsonKey(name: 'trash_off') bool? trashOff
+@JsonKey(name: 'artifact_max_bytes') int? artifactMaxBytes,@JsonKey(name: 'artifact_types') List<String>? artifactTypes,@JsonKey(name: 'icon') String? icon,@JsonKey(name: 'icon_file') ProjectIconFile? iconFile,@JsonKey(name: 'icon_name') String? iconName,@JsonKey(name: 'lease_default') String? leaseDefault,@JsonKey(name: 'lease_max') String? leaseMax,@JsonKey(name: 'mfa_grace') String? mfaGrace,@JsonKey(name: 'mfa_policy') String? mfaPolicy,@JsonKey(name: 'name') String? name,@JsonKey(name: 'password_login') String? passwordLogin,@JsonKey(name: 'require_totp_cli') bool? requireTotpCli,@JsonKey(name: 'require_totp_ssh') bool? requireTotpSsh,@JsonKey(name: 'require_totp_web') bool? requireTotpWeb,@JsonKey(name: 'session_idle_timeout') String? sessionIdleTimeout,@JsonKey(name: 'session_remember_ttl') String? sessionRememberTtl,@JsonKey(name: 'session_ttl') String? sessionTtl,@JsonKey(name: 'theme') String? theme,@JsonKey(name: 'time_format') String? timeFormat,@JsonKey(name: 'timezone') String? timezone,@JsonKey(name: 'trash_off') bool? trashOff
 });
 
 
@@ -54980,7 +62264,7 @@ class __$UpdateTenantInputCopyWithImpl<$Res>
 
 /// Create a copy of UpdateTenantInput
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? artifactMaxBytes = freezed,Object? artifactTypes = freezed,Object? icon = freezed,Object? iconFile = freezed,Object? iconName = freezed,Object? leaseDefault = freezed,Object? leaseMax = freezed,Object? mfaGrace = freezed,Object? mfaPolicy = freezed,Object? name = freezed,Object? requireTotpCli = freezed,Object? requireTotpSsh = freezed,Object? requireTotpWeb = freezed,Object? sessionIdleTimeout = freezed,Object? sessionRememberTtl = freezed,Object? sessionTtl = freezed,Object? theme = freezed,Object? timeFormat = freezed,Object? timezone = freezed,Object? trashOff = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? artifactMaxBytes = freezed,Object? artifactTypes = freezed,Object? icon = freezed,Object? iconFile = freezed,Object? iconName = freezed,Object? leaseDefault = freezed,Object? leaseMax = freezed,Object? mfaGrace = freezed,Object? mfaPolicy = freezed,Object? name = freezed,Object? passwordLogin = freezed,Object? requireTotpCli = freezed,Object? requireTotpSsh = freezed,Object? requireTotpWeb = freezed,Object? sessionIdleTimeout = freezed,Object? sessionRememberTtl = freezed,Object? sessionTtl = freezed,Object? theme = freezed,Object? timeFormat = freezed,Object? timezone = freezed,Object? trashOff = freezed,}) {
   return _then(_UpdateTenantInput(
 artifactMaxBytes: freezed == artifactMaxBytes ? _self.artifactMaxBytes : artifactMaxBytes // ignore: cast_nullable_to_non_nullable
 as int?,artifactTypes: freezed == artifactTypes ? _self._artifactTypes : artifactTypes // ignore: cast_nullable_to_non_nullable
@@ -54992,6 +62276,7 @@ as String?,leaseMax: freezed == leaseMax ? _self.leaseMax : leaseMax // ignore: 
 as String?,mfaGrace: freezed == mfaGrace ? _self.mfaGrace : mfaGrace // ignore: cast_nullable_to_non_nullable
 as String?,mfaPolicy: freezed == mfaPolicy ? _self.mfaPolicy : mfaPolicy // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,passwordLogin: freezed == passwordLogin ? _self.passwordLogin : passwordLogin // ignore: cast_nullable_to_non_nullable
 as String?,requireTotpCli: freezed == requireTotpCli ? _self.requireTotpCli : requireTotpCli // ignore: cast_nullable_to_non_nullable
 as bool?,requireTotpSsh: freezed == requireTotpSsh ? _self.requireTotpSsh : requireTotpSsh // ignore: cast_nullable_to_non_nullable
 as bool?,requireTotpWeb: freezed == requireTotpWeb ? _self.requireTotpWeb : requireTotpWeb // ignore: cast_nullable_to_non_nullable
@@ -55621,10 +62906,7 @@ mixin _$User {
 /// returns such a person only when asked to include them.
 @JsonKey(name: 'removed') bool get removed;/// RequirePasswordChange reports whether the next password sign-in must choose
 /// a new password before a session is minted.
-@JsonKey(name: 'require_password_change') bool get requirePasswordChange;/// SSOProvider names the single sign-on provider that vouches for the user.
-/// Empty for a password user.
-@JsonKey(name: 'sso_provider') String get ssoProvider;/// SSOSubject is the user's subject identifier at SSOProvider.
-@JsonKey(name: 'sso_subject') String get ssoSubject;/// TOTPEnrolled reports whether this user holds a confirmed second factor. It
+@JsonKey(name: 'require_password_change') bool get requirePasswordChange;/// TOTPEnrolled reports whether this user holds a confirmed second factor. It
 /// is state, not a credential: nothing here can produce a code, and it is what
 /// lets an administrative listing say who holds one rather than only offering
 /// to clear it. Set by the listings and by GetUser; a user written back from
@@ -55644,20 +62926,20 @@ $UserCopyWith<User> get copyWith => _$UserCopyWithImpl<User>(this as User, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as User;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is User&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.disabledAt, _this.disabledAt) || other.disabledAt == _this.disabledAt)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.globalAdmin, _this.globalAdmin) || other.globalAdmin == _this.globalAdmin)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.removed, _this.removed) || other.removed == _this.removed)&&(identical(other.requirePasswordChange, _this.requirePasswordChange) || other.requirePasswordChange == _this.requirePasswordChange)&&(identical(other.ssoProvider, _this.ssoProvider) || other.ssoProvider == _this.ssoProvider)&&(identical(other.ssoSubject, _this.ssoSubject) || other.ssoSubject == _this.ssoSubject)&&(identical(other.totpEnrolled, _this.totpEnrolled) || other.totpEnrolled == _this.totpEnrolled)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is User&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.disabledAt, _this.disabledAt) || other.disabledAt == _this.disabledAt)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.globalAdmin, _this.globalAdmin) || other.globalAdmin == _this.globalAdmin)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.removed, _this.removed) || other.removed == _this.removed)&&(identical(other.requirePasswordChange, _this.requirePasswordChange) || other.requirePasswordChange == _this.requirePasswordChange)&&(identical(other.totpEnrolled, _this.totpEnrolled) || other.totpEnrolled == _this.totpEnrolled)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as User;
-  return Object.hash(runtimeType,_this.createdAt,_this.disabledAt,_this.displayName,_this.email,_this.globalAdmin,_this.id,_this.removed,_this.requirePasswordChange,_this.ssoProvider,_this.ssoSubject,_this.totpEnrolled,_this.updatedAt);
+  return Object.hash(runtimeType,_this.createdAt,_this.disabledAt,_this.displayName,_this.email,_this.globalAdmin,_this.id,_this.removed,_this.requirePasswordChange,_this.totpEnrolled,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as User;
-  return 'User(createdAt: ${_this.createdAt}, disabledAt: ${_this.disabledAt}, displayName: ${_this.displayName}, email: ${_this.email}, globalAdmin: ${_this.globalAdmin}, id: ${_this.id}, removed: ${_this.removed}, requirePasswordChange: ${_this.requirePasswordChange}, ssoProvider: ${_this.ssoProvider}, ssoSubject: ${_this.ssoSubject}, totpEnrolled: ${_this.totpEnrolled}, updatedAt: ${_this.updatedAt})';
+  return 'User(createdAt: ${_this.createdAt}, disabledAt: ${_this.disabledAt}, displayName: ${_this.displayName}, email: ${_this.email}, globalAdmin: ${_this.globalAdmin}, id: ${_this.id}, removed: ${_this.removed}, requirePasswordChange: ${_this.requirePasswordChange}, totpEnrolled: ${_this.totpEnrolled}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -55668,7 +62950,7 @@ abstract mixin class $UserCopyWith<$Res>  {
   factory $UserCopyWith(User value, $Res Function(User) _then) = _$UserCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'disabled_at')@TixDateTime() DateTime? disabledAt,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'id') String id,@JsonKey(name: 'removed') bool removed,@JsonKey(name: 'require_password_change') bool requirePasswordChange,@JsonKey(name: 'sso_provider') String ssoProvider,@JsonKey(name: 'sso_subject') String ssoSubject,@JsonKey(name: 'totp_enrolled') bool totpEnrolled,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
+@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'disabled_at')@TixDateTime() DateTime? disabledAt,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'id') String id,@JsonKey(name: 'removed') bool removed,@JsonKey(name: 'require_password_change') bool requirePasswordChange,@JsonKey(name: 'totp_enrolled') bool totpEnrolled,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
 });
 
 
@@ -55685,7 +62967,7 @@ class _$UserCopyWithImpl<$Res>
 
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? createdAt = freezed,Object? disabledAt = freezed,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? id = null,Object? removed = null,Object? requirePasswordChange = null,Object? ssoProvider = null,Object? ssoSubject = null,Object? totpEnrolled = null,Object? updatedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? createdAt = freezed,Object? disabledAt = freezed,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? id = null,Object? removed = null,Object? requirePasswordChange = null,Object? totpEnrolled = null,Object? updatedAt = freezed,}) {
   return _then(User(
 createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,disabledAt: freezed == disabledAt ? _self.disabledAt : disabledAt // ignore: cast_nullable_to_non_nullable
@@ -55695,9 +62977,7 @@ as String,globalAdmin: null == globalAdmin ? _self.globalAdmin : globalAdmin // 
 as bool,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,removed: null == removed ? _self.removed : removed // ignore: cast_nullable_to_non_nullable
 as bool,requirePasswordChange: null == requirePasswordChange ? _self.requirePasswordChange : requirePasswordChange // ignore: cast_nullable_to_non_nullable
-as bool,ssoProvider: null == ssoProvider ? _self.ssoProvider : ssoProvider // ignore: cast_nullable_to_non_nullable
-as String,ssoSubject: null == ssoSubject ? _self.ssoSubject : ssoSubject // ignore: cast_nullable_to_non_nullable
-as String,totpEnrolled: null == totpEnrolled ? _self.totpEnrolled : totpEnrolled // ignore: cast_nullable_to_non_nullable
+as bool,totpEnrolled: null == totpEnrolled ? _self.totpEnrolled : totpEnrolled // ignore: cast_nullable_to_non_nullable
 as bool,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
@@ -55784,10 +63064,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'sso_provider')  String ssoProvider, @JsonKey(name: 'sso_subject')  String ssoSubject, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _User() when $default != null:
-return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.ssoProvider,_that.ssoSubject,_that.totpEnrolled,_that.updatedAt);case _:
+return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.totpEnrolled,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -55805,10 +63085,10 @@ return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'sso_provider')  String ssoProvider, @JsonKey(name: 'sso_subject')  String ssoSubject, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _User():
-return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.ssoProvider,_that.ssoSubject,_that.totpEnrolled,_that.updatedAt);case _:
+return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.totpEnrolled,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -55825,10 +63105,10 @@ return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'sso_provider')  String ssoProvider, @JsonKey(name: 'sso_subject')  String ssoSubject, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _User() when $default != null:
-return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.ssoProvider,_that.ssoSubject,_that.totpEnrolled,_that.updatedAt);case _:
+return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.totpEnrolled,_that.updatedAt);case _:
   return null;
 
 }
@@ -55840,7 +63120,7 @@ return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_
 @JsonSerializable()
 
 class _User implements User {
-  const _User({@JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'disabled_at')@TixDateTime() this.disabledAt, @JsonKey(name: 'display_name') this.displayName = '', @JsonKey(name: 'email') this.email = '', @JsonKey(name: 'global_admin') this.globalAdmin = false, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'removed') this.removed = false, @JsonKey(name: 'require_password_change') this.requirePasswordChange = false, @JsonKey(name: 'sso_provider') this.ssoProvider = '', @JsonKey(name: 'sso_subject') this.ssoSubject = '', @JsonKey(name: 'totp_enrolled') this.totpEnrolled = false, @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt});
+  const _User({@JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'disabled_at')@TixDateTime() this.disabledAt, @JsonKey(name: 'display_name') this.displayName = '', @JsonKey(name: 'email') this.email = '', @JsonKey(name: 'global_admin') this.globalAdmin = false, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'removed') this.removed = false, @JsonKey(name: 'require_password_change') this.requirePasswordChange = false, @JsonKey(name: 'totp_enrolled') this.totpEnrolled = false, @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt});
   factory _User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
 
 /// CreatedAt is when the user was created, RFC 3339.
@@ -55865,11 +63145,6 @@ class _User implements User {
 /// RequirePasswordChange reports whether the next password sign-in must choose
 /// a new password before a session is minted.
 @override@JsonKey(name: 'require_password_change') final  bool requirePasswordChange;
-/// SSOProvider names the single sign-on provider that vouches for the user.
-/// Empty for a password user.
-@override@JsonKey(name: 'sso_provider') final  String ssoProvider;
-/// SSOSubject is the user's subject identifier at SSOProvider.
-@override@JsonKey(name: 'sso_subject') final  String ssoSubject;
 /// TOTPEnrolled reports whether this user holds a confirmed second factor. It
 /// is state, not a credential: nothing here can produce a code, and it is what
 /// lets an administrative listing say who holds one rather than only offering
@@ -55892,18 +63167,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _User&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.disabledAt, disabledAt) || other.disabledAt == disabledAt)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.email, email) || other.email == email)&&(identical(other.globalAdmin, globalAdmin) || other.globalAdmin == globalAdmin)&&(identical(other.id, id) || other.id == id)&&(identical(other.removed, removed) || other.removed == removed)&&(identical(other.requirePasswordChange, requirePasswordChange) || other.requirePasswordChange == requirePasswordChange)&&(identical(other.ssoProvider, ssoProvider) || other.ssoProvider == ssoProvider)&&(identical(other.ssoSubject, ssoSubject) || other.ssoSubject == ssoSubject)&&(identical(other.totpEnrolled, totpEnrolled) || other.totpEnrolled == totpEnrolled)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _User&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.disabledAt, disabledAt) || other.disabledAt == disabledAt)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.email, email) || other.email == email)&&(identical(other.globalAdmin, globalAdmin) || other.globalAdmin == globalAdmin)&&(identical(other.id, id) || other.id == id)&&(identical(other.removed, removed) || other.removed == removed)&&(identical(other.requirePasswordChange, requirePasswordChange) || other.requirePasswordChange == requirePasswordChange)&&(identical(other.totpEnrolled, totpEnrolled) || other.totpEnrolled == totpEnrolled)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,createdAt,disabledAt,displayName,email,globalAdmin,id,removed,requirePasswordChange,ssoProvider,ssoSubject,totpEnrolled,updatedAt);
+    return Object.hash(runtimeType,createdAt,disabledAt,displayName,email,globalAdmin,id,removed,requirePasswordChange,totpEnrolled,updatedAt);
 }
 
 @override
 String toString() {
-    return 'User(createdAt: $createdAt, disabledAt: $disabledAt, displayName: $displayName, email: $email, globalAdmin: $globalAdmin, id: $id, removed: $removed, requirePasswordChange: $requirePasswordChange, ssoProvider: $ssoProvider, ssoSubject: $ssoSubject, totpEnrolled: $totpEnrolled, updatedAt: $updatedAt)';
+    return 'User(createdAt: $createdAt, disabledAt: $disabledAt, displayName: $displayName, email: $email, globalAdmin: $globalAdmin, id: $id, removed: $removed, requirePasswordChange: $requirePasswordChange, totpEnrolled: $totpEnrolled, updatedAt: $updatedAt)';
 }
 
 
@@ -55914,7 +63189,7 @@ abstract mixin class _$UserCopyWith<$Res> implements $UserCopyWith<$Res> {
   factory _$UserCopyWith(_User value, $Res Function(_User) _then) = __$UserCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'disabled_at')@TixDateTime() DateTime? disabledAt,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'id') String id,@JsonKey(name: 'removed') bool removed,@JsonKey(name: 'require_password_change') bool requirePasswordChange,@JsonKey(name: 'sso_provider') String ssoProvider,@JsonKey(name: 'sso_subject') String ssoSubject,@JsonKey(name: 'totp_enrolled') bool totpEnrolled,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
+@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'disabled_at')@TixDateTime() DateTime? disabledAt,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'id') String id,@JsonKey(name: 'removed') bool removed,@JsonKey(name: 'require_password_change') bool requirePasswordChange,@JsonKey(name: 'totp_enrolled') bool totpEnrolled,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
 });
 
 
@@ -55931,7 +63206,7 @@ class __$UserCopyWithImpl<$Res>
 
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? createdAt = freezed,Object? disabledAt = freezed,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? id = null,Object? removed = null,Object? requirePasswordChange = null,Object? ssoProvider = null,Object? ssoSubject = null,Object? totpEnrolled = null,Object? updatedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? createdAt = freezed,Object? disabledAt = freezed,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? id = null,Object? removed = null,Object? requirePasswordChange = null,Object? totpEnrolled = null,Object? updatedAt = freezed,}) {
   return _then(_User(
 createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,disabledAt: freezed == disabledAt ? _self.disabledAt : disabledAt // ignore: cast_nullable_to_non_nullable
@@ -55941,9 +63216,7 @@ as String,globalAdmin: null == globalAdmin ? _self.globalAdmin : globalAdmin // 
 as bool,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,removed: null == removed ? _self.removed : removed // ignore: cast_nullable_to_non_nullable
 as bool,requirePasswordChange: null == requirePasswordChange ? _self.requirePasswordChange : requirePasswordChange // ignore: cast_nullable_to_non_nullable
-as bool,ssoProvider: null == ssoProvider ? _self.ssoProvider : ssoProvider // ignore: cast_nullable_to_non_nullable
-as String,ssoSubject: null == ssoSubject ? _self.ssoSubject : ssoSubject // ignore: cast_nullable_to_non_nullable
-as String,totpEnrolled: null == totpEnrolled ? _self.totpEnrolled : totpEnrolled // ignore: cast_nullable_to_non_nullable
+as bool,totpEnrolled: null == totpEnrolled ? _self.totpEnrolled : totpEnrolled // ignore: cast_nullable_to_non_nullable
 as bool,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));

@@ -298,9 +298,9 @@ void main() {
 
   group('single sign-on', () {
     test('options from a tix without the route are passwords only', () async {
-      expect(await auth.signInOptions(base), SignInOptions.none);
+      expect(await auth.signInOptions(base), noSignInOptions);
       server.override = FakeResponse(404, envelope('not_found', 'x'));
-      expect(await auth.signInOptions(base), SignInOptions.none);
+      expect(await auth.signInOptions(base), noSignInOptions);
       server.override = FakeResponse(503, envelope('upstream', 'x'));
       await expectLater(auth.signInOptions(base), kind(TixErrorKind.upstream));
     });

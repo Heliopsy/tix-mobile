@@ -4370,17 +4370,6 @@ class AppLocalizationsBg extends AppLocalizations {
   String get peopleChangeRole => 'Промени ролята';
 
   @override
-  String get peopleSignIn => 'Влиза с';
-
-  @override
-  String peopleSso(String provider) {
-    return 'Единен вход ($provider)';
-  }
-
-  @override
-  String get peoplePasswordSignIn => 'Парола';
-
-  @override
   String get peopleSecondFactor => 'Втори фактор';
 
   @override

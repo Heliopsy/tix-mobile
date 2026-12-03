@@ -41,6 +41,14 @@ exempt:
     reason: waking snoozed tasks is a background loop beside the lease sweep, not an action a person takes
   totp.verify:
     reason: a sign-in proves its second factor by posting the ticket and code to session.login, as the web UI does
+  sso.begin:
+    reason: >-
+      the app opens the provider in the system browser through the server's sign-in page and finishes with
+      sso.exchange; begin and complete are that page's own steps
+  sso.complete:
+    reason: >-
+      the app opens the provider in the system browser through the server's sign-in page and finishes with
+      sso.exchange; begin and complete are that page's own steps
   user.show:
     reason: >-
       the user administration list already shows every field a single user screen would; tix exempts it from the
@@ -51,9 +59,23 @@ pending:
   # time, views, filters, inbox, search, stars, snooze, templates, bulk.
   wave1:
     - artifact.limits
+    - dependency.graph
   # Wave 2, team: projects, workflows, fields, users, members, invites, tokens, calendar, export.
   wave2:
     - workflow.template.list
     - workflow.template.apply
   # Wave 3, admin: tenants, global admin, domains, webhooks, sync, retention, audit, second factor, SSH keys.
-  wave3: []
+  wave3:
+    - scim.disable
+    - scim.enable
+    - scim.get
+    - scim.group.map
+    - scim.group.unmap
+    - scim.token
+    - sso.provider.create
+    - sso.provider.delete
+    - sso.provider.list
+    - sso.provider.refresh
+    - sso.provider.show
+    - sso.provider.update
+    - sso.saml.metadata

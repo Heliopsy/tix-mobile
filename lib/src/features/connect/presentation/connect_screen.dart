@@ -542,8 +542,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
 
   SignInOptions get _options {
     final url = _optionsUrl;
-    if (url == null) return SignInOptions.none;
-    return ref.watch(signInOptionsProvider(url)).value ?? SignInOptions.none;
+    if (url == null) return noSignInOptions;
+    return ref.watch(signInOptionsProvider(url)).value ?? noSignInOptions;
   }
 
   /// The provider to try again after [error] ended a provider sign-in.

@@ -22,7 +22,7 @@ class DavRepository {
   /// route (a tix before 0.69.0).
   Future<DavInfo?> info() async {
     try {
-      return await _api.appDav.info();
+      return await _api.dav.info();
     } on TixException catch (e) {
       if (e.status == 404 || e.status == 405) return null;
       rethrow;
@@ -30,7 +30,8 @@ class DavRepository {
   }
 
   /// The caller's app passwords, revoked ones included.
-  Future<List<DavPassword>> passwords() => _api.appDav.passwordList();
+  Future<List<DavPassword>> passwords() async =>
+      (await _api.dav.passwordList()).items;
 
   /// Issues an app password called [name]. Null fields leave tix's defaults:
   /// Assigned to me, writing once the server does, never expiring.
@@ -39,15 +40,17 @@ class DavRepository {
     String? collections,
     bool? readOnly,
     DateTime? expiresAt,
-  }) => _api.appDav.passwordCreate(
-    CreateDavPasswordInput(
-      name: name.trim(),
-      collections: collections,
-      readOnly: readOnly,
-      expiresAt: expiresAt?.toUtc(),
+  }) async => IssuedDavPassword(
+    await _api.dav.passwordCreate(
+      CreateDavPasswordInput(
+        name: name.trim(),
+        collections: collections,
+        readOnly: readOnly,
+        expiresAt: expiresAt?.toUtc(),
+      ),
     ),
   );
 
   /// Revokes the app password [id].
-  Future<void> revoke(String id) => _api.appDav.passwordRevoke(id);
+  Future<void> revoke(String id) => _api.dav.passwordRevoke(id);
 }
