@@ -38,7 +38,7 @@ bool rememberOffered(SessionPolicy? policy) {
 @riverpod
 Future<SignInOptions> signInOptions(Ref ref, String url) async {
   final baseUrl = normalizeServerUrl(url);
-  if (baseUrl == null) return SignInOptions.none;
+  if (baseUrl == null) return noSignInOptions;
   final browser = ref.watch(ssoBrowserProvider);
   final options = await ref
       .watch(authRepositoryProvider)

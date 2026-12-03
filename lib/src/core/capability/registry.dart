@@ -465,4 +465,26 @@ const bindings = <String, Binding>{
     action: 'rotate-own-token',
     wave: 2,
   ),
+  'sso.options': Binding(
+    feature: 'connect',
+    action: 'sign-in-options',
+    wave: 2,
+  ),
+  'sso.exchange': Binding(feature: 'connect', action: 'sign-in-sso', wave: 2),
+  'dav.info': Binding(feature: 'dav', action: 'caldav-status', wave: 2),
+  'dav.password.list': Binding(
+    feature: 'dav',
+    action: 'app-passwords',
+    wave: 2,
+  ),
+  'dav.password.create': Binding(
+    feature: 'dav',
+    action: 'issue-app-password',
+    wave: 2,
+  ),
+  'dav.password.revoke': Binding(
+    feature: 'dav',
+    action: 'revoke-app-password',
+    wave: 2,
+  ),
 };

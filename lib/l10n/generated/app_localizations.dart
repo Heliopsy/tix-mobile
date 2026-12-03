@@ -7351,24 +7351,6 @@ abstract class AppLocalizations {
   /// **'Change role'**
   String get peopleChangeRole;
 
-  /// No description provided for @peopleSignIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Signs in with'**
-  String get peopleSignIn;
-
-  /// No description provided for @peopleSso.
-  ///
-  /// In en, this message translates to:
-  /// **'Single sign-on ({provider})'**
-  String peopleSso(String provider);
-
-  /// No description provided for @peoplePasswordSignIn.
-  ///
-  /// In en, this message translates to:
-  /// **'A password'**
-  String get peoplePasswordSignIn;
-
   /// No description provided for @peopleSecondFactor.
   ///
   /// In en, this message translates to:

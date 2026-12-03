@@ -4399,17 +4399,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get peopleChangeRole => 'Rolle ändern';
 
   @override
-  String get peopleSignIn => 'Meldet sich an mit';
-
-  @override
-  String peopleSso(String provider) {
-    return 'Single Sign-on ($provider)';
-  }
-
-  @override
-  String get peoplePasswordSignIn => 'Einem Passwort';
-
-  @override
   String get peopleSecondFactor => 'Zweiter Faktor';
 
   @override

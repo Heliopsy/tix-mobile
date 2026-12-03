@@ -20,6 +20,7 @@ tags:
   - name: claim
   - name: comment
   - name: connection
+  - name: dav
   - name: dependency
   - name: domain
   - name: event
@@ -33,10 +34,12 @@ tags:
   - name: member
   - name: project
   - name: retention
+  - name: scim
   - name: server
   - name: session
   - name: snapshot
   - name: sshkey
+  - name: sso
   - name: stats
   - name: status
   - name: sync
@@ -655,8 +658,8 @@ paths:
               type: string
             type: array
         - description: 'Via keeps entries that arrived through an access channel:
-            web, api, cli-local, cli-remote, ssh, mcp, sync, import, system or unknown;
-            repeat it for several.'
+            web, api, cli-local, cli-remote, ssh, mcp, sync, import, scim, caldav,
+            system or unknown; repeat it for several.'
           in: query
           name: via
           schema:
@@ -850,7 +853,7 @@ paths:
 
         Command line: `tix login`.
 
-        Specified in [`http-api`](openspec/specs/http-api/spec.md).
+        Specified in [`auth`](openspec/specs/auth/spec.md), [`http-api`](openspec/specs/http-api/spec.md).
       operationId: session.login
       requestBody:
         content:
@@ -893,6 +896,7 @@ paths:
       tags:
         - session
       x-tix-openspec:
+        - auth
         - http-api
   /api/v1/auth/logout:
     post:
@@ -1089,6 +1093,242 @@ paths:
         - session
       x-tix-openspec:
         - http-api
+  /api/v1/auth/sso/begin:
+    post:
+      description: |-
+        BeginSSOLogin starts a sign-in through one of the tenant's providers: it answers the address to open and the sealed flow to complete it with. The redirect URI is the browser callback or a loopback address; a SAML provider signs in through the browser only.
+
+        Command line: `tix login`.
+      operationId: sso.begin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BeginSSOInput'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SSOBegin'
+          description: 'SSOBegin is a started sign-in: the address to open and the
+            sealed flow.'
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security: []
+      summary: 'BeginSSOLogin starts a sign-in through one of the tenant''s providers:
+        it answers the address to open and the sealed flow to complete it with'
+      tags:
+        - sso
+  /api/v1/auth/sso/complete:
+    post:
+      description: |-
+        CompleteSSOLogin finishes a sign-in with the code the provider returned, or the response a SAML IdP posted. It answers as Login does: a session, or the second factor still to pass.
+
+        Command line: `tix login`.
+
+        Specified in [`auth`](openspec/specs/auth/spec.md).
+      operationId: sso.complete
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteSSOInput'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResult'
+          description: LoginResult is either a session or the challenge standing between
+            the caller and one. Exactly one of the two is set.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security: []
+      summary: CompleteSSOLogin finishes a sign-in with the code the provider returned,
+        or the response a SAML IdP posted
+      tags:
+        - sso
+      x-tix-openspec:
+        - auth
+  /api/v1/auth/sso/exchange:
+    post:
+      description: |-
+        ExchangeSSOCode trades the one-time code a native app's sign-in handed the app, with the PKCE verifier of the challenge it started with, for a session. It answers as Login does for a completed sign-in. An unknown, used or expired code, or a wrong verifier, is invalid credentials.
+
+        Specified in [`auth`](openspec/specs/auth/spec.md).
+      operationId: sso.exchange
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SSOExchangeInput'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResult'
+          description: LoginResult is either a session or the challenge standing between
+            the caller and one. Exactly one of the two is set.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security: []
+      summary: ExchangeSSOCode trades the one-time code a native app's sign-in handed
+        the app, with the PKCE verifier of the challenge it started with, for a session
+      tags:
+        - sso
+      x-tix-openspec:
+        - auth
+  /api/v1/auth/sso/options:
+    get:
+      description: |-
+        SignInOptions reports, without a credential, whether this tenant takes passwords and which providers its sign-in screen offers.
+
+        Command line: `tix login`.
+
+        Specified in [`http-api`](openspec/specs/http-api/spec.md).
+      operationId: sso.options
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInOptions'
+          description: SignInOptions is what a sign-in screen offers on this tenant.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security: []
+      summary: SignInOptions reports, without a credential, whether this tenant takes
+        passwords and which providers its sign-in screen offers
+      tags:
+        - sso
+      x-tix-openspec:
+        - http-api
+  /api/v1/auth/sso/providers/{id}/saml-metadata:
+    get:
+      description: |-
+        SAMLMetadata answers, without a credential, a SAML provider's service provider metadata: the entity id and assertion consumer service address to register with the IdP, as the IdP imports them.
+
+        Command line: `tix tenant sso metadata`.
+      operationId: sso.saml.metadata
+      parameters:
+        - description: Single sign-on provider key, such as kc, or its ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/samlmetadata+xml:
+              schema:
+                type: string
+          description: OK
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security: []
+      summary: 'SAMLMetadata answers, without a credential, a SAML provider''s service
+        provider metadata: the entity id and assertion consumer service address to
+        register with the IdP, as the IdP imports them'
+      tags:
+        - sso
   /api/v1/auth/switch:
     post:
       description: |-
@@ -2950,6 +3190,231 @@ paths:
         - connection
       x-tix-openspec:
         - http-api
+  /api/v1/dav:
+    get:
+      description: |-
+        GetDAVInfo reports whether this server answers CalDAV, the address and username a client is configured with, whether the caller's DAV requests may change tasks, and the collection choices a password takes.
+
+        Command line: `tix dav show`.
+      operationId: dav.info
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DAVInfo'
+          description: DAVInfo tells a client whether CalDAV is served and what to
+            configure.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - task:read
+        - session:
+            - task:read
+      summary: GetDAVInfo reports whether this server answers CalDAV, the address
+        and username a client is configured with, whether the caller's DAV requests
+        may change tasks, and the collection choices a password takes
+      tags:
+        - dav
+  /api/v1/dav/passwords:
+    get:
+      description: |-
+        ListDAVPasswords lists the caller's app passwords, revoked ones included, without their secrets.
+
+        Command line: `tix dav password list`.
+      operationId: dav.password.list
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                properties:
+                  items:
+                    items:
+                      $ref: '#/components/schemas/DAVPassword'
+                    type:
+                      - array
+                      - "null"
+                  next_cursor:
+                    type: string
+                  page:
+                    type: integer
+                  tally:
+                    $ref: '#/components/schemas/TaskTally'
+                  total:
+                    type:
+                      - "null"
+                      - integer
+                  total_capped:
+                    type: boolean
+                type: object
+            application/x-ndjson:
+              schema:
+                $ref: '#/components/schemas/DAVPassword'
+              x-tix-stream: one item per line, no envelope and no cursor
+          description: OK
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - task:read
+        - session:
+            - task:read
+      summary: ListDAVPasswords lists the caller's app passwords, revoked ones included,
+        without their secrets
+      tags:
+        - dav
+    post:
+      description: |-
+        CreateDAVPassword issues the caller an app password: an API token carrying the caldav scope alone, for their own person actor, which signs a calendar or reminders app in over HTTP Basic. The secret is returned once. Any person who reads tasks may create one; an agent may not.
+
+        Command line: `tix dav password create`.
+      operationId: dav.password.create
+      parameters:
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDAVPasswordInput'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssuedDAVPassword'
+          description: IssuedDAVPassword carries an app password with its secret,
+            returned only by the call that minted it.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - task:read
+        - session:
+            - task:read
+      summary: 'CreateDAVPassword issues the caller an app password: an API token
+        carrying the caldav scope alone, for their own person actor, which signs a
+        calendar or reminders app in over HTTP Basic'
+      tags:
+        - dav
+  /api/v1/dav/passwords/{id}:
+    delete:
+      description: |-
+        RevokeDAVPassword revokes one of the caller's app passwords. A client using it is refused from its next request.
+
+        Command line: `tix dav password revoke`.
+      operationId: dav.password.revoke
+      parameters:
+        - description: App password ID, as the app password listing gives it.
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - task:read
+        - session:
+            - task:read
+      summary: RevokeDAVPassword revokes one of the caller's app passwords
+      tags:
+        - dav
   /api/v1/domains:
     get:
       description: |-
@@ -6599,6 +7064,343 @@ paths:
         - retention
       x-tix-openspec:
         - http-api
+  /api/v1/scim:
+    get:
+      description: |-
+        GetSCIM reports whether SCIM provisioning is on for this tenant, its endpoint, the provisioning agent's live tokens, how many users and groups a provider has pushed, when it last changed anything, and the group to role mappings.
+
+        Command line: `tix tenant scim show`.
+      operationId: scim.get
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SCIMSettings'
+          description: SCIMSettings is a tenant's SCIM provisioning as an administrator
+            sees it.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - tenant:admin
+        - session:
+            - tenant:admin
+      summary: GetSCIM reports whether SCIM provisioning is on for this tenant, its
+        endpoint, the provisioning agent's live tokens, how many users and groups
+        a provider has pushed, when it last changed anything, and the group to role
+        mappings
+      tags:
+        - scim
+  /api/v1/scim/disable:
+    post:
+      description: |-
+        DisableSCIM turns SCIM provisioning off: every SCIM endpoint answers 404 until it is enabled again. The provisioning token is kept.
+
+        Command line: `tix tenant scim disable`.
+      operationId: scim.disable
+      parameters:
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SCIMSettings'
+          description: SCIMSettings is a tenant's SCIM provisioning as an administrator
+            sees it.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - tenant:admin
+        - session:
+            - tenant:admin
+      summary: 'DisableSCIM turns SCIM provisioning off: every SCIM endpoint answers
+        404 until it is enabled again'
+      tags:
+        - scim
+  /api/v1/scim/enable:
+    post:
+      description: |-
+        EnableSCIM turns SCIM provisioning on. The first time, it creates the tenant's provisioning agent, handle scim; whenever that agent holds no live token it mints one named scim, carrying scim:provision, whose value the answer carries once.
+
+        Command line: `tix tenant scim enable`.
+      operationId: scim.enable
+      parameters:
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SCIMSettings'
+          description: SCIMSettings is a tenant's SCIM provisioning as an administrator
+            sees it.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - tenant:admin
+        - session:
+            - tenant:admin
+      summary: EnableSCIM turns SCIM provisioning on
+      tags:
+        - scim
+  /api/v1/scim/groups:
+    put:
+      description: |-
+        MapSCIMGroup gives the members of the SCIM group with this display name, ignoring case, a tenant role. A person provisioned over SCIM holds the highest role mapped to their groups. Mapping a name again changes its role.
+
+        Command line: `tix tenant scim map-group`.
+      operationId: scim.group.map
+      parameters:
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SCIMGroupRoleInput'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SCIMGroupRole'
+          description: SCIMGroupRole maps a SCIM group, by display name, to a tenant
+            role.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - tenant:admin
+        - session:
+            - tenant:admin
+      summary: MapSCIMGroup gives the members of the SCIM group with this display
+        name, ignoring case, a tenant role
+      tags:
+        - scim
+  /api/v1/scim/groups/{group}:
+    delete:
+      description: |-
+        UnmapSCIMGroup removes a group's role mapping. Provisioned members left in no mapped group drop to viewer.
+
+        Command line: `tix tenant scim unmap-group`.
+      operationId: scim.group.unmap
+      parameters:
+        - description: 'Group of the view: a state key on board or a project''s board,
+            a project key on lanes, or a deadline bucket on mine (overdue, today,
+            week, later or none).'
+          in: path
+          name: group
+          required: true
+          schema:
+            type: string
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - tenant:admin
+        - session:
+            - tenant:admin
+      summary: UnmapSCIMGroup removes a group's role mapping
+      tags:
+        - scim
+  /api/v1/scim/token:
+    post:
+      description: |-
+        RotateSCIMToken revokes the provisioning agent's live tokens and mints a new one, whose value the answer carries once. Configure the identity provider with it; the old token stops at once.
+
+        Command line: `tix tenant scim token`.
+      operationId: scim.token
+      parameters:
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SCIMSettings'
+          description: SCIMSettings is a tenant's SCIM provisioning as an administrator
+            sees it.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - tenant:admin
+        - session:
+            - tenant:admin
+      summary: RotateSCIMToken revokes the provisioning agent's live tokens and mints
+        a new one, whose value the answer carries once
+      tags:
+        - scim
   /api/v1/snoozes/wake:
     post:
       description: |-
@@ -6858,6 +7660,369 @@ paths:
       summary: RevokeSSHKey stops a key authenticating
       tags:
         - sshkey
+  /api/v1/sso/providers:
+    get:
+      description: |-
+        ListSSOProviders lists the tenant's sign-in providers. No client secret is ever returned, only whether one is set.
+
+        Command line: `tix tenant sso ls`.
+      operationId: sso.provider.list
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                properties:
+                  items:
+                    items:
+                      $ref: '#/components/schemas/SSOProvider'
+                    type:
+                      - array
+                      - "null"
+                  next_cursor:
+                    type: string
+                  page:
+                    type: integer
+                  tally:
+                    $ref: '#/components/schemas/TaskTally'
+                  total:
+                    type:
+                      - "null"
+                      - integer
+                  total_capped:
+                    type: boolean
+                type: object
+            application/x-ndjson:
+              schema:
+                $ref: '#/components/schemas/SSOProvider'
+              x-tix-stream: one item per line, no envelope and no cursor
+          description: OK
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - sso:admin
+        - session:
+            - sso:admin
+      summary: ListSSOProviders lists the tenant's sign-in providers
+      tags:
+        - sso
+    post:
+      description: |-
+        CreateSSOProvider adds a sign-in provider to the tenant. The client secret is sealed with the server's key and never shown again.
+
+        Command line: `tix tenant sso add`.
+      operationId: sso.provider.create
+      parameters:
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSSOProviderInput'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SSOProvider'
+          description: 'SSOProvider is a tenant''s sign-in provider. The client secret
+            is never part of it once stored: SecretSet and SecretHint say what a screen
+            may show.'
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - sso:admin
+        - session:
+            - sso:admin
+      summary: CreateSSOProvider adds a sign-in provider to the tenant
+      tags:
+        - sso
+  /api/v1/sso/providers/{id}:
+    delete:
+      description: |-
+        DeleteSSOProvider removes a provider and every identity linked through it. Removing the last enabled provider is refused while password sign-in is off.
+
+        Command line: `tix tenant sso rm`.
+      operationId: sso.provider.delete
+      parameters:
+        - description: Single sign-on provider key, such as kc, or its ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - sso:admin
+        - session:
+            - sso:admin
+      summary: DeleteSSOProvider removes a provider and every identity linked through
+        it
+      tags:
+        - sso
+    get:
+      description: |-
+        GetSSOProvider returns one of the tenant's providers by key or identifier.
+
+        Command line: `tix tenant sso show`.
+      operationId: sso.provider.show
+      parameters:
+        - description: Single sign-on provider key, such as kc, or its ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SSOProvider'
+          description: 'SSOProvider is a tenant''s sign-in provider. The client secret
+            is never part of it once stored: SecretSet and SecretHint say what a screen
+            may show.'
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - sso:admin
+        - session:
+            - sso:admin
+      summary: GetSSOProvider returns one of the tenant's providers by key or identifier
+      tags:
+        - sso
+    patch:
+      description: |-
+        UpdateSSOProvider changes a provider by key or identifier. Disabling the last enabled provider is refused while password sign-in is off.
+
+        Command line: `tix tenant sso edit`.
+      operationId: sso.provider.update
+      parameters:
+        - description: Single sign-on provider key, such as kc, or its ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSSOProviderInput'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SSOProvider'
+          description: 'SSOProvider is a tenant''s sign-in provider. The client secret
+            is never part of it once stored: SecretSet and SecretHint say what a screen
+            may show.'
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - sso:admin
+        - session:
+            - sso:admin
+      summary: UpdateSSOProvider changes a provider by key or identifier
+      tags:
+        - sso
+  /api/v1/sso/providers/{id}/refresh:
+    post:
+      description: |-
+        RefreshSAMLMetadata reads a SAML provider's IdP metadata again from its stored address, as the server does on a schedule. New signing certificates are added, one the metadata dropped is kept for an overlap window, and settings an admin set stay. A failed read is recorded on the provider and returned, and the current certificates keep working.
+
+        Command line: `tix tenant sso refresh`.
+      operationId: sso.provider.refresh
+      parameters:
+        - description: Single sign-on provider key, such as kc, or its ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SSOProvider'
+          description: 'SSOProvider is a tenant''s sign-in provider. The client secret
+            is never part of it once stored: SecretSet and SecretHint say what a screen
+            may show.'
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - sso:admin
+        - session:
+            - sso:admin
+      summary: RefreshSAMLMetadata reads a SAML provider's IdP metadata again from
+        its stored address, as the server does on a schedule
+      tags:
+        - sso
   /api/v1/stats:
     get:
       description: |-
@@ -8184,8 +9349,8 @@ paths:
               type: string
             type: array
         - description: 'Via keeps entries that arrived through an access channel:
-            web, api, cli-local, cli-remote, ssh, mcp, sync, import, system or unknown;
-            repeat it for several.'
+            web, api, cli-local, cli-remote, ssh, mcp, sync, import, scim, caldav,
+            system or unknown; repeat it for several.'
           in: query
           name: via
           schema:
@@ -8970,6 +10135,57 @@ paths:
         - session:
             - task:write
       summary: AddDependency records that a task waits for another task
+      tags:
+        - dependency
+  /api/v1/tasks/{ref}/deps/graph:
+    get:
+      description: |-
+        DependencyGraph returns the dependency graph around a task: what it waits on and what waits on it, both followed transitively, as tasks and the edges between them. Tasks the caller cannot read and deleted tasks are left out, and the walk does not pass through them. A graph larger than MaxDependencyGraphNodes is cut there and reported truncated.
+
+        Command line: `tix dep graph`.
+      operationId: dependency.graph
+      parameters:
+        - description: 'Task reference: the project key and number, such as INFRA-42,
+            with the key not case sensitive, or the task''s ID.'
+          in: path
+          name: ref
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DependencyGraph'
+          description: 'DependencyGraph is the dependency graph around one task: every
+            task it waits on, transitively, and every task that waits on it, transitively.'
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - task:read
+        - session:
+            - task:read
+      summary: 'DependencyGraph returns the dependency graph around a task: what it
+        waits on and what waits on it, both followed transitively, as tasks and the
+        edges between them'
       tags:
         - dependency
   /api/v1/tasks/{ref}/deps/{dep}:
@@ -13326,6 +14542,11 @@ components:
           description: ProjectID restricts the token to one project when set. Empty
             means every project the actor can reach.
           type: string
+        require_claim:
+          description: RequireClaim refuses a change to a task unless the token's
+            actor holds a live claim on it. Set when the token is minted; rotation
+            keeps it.
+          type: boolean
         revoked_at:
           description: 'RevokedAt is when the token was revoked, RFC 3339. A revoked
             token never authenticates again. A time still to come is a rotated token''s
@@ -13760,6 +14981,26 @@ components:
             identified the caller on it. Kind is unknown on an entry recorded before
             channels were.
       type: object
+    BeginSSOInput:
+      description: BeginSSOInput starts a sign-in through a provider.
+      properties:
+        next:
+          description: Next is the screen to return to, for a browser sign-in.
+          type: string
+        provider:
+          description: Provider is the provider's key.
+          type: string
+        redirect_uri:
+          description: 'RedirectURI is where the provider returns the code: the browser
+            callback, or a loopback address the command line listens on.'
+          type: string
+        remember:
+          description: Remember asks for a keep me signed in session.
+          type: boolean
+        surface:
+          $ref: '#/components/schemas/Surface'
+          description: Surface is the sign-in path the session is for.
+      type: object
     BulkAction:
       description: BulkAction names what a bulk task request does to each task it
         names.
@@ -13795,6 +15036,12 @@ components:
           description: MovedRef is the reference a task moved to another project now
             has.
           type: string
+        open_dependencies:
+          description: OpenDependencies names the tasks a move into a state that completes
+            work left this one still waiting on.
+          items:
+            $ref: '#/components/schemas/OpenDependency'
+          type: array
         ref:
           description: Ref is the task reference as given.
           type: string
@@ -14173,6 +15420,35 @@ components:
           description: Body is the comment text, Markdown.
           type: string
       type: object
+    CompleteSSOInput:
+      description: CompleteSSOInput finishes a sign-in with what the provider returned.
+      properties:
+        code:
+          description: Code is the authorization code the provider returned.
+          type: string
+        error:
+          description: Error is the error the provider returned instead of a code.
+          type: string
+        flow:
+          description: Flow is the sealed state the sign-in began with.
+          type: string
+        provider:
+          description: Provider is the SAML provider's key, from the address the response
+            was posted to. It names the provider of an IdP-initiated sign-in, which
+            has no flow.
+          type: string
+        redirect_uri:
+          description: RedirectURI is the assertion consumer service address the response
+            was posted to, which an IdP-initiated sign-in checks it against.
+          type: string
+        saml_response:
+          description: SAMLResponse is the base64 SAMLResponse a SAML IdP posted,
+            in place of a code; State is then the RelayState.
+          type: string
+        state:
+          description: State is the state the provider returned.
+          type: string
+      type: object
     ComponentAction:
       description: ComponentAction names what an import did, or would do, to one component.
       enum:
@@ -14320,6 +15596,29 @@ components:
             of the copy.
           type: boolean
       type: object
+    CreateDAVPasswordInput:
+      description: CreateDAVPasswordInput names a new app password and what it exposes.
+      properties:
+        collections:
+          description: DAVCollections is which calendar collections an app password
+            exposes.
+          type: string
+        expires_at:
+          description: ExpiresAt is when it stops working, an RFC 3339 timestamp;
+            omitted means never.
+          format: date-time
+          type:
+            - "null"
+            - string
+        name:
+          description: Name labels the app password, at most 64 characters, unique
+            among the caller's live ones. Required.
+          type: string
+        read_only:
+          description: ReadOnly keeps the password from changing tasks, whatever the
+            role allows.
+          type: boolean
+      type: object
     CreateInviteInput:
       description: CreateInviteInput invites an email address to this tenant.
       properties:
@@ -14382,6 +15681,116 @@ components:
             its own key, reused when the tenant already holds it, and gets the template''s
             custom fields. At most one of WorkflowKey and WorkflowTemplate may be
             set.'
+          type: string
+      type: object
+    CreateSSOProviderInput:
+      description: CreateSSOProviderInput configures a new provider.
+      properties:
+        allow_idp_initiated:
+          description: AllowIdPInitiated accepts SAML responses that answer no request.
+          type: boolean
+        allowed_domains:
+          description: AllowedDomains restricts sign-in to emails at these domains.
+          items:
+            type: string
+          type: array
+        allowed_orgs:
+          description: AllowedOrgs restricts a GitHub provider to these organisations.
+          items:
+            type: string
+          type: array
+        api_url:
+          description: APIURL is a GitHub Enterprise Server API address.
+          type: string
+        auto_create:
+          description: AutoCreate creates an account for a verified email nobody holds.
+          type: boolean
+        client_id:
+          description: ClientID is the client registered with an oidc or oauth_github
+            provider.
+          type: string
+        client_secret:
+          description: ClientSecret is the client's secret. It is sealed and never
+            returned.
+          type: string
+        default_role:
+          $ref: '#/components/schemas/Role'
+          description: DefaultRole is the role a created person gets; empty is member.
+        disabled:
+          description: Disabled creates the provider switched off.
+          type: boolean
+        display_name:
+          description: DisplayName is the name on the sign-in button; empty is the
+            key.
+          type: string
+        email_claim:
+          description: EmailClaim names the claim read as the email.
+          type: string
+        groups_claim:
+          description: GroupsClaim names the claim read as the groups.
+          type: string
+        idp_certificates:
+          description: IdPCertificates are the IdP's PEM signing certificates.
+          items:
+            type: string
+          type: array
+        idp_entity_id:
+          description: IdPEntityID is the SAML IdP's entity id; it wins over the metadata's.
+          type: string
+        idp_metadata_url:
+          description: IdPMetadataURL is the SAML IdP's metadata address, read on
+            save.
+          type: string
+        idp_metadata_xml:
+          description: IdPMetadataXML is the SAML IdP's metadata document, read and
+            not kept.
+          type: string
+        idp_sso_url:
+          description: IdPSSOURL is the SAML IdP's HTTP-Redirect sign-in address.
+          type: string
+        issuer:
+          description: Issuer is the OIDC issuer.
+          type: string
+        key:
+          description: 'Key is the provider''s short name: lowercase letters, digits
+            and dashes.'
+          type: string
+        kind:
+          description: SSOKind is the protocol a sign-in provider speaks.
+          type: string
+        mfa_values:
+          description: MFAValues are the amr or acr values trust_mfa accepts.
+          items:
+            type: string
+          type: array
+        name_claim:
+          description: NameClaim names the claim read as the display name.
+          type: string
+        name_id_format:
+          description: NameIDFormat is the SAML NameID format to request.
+          type: string
+        role_mapping:
+          additionalProperties:
+            $ref: '#/components/schemas/Role'
+          description: RoleMapping maps a group to a tenant role.
+          type: object
+        scopes:
+          description: Scopes are the OAuth scopes requested.
+          items:
+            type: string
+          type: array
+        sp_entity_id:
+          description: SPEntityID overrides tix's SAML entity id.
+          type: string
+        trust_mfa:
+          description: TrustMFA skips the tenant's second factor when the provider
+            asserts one.
+          type: boolean
+        username_claim:
+          description: UsernameClaim names the claim read as the handle.
+          type: string
+        web_url:
+          description: WebURL is a GitHub Enterprise Server address.
           type: string
       type: object
     CreateTaskRequest:
@@ -14489,6 +15898,12 @@ components:
         project_id:
           description: ProjectID confines the token to one project, by key or identifier.
           type: string
+        require_claim:
+          description: 'RequireClaim mints a token that changes a task only while
+            its actor holds a live claim on it: moves, edits, project moves and deletes
+            are refused otherwise. Claiming, creating, commenting and reading are
+            not.'
+          type: boolean
         scopes:
           description: Scopes are the permissions the token carries, each one the
             creator must hold. At least one is required.
@@ -14630,6 +16045,9 @@ components:
         name:
           description: Name is the tenant's display name.
           type: string
+        password_login:
+          description: PasswordLogin is a tenant's password sign-in policy.
+          type: string
         require_totp_cli:
           description: RequireTOTPCLI requires a second factor when signing in from
             the command line. Defaults to false.
@@ -14680,6 +16098,99 @@ components:
           format: date-time
           type: string
       type: object
+    DAVInfo:
+      description: DAVInfo tells a client whether CalDAV is served and what to configure.
+      properties:
+        collections:
+          description: Collections are the choices an app password may be created
+            with.
+          items:
+            description: DAVCollections is which calendar collections an app password
+              exposes.
+            type: string
+          type:
+            - array
+            - "null"
+        enabled:
+          description: Enabled reports whether the server answers CalDAV at all.
+          type: boolean
+        path:
+          description: Path is the CalDAV context root, /dav/.
+          type: string
+        reason:
+          description: Reason says why CalDAV is off, when it is.
+          type: string
+        url:
+          description: URL is Path made absolute, empty when the surface does not
+            know its own address.
+          type: string
+        username:
+          description: 'Username is the exact Basic username: the caller''s sign-in
+            email, or their handle when their account has no email.'
+          type: string
+        write:
+          description: 'Write reports whether the caller''s DAV requests may change
+            tasks: true when their role holds task write and task transition. A read-only
+            app password is read-only whatever this says.'
+          type: boolean
+      type: object
+    DAVPassword:
+      description: DAVPassword is one of a person's app passwords, without its secret.
+      properties:
+        actor_id:
+          description: ActorID is its owner.
+          type: string
+        collections:
+          description: DAVCollections is which calendar collections an app password
+            exposes.
+          type: string
+        created_at:
+          description: CreatedAt is when it was issued.
+          format: date-time
+          type: string
+        expires_at:
+          description: ExpiresAt is when it stops working, absent when it does not
+            expire.
+          format: date-time
+          type:
+            - "null"
+            - string
+        id:
+          description: ID identifies the app password; it is the identifier of the
+            API token behind it.
+          type: string
+        last_used_at:
+          description: LastUsedAt is when a client last signed in with it.
+          format: date-time
+          type:
+            - "null"
+            - string
+        name:
+          description: Name is the name its owner gave it, unique among their live
+            app passwords.
+          type: string
+        read_only:
+          description: ReadOnly keeps it from changing tasks, whatever its owner's
+            role allows.
+          type: boolean
+        revoked_at:
+          description: RevokedAt is when it was revoked, absent while it is live.
+          format: date-time
+          type:
+            - "null"
+            - string
+        scopes:
+          description: Scopes are the token's scopes, caldav alone.
+          items:
+            $ref: '#/components/schemas/Scope'
+          type:
+            - array
+            - "null"
+        token_name:
+          description: TokenName is the name of the API token behind it, as tix token
+            ls shows it.
+          type: string
+      type: object
     DeliveryStatus:
       description: DeliveryStatus is the state of one webhook delivery attempt chain.
       enum:
@@ -14699,11 +16210,94 @@ components:
           description: DependsOn is the ID of the task waited for, which must reach
             a terminal state.
           type: string
+        depends_on_open:
+          description: DependsOnOpen is true while the task waited for has neither
+            finished nor been deleted, so the edge still holds the waiting task back.
+          type: boolean
+        depends_on_ref:
+          description: DependsOnRef is the human reference of the task waited for.
+          type: string
+        depends_on_status:
+          description: DependsOnStatus is the workflow status of the task waited for.
+          type: string
+        depends_on_title:
+          description: DependsOnTitle is the title of the task waited for.
+          type: string
+        ref:
+          description: Ref is the human reference of the task that waits. Filled when
+            the dependency is listed; empty in an export.
+          type: string
         task_id:
           description: TaskID is the ID of the task that waits.
           type: string
         tenant_id:
           description: TenantID is the tenant that owns both tasks.
+          type: string
+      type: object
+    DependencyEdge:
+      description: DependencyEdge is one dependency between two tasks of a graph.
+      properties:
+        depends_on:
+          description: DependsOn is the reference of the task it waits on.
+          type: string
+        task:
+          description: Task is the reference of the task that waits.
+          type: string
+      type: object
+    DependencyGraph:
+      description: 'DependencyGraph is the dependency graph around one task: every
+        task it waits on, transitively, and every task that waits on it, transitively.'
+      properties:
+        edges:
+          description: Edges are the dependencies between drawn tasks, ordered by
+            the waiting task and then by the task waited on.
+          items:
+            $ref: '#/components/schemas/DependencyEdge'
+          type:
+            - array
+            - "null"
+        nodes:
+          description: Nodes are the tasks drawn, ordered by layer and then by reference.
+          items:
+            $ref: '#/components/schemas/DependencyNode'
+          type:
+            - array
+            - "null"
+        root:
+          description: Root is the reference of the task the graph was asked about.
+          type: string
+        truncated:
+          description: Truncated reports that the walk stopped at MaxDependencyGraphNodes
+            and more tasks are connected than were drawn.
+          type: boolean
+      type: object
+    DependencyNode:
+      description: DependencyNode is one task of a dependency graph.
+      properties:
+        blocked:
+          description: Blocked reports that the task waits on at least one unfinished
+            task.
+          type: boolean
+        category:
+          $ref: '#/components/schemas/StateCategory'
+          description: Category is the category of that state in the task's own workflow.
+        finished:
+          description: Finished reports that the state is terminal, so the task no
+            longer holds up anything that waits on it.
+          type: boolean
+        layer:
+          description: 'Layer places the task relative to the root: negative for what
+            the root waits on, the longest chain of dependencies away; zero for the
+            root; positive for what waits on the root.'
+          type: integer
+        ref:
+          description: Ref is the task's reference.
+          type: string
+        status:
+          description: Status is the key of the task's state.
+          type: string
+        title:
+          description: Title is the task's title.
           type: string
       type: object
     DependencyRequest:
@@ -15623,6 +17217,77 @@ components:
             know its own address.
           type: string
       type: object
+    IssuedDAVPassword:
+      description: IssuedDAVPassword carries an app password with its secret, returned
+        only by the call that minted it.
+      properties:
+        actor_id:
+          description: ActorID is its owner.
+          type: string
+        collections:
+          description: DAVCollections is which calendar collections an app password
+            exposes.
+          type: string
+        created_at:
+          description: CreatedAt is when it was issued.
+          format: date-time
+          type: string
+        expires_at:
+          description: ExpiresAt is when it stops working, absent when it does not
+            expire.
+          format: date-time
+          type:
+            - "null"
+            - string
+        id:
+          description: ID identifies the app password; it is the identifier of the
+            API token behind it.
+          type: string
+        last_used_at:
+          description: LastUsedAt is when a client last signed in with it.
+          format: date-time
+          type:
+            - "null"
+            - string
+        name:
+          description: Name is the name its owner gave it, unique among their live
+            app passwords.
+          type: string
+        password:
+          description: Password is the secret a client signs in with, shown once.
+          type: string
+        path:
+          description: Path is the CalDAV context root, /dav/.
+          type: string
+        read_only:
+          description: ReadOnly keeps it from changing tasks, whatever its owner's
+            role allows.
+          type: boolean
+        revoked_at:
+          description: RevokedAt is when it was revoked, absent while it is live.
+          format: date-time
+          type:
+            - "null"
+            - string
+        scopes:
+          description: Scopes are the token's scopes, caldav alone.
+          items:
+            $ref: '#/components/schemas/Scope'
+          type:
+            - array
+            - "null"
+        token_name:
+          description: TokenName is the name of the API token behind it, as tix token
+            ls shows it.
+          type: string
+        url:
+          description: URL is Path made absolute, empty when the surface does not
+            know its own address.
+          type: string
+        username:
+          description: Username is the Basic username to sign in with.
+          type: string
+      type: object
     IssuedInboxChannel:
       description: 'IssuedInboxChannel is a channel as it is created: the only answer
         that carries its signing secret, which no later read returns.'
@@ -15770,6 +17435,11 @@ components:
           description: ProjectID restricts the token to one project when set. Empty
             means every project the actor can reach.
           type: string
+        require_claim:
+          description: RequireClaim refuses a change to a task unless the token's
+            actor holds a live claim on it. Set when the token is minted; rotation
+            keeps it.
+          type: boolean
         revoked_at:
           description: 'RevokedAt is when the token was revoked, RFC 3339. A revoked
             token never authenticates again. A time still to come is a rotated token''s
@@ -15919,12 +17589,20 @@ components:
           $ref: '#/components/schemas/TOTPChallenge'
           description: Challenge is set when a second factor or a new password is
             still needed.
+        next:
+          description: Next is the screen a browser sign-in through a provider returns
+            to, as the sign-in began with it.
+          type: string
         recovery_codes:
           description: RecoveryCodes is set once, when a sign-in completed by enrolling.
             The caller must show them and cannot ask for them again.
           items:
             type: string
           type: array
+        remember:
+          description: Remember carries a provider sign-in's keep me signed in choice
+            to the second factor step that completes it.
+          type: boolean
         second_factor_due:
           description: 'SecondFactorDue is set on a session minted for a person who
             holds no factor under the tenant''s second factor policy: when the policy
@@ -15977,6 +17655,20 @@ components:
           type: integer
         project:
           description: Project is the project's key.
+          type: string
+      type: object
+    OpenDependency:
+      description: OpenDependency is a task another one still waits on, named the
+        way a person reads it.
+      properties:
+        ref:
+          description: Ref is the human reference of the task waited for.
+          type: string
+        status:
+          description: Status is the workflow status of the task waited for.
+          type: string
+        title:
+          description: Title is the title of the task waited for.
           type: string
       type: object
     Project:
@@ -16326,6 +18018,22 @@ components:
             kept, as a duration. The default is 30 days.
           type: string
       type: object
+    RetiringCertificate:
+      description: RetiringCertificate is a signing certificate the IdP's metadata
+        stopped naming, kept until Until.
+      properties:
+        fingerprint:
+          description: Fingerprint is the SHA-256 of the certificate, in hex.
+          type: string
+        since:
+          description: Since is the first refresh that found it gone from the metadata.
+          format: date-time
+          type: string
+        until:
+          description: Until is when it stops being trusted.
+          format: date-time
+          type: string
+      type: object
     Role:
       description: Role is a named bundle of scopes granted to a human within one
         tenant.
@@ -16437,6 +18145,107 @@ components:
             Required.
           type: string
       type: object
+    SAMLMetadataRefresh:
+      description: SAMLMetadataRefresh is the outcome of the last read of a SAML provider's
+        IdP metadata, on save or on schedule.
+      properties:
+        added:
+          description: Added and Removed count the signing certificates the read changed.
+          type: integer
+        at:
+          description: At is when the metadata was last read.
+          format: date-time
+          type: string
+        error:
+          description: Error is why the read failed; the stored settings stayed.
+          type: string
+        next:
+          description: Next is when the server reads it again; absent when refresh
+            is off.
+          format: date-time
+          type:
+            - "null"
+            - string
+        removed:
+          type: integer
+        result:
+          description: Result is updated, unchanged or failed.
+          type: string
+      type: object
+    SCIMGroupRole:
+      description: SCIMGroupRole maps a SCIM group, by display name, to a tenant role.
+      properties:
+        created_at:
+          description: CreatedAt is when the mapping was made, RFC 3339.
+          format: date-time
+          type: string
+        group:
+          description: Group is the group's display name; it matches ignoring case.
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+          description: Role is the role the group's provisioned members are given.
+      type: object
+    SCIMGroupRoleInput:
+      description: SCIMGroupRoleInput maps a SCIM group to a role.
+      properties:
+        group:
+          description: Group is the SCIM group's display name. Required.
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+          description: Role is viewer, member or admin. Required.
+      type: object
+    SCIMSettings:
+      description: SCIMSettings is a tenant's SCIM provisioning as an administrator
+        sees it.
+      properties:
+        agent_id:
+          description: AgentID is the provisioning agent's actor, once SCIM has been
+            enabled.
+          type: string
+        enabled:
+          description: Enabled reports whether the SCIM endpoints answer for this
+            tenant.
+          type: boolean
+        group_roles:
+          description: GroupRoles are the group to role mappings, by group name.
+          items:
+            $ref: '#/components/schemas/SCIMGroupRole'
+          type:
+            - array
+            - "null"
+        groups:
+          type: integer
+        last_activity_at:
+          description: LastActivityAt is when a provider last changed anything, RFC
+            3339.
+          format: date-time
+          type:
+            - "null"
+            - string
+        path:
+          description: Path is where the endpoints are served, /scim/v2.
+          type: string
+        token:
+          description: Token is a newly minted token's value, present once, on the
+            answer to the call that minted it.
+          type: string
+        tokens:
+          description: Tokens are the provisioning agent's live tokens, as metadata.
+          items:
+            $ref: '#/components/schemas/APIToken'
+          type:
+            - array
+            - "null"
+        url:
+          description: URL is the absolute endpoint to give an identity provider,
+            when the surface answering knows the address it was reached at.
+          type: string
+        users:
+          description: Users and Groups count what a provider has pushed.
+          type: integer
+      type: object
     SSHChallenge:
       description: SSHChallenge is what a client signs to prove it holds a key. Nonce
         is opaque and signed by the server; Namespace is what the server expects the
@@ -16523,6 +18332,201 @@ components:
         tenant:
           description: Tenant, when set, is the tenant key the caller means. A server
             that resolved another one refuses rather than signing in somewhere else.
+          type: string
+      type: object
+    SSOBegin:
+      description: 'SSOBegin is a started sign-in: the address to open and the sealed
+        flow.'
+      properties:
+        auth_url:
+          description: AuthURL is the provider's authorization address to open.
+          type: string
+        expires_at:
+          description: ExpiresAt is when the flow can no longer be completed.
+          format: date-time
+          type: string
+        flow:
+          description: Flow is the sealed sign-in state, handed back to complete it.
+          type: string
+        kind:
+          description: SSOKind is the protocol a sign-in provider speaks.
+          type: string
+        state:
+          description: State is the value the provider returns with the code, or the
+            RelayState of a SAML request.
+          type: string
+      type: object
+    SSOExchangeInput:
+      description: SSOExchangeInput trades the one-time code an app sign-in handed
+        the app for a session.
+      properties:
+        code:
+          description: Code is the one-time code the browser handed the app's redirect.
+          type: string
+        code_verifier:
+          description: CodeVerifier is the PKCE verifier whose S256 challenge started
+            the sign-in.
+          type: string
+      type: object
+    SSOProvider:
+      description: 'SSOProvider is a tenant''s sign-in provider. The client secret
+        is never part of it once stored: SecretSet and SecretHint say what a screen
+        may show.'
+      properties:
+        allow_idp_initiated:
+          description: AllowIdPInitiated accepts a SAML response that answers no request.
+          type: boolean
+        allowed_domains:
+          description: AllowedDomains restricts sign-in to emails at these domains;
+            empty is any.
+          items:
+            type: string
+          type: array
+        allowed_orgs:
+          description: AllowedOrgs restricts a GitHub provider to members of these
+            organisations.
+          items:
+            type: string
+          type: array
+        api_url:
+          type: string
+        auto_create:
+          description: AutoCreate creates an account for a verified email nobody holds.
+          type: boolean
+        client_id:
+          description: ClientID is the client registered with the provider.
+          type: string
+        created_at:
+          format: date-time
+          type: string
+        default_role:
+          $ref: '#/components/schemas/Role'
+          description: DefaultRole is the role a created person gets when no group
+            maps.
+        display_name:
+          description: DisplayName is the name on the "Sign in with" button.
+          type: string
+        email_claim:
+          description: EmailClaim, NameClaim, UsernameClaim and GroupsClaim name the
+            ID token claims read; empty is email, name, preferred_username and groups.
+          type: string
+        enabled:
+          description: Enabled reports whether the provider is offered at sign-in.
+          type: boolean
+        groups_claim:
+          type: string
+        id:
+          description: ID is the provider's identifier.
+          type: string
+        idp_certificates:
+          description: IdPCertificates are the PEM certificates the IdP signs with.
+          items:
+            type: string
+          type: array
+        idp_certificates_retiring:
+          description: IdPRetiring are the certificates the IdP's metadata stopped
+            naming, still trusted until their overlap ends.
+          items:
+            $ref: '#/components/schemas/RetiringCertificate'
+          type: array
+        idp_entity_id:
+          description: IdPEntityID is the SAML IdP's entity id, the issuer of its
+            responses.
+          type: string
+        idp_metadata_url:
+          description: IdPMetadataURL is where a SAML provider's IdP metadata was
+            read.
+          type: string
+        idp_pinned:
+          description: 'IdPPinned names the IdP settings an admin set, which a metadata
+            refresh leaves alone: idp_entity_id, idp_sso_url, idp_certificates.'
+          items:
+            type: string
+          type: array
+        idp_sso_url:
+          description: IdPSSOURL is the SAML IdP's HTTP-Redirect sign-in address.
+          type: string
+        issuer:
+          description: Issuer is the OIDC issuer, whose discovery document is read.
+          type: string
+        key:
+          description: Key is the provider's short name in the tenant, used in addresses,
+            on the command line and in a session's sign-in method.
+          type: string
+        kind:
+          description: SSOKind is the protocol a sign-in provider speaks.
+          type: string
+        metadata_refresh:
+          $ref: '#/components/schemas/SAMLMetadataRefresh'
+          description: MetadataRefresh is how the last read of the IdP metadata went.
+        metadata_url:
+          description: MetadataURL is a SAML provider's metadata address, when known.
+          type: string
+        mfa_values:
+          description: MFAValues are the amr or acr values trust_mfa accepts as a
+            second factor.
+          items:
+            type: string
+          type: array
+        name_claim:
+          type: string
+        name_id_format:
+          description: NameIDFormat is the NameID format requested; empty lets the
+            IdP choose.
+          type: string
+        redirect_url:
+          description: RedirectURL is the address to register with the provider, when
+            the server knows its public address. For a SAML provider it is the assertion
+            consumer service.
+          type: string
+        role_mapping:
+          additionalProperties:
+            $ref: '#/components/schemas/Role'
+          description: RoleMapping maps a group, or a GitHub organisation, to a tenant
+            role.
+          type: object
+        scopes:
+          description: Scopes are the OAuth scopes requested.
+          items:
+            type: string
+          type: array
+        secret_hint:
+          description: SecretHint is the stored secret's last four characters, for
+            a long one.
+          type: string
+        secret_set:
+          description: SecretSet reports that a client secret is stored.
+          type: boolean
+        sp_entity_id:
+          description: SPEntityID overrides tix's entity id; empty is the metadata
+            address.
+          type: string
+        trust_mfa:
+          description: TrustMFA skips the tenant's second factor when the provider
+            asserts one.
+          type: boolean
+        updated_at:
+          format: date-time
+          type: string
+        username_claim:
+          type: string
+        web_url:
+          description: WebURL and APIURL point a GitHub provider at GitHub Enterprise
+            Server; empty is github.com.
+          type: string
+      type: object
+    SSOProviderOption:
+      description: SSOProviderOption is a provider as the sign-in screen offers it.
+      properties:
+        display_name:
+          description: DisplayName is the name on the button.
+          type: string
+        key:
+          description: Key is the provider's short name, which starts a sign-in through
+            it.
+          type: string
+        kind:
+          description: SSOKind is the protocol a sign-in provider speaks.
           type: string
       type: object
     SaveTemplateInput:
@@ -16689,11 +18693,14 @@ components:
         - webhook:admin
         - tenant:admin
         - sync:admin
+        - sso:admin
         - global:admin
         - audit:read
         - account:read
         - export
         - import
+        - scim:provision
+        - caldav
       type: string
     ServerStatus:
       description: 'ServerStatus is one server as a reader receives it: the stored
@@ -16847,6 +18854,25 @@ components:
           description: TTL is how long a sign-in lasts from the moment it is made,
             and again from each use while MaxLifetime allows.
           type: string
+      type: object
+    SignInOptions:
+      description: SignInOptions is what a sign-in screen offers on this tenant.
+      properties:
+        app_sign_in:
+          description: 'AppSignIn reports that a native app may sign in through these
+            providers in the system browser: the server lists at least one app redirect
+            in auth.sso_app_redirects.'
+          type: boolean
+        password_login:
+          description: PasswordLogin is a tenant's password sign-in policy.
+          type: string
+        providers:
+          description: Providers are the tenant's enabled providers.
+          items:
+            $ref: '#/components/schemas/SSOProviderOption'
+          type:
+            - array
+            - "null"
       type: object
     SnoozeInput:
       description: SnoozeInput says until when a task sleeps.
@@ -17660,7 +19686,8 @@ components:
             - "null"
             - string
         depends_on:
-          description: DependsOn lists the IDs of the tasks this one waits for.
+          description: DependsOn lists the IDs of the tasks this one waits for that
+            the reader may read.
           items:
             type: string
           type: array
@@ -17697,6 +19724,15 @@ components:
           type:
             - "null"
             - string
+        open_dependencies:
+          description: OpenDependencies names the tasks this one still depends on
+            that are neither finished nor deleted, when a move has just put it in
+            a state that completes work. Only the answer to that move sets it, so
+            it is absent from reads, audit snapshots, events and exports, and a move
+            to a cancelled state never sets it.
+          items:
+            $ref: '#/components/schemas/OpenDependency'
+          type: array
         parent_id:
           description: ParentID is the ID of the task this one is a subtask of. Empty
             for a top- level task.
@@ -17771,7 +19807,8 @@ components:
           type: integer
         waiting_on:
           description: WaitingOn names, by reference, the unfinished tasks that make
-            this one Blocked, in reference order. Empty when Blocked is false.
+            this one Blocked, in reference order, leaving out those the reader may
+            not read. Empty when Blocked is false, and may be empty when it is true.
           items:
             type: string
           type: array
@@ -18235,6 +20272,9 @@ components:
         name:
           description: Name is the tenant's display name.
           type: string
+        password_login:
+          description: PasswordLogin is a tenant's password sign-in policy.
+          type: string
         require_totp_cli:
           description: RequireTOTPCLI requires a second factor when signing in from
             the command line. Defaults to false.
@@ -18345,13 +20385,6 @@ components:
           $ref: '#/components/schemas/Role'
           description: Role is the user's role in that tenant; empty when they hold
             no membership there.
-        sso_provider:
-          description: SSOProvider names the single sign-on provider that vouches
-            for the user. Empty for a password user.
-          type: string
-        sso_subject:
-          description: SSOSubject is the user's subject identifier at SSOProvider.
-          type: string
         totp_enrolled:
           description: 'TOTPEnrolled reports whether this user holds a confirmed second
             factor. It is state, not a credential: nothing here can produce a code,
@@ -18472,6 +20505,10 @@ components:
           type: string
         requires_comment:
           description: RequiresComment refuses the move unless it carries a comment.
+          type: boolean
+        requires_dependencies_done:
+          description: RequiresDependenciesDone refuses the move while the task depends
+            on a task that is neither finished nor deleted.
           type: boolean
         requires_scope:
           $ref: '#/components/schemas/Scope'
@@ -18598,6 +20635,160 @@ components:
         workflow_key:
           description: WorkflowKey switches the project to another workflow, refused
             while a task sits in a status the new workflow lacks; omitted leaves it.
+          type:
+            - "null"
+            - string
+      type: object
+    UpdateSSOProviderInput:
+      description: UpdateSSOProviderInput changes a provider; an omitted field is
+        unchanged.
+      properties:
+        allow_idp_initiated:
+          description: AllowIdPInitiated accepts SAML responses that answer no request.
+          type:
+            - "null"
+            - boolean
+        allowed_domains:
+          description: AllowedDomains replaces the allowed email domains; empty clears
+            them.
+          items:
+            type: string
+          type:
+            - "null"
+            - array
+        allowed_orgs:
+          description: AllowedOrgs replaces the allowed GitHub organisations.
+          items:
+            type: string
+          type:
+            - "null"
+            - array
+        api_url:
+          description: APIURL is a GitHub Enterprise Server API address.
+          type:
+            - "null"
+            - string
+        auto_create:
+          description: AutoCreate creates an account for a verified email nobody holds.
+          type:
+            - "null"
+            - boolean
+        client_id:
+          description: ClientID is the client registered with the provider.
+          type:
+            - "null"
+            - string
+        client_secret:
+          description: ClientSecret replaces the stored secret; empty clears it.
+          type:
+            - "null"
+            - string
+        default_role:
+          $ref: '#/components/schemas/Role'
+          description: DefaultRole is the role a created person gets.
+        display_name:
+          description: DisplayName is the name on the sign-in button.
+          type:
+            - "null"
+            - string
+        email_claim:
+          description: EmailClaim names the claim read as the email.
+          type:
+            - "null"
+            - string
+        enabled:
+          description: Enabled switches the provider on or off.
+          type:
+            - "null"
+            - boolean
+        groups_claim:
+          description: GroupsClaim names the claim read as the groups.
+          type:
+            - "null"
+            - string
+        idp_certificates:
+          description: IdPCertificates replaces the IdP's signing certificates.
+          items:
+            type: string
+          type:
+            - "null"
+            - array
+        idp_entity_id:
+          description: IdPEntityID is the SAML IdP's entity id.
+          type:
+            - "null"
+            - string
+        idp_metadata_url:
+          description: IdPMetadataURL is the SAML IdP's metadata address; giving it,
+            even unchanged, reads the metadata again. Empty clears it.
+          type:
+            - "null"
+            - string
+        idp_metadata_xml:
+          description: IdPMetadataXML is a SAML metadata document to read the IdP
+            from.
+          type:
+            - "null"
+            - string
+        idp_sso_url:
+          description: IdPSSOURL is the SAML IdP's HTTP-Redirect sign-in address.
+          type:
+            - "null"
+            - string
+        issuer:
+          description: Issuer is the OIDC issuer.
+          type:
+            - "null"
+            - string
+        mfa_values:
+          description: MFAValues replaces the amr or acr values trust_mfa accepts.
+          items:
+            type: string
+          type:
+            - "null"
+            - array
+        name_claim:
+          description: NameClaim names the claim read as the display name.
+          type:
+            - "null"
+            - string
+        name_id_format:
+          description: NameIDFormat is the SAML NameID format to request.
+          type:
+            - "null"
+            - string
+        role_mapping:
+          additionalProperties:
+            $ref: '#/components/schemas/Role'
+          description: RoleMapping replaces the group mapping; empty clears it.
+          type:
+            - "null"
+            - object
+        scopes:
+          description: Scopes replaces the requested scopes; empty is the default.
+          items:
+            type: string
+          type:
+            - "null"
+            - array
+        sp_entity_id:
+          description: SPEntityID overrides tix's SAML entity id; empty is the default.
+          type:
+            - "null"
+            - string
+        trust_mfa:
+          description: TrustMFA skips the tenant's second factor when the provider
+            asserts one.
+          type:
+            - "null"
+            - boolean
+        username_claim:
+          description: UsernameClaim names the claim read as the handle.
+          type:
+            - "null"
+            - string
+        web_url:
+          description: WebURL is a GitHub Enterprise Server address.
           type:
             - "null"
             - string
@@ -18795,6 +20986,11 @@ components:
           type:
             - "null"
             - string
+        password_login:
+          description: PasswordLogin is a tenant's password sign-in policy.
+          type:
+            - "null"
+            - string
         require_totp_cli:
           description: RequireTOTPCLI turns the second-factor requirement for command
             line sign-in on or off; omitted leaves it alone.
@@ -18955,13 +21151,6 @@ components:
           description: RequirePasswordChange reports whether the next password sign-in
             must choose a new password before a session is minted.
           type: boolean
-        sso_provider:
-          description: SSOProvider names the single sign-on provider that vouches
-            for the user. Empty for a password user.
-          type: string
-        sso_subject:
-          description: SSOSubject is the user's subject identifier at SSOProvider.
-          type: string
         totp_enrolled:
           description: 'TOTPEnrolled reports whether this user holds a confirmed second
             factor. It is state, not a credential: nothing here can produce a code,
@@ -19282,7 +21471,8 @@ components:
         `task:delete`, `task:reclaim`, `task:approve`, `project:read`, `project:write`,
         `workflow:read`, `workflow:write`, `comment:write`, `artifact:write`, `event:subscribe`,
         `user:admin`, `totp:admin`, `token:admin`, `webhook:admin`, `tenant:admin`,
-        `sync:admin`, `audit:read`, `export`, `import`, `global:admin`, `account:read`.'
+        `sync:admin`, `sso:admin`, `audit:read`, `export`, `import`, `global:admin`,
+        `account:read`, `scim:provision`, `caldav`.'
       scheme: bearer
       type: http
     session:
@@ -19292,8 +21482,8 @@ components:
         `task:claim`, `task:delete`, `task:reclaim`, `task:approve`, `project:read`,
         `project:write`, `workflow:read`, `workflow:write`, `comment:write`, `artifact:write`,
         `event:subscribe`, `user:admin`, `totp:admin`, `token:admin`, `webhook:admin`,
-        `tenant:admin`, `sync:admin`, `audit:read`, `export`, `import`, `global:admin`,
-        `account:read`.
+        `tenant:admin`, `sync:admin`, `sso:admin`, `audit:read`, `export`, `import`,
+        `global:admin`, `account:read`, `scim:provision`, `caldav`.
       in: cookie
       name: tix_session
       type: apiKey

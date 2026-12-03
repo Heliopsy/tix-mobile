@@ -210,15 +210,15 @@ class AuthRepository {
   }
 
   /// What the sign-in screen at [baseUrl] offers (`sso.options`), or
-  /// [SignInOptions.none] from a tix without the route, which answers it
+  /// [noSignInOptions] from a tix without the route, which answers it
   /// without a credential as unauthenticated or not found.
   Future<SignInOptions> signInOptions(String baseUrl) async {
     try {
-      return await _build(baseUrl, null).appSso.options();
+      return await _build(baseUrl, null).sso.options();
     } on TixException catch (e) {
       if (e.kind == TixErrorKind.notFound ||
           e.kind == TixErrorKind.unauthenticated) {
-        return SignInOptions.none;
+        return noSignInOptions;
       }
       rethrow;
     }
@@ -255,7 +255,7 @@ class AuthRepository {
     }
     final LoginResult result;
     try {
-      result = await _build(attempt.baseUrl, null).appSso.exchange(
+      result = await _build(attempt.baseUrl, null).sso.exchange(
         SsoExchangeInput(code: code, codeVerifier: attempt.verifier),
       );
     } on TixException catch (e) {
