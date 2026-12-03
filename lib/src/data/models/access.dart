@@ -9,8 +9,9 @@ export 'package:tix_mobile/src/data/api/gen/models.gen.dart' show Scope;
 /// What the active credential may do, read from `whoami`.
 ///
 /// It mirrors tix's `Actor.HasScope`: scopes granted directly, then the
-/// role's bundle, with `*` covering everything except `global:admin` and
-/// `account:read`, which count only when named. Screens use it to leave out
+/// role's bundle, with `*` covering everything except `global:admin`,
+/// `account:read`, `scim:provision` and `caldav`, which count only when
+/// named. Screens use it to leave out
 /// what the server would refuse; the server still decides.
 @immutable
 class Access {
@@ -24,7 +25,12 @@ class Access {
   /// The actor `whoami` answered with.
   final Actor actor;
 
-  static const _named = {'global:admin', 'account:read'};
+  static const _named = {
+    'global:admin',
+    'account:read',
+    'scim:provision',
+    'caldav',
+  };
 
   /// The scopes each role grants, as tix's `Role.Scopes` lists them.
   static const roleScopes = <Role, List<String>>{

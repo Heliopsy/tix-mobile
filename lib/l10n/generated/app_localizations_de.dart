@@ -4837,6 +4837,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get scopeGroupAccount => 'Ihr Konto';
 
   @override
+  String get scopeGroupProvisioning => 'Provisionierung';
+
+  @override
   String get scopeTaskRead =>
       'Aufgaben, ihre Kommentare und ihren Verlauf lesen.';
 
@@ -4906,6 +4909,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Importe aus anderen Trackern verwalten und starten.';
 
   @override
+  String get scopeSsoAdmin =>
+      'Anbieter für Single Sign-on verwalten und festlegen, ob Passwörter angenommen werden.';
+
+  @override
   String get scopeAuditRead => 'Das Audit-Protokoll lesen.';
 
   @override
@@ -4923,6 +4930,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get scopeAccountRead =>
       'Den Verlauf Ihres eigenen Kontos lesen, der jeden Ihrer Mandanten nennt. Nur ein Token für Ihr eigenes Konto kann sie tragen.';
+
+  @override
+  String get scopeScimProvision =>
+      'Benutzer und Gruppen von einem Identitätsanbieter über SCIM provisionieren. Trägt keinen anderen Bereich und funktioniert nur unter /scim/v2.';
 
   @override
   String get accountTitle => 'Ihr Konto';
