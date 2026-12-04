@@ -12,6 +12,14 @@ updates:
       pub:
         patterns:
           - "*"
+    # Held below 0.6 in pubspec.yaml: later releases move onto nativeapi, whose
+    # build hook compiles a C++ library for every target, Android and iOS
+    # included. Dependabot raises the constraint anyway, so it is told here.
+    ignore:
+      - dependency-name: tray_manager
+        versions: [">=0.6.0"]
+      - dependency-name: window_manager
+        versions: [">=0.6.0"]
 
   # The composite actions under .github/actions pin actions too, and Dependabot
   # only looks in the directories it is told about.

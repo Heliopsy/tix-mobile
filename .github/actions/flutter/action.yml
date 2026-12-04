@@ -25,7 +25,7 @@ runs:
         [ -n "$flutter" ] && [ -n "$just" ] || { echo "flutter or just missing from .tool-versions" >&2; exit 1; }
         {
           echo "flutter=${flutter%-*}"
-          # asdf writes "3.47.9-stable"; a bare version means stable.
+          # asdf writes "3.50.1-stable"; a bare version means stable.
           if [ "${flutter#*-}" != "$flutter" ]; then echo "channel=${flutter#*-}"; else echo "channel=stable"; fi
           echo "just=$just"
         } >> "$GITHUB_OUTPUT"

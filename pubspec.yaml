@@ -4,7 +4,7 @@ publish_to: 'none'
 version: 0.24.0+32
 
 environment:
-  sdk: ^3.13.7
+  sdk: ^3.14.0
 
 dependencies:
   battery_plus: ^7.1.2
@@ -19,7 +19,7 @@ dependencies:
   file_selector: ^1.1.0
   flutter:
     sdk: flutter
-  flutter_local_notifications: ^23.0.3
+  flutter_local_notifications: ^23.0.4
   flutter_localizations:
     sdk: flutter
   flutter_markdown_plus: ^1.0.12

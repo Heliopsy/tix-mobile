@@ -27,8 +27,8 @@
     <td>
       <a href="https://github.com/heliopsy/tix-mobile/releases/latest"><img src="https://img.shields.io/github/v/release/heliopsy/tix-mobile?include_prereleases" alt="Latest Release"></a><br>
       <a href="https://codecov.io/gh/heliopsy/tix-mobile"><img src="https://codecov.io/gh/heliopsy/tix-mobile/branch/main/graph/badge.svg" alt="codecov"></a><br>
-      <a href=".tool-versions"><img src="https://img.shields.io/badge/Flutter-3.47.9-02569B?logo=flutter&logoColor=white" alt="Flutter 3.47.9"></a><br>
-      <a href=".tool-versions"><img src="https://img.shields.io/badge/Dart-3.13.7-0175C2?logo=dart&logoColor=white" alt="Dart 3.13.7"></a>
+      <a href=".tool-versions"><img src="https://img.shields.io/badge/Flutter-3.50.1-02569B?logo=flutter&logoColor=white" alt="Flutter 3.50.1"></a><br>
+      <a href=".tool-versions"><img src="https://img.shields.io/badge/Dart-3.14.0-0175C2?logo=dart&logoColor=white" alt="Dart 3.14.0"></a>
     </td>
     <td>
       <a href="https://scorecard.dev/viewer/?uri=github.com/heliopsy/tix-mobile"><img src="https://api.scorecard.dev/projects/github.com/heliopsy/tix-mobile/badge" alt="OpenSSF Scorecard"></a><br>
