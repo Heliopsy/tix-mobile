@@ -92,8 +92,8 @@ modules:
         dest: tix-src
       - type: git
         url: https://github.com/flutter/flutter.git
-        tag: 3.47.9
-        commit: c197ca5199e9ee5661e865596c9c07294dfab51c
+        tag: 3.50.1
+        commit: ae9b586f34a8443573f82ef57c3bf914a908cbf7
         dest: flutter
       - generated/flutter-sdk.json
       - generated/pubspec-sources.json
