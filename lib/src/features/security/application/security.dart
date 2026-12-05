@@ -37,9 +37,9 @@ class SecondFactor extends _$SecondFactor {
     return codes;
   }
 
-  /// Removes the second factor.
-  Future<void> remove() async {
-    await _repo.removeSecondFactor();
+  /// Removes the second factor, proven by [code] when it is confirmed.
+  Future<void> remove({String? code}) async {
+    await _repo.removeSecondFactor(code: code);
     if (ref.mounted) ref.invalidateSelf();
   }
 }

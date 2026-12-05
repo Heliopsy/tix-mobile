@@ -5629,6 +5629,18 @@ class AppLocalizationsBg extends AppLocalizations {
   String get totpRemoved => 'Вторият фактор е премахнат.';
 
   @override
+  String get totpRemoveCodeIntro =>
+      'Въведете текущия код от приложението за удостоверяване или неизползван код за възстановяване, за да потвърдите, че сте вие.';
+
+  @override
+  String get totpRemoveCodeMissing =>
+      'Въведете кода от приложението за удостоверяване или код за възстановяване.';
+
+  @override
+  String get totpRemoveCodeWrong =>
+      'Кодът не е верен. Въведете текущия код от приложението за удостоверяване или неизползван код за възстановяване.';
+
+  @override
   String get totpCodesHeading => 'Запазете тези кодове за възстановяване сега';
 
   @override

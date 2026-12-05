@@ -5670,6 +5670,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get totpRemoved => 'Zweiter Faktor entfernt.';
 
   @override
+  String get totpRemoveCodeIntro =>
+      'Geben Sie den aktuellen Code aus Ihrer Authenticator-App oder einen unbenutzten Wiederherstellungscode ein, um zu bestätigen, dass Sie es sind.';
+
+  @override
+  String get totpRemoveCodeMissing =>
+      'Geben Sie den Code aus Ihrem Authenticator oder einen Wiederherstellungscode ein.';
+
+  @override
+  String get totpRemoveCodeWrong =>
+      'Der Code stimmt nicht. Verwenden Sie den aktuellen Code aus Ihrem Authenticator oder einen unbenutzten Wiederherstellungscode.';
+
+  @override
   String get totpCodesHeading =>
       'Speichern Sie diese Wiederherstellungscodes jetzt';
 

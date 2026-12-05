@@ -172,7 +172,9 @@ void main() {
     expect(find.text('3 recovery codes left'), findsOneWidget);
   });
 
-  testWidgets('removing the second factor asks first', (tester) async {
+  testWidgets('removing the second factor asks for a code first', (
+    tester,
+  ) async {
     admin
       ..totp = 'on'
       ..codesLeft = 1;
@@ -183,12 +185,59 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(admin.totp, 'on');
+    expect(admin.removalCodes, isEmpty);
     await tester.tap(find.byKey(const Key('totp.remove')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('confirm.ok')));
+    await tester.enterText(
+      find.byKey(const Key('totp.removeCode')),
+      FakeAdmin.goodCode,
+    );
+    await tester.tap(find.byKey(const Key('totp.removeConfirm')));
+    await tester.pumpAndSettle();
+    expect(admin.removalCodes, [FakeAdmin.goodCode]);
+    expect(admin.totp, 'off');
+    expect(find.byKey(const Key('totp.removeCode')), findsNothing);
+    expect(find.text('Second factor removed.'), findsOneWidget);
+    expect(find.byKey(const Key('totp.setup')), findsOneWidget);
+  });
+
+  testWidgets('a wrong or missing code is named on the field and the sheet '
+      'stays', (tester) async {
+    admin
+      ..totp = 'on'
+      ..codesLeft = 3;
+    await pump(tester);
+    await tester.tap(find.byKey(const Key('totp.remove')));
+    await tester.pumpAndSettle();
+    final field = find.byKey(const Key('totp.removeCode'));
+    Finder fieldError(String text) => find.descendant(
+      of: find.ancestor(of: field, matching: find.byType(TixTextField)),
+      matching: find.text(text),
+    );
+    await tester.tap(find.byKey(const Key('totp.removeConfirm')));
+    await tester.pumpAndSettle();
+    expect(
+      fieldError('Enter the code from your authenticator, or a recovery code.'),
+      findsOneWidget,
+    );
+    await tester.enterText(field, '000000');
+    await tester.tap(find.byKey(const Key('totp.removeConfirm')));
+    await tester.pumpAndSettle();
+    expect(
+      fieldError(
+        'That code is not right. Use the current code from your '
+        'authenticator, or a recovery code you have not used.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('totp.removeError')), findsNothing);
+    expect(admin.totp, 'on');
+    expect(admin.removalCodes, ['', '000000']);
+    await tester.enterText(field, FakeAdmin.codes.last);
+    await tester.tap(find.byKey(const Key('totp.removeConfirm')));
     await tester.pumpAndSettle();
     expect(admin.totp, 'off');
-    expect(find.byKey(const Key('totp.setup')), findsOneWidget);
+    expect(field, findsNothing);
   });
 
   testWidgets('new recovery codes replace the old ones after a confirm', (
