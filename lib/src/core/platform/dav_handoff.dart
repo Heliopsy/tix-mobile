@@ -55,7 +55,7 @@ class ProfileOpening {
   /// [opened] says the system took it; [served] completes once Safari
   /// fetched it (true) or the server closed unserved (false).
   ProfileOpening({required this.opened, Future<bool>? served})
-    : served = served ?? Future.value(opened);
+    : served = served ?? Future.syncValue(opened);
 
   /// Whether the browser or System Settings was opened.
   final bool opened;

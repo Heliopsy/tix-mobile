@@ -267,7 +267,7 @@ class AuthRepository {
         requestId: e.requestId,
       );
     }
-    return await _complete(Future.value(result));
+    return await _complete(Future.syncValue(result));
   }
 
   /// Ends [session] on the server.

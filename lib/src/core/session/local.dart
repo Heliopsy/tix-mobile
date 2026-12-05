@@ -284,7 +284,7 @@ class LocalEngines {
     LocalHandle handle, {
     SyncFindings found = SyncFindings.none,
   }) {
-    _handles[instance.id] = Future.value(handle);
+    _handles[instance.id] = Future.syncValue(handle);
     _running[instance.id] = handle;
     _instances[instance.id] = instance;
     _findings[instance.id] = found;

@@ -493,7 +493,7 @@ class TaskArtifacts extends _$TaskArtifacts {
     if (task != null) {
       refreshOn(ref, EventTopics.artifacts, where: (e) => _about(e, task));
     }
-    if (isDraftRef(taskRef)) return Future.value(const []);
+    if (isDraftRef(taskRef)) return Future.syncValue(const []);
     return ref.watch(taskDetailRepositoryProvider).artifacts(taskRef);
   }
 

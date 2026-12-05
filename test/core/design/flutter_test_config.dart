@@ -18,7 +18,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       final loader = FontLoader(family);
       for (final f in files) {
         final bytes = File('${fonts.path}/$f').readAsBytesSync();
-        loader.addFont(Future.value(ByteData.sublistView(bytes)));
+        loader.addFont(Future.syncValue(ByteData.sublistView(bytes)));
       }
       await loader.load();
     }

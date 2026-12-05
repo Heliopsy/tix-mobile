@@ -93,7 +93,7 @@ class TaskDetailRepository {
     if (isDraftRef(real)) {
       final draft = _outbox?.draft(real);
       if (draft == null) throw const TixException(TixErrorKind.notFound);
-      return Future.value(draft);
+      return Future.syncValue(draft);
     }
     return _api.task.show(real).then((t) => _outbox?.overlay(t) ?? t);
   }

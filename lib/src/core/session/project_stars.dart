@@ -35,7 +35,7 @@ class ProjectStars extends _$ProjectStars {
     final cached = await repo.cachedStarred();
     final read = await cachedFirst<List<Project>?>(
       ref: ref,
-      cached: Future.value(cached),
+      cached: Future.syncValue(cached),
       fresh: repo.starred,
       onFresh: (p) => state = AsyncData(_wrap(p)),
     );
