@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.25.0](https://github.com/Heliopsy/tix-mobile/compare/v0.24.0...v0.25.0) (2026-12-05)
+
+
+### Features
+
+* **account:** say when a calendar feed ends with its token ([50296ed](https://github.com/Heliopsy/tix-mobile/commit/50296edc2ec91926112834ed17fdbb4b290592d5))
+* **tasks:** bind the dependency graph operation to the task screen ([6e08a4f](https://github.com/Heliopsy/tix-mobile/commit/6e08a4fa30830c587491f56b91574d842a970aee))
+* **tasks:** show dependencies the way tix 0.71 reports them ([73afd69](https://github.com/Heliopsy/tix-mobile/commit/73afd6975c616a2bf48edb67a8fba5d7c76dbe27))
+
+
+### Bug Fixes
+
+* **security:** ask for the current code to remove the second factor ([822f3dc](https://github.com/Heliopsy/tix-mobile/commit/822f3dcfaa8cb4f69fb4292fe54ad953f2319c86))
+* **tokens:** offer the sso:admin and scim:provision scopes tix 0.71 lists ([b85772f](https://github.com/Heliopsy/tix-mobile/commit/b85772f49f2eeec85d59e28195ec02b9203ef5d9))
+
+
+### Dependencies
+
+* **android:** agp 9.3.1, kotlin 2.4.20 and gradle 9.5.0 for flutter 3.50 ([e632c94](https://github.com/Heliopsy/tix-mobile/commit/e632c94e95f90aae1c9d7c207d6303e38ad1abc0))
+* **deps:** bump addressable from 2.9.2 to 2.10.0 ([39f80ef](https://github.com/Heliopsy/tix-mobile/commit/39f80ef55a51f47656358122b93c155373de7ae8))
+* **deps:** bump go_router, material_ui and very_good_analysis ([d80d189](https://github.com/Heliopsy/tix-mobile/commit/d80d189d9c47d64cda51b9fbfe60784b2e516a13))
+* flutter 3.50.1 and dart 3.14 ([213317b](https://github.com/Heliopsy/tix-mobile/commit/213317b3fc541e56b86b007e0c2f7716fc892ad0))
+* pin tix at v0.71.5 ([a510f02](https://github.com/Heliopsy/tix-mobile/commit/a510f02dff21ad465a4c13d133142db9814afb64))
+* pin tix at v0.71.6 ([dba5ea1](https://github.com/Heliopsy/tix-mobile/commit/dba5ea1417bbc47e997346cc18f53ac8582d56b0))
+* regenerate the sign-in options provider hash ([ead724f](https://github.com/Heliopsy/tix-mobile/commit/ead724fa58673e8b47bb7caf126bc47eec51ba3a))
+
 ## [0.24.0](https://github.com/Heliopsy/tix-mobile/compare/v0.23.2...v0.24.0) (2026-11-25)
 
 
