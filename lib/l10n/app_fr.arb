@@ -1383,6 +1383,8 @@
   "calendarFeedInfo": "Chaque tâche avec une échéance est un événement d’une journée qui renvoie ici. Quiconque détient l’adresse peut lire ce qu’elle liste : traitez-la comme un mot de passe. Seule une empreinte est conservée, elle ne peut donc pas être réaffichée.",
   "calendarActive": "Actif",
   "calendarCreatedOn": "Créé le {day}. L’adresse a été affichée une fois ; faites-la tourner pour en obtenir une nouvelle.",
+  "calendarEndsOn": "Prend fin le {day}, avec le jeton d’API qui l’a créé.",
+  "calendarEndedOn": "A pris fin le {day}, avec le jeton d’API qui l’a créé.",
   "calendarShownOnce": "L’adresse a été affichée une fois ; faites-la tourner pour en obtenir une nouvelle.",
   "calendarFilter": "Filtre du flux",
   "calendarFilterDefault": "Les tâches qui vous sont assignées et ne sont pas terminées",

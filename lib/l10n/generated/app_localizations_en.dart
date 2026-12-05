@@ -4982,6 +4982,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String calendarEndsOn(String day) {
+    return 'Ends $day, with the API token that created it.';
+  }
+
+  @override
+  String calendarEndedOn(String day) {
+    return 'Ended $day, with the API token that created it.';
+  }
+
+  @override
   String get calendarShownOnce =>
       'The address was shown once; rotate to get a new one.';
 

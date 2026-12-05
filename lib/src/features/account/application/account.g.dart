@@ -102,7 +102,7 @@ final class CalendarProvider
   Calendar create() => Calendar();
 }
 
-String _$calendarHash() => r'b943bb2f31841fb3dabea56b25402048786e2c16';
+String _$calendarHash() => r'ee8feeeb137baee739c1588ba87f98a5b655ef67';
 
 /// The caller's calendar feed, null when there is none.
 ///

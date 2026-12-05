@@ -4988,6 +4988,16 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
+  String calendarEndsOn(String day) {
+    return 'Изтича на $day, заедно с API токена, който го създаде.';
+  }
+
+  @override
+  String calendarEndedOn(String day) {
+    return 'Изтече на $day, заедно с API токена, който го създаде.';
+  }
+
+  @override
   String get calendarShownOnce =>
       'Адресът беше показан веднъж; завъртете го за нов.';
 

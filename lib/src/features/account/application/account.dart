@@ -83,5 +83,6 @@ class Calendar extends _$Calendar {
     tenantId: f.tenantId,
     filter: f.filter,
     createdAt: f.createdAt,
+    expiresAt: f.expiresAt,
   );
 }

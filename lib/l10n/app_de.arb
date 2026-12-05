@@ -1383,6 +1383,8 @@
   "calendarFeedInfo": "Jede Aufgabe mit Fälligkeit ist ein ganztägiger Termin mit Link hierher. Wer die Adresse hat, kann lesen, was sie auflistet: Behandeln Sie sie wie ein Passwort. Gespeichert wird nur ein Hash, daher kann sie nicht erneut angezeigt werden.",
   "calendarActive": "Aktiv",
   "calendarCreatedOn": "Erstellt am {day}. Die Adresse wurde einmal angezeigt; erneuern Sie sie für eine neue.",
+  "calendarEndsOn": "Endet am {day}, zusammen mit dem API-Token, mit dem er erstellt wurde.",
+  "calendarEndedOn": "Endete am {day}, zusammen mit dem API-Token, mit dem er erstellt wurde.",
   "calendarShownOnce": "Die Adresse wurde einmal angezeigt; erneuern Sie sie für eine neue.",
   "calendarFilter": "Feed-Filter",
   "calendarFilterDefault": "Die Ihnen zugewiesenen, nicht erledigten Aufgaben",

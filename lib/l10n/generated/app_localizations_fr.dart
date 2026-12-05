@@ -5022,6 +5022,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String calendarEndsOn(String day) {
+    return 'Prend fin le $day, avec le jeton d’API qui l’a créé.';
+  }
+
+  @override
+  String calendarEndedOn(String day) {
+    return 'A pris fin le $day, avec le jeton d’API qui l’a créé.';
+  }
+
+  @override
   String get calendarShownOnce =>
       'L’adresse a été affichée une fois ; faites-la tourner pour en obtenir une nouvelle.';
 
