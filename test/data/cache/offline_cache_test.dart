@@ -51,7 +51,7 @@ void main() {
       store = MemoryCacheStore();
       cache = ResponseCache(store, work, now: () => kept);
       addTearDown(cache.dispose);
-      await cache.remember('k', Future.value([1, 2]), (l) => l);
+      await cache.remember('k', Future.syncValue([1, 2]), (l) => l);
     });
 
     List<int> decode(Object? j) => (j! as List).cast<int>();
@@ -71,7 +71,7 @@ void main() {
         addTearDown(sub.cancel);
         expect(await failWith(TixException(kind)), [1, 2]);
         expect(cache.staleSince, kept);
-        await cache.remember('k', Future.value([3]), (l) => l);
+        await cache.remember('k', Future.syncValue([3]), (l) => l);
         expect(cache.staleSince, isNull);
         await pumpEventQueue();
         expect(changes, [kept, null]);

@@ -56,7 +56,7 @@ final class ProjectStarsProvider
   ProjectStars create() => ProjectStars();
 }
 
-String _$projectStarsHash() => r'53d5951dc373927f75cf8cfbaa770a97af9d7771';
+String _$projectStarsHash() => r'4d5f0236e750973dc3b08ac2320d1c435d1daad2';
 
 /// The projects the reader starred on the active server: the copy last read
 /// at once, then the server's, and again whenever a project or a lane star

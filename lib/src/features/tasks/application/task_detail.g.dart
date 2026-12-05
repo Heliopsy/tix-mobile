@@ -828,7 +828,7 @@ final class TaskArtifactsProvider
   }
 }
 
-String _$taskArtifactsHash() => r'9f69c9f4f354fafea3306026b87911b62cca5365';
+String _$taskArtifactsHash() => r'fe7e4feb83b7866e598532c4d414aa8b26b5ed7c';
 
 /// A task's artifacts, oldest first.
 

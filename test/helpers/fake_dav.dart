@@ -164,7 +164,7 @@ class FakeDavHandoff implements DavHandoff {
   @override
   Future<ProfileOpening> openProfile(String profile) async {
     profiles.add(profile);
-    return ProfileOpening(opened: opens, served: Future.value(serves));
+    return ProfileOpening(opened: opens, served: Future.syncValue(serves));
   }
 
   @override

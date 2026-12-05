@@ -55,7 +55,7 @@ void main() {
     });
 
     test('remembers a value and serves it once', () async {
-      final v = await cache.remember('k', Future.value([1, 2]), (l) => l);
+      final v = await cache.remember('k', Future.syncValue([1, 2]), (l) => l);
       expect(v, [1, 2]);
       final later = ResponseCache(store, work);
       expect(await later.peek('k', (j) => j), [1, 2]);
@@ -83,7 +83,7 @@ void main() {
     test('a store that fails neither breaks reads nor writes', () async {
       final broken = ResponseCache(_Broken(), work);
       expect(await broken.peek('k', (j) => j), isNull);
-      expect(await broken.remember('k', Future.value(1), (v) => v), 1);
+      expect(await broken.remember('k', Future.syncValue(1), (v) => v), 1);
     });
   });
 }
