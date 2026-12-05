@@ -5624,6 +5624,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totpRemoved => 'Second factor removed.';
 
   @override
+  String get totpRemoveCodeIntro =>
+      'Enter the current code from your authenticator app, or a recovery code you have not used, to show it is you.';
+
+  @override
+  String get totpRemoveCodeMissing =>
+      'Enter the code from your authenticator, or a recovery code.';
+
+  @override
+  String get totpRemoveCodeWrong =>
+      'That code is not right. Use the current code from your authenticator, or a recovery code you have not used.';
+
+  @override
   String get totpCodesHeading => 'Save these recovery codes now';
 
   @override

@@ -193,7 +193,7 @@ class _SecondFactorBody extends ConsumerWidget {
                   key: const Key('totp.remove'),
                   label: l10n.totpRemove,
                   icon: Icons.no_encryption_outlined,
-                  onPressed: () => _remove(context, ref),
+                  onPressed: () => _remove(context),
                 ),
               ],
             ],
@@ -235,23 +235,117 @@ class _SecondFactorBody extends ConsumerWidget {
     }
   }
 
-  Future<void> _remove(BuildContext context, WidgetRef ref) async {
-    final l10n = context.l10n;
-    final ok = await confirmDestructive(
+  Future<void> _remove(BuildContext context) async {
+    final removed = await showTixSheet<Object>(
       context,
-      title: l10n.totpRemove,
-      body: l10n.totpRemoveBody,
-      action: l10n.totpRemove,
+      builder: (_) => const _RemoveSheet(),
     );
-    if (!ok || !context.mounted) return;
-    try {
-      await ref.read(secondFactorProvider.notifier).remove();
-      if (context.mounted) showTixToast(context, l10n.totpRemoved);
-    } on Object catch (e) {
-      if (context.mounted) {
-        showTixToast(context, errorMessage(l10n, e), tone: TixTone.danger);
-      }
+    if (removed == true && context.mounted) {
+      showTixToast(context, context.l10n.totpRemoved);
     }
+  }
+}
+
+/// Removing a confirmed second factor: the server asks for its current code
+/// or an unused recovery code, and names the `code` field when it refuses.
+class _RemoveSheet extends ConsumerStatefulWidget {
+  const _RemoveSheet();
+
+  @override
+  ConsumerState<_RemoveSheet> createState() => _RemoveSheetState();
+}
+
+class _RemoveSheetState extends ConsumerState<_RemoveSheet> {
+  final _code = TextEditingController();
+  var _busy = false;
+  Object? _error;
+  var _sent = '';
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  bool get _codeRefused => switch (_error) {
+    TixException(kind: TixErrorKind.invalid, details: {'field': 'code'}) =>
+      true,
+    _ => false,
+  };
+
+  Future<void> _submit() async {
+    final code = _code.text.trim();
+    setState(() {
+      _busy = true;
+      _error = null;
+      _sent = code;
+    });
+    try {
+      await ref.read(secondFactorProvider.notifier).remove(code: code);
+    } on Object catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = e;
+        });
+      }
+      return;
+    }
+    if (mounted) Navigator.of(context).pop(true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final error = _error;
+    final codeRefused = _codeRefused;
+    return TixSheetBody(
+      title: l10n.totpRemove,
+      actions: [
+        TixButton.quiet(
+          label: l10n.cancel,
+          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+        ),
+        TixButton.danger(
+          key: const Key('totp.removeConfirm'),
+          label: l10n.totpRemove,
+          busy: _busy,
+          onPressed: _submit,
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.totpRemoveBody),
+          formGap,
+          Text(l10n.totpRemoveCodeIntro),
+          formGap,
+          TixTextField(
+            fieldKey: const Key('totp.removeCode'),
+            label: l10n.codeLabel,
+            help: l10n.codeHelp,
+            controller: _code,
+            autofocus: true,
+            autofillHints: const [AutofillHints.oneTimeCode],
+            error: !codeRefused
+                ? null
+                : _sent.isEmpty
+                ? l10n.totpRemoveCodeMissing
+                : l10n.totpRemoveCodeWrong,
+            onSubmitted: _busy ? null : (_) => unawaited(_submit()),
+          ),
+          if (error != null && !codeRefused)
+            Padding(
+              padding: const EdgeInsets.only(top: TixSpace.s3),
+              child: Text(
+                errorMessage(l10n, error),
+                key: const Key('totp.removeError'),
+                style: TextStyle(color: context.tix.danger),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 

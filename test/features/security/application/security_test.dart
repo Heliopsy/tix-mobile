@@ -2,6 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tix_mobile/src/core/errors/tix_exception.dart';
 import 'package:tix_mobile/src/core/session/admin.dart';
 import 'package:tix_mobile/src/core/session/session.dart';
 import 'package:tix_mobile/src/features/security/application/security.dart';
@@ -27,8 +28,33 @@ void main() {
     expect(status.enrolled, isTrue);
     expect(status.toString(), isNot(contains(FakeAdmin.secret)));
     expect(await notifier.newRecoveryCodes(), FakeAdmin.codes);
-    await notifier.remove();
+    await notifier.remove(code: FakeAdmin.codes.first);
     expect((await c.read(secondFactorProvider.future)).enrolled, isFalse);
+  });
+
+  test('removing a confirmed factor sends the code and keeps it on a wrong '
+      'one', () async {
+    final server = FakeTix();
+    final admin = FakeAdmin.on(server)
+      ..totp = 'on'
+      ..codesLeft = 3;
+    final c = await signedInContainer(server);
+    final sub = c.listen(secondFactorProvider, (_, _) {});
+    addTearDown(sub.close);
+    await c.read(secondFactorProvider.future);
+    final notifier = c.read(secondFactorProvider.notifier);
+    await expectLater(
+      notifier.remove(code: '000000'),
+      throwsA(
+        isA<TixException>()
+            .having((e) => e.kind, 'kind', TixErrorKind.invalid)
+            .having((e) => e.details['field'], 'field', 'code'),
+      ),
+    );
+    expect(admin.totp, 'on');
+    await notifier.remove(code: FakeAdmin.goodCode);
+    expect(admin.removalCodes, ['000000', FakeAdmin.goodCode]);
+    expect(admin.totp, 'off');
   });
 
   test('SSH keys add and revoke, then read the list again', () async {

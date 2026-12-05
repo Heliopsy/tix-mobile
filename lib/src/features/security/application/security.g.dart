@@ -53,7 +53,7 @@ final class SecondFactorProvider
   SecondFactor create() => SecondFactor();
 }
 
-String _$secondFactorHash() => r'bfa96e4e4610e7864f71e8a9febd9025215d6865';
+String _$secondFactorHash() => r'a47d71c3475323c91cc99512328f695b03bb8c8e';
 
 /// The signed-in person's second factor: whether it is set up, and what
 /// their tenant requires.

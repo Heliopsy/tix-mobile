@@ -35,8 +35,12 @@ class SecurityRepository {
   Future<List<String>> newRecoveryCodes() =>
       _api.totp.codes().then((r) => r.codes);
 
-  /// Drops the caller's second factor (`totp.remove`).
-  Future<void> removeSecondFactor() => _api.totp.remove();
+  /// Drops the caller's second factor on [code], its current code or an
+  /// unused recovery code; an unconfirmed enrolment needs none
+  /// (`totp.remove`).
+  Future<void> removeSecondFactor({String? code}) => _api.totp.remove(
+    body: code == null ? null : TOTPRemoveRequest(code: code),
+  );
 
   /// The caller's SSH keys, revoked ones included (`sshkey.list`).
   Future<List<SSHKey>> sshKeys() => _api.sshkey.list().then((p) => p.items);

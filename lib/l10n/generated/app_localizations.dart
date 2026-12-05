@@ -9481,6 +9481,24 @@ abstract class AppLocalizations {
   /// **'Second factor removed.'**
   String get totpRemoved;
 
+  /// No description provided for @totpRemoveCodeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the current code from your authenticator app, or a recovery code you have not used, to show it is you.'**
+  String get totpRemoveCodeIntro;
+
+  /// No description provided for @totpRemoveCodeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code from your authenticator, or a recovery code.'**
+  String get totpRemoveCodeMissing;
+
+  /// No description provided for @totpRemoveCodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is not right. Use the current code from your authenticator, or a recovery code you have not used.'**
+  String get totpRemoveCodeWrong;
+
   /// No description provided for @totpCodesHeading.
   ///
   /// In en, this message translates to:

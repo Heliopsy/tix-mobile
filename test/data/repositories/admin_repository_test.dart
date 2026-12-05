@@ -228,9 +228,25 @@ void main() {
     expect(status.enrolled, isTrue);
     expect(status.recoveryCodesLeft, 3);
     expect(await security.newRecoveryCodes(), FakeAdmin.codes);
+    await expectLater(
+      security.removeSecondFactor(),
+      throwsA(
+        isA<TixException>().having((e) => e.details['field'], 'field', 'code'),
+      ),
+    );
+    expect((await security.status()).enrolled, isTrue);
+    await security.removeSecondFactor(code: FakeAdmin.goodCode);
+    expect(last().method, 'DELETE');
+    expect(last().body, {'code': FakeAdmin.goodCode});
+    expect((await security.status()).enrolled, isFalse);
+  });
+
+  test('an enrolment never confirmed is dropped without a code', () async {
+    await security.enrol();
     await security.removeSecondFactor();
     expect(last().method, 'DELETE');
-    expect((await security.status()).enrolled, isFalse);
+    expect(last().data, isNull);
+    expect((await security.status()).pending, isFalse);
   });
 
   test('the authenticator secret and recovery codes reach neither the '

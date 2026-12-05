@@ -195,6 +195,9 @@ class FakeAdmin {
     },
   ];
 
+  /// The `code` each `DELETE /auth/totp` carried, null when it sent none.
+  final removalCodes = <String?>[];
+
   /// Ids of users whose second factor was cleared.
   final cleared = <String>[];
 
@@ -204,6 +207,14 @@ class FakeAdmin {
 
   static FakeResponse _list(List<Object?> items) =>
       FakeResponse(200, {'items': items});
+
+  static FakeResponse _codeRefused(String message) => FakeResponse(400, {
+    'error': {
+      'code': 'invalid',
+      'message': message,
+      'details': {'field': 'code'},
+    },
+  });
 
   static FakeResponse _bad(String message) =>
       FakeResponse(400, envelope('invalid', message));
@@ -447,6 +458,19 @@ class FakeAdmin {
         codesLeft = codes.length;
         return _ok({'codes': codes});
       case ('DELETE', ['auth', 'totp']):
+        removalCodes.add(body['code'] as String?);
+        if (totp == 'on') {
+          final code = (body['code'] as String? ?? '').trim();
+          if (code.isEmpty) {
+            return _codeRefused(
+              'removing a second factor needs its current code or a '
+              'recovery code',
+            );
+          }
+          if (code != goodCode && !codes.contains(code)) {
+            return _codeRefused('incorrect code');
+          }
+        }
         totp = 'off';
         codesLeft = 0;
         return const FakeResponse(204);
