@@ -22,7 +22,10 @@ mixin _$APIToken {
 /// never expires.
 @JsonKey(name: 'expires_at')@TixDateTime() DateTime? get expiresAt;/// ID is the token's identifier, used to list and revoke it. It is not the
 /// secret.
-@JsonKey(name: 'id') String get id;/// LastUsedAt is when the token last authenticated a request, RFC 3339. Absent
+@JsonKey(name: 'id') String get id;/// IssuedBy is the person who minted the token for another actor, whose
+/// standing and current role bound what the token may do. Absent on a person's
+/// own token and on one the shell holding the database minted.
+@JsonKey(name: 'issued_by') String get issuedBy;/// LastUsedAt is when the token last authenticated a request, RFC 3339. Absent
 /// if never used.
 @JsonKey(name: 'last_used_at')@TixDateTime() DateTime? get lastUsedAt;/// Name is the label given to the token when it was created.
 @JsonKey(name: 'name') String get name;/// ProjectID restricts the token to one project when set. Empty means every
@@ -49,20 +52,20 @@ $APITokenCopyWith<APIToken> get copyWith => _$APITokenCopyWithImpl<APIToken>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as APIToken;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is APIToken&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.lastUsedAt, _this.lastUsedAt) || other.lastUsedAt == _this.lastUsedAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.requireClaim, _this.requireClaim) || other.requireClaim == _this.requireClaim)&&(identical(other.revokedAt, _this.revokedAt) || other.revokedAt == _this.revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is APIToken&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.issuedBy, _this.issuedBy) || other.issuedBy == _this.issuedBy)&&(identical(other.lastUsedAt, _this.lastUsedAt) || other.lastUsedAt == _this.lastUsedAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.requireClaim, _this.requireClaim) || other.requireClaim == _this.requireClaim)&&(identical(other.revokedAt, _this.revokedAt) || other.revokedAt == _this.revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as APIToken;
-  return Object.hash(runtimeType,_this.actorId,_this.createdAt,_this.expiresAt,_this.id,_this.lastUsedAt,_this.name,_this.projectId,_this.requireClaim,_this.revokedAt,const DeepCollectionEquality().hash(_this.scopes),_this.tenantId);
+  return Object.hash(runtimeType,_this.actorId,_this.createdAt,_this.expiresAt,_this.id,_this.issuedBy,_this.lastUsedAt,_this.name,_this.projectId,_this.requireClaim,_this.revokedAt,const DeepCollectionEquality().hash(_this.scopes),_this.tenantId);
 }
 
 @override
 String toString() {
   final _this = this as APIToken;
-  return 'APIToken(actorId: ${_this.actorId}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, id: ${_this.id}, lastUsedAt: ${_this.lastUsedAt}, name: ${_this.name}, projectId: ${_this.projectId}, requireClaim: ${_this.requireClaim}, revokedAt: ${_this.revokedAt}, scopes: ${_this.scopes}, tenantId: ${_this.tenantId})';
+  return 'APIToken(actorId: ${_this.actorId}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, id: ${_this.id}, issuedBy: ${_this.issuedBy}, lastUsedAt: ${_this.lastUsedAt}, name: ${_this.name}, projectId: ${_this.projectId}, requireClaim: ${_this.requireClaim}, revokedAt: ${_this.revokedAt}, scopes: ${_this.scopes}, tenantId: ${_this.tenantId})';
 }
 
 
@@ -73,7 +76,7 @@ abstract mixin class $APITokenCopyWith<$Res>  {
   factory $APITokenCopyWith(APIToken value, $Res Function(APIToken) _then) = _$APITokenCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'require_claim') bool requireClaim,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'tenant_id') String tenantId
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'issued_by') String issuedBy,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'require_claim') bool requireClaim,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'tenant_id') String tenantId
 });
 
 
@@ -90,12 +93,13 @@ class _$APITokenCopyWithImpl<$Res>
 
 /// Create a copy of APIToken
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? lastUsedAt = freezed,Object? name = null,Object? projectId = null,Object? requireClaim = null,Object? revokedAt = freezed,Object? scopes = null,Object? tenantId = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? issuedBy = null,Object? lastUsedAt = freezed,Object? name = null,Object? projectId = null,Object? requireClaim = null,Object? revokedAt = freezed,Object? scopes = null,Object? tenantId = null,}) {
   return _then(APIToken(
 actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
 as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,issuedBy: null == issuedBy ? _self.issuedBy : issuedBy // ignore: cast_nullable_to_non_nullable
 as String,lastUsedAt: freezed == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
@@ -188,10 +192,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'issued_by')  String issuedBy, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _APIToken() when $default != null:
-return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.issuedBy,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId);case _:
   return orElse();
 
 }
@@ -209,10 +213,10 @@ return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.las
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'issued_by')  String issuedBy, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId)  $default,) {final _that = this;
 switch (_that) {
 case _APIToken():
-return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.issuedBy,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -229,10 +233,10 @@ return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.las
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'issued_by')  String issuedBy, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId)?  $default,) {final _that = this;
 switch (_that) {
 case _APIToken() when $default != null:
-return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.issuedBy,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId);case _:
   return null;
 
 }
@@ -244,7 +248,7 @@ return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.las
 @JsonSerializable()
 
 class _APIToken implements APIToken {
-  const _APIToken({@JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'expires_at')@TixDateTime() this.expiresAt, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'last_used_at')@TixDateTime() this.lastUsedAt, @JsonKey(name: 'name') this.name = '', @JsonKey(name: 'project_id') this.projectId = '', @JsonKey(name: 'require_claim') this.requireClaim = false, @JsonKey(name: 'revoked_at')@TixDateTime() this.revokedAt, @JsonKey(name: 'scopes')  List<String> scopes = const <String>[], @JsonKey(name: 'tenant_id') this.tenantId = ''}): _scopes = scopes;
+  const _APIToken({@JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'expires_at')@TixDateTime() this.expiresAt, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'issued_by') this.issuedBy = '', @JsonKey(name: 'last_used_at')@TixDateTime() this.lastUsedAt, @JsonKey(name: 'name') this.name = '', @JsonKey(name: 'project_id') this.projectId = '', @JsonKey(name: 'require_claim') this.requireClaim = false, @JsonKey(name: 'revoked_at')@TixDateTime() this.revokedAt, @JsonKey(name: 'scopes')  List<String> scopes = const <String>[], @JsonKey(name: 'tenant_id') this.tenantId = ''}): _scopes = scopes;
   factory _APIToken.fromJson(Map<String, dynamic> json) => _$APITokenFromJson(json);
 
 /// ActorID is the actor the token acts as.
@@ -257,6 +261,10 @@ class _APIToken implements APIToken {
 /// ID is the token's identifier, used to list and revoke it. It is not the
 /// secret.
 @override@JsonKey(name: 'id') final  String id;
+/// IssuedBy is the person who minted the token for another actor, whose
+/// standing and current role bound what the token may do. Absent on a person's
+/// own token and on one the shell holding the database minted.
+@override@JsonKey(name: 'issued_by') final  String issuedBy;
 /// LastUsedAt is when the token last authenticated a request, RFC 3339. Absent
 /// if never used.
 @override@JsonKey(name: 'last_used_at')@TixDateTime() final  DateTime? lastUsedAt;
@@ -299,18 +307,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _APIToken&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.id, id) || other.id == id)&&(identical(other.lastUsedAt, lastUsedAt) || other.lastUsedAt == lastUsedAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.requireClaim, requireClaim) || other.requireClaim == requireClaim)&&(identical(other.revokedAt, revokedAt) || other.revokedAt == revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _APIToken&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.id, id) || other.id == id)&&(identical(other.issuedBy, issuedBy) || other.issuedBy == issuedBy)&&(identical(other.lastUsedAt, lastUsedAt) || other.lastUsedAt == lastUsedAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.requireClaim, requireClaim) || other.requireClaim == requireClaim)&&(identical(other.revokedAt, revokedAt) || other.revokedAt == revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,actorId,createdAt,expiresAt,id,lastUsedAt,name,projectId,requireClaim,revokedAt,const DeepCollectionEquality().hash(_scopes),tenantId);
+    return Object.hash(runtimeType,actorId,createdAt,expiresAt,id,issuedBy,lastUsedAt,name,projectId,requireClaim,revokedAt,const DeepCollectionEquality().hash(_scopes),tenantId);
 }
 
 @override
 String toString() {
-    return 'APIToken(actorId: $actorId, createdAt: $createdAt, expiresAt: $expiresAt, id: $id, lastUsedAt: $lastUsedAt, name: $name, projectId: $projectId, requireClaim: $requireClaim, revokedAt: $revokedAt, scopes: $scopes, tenantId: $tenantId)';
+    return 'APIToken(actorId: $actorId, createdAt: $createdAt, expiresAt: $expiresAt, id: $id, issuedBy: $issuedBy, lastUsedAt: $lastUsedAt, name: $name, projectId: $projectId, requireClaim: $requireClaim, revokedAt: $revokedAt, scopes: $scopes, tenantId: $tenantId)';
 }
 
 
@@ -321,7 +329,7 @@ abstract mixin class _$APITokenCopyWith<$Res> implements $APITokenCopyWith<$Res>
   factory _$APITokenCopyWith(_APIToken value, $Res Function(_APIToken) _then) = __$APITokenCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'require_claim') bool requireClaim,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'tenant_id') String tenantId
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'issued_by') String issuedBy,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'require_claim') bool requireClaim,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'tenant_id') String tenantId
 });
 
 
@@ -338,12 +346,13 @@ class __$APITokenCopyWithImpl<$Res>
 
 /// Create a copy of APIToken
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? lastUsedAt = freezed,Object? name = null,Object? projectId = null,Object? requireClaim = null,Object? revokedAt = freezed,Object? scopes = null,Object? tenantId = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? issuedBy = null,Object? lastUsedAt = freezed,Object? name = null,Object? projectId = null,Object? requireClaim = null,Object? revokedAt = freezed,Object? scopes = null,Object? tenantId = null,}) {
   return _then(_APIToken(
 actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
 as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,issuedBy: null == issuedBy ? _self.issuedBy : issuedBy // ignore: cast_nullable_to_non_nullable
 as String,lastUsedAt: freezed == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
@@ -28406,7 +28415,10 @@ mixin _$IssuedToken {
 /// never expires.
 @JsonKey(name: 'expires_at')@TixDateTime() DateTime? get expiresAt;/// ID is the token's identifier, used to list and revoke it. It is not the
 /// secret.
-@JsonKey(name: 'id') String get id;/// LastUsedAt is when the token last authenticated a request, RFC 3339. Absent
+@JsonKey(name: 'id') String get id;/// IssuedBy is the person who minted the token for another actor, whose
+/// standing and current role bound what the token may do. Absent on a person's
+/// own token and on one the shell holding the database minted.
+@JsonKey(name: 'issued_by') String get issuedBy;/// LastUsedAt is when the token last authenticated a request, RFC 3339. Absent
 /// if never used.
 @JsonKey(name: 'last_used_at')@TixDateTime() DateTime? get lastUsedAt;/// Name is the label given to the token when it was created.
 @JsonKey(name: 'name') String get name;/// ProjectID restricts the token to one project when set. Empty means every
@@ -28435,20 +28447,20 @@ $IssuedTokenCopyWith<IssuedToken> get copyWith => _$IssuedTokenCopyWithImpl<Issu
 @override
 bool operator ==(Object other) {
   final _this = this as IssuedToken;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is IssuedToken&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.lastUsedAt, _this.lastUsedAt) || other.lastUsedAt == _this.lastUsedAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.requireClaim, _this.requireClaim) || other.requireClaim == _this.requireClaim)&&(identical(other.revokedAt, _this.revokedAt) || other.revokedAt == _this.revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId)&&(identical(other.token, _this.token) || other.token == _this.token));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is IssuedToken&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.issuedBy, _this.issuedBy) || other.issuedBy == _this.issuedBy)&&(identical(other.lastUsedAt, _this.lastUsedAt) || other.lastUsedAt == _this.lastUsedAt)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.requireClaim, _this.requireClaim) || other.requireClaim == _this.requireClaim)&&(identical(other.revokedAt, _this.revokedAt) || other.revokedAt == _this.revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId)&&(identical(other.token, _this.token) || other.token == _this.token));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as IssuedToken;
-  return Object.hash(runtimeType,_this.actorId,_this.createdAt,_this.expiresAt,_this.id,_this.lastUsedAt,_this.name,_this.projectId,_this.requireClaim,_this.revokedAt,const DeepCollectionEquality().hash(_this.scopes),_this.tenantId,_this.token);
+  return Object.hash(runtimeType,_this.actorId,_this.createdAt,_this.expiresAt,_this.id,_this.issuedBy,_this.lastUsedAt,_this.name,_this.projectId,_this.requireClaim,_this.revokedAt,const DeepCollectionEquality().hash(_this.scopes),_this.tenantId,_this.token);
 }
 
 @override
 String toString() {
   final _this = this as IssuedToken;
-  return 'IssuedToken(actorId: ${_this.actorId}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, id: ${_this.id}, lastUsedAt: ${_this.lastUsedAt}, name: ${_this.name}, projectId: ${_this.projectId}, requireClaim: ${_this.requireClaim}, revokedAt: ${_this.revokedAt}, scopes: ${_this.scopes}, tenantId: ${_this.tenantId}, token: ${_this.token})';
+  return 'IssuedToken(actorId: ${_this.actorId}, createdAt: ${_this.createdAt}, expiresAt: ${_this.expiresAt}, id: ${_this.id}, issuedBy: ${_this.issuedBy}, lastUsedAt: ${_this.lastUsedAt}, name: ${_this.name}, projectId: ${_this.projectId}, requireClaim: ${_this.requireClaim}, revokedAt: ${_this.revokedAt}, scopes: ${_this.scopes}, tenantId: ${_this.tenantId}, token: ${_this.token})';
 }
 
 
@@ -28459,7 +28471,7 @@ abstract mixin class $IssuedTokenCopyWith<$Res>  {
   factory $IssuedTokenCopyWith(IssuedToken value, $Res Function(IssuedToken) _then) = _$IssuedTokenCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'require_claim') bool requireClaim,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'token') String token
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'issued_by') String issuedBy,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'require_claim') bool requireClaim,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'token') String token
 });
 
 
@@ -28476,12 +28488,13 @@ class _$IssuedTokenCopyWithImpl<$Res>
 
 /// Create a copy of IssuedToken
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? lastUsedAt = freezed,Object? name = null,Object? projectId = null,Object? requireClaim = null,Object? revokedAt = freezed,Object? scopes = null,Object? tenantId = null,Object? token = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? issuedBy = null,Object? lastUsedAt = freezed,Object? name = null,Object? projectId = null,Object? requireClaim = null,Object? revokedAt = freezed,Object? scopes = null,Object? tenantId = null,Object? token = null,}) {
   return _then(IssuedToken(
 actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
 as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,issuedBy: null == issuedBy ? _self.issuedBy : issuedBy // ignore: cast_nullable_to_non_nullable
 as String,lastUsedAt: freezed == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
@@ -28575,10 +28588,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'issued_by')  String issuedBy, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _IssuedToken() when $default != null:
-return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId,_that.token);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.issuedBy,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId,_that.token);case _:
   return orElse();
 
 }
@@ -28596,10 +28609,10 @@ return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.las
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'issued_by')  String issuedBy, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token)  $default,) {final _that = this;
 switch (_that) {
 case _IssuedToken():
-return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId,_that.token);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.issuedBy,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId,_that.token);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -28616,10 +28629,10 @@ return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.las
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'expires_at')@TixDateTime()  DateTime? expiresAt, @JsonKey(name: 'id')  String id, @JsonKey(name: 'issued_by')  String issuedBy, @JsonKey(name: 'last_used_at')@TixDateTime()  DateTime? lastUsedAt, @JsonKey(name: 'name')  String name, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'require_claim')  bool requireClaim, @JsonKey(name: 'revoked_at')@TixDateTime()  DateTime? revokedAt, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'token')  String token)?  $default,) {final _that = this;
 switch (_that) {
 case _IssuedToken() when $default != null:
-return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId,_that.token);case _:
+return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.issuedBy,_that.lastUsedAt,_that.name,_that.projectId,_that.requireClaim,_that.revokedAt,_that.scopes,_that.tenantId,_that.token);case _:
   return null;
 
 }
@@ -28631,7 +28644,7 @@ return $default(_that.actorId,_that.createdAt,_that.expiresAt,_that.id,_that.las
 @JsonSerializable()
 
 class _IssuedToken implements IssuedToken {
-  const _IssuedToken({@JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'expires_at')@TixDateTime() this.expiresAt, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'last_used_at')@TixDateTime() this.lastUsedAt, @JsonKey(name: 'name') this.name = '', @JsonKey(name: 'project_id') this.projectId = '', @JsonKey(name: 'require_claim') this.requireClaim = false, @JsonKey(name: 'revoked_at')@TixDateTime() this.revokedAt, @JsonKey(name: 'scopes')  List<String> scopes = const <String>[], @JsonKey(name: 'tenant_id') this.tenantId = '', @JsonKey(name: 'token') this.token = ''}): _scopes = scopes;
+  const _IssuedToken({@JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'expires_at')@TixDateTime() this.expiresAt, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'issued_by') this.issuedBy = '', @JsonKey(name: 'last_used_at')@TixDateTime() this.lastUsedAt, @JsonKey(name: 'name') this.name = '', @JsonKey(name: 'project_id') this.projectId = '', @JsonKey(name: 'require_claim') this.requireClaim = false, @JsonKey(name: 'revoked_at')@TixDateTime() this.revokedAt, @JsonKey(name: 'scopes')  List<String> scopes = const <String>[], @JsonKey(name: 'tenant_id') this.tenantId = '', @JsonKey(name: 'token') this.token = ''}): _scopes = scopes;
   factory _IssuedToken.fromJson(Map<String, dynamic> json) => _$IssuedTokenFromJson(json);
 
 /// ActorID is the actor the token acts as.
@@ -28644,6 +28657,10 @@ class _IssuedToken implements IssuedToken {
 /// ID is the token's identifier, used to list and revoke it. It is not the
 /// secret.
 @override@JsonKey(name: 'id') final  String id;
+/// IssuedBy is the person who minted the token for another actor, whose
+/// standing and current role bound what the token may do. Absent on a person's
+/// own token and on one the shell holding the database minted.
+@override@JsonKey(name: 'issued_by') final  String issuedBy;
 /// LastUsedAt is when the token last authenticated a request, RFC 3339. Absent
 /// if never used.
 @override@JsonKey(name: 'last_used_at')@TixDateTime() final  DateTime? lastUsedAt;
@@ -28689,18 +28706,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _IssuedToken&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.id, id) || other.id == id)&&(identical(other.lastUsedAt, lastUsedAt) || other.lastUsedAt == lastUsedAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.requireClaim, requireClaim) || other.requireClaim == requireClaim)&&(identical(other.revokedAt, revokedAt) || other.revokedAt == revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.token, token) || other.token == token));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _IssuedToken&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.id, id) || other.id == id)&&(identical(other.issuedBy, issuedBy) || other.issuedBy == issuedBy)&&(identical(other.lastUsedAt, lastUsedAt) || other.lastUsedAt == lastUsedAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.requireClaim, requireClaim) || other.requireClaim == requireClaim)&&(identical(other.revokedAt, revokedAt) || other.revokedAt == revokedAt)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.token, token) || other.token == token));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,actorId,createdAt,expiresAt,id,lastUsedAt,name,projectId,requireClaim,revokedAt,const DeepCollectionEquality().hash(_scopes),tenantId,token);
+    return Object.hash(runtimeType,actorId,createdAt,expiresAt,id,issuedBy,lastUsedAt,name,projectId,requireClaim,revokedAt,const DeepCollectionEquality().hash(_scopes),tenantId,token);
 }
 
 @override
 String toString() {
-    return 'IssuedToken(actorId: $actorId, createdAt: $createdAt, expiresAt: $expiresAt, id: $id, lastUsedAt: $lastUsedAt, name: $name, projectId: $projectId, requireClaim: $requireClaim, revokedAt: $revokedAt, scopes: $scopes, tenantId: $tenantId, token: $token)';
+    return 'IssuedToken(actorId: $actorId, createdAt: $createdAt, expiresAt: $expiresAt, id: $id, issuedBy: $issuedBy, lastUsedAt: $lastUsedAt, name: $name, projectId: $projectId, requireClaim: $requireClaim, revokedAt: $revokedAt, scopes: $scopes, tenantId: $tenantId, token: $token)';
 }
 
 
@@ -28711,7 +28728,7 @@ abstract mixin class _$IssuedTokenCopyWith<$Res> implements $IssuedTokenCopyWith
   factory _$IssuedTokenCopyWith(_IssuedToken value, $Res Function(_IssuedToken) _then) = __$IssuedTokenCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'require_claim') bool requireClaim,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'token') String token
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'expires_at')@TixDateTime() DateTime? expiresAt,@JsonKey(name: 'id') String id,@JsonKey(name: 'issued_by') String issuedBy,@JsonKey(name: 'last_used_at')@TixDateTime() DateTime? lastUsedAt,@JsonKey(name: 'name') String name,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'require_claim') bool requireClaim,@JsonKey(name: 'revoked_at')@TixDateTime() DateTime? revokedAt,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'token') String token
 });
 
 
@@ -28728,12 +28745,13 @@ class __$IssuedTokenCopyWithImpl<$Res>
 
 /// Create a copy of IssuedToken
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? lastUsedAt = freezed,Object? name = null,Object? projectId = null,Object? requireClaim = null,Object? revokedAt = freezed,Object? scopes = null,Object? tenantId = null,Object? token = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? actorId = null,Object? createdAt = freezed,Object? expiresAt = freezed,Object? id = null,Object? issuedBy = null,Object? lastUsedAt = freezed,Object? name = null,Object? projectId = null,Object? requireClaim = null,Object? revokedAt = freezed,Object? scopes = null,Object? tenantId = null,Object? token = null,}) {
   return _then(_IssuedToken(
 actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
 as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,issuedBy: null == issuedBy ? _self.issuedBy : issuedBy // ignore: cast_nullable_to_non_nullable
 as String,lastUsedAt: freezed == lastUsedAt ? _self.lastUsedAt : lastUsedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
@@ -51374,6 +51392,280 @@ class __$TOTPRecoveryCodesCopyWithImpl<$Res>
   return _then(_TOTPRecoveryCodes(
 codes: null == codes ? _self._codes : codes // ignore: cast_nullable_to_non_nullable
 as List<String>,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$TOTPRemoveRequest {
+
+/// Code is the current code from the authenticator, or an unused recovery code.
+/// Required when the factor is confirmed.
+@JsonKey(name: 'code') String? get code;
+/// Create a copy of TOTPRemoveRequest
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TOTPRemoveRequestCopyWith<TOTPRemoveRequest> get copyWith => _$TOTPRemoveRequestCopyWithImpl<TOTPRemoveRequest>(this as TOTPRemoveRequest, _$identity);
+
+  /// Serializes this TOTPRemoveRequest to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as TOTPRemoveRequest;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TOTPRemoveRequest&&(identical(other.code, _this.code) || other.code == _this.code));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as TOTPRemoveRequest;
+  return Object.hash(runtimeType,_this.code);
+}
+
+@override
+String toString() {
+  final _this = this as TOTPRemoveRequest;
+  return 'TOTPRemoveRequest(code: ${_this.code})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TOTPRemoveRequestCopyWith<$Res>  {
+  factory $TOTPRemoveRequestCopyWith(TOTPRemoveRequest value, $Res Function(TOTPRemoveRequest) _then) = _$TOTPRemoveRequestCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'code') String? code
+});
+
+
+
+
+}
+/// @nodoc
+class _$TOTPRemoveRequestCopyWithImpl<$Res>
+    implements $TOTPRemoveRequestCopyWith<$Res> {
+  _$TOTPRemoveRequestCopyWithImpl(this._self, this._then);
+
+  final TOTPRemoveRequest _self;
+  final $Res Function(TOTPRemoveRequest) _then;
+
+/// Create a copy of TOTPRemoveRequest
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? code = freezed,}) {
+  return _then(TOTPRemoveRequest(
+code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [TOTPRemoveRequest].
+extension TOTPRemoveRequestPatterns on TOTPRemoveRequest {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TOTPRemoveRequest value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TOTPRemoveRequest() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TOTPRemoveRequest value)  $default,){
+final _that = this;
+switch (_that) {
+case _TOTPRemoveRequest():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TOTPRemoveRequest value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TOTPRemoveRequest() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'code')  String? code)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TOTPRemoveRequest() when $default != null:
+return $default(_that.code);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'code')  String? code)  $default,) {final _that = this;
+switch (_that) {
+case _TOTPRemoveRequest():
+return $default(_that.code);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'code')  String? code)?  $default,) {final _that = this;
+switch (_that) {
+case _TOTPRemoveRequest() when $default != null:
+return $default(_that.code);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _TOTPRemoveRequest implements TOTPRemoveRequest {
+  const _TOTPRemoveRequest({@JsonKey(name: 'code') this.code});
+  factory _TOTPRemoveRequest.fromJson(Map<String, dynamic> json) => _$TOTPRemoveRequestFromJson(json);
+
+/// Code is the current code from the authenticator, or an unused recovery code.
+/// Required when the factor is confirmed.
+@override@JsonKey(name: 'code') final  String? code;
+
+/// Create a copy of TOTPRemoveRequest
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TOTPRemoveRequestCopyWith<_TOTPRemoveRequest> get copyWith => __$TOTPRemoveRequestCopyWithImpl<_TOTPRemoveRequest>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$TOTPRemoveRequestToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TOTPRemoveRequest&&(identical(other.code, code) || other.code == code));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,code);
+}
+
+@override
+String toString() {
+    return 'TOTPRemoveRequest(code: $code)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TOTPRemoveRequestCopyWith<$Res> implements $TOTPRemoveRequestCopyWith<$Res> {
+  factory _$TOTPRemoveRequestCopyWith(_TOTPRemoveRequest value, $Res Function(_TOTPRemoveRequest) _then) = __$TOTPRemoveRequestCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'code') String? code
+});
+
+
+
+
+}
+/// @nodoc
+class __$TOTPRemoveRequestCopyWithImpl<$Res>
+    implements _$TOTPRemoveRequestCopyWith<$Res> {
+  __$TOTPRemoveRequestCopyWithImpl(this._self, this._then);
+
+  final _TOTPRemoveRequest _self;
+  final $Res Function(_TOTPRemoveRequest) _then;
+
+/// Create a copy of TOTPRemoveRequest
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? code = freezed,}) {
+  return _then(_TOTPRemoveRequest(
+code: freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

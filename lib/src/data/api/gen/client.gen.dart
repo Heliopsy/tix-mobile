@@ -4009,10 +4009,11 @@ class TotpOps {
   /// RemoveTOTP drops the caller's own enrolment and every code beside it.
   ///
   /// `DELETE /api/v1/auth/totp` (`totp.remove`).
-  Future<void> remove({String? idempotencyKey}) async {
+  Future<void> remove({TOTPRemoveRequest? body, String? idempotencyKey}) async {
     await _t.empty(
       'DELETE',
       '/api/v1/auth/totp',
+      body: body?.toJson(),
       headers: {'Idempotency-Key': idempotencyKey},
     );
   }

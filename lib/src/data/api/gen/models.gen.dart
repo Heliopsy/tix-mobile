@@ -28,6 +28,11 @@ abstract class APIToken with _$APIToken {
     /// secret.
     @JsonKey(name: 'id') @Default('') String id,
 
+    /// IssuedBy is the person who minted the token for another actor, whose
+    /// standing and current role bound what the token may do. Absent on a person's
+    /// own token and on one the shell holding the database minted.
+    @JsonKey(name: 'issued_by') @Default('') String issuedBy,
+
     /// LastUsedAt is when the token last authenticated a request, RFC 3339. Absent
     /// if never used.
     @JsonKey(name: 'last_used_at') @TixDateTime() DateTime? lastUsedAt,
@@ -3416,6 +3421,11 @@ abstract class IssuedToken with _$IssuedToken {
     /// secret.
     @JsonKey(name: 'id') @Default('') String id,
 
+    /// IssuedBy is the person who minted the token for another actor, whose
+    /// standing and current role bound what the token may do. Absent on a person's
+    /// own token and on one the shell holding the database minted.
+    @JsonKey(name: 'issued_by') @Default('') String issuedBy,
+
     /// LastUsedAt is when the token last authenticated a request, RFC 3339. Absent
     /// if never used.
     @JsonKey(name: 'last_used_at') @TixDateTime() DateTime? lastUsedAt,
@@ -5885,6 +5895,22 @@ abstract class TOTPRecoveryCodes with _$TOTPRecoveryCodes {
   /// Reads a [TOTPRecoveryCodes] from its JSON object.
   factory TOTPRecoveryCodes.fromJson(Map<String, dynamic> json) =>
       _$TOTPRecoveryCodesFromJson(json);
+}
+
+/// TOTPRemoveRequest proves the second factor that DELETE /auth/totp removes.
+/// The body is optional: an enrolment never confirmed is dropped without one.
+@freezed
+abstract class TOTPRemoveRequest with _$TOTPRemoveRequest {
+  /// Creates a [TOTPRemoveRequest].
+  const factory TOTPRemoveRequest({
+    /// Code is the current code from the authenticator, or an unused recovery code.
+    /// Required when the factor is confirmed.
+    @JsonKey(name: 'code') String? code,
+  }) = _TOTPRemoveRequest;
+
+  /// Reads a [TOTPRemoveRequest] from its JSON object.
+  factory TOTPRemoveRequest.fromJson(Map<String, dynamic> json) =>
+      _$TOTPRemoveRequestFromJson(json);
 }
 
 /// TOTPReport is what diagnostics say about the second factor. It names no user
