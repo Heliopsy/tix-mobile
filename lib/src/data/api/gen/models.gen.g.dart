@@ -19,6 +19,7 @@ _APIToken _$APITokenFromJson(Map<String, dynamic> json) => _APIToken(
     const TixDateTime().fromJson,
   ),
   id: json['id'] as String? ?? '',
+  issuedBy: json['issued_by'] as String? ?? '',
   lastUsedAt: _$JsonConverterFromJson<String, DateTime>(
     json['last_used_at'],
     const TixDateTime().fromJson,
@@ -47,6 +48,7 @@ Map<String, dynamic> _$APITokenToJson(_APIToken instance) => <String, dynamic>{
     const TixDateTime().toJson,
   ),
   'id': instance.id,
+  'issued_by': instance.issuedBy,
   'last_used_at': ?_$JsonConverterToJson<String, DateTime>(
     instance.lastUsedAt,
     const TixDateTime().toJson,
@@ -2635,6 +2637,7 @@ _IssuedToken _$IssuedTokenFromJson(Map<String, dynamic> json) => _IssuedToken(
     const TixDateTime().fromJson,
   ),
   id: json['id'] as String? ?? '',
+  issuedBy: json['issued_by'] as String? ?? '',
   lastUsedAt: _$JsonConverterFromJson<String, DateTime>(
     json['last_used_at'],
     const TixDateTime().fromJson,
@@ -2665,6 +2668,7 @@ Map<String, dynamic> _$IssuedTokenToJson(_IssuedToken instance) =>
         const TixDateTime().toJson,
       ),
       'id': instance.id,
+      'issued_by': instance.issuedBy,
       'last_used_at': ?_$JsonConverterToJson<String, DateTime>(
         instance.lastUsedAt,
         const TixDateTime().toJson,
@@ -4411,6 +4415,12 @@ _TOTPRecoveryCodes _$TOTPRecoveryCodesFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$TOTPRecoveryCodesToJson(_TOTPRecoveryCodes instance) =>
     <String, dynamic>{'codes': instance.codes};
+
+_TOTPRemoveRequest _$TOTPRemoveRequestFromJson(Map<String, dynamic> json) =>
+    _TOTPRemoveRequest(code: json['code'] as String?);
+
+Map<String, dynamic> _$TOTPRemoveRequestToJson(_TOTPRemoveRequest instance) =>
+    <String, dynamic>{'code': ?instance.code};
 
 _TOTPReport _$TOTPReportFromJson(Map<String, dynamic> json) => _TOTPReport(
   admins: (json['admins'] as num?)?.toInt() ?? 0,
