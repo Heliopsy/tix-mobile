@@ -139,6 +139,7 @@ class _Active extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final created = feed.createdAt;
+    final expires = feed.expiresAt;
     return ListView(
       padding: const EdgeInsets.only(bottom: TixSpace.s7),
       children: [
@@ -156,6 +157,16 @@ class _Active extends ConsumerWidget {
                     : l10n.calendarCreatedOn(formatDay(context, created)),
               ),
             ),
+            if (expires != null)
+              ListTile(
+                key: const Key('calendar.expires'),
+                leading: Icon(Icons.timer_outlined, color: context.tix.warn),
+                title: Text(
+                  expires.isAfter(DateTime.now())
+                      ? l10n.calendarEndsOn(formatDay(context, expires))
+                      : l10n.calendarEndedOn(formatDay(context, expires)),
+                ),
+              ),
             ListTile(
               key: const Key('calendar.filter'),
               title: Text(l10n.calendarFilter),

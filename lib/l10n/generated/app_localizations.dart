@@ -8401,6 +8401,18 @@ abstract class AppLocalizations {
   /// **'Created {day}. The address was shown once; rotate to get a new one.'**
   String calendarCreatedOn(String day);
 
+  /// Under an active calendar feed that a token with an expiry created; the feed stops answering then.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {day}, with the API token that created it.'**
+  String calendarEndsOn(String day);
+
+  /// Under a calendar feed whose creating token has expired; the feed no longer answers.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {day}, with the API token that created it.'**
+  String calendarEndedOn(String day);
+
   /// No description provided for @calendarShownOnce.
   ///
   /// In en, this message translates to:

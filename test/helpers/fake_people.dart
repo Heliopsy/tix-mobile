@@ -125,6 +125,9 @@ class FakePeople {
   /// The live calendar feed, without its secret, or null.
   Map<String, Object?>? feed;
 
+  /// The expiry a created feed carries, as a token with an expiry gives it.
+  String? feedExpiresAt;
+
   /// What the last task export asked for.
   Map<String, dynamic>? lastExport;
 
@@ -302,6 +305,7 @@ class FakePeople {
           'id': 'cal${++_n}',
           'filter': body['filter'] ?? '',
           'created_at': '2026-11-01T12:00:00Z',
+          'expires_at': ?feedExpiresAt,
         };
         return FakeResponse(201, _issuedFeed());
       case ('POST', ['calendar', 'rotate']):

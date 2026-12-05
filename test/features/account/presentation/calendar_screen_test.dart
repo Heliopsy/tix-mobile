@@ -31,6 +31,41 @@ void main() {
         expect(find.text('tag:ops'), findsOneWidget);
       });
 
+      testWidgets('a feed that ends with its token says when', (tester) async {
+        final rig = PeopleRig()
+          ..people.feed = {
+            'id': 'c1',
+            'filter': '',
+            'created_at': '2026-10-01T00:00:00Z',
+            'expires_at': '2999-01-01T00:00:00Z',
+          };
+        await rig.pump(tester, const CalendarScreen(), size: size);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('calendar.expires')),
+            matching: find.textContaining('Ends '),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('a feed whose token expired says it ended', (tester) async {
+        final rig = PeopleRig()
+          ..people.feed = {
+            'id': 'c1',
+            'filter': '',
+            'expires_at': '2020-01-01T00:00:00Z',
+          };
+        await rig.pump(tester, const CalendarScreen(), size: size);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('calendar.expires')),
+            matching: find.textContaining('Ended '),
+          ),
+          findsOneWidget,
+        );
+      });
+
       testWidgets('error', (tester) async {
         final rig = PeopleRig();
         rig.server.failures['GET /api/v1/calendar'] = FakeResponse(
@@ -73,6 +108,25 @@ void main() {
     await tapIn(tester, find.byKey(const Key('secret.done')));
     expect(find.text(address), findsNothing);
     expect(find.byKey(const Key('calendar.active')), findsOneWidget);
+  });
+
+  testWidgets('a feed without an expiry shows none', (tester) async {
+    final rig = PeopleRig()..people.feed = {'id': 'c1', 'filter': ''};
+    await rig.pump(tester, const CalendarScreen(), size: desktop);
+    expect(find.byKey(const Key('calendar.active')), findsOneWidget);
+    expect(find.byKey(const Key('calendar.expires')), findsNothing);
+  });
+
+  testWidgets('a created feed keeps the expiry the server gave it', (
+    tester,
+  ) async {
+    final rig = PeopleRig()..people.feedExpiresAt = '2999-01-01T00:00:00Z';
+    await rig.pump(tester, const CalendarScreen(), size: desktop);
+    await tester.tap(find.byKey(const Key('calendar.create')));
+    await tester.pumpAndSettle();
+    await tapIn(tester, find.byKey(const Key('calendar.save')));
+    await tapIn(tester, find.byKey(const Key('secret.done')));
+    expect(find.byKey(const Key('calendar.expires')), findsOneWidget);
   });
 
   testWidgets('filter, rotate and revoke', (tester) async {

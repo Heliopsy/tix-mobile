@@ -3217,6 +3217,24 @@
       }
     }
   },
+  "calendarEndsOn": "Ends {day}, with the API token that created it.",
+  "@calendarEndsOn": {
+    "description": "Under an active calendar feed that a token with an expiry created; the feed stops answering then.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarEndedOn": "Ended {day}, with the API token that created it.",
+  "@calendarEndedOn": {
+    "description": "Under a calendar feed whose creating token has expired; the feed no longer answers.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "calendarShownOnce": "The address was shown once; rotate to get a new one.",
   "calendarFilter": "Feed filter",
   "calendarFilterDefault": "The tasks assigned to you that are not finished",
