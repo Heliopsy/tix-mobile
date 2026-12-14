@@ -5107,6 +5107,28 @@ Map<String, dynamic> _$TenantToJson(_Tenant instance) => <String, dynamic>{
   ),
 };
 
+_TenantAccount _$TenantAccountFromJson(Map<String, dynamic> json) =>
+    _TenantAccount(
+      actorId: json['actor_id'] as String? ?? '',
+      displayName: json['display_name'] as String? ?? '',
+      email: json['email'] as String? ?? '',
+      handle: json['handle'] as String? ?? '',
+      tenantKey: json['tenant_key'] as String? ?? '',
+      tenantName: json['tenant_name'] as String? ?? '',
+      userId: json['user_id'] as String? ?? '',
+    );
+
+Map<String, dynamic> _$TenantAccountToJson(_TenantAccount instance) =>
+    <String, dynamic>{
+      'actor_id': instance.actorId,
+      'display_name': instance.displayName,
+      'email': instance.email,
+      'handle': instance.handle,
+      'tenant_key': instance.tenantKey,
+      'tenant_name': instance.tenantName,
+      'user_id': instance.userId,
+    };
+
 _TenantAdminInput _$TenantAdminInputFromJson(Map<String, dynamic> json) =>
     _TenantAdminInput(
       displayName: json['display_name'] as String?,

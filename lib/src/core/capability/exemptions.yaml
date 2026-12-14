@@ -65,6 +65,7 @@ pending:
     - workflow.template.apply
   # Wave 3, admin: tenants, global admin, domains, webhooks, sync, retention, audit, second factor, SSH keys.
   wave3:
+    - account.list.any
     - scim.disable
     - scim.enable
     - scim.get

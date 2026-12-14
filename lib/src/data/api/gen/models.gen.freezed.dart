@@ -12976,7 +12976,9 @@ mixin _$CreateTenantInput {
 /// Admins are the first administrators of the new tenant, each given the admin
 /// role there in the same operation as the tenant. A new address becomes a
 /// user; an address that already has an account keeps it, with its password and
-/// second factor. Omitted creates a tenant with no members.
+/// second factor. An entry whose email holds no "@" names an existing account
+/// by its handle instead, and is refused when no account or more than one holds
+/// it. Omitted creates a tenant with no members.
 @JsonKey(name: 'admins') List<TenantAdminInput>? get admins;/// Key is the tenant's short unique key, lowercased: letters, digits, hyphens
 /// and underscores, starting with a letter. Required.
 @JsonKey(name: 'key') String? get key;/// Name is the tenant's display name. Required.
@@ -13187,12 +13189,16 @@ class _CreateTenantInput implements CreateTenantInput {
 /// Admins are the first administrators of the new tenant, each given the admin
 /// role there in the same operation as the tenant. A new address becomes a
 /// user; an address that already has an account keeps it, with its password and
-/// second factor. Omitted creates a tenant with no members.
+/// second factor. An entry whose email holds no "@" names an existing account
+/// by its handle instead, and is refused when no account or more than one holds
+/// it. Omitted creates a tenant with no members.
  final  List<TenantAdminInput>? _admins;
 /// Admins are the first administrators of the new tenant, each given the admin
 /// role there in the same operation as the tenant. A new address becomes a
 /// user; an address that already has an account keeps it, with its password and
-/// second factor. Omitted creates a tenant with no members.
+/// second factor. An entry whose email holds no "@" names an existing account
+/// by its handle instead, and is refused when no account or more than one holds
+/// it. Omitted creates a tenant with no members.
 @override@JsonKey(name: 'admins') List<TenantAdminInput>? get admins {
   final value = _admins;
   if (value == null) return null;
@@ -54440,8 +54446,8 @@ mixin _$TaskImportInput {
 @JsonKey(name: 'filename') String? get filename;/// TaskFormat is a file format a project's tasks are exported in.
 @JsonKey(name: 'format') String? get format;/// Mapping is a mapping file, YAML or JSON: which column fills which field, how
 /// values translate, and what to do with unknown ones. Empty uses the suggested
-/// mapping, which reads a tix export and the common headers of Jira, GitHub,
-/// Trello and Linear as they are.
+/// mapping, which reads a tix export, a Taskwarrior export and the common
+/// headers of Jira, GitHub, Trello and Linear as they are.
 @JsonKey(name: 'mapping') String? get mapping;/// TaskImportMode says what an import does with a row that matches a task the
 /// project already has, by external id or reference.
 @JsonKey(name: 'mode') String? get mode;/// Preview is how many rows a dry run shows as tix would create them, 20 when
@@ -54668,8 +54674,8 @@ class _TaskImportInput implements TaskImportInput {
 @override@JsonKey(name: 'format') final  String? format;
 /// Mapping is a mapping file, YAML or JSON: which column fills which field, how
 /// values translate, and what to do with unknown ones. Empty uses the suggested
-/// mapping, which reads a tix export and the common headers of Jira, GitHub,
-/// Trello and Linear as they are.
+/// mapping, which reads a tix export, a Taskwarrior export and the common
+/// headers of Jira, GitHub, Trello and Linear as they are.
 @override@JsonKey(name: 'mapping') final  String? mapping;
 /// TaskImportMode says what an import does with a row that matches a task the
 /// project already has, by external id or reference.
@@ -57536,10 +57542,314 @@ as DateTime?,
 
 
 /// @nodoc
+mixin _$TenantAccount {
+
+/// ActorID is the account's actor in the tenant.
+@JsonKey(name: 'actor_id') String get actorId;/// DisplayName is the name shown for the account in that tenant.
+@JsonKey(name: 'display_name') String get displayName;/// Email is the account's sign-in address.
+@JsonKey(name: 'email') String get email;/// Handle is that actor's handle, unique within the tenant only.
+@JsonKey(name: 'handle') String get handle;/// TenantKey is the tenant's key.
+@JsonKey(name: 'tenant_key') String get tenantKey;/// TenantName is the tenant's name.
+@JsonKey(name: 'tenant_name') String get tenantName;/// UserID is the account.
+@JsonKey(name: 'user_id') String get userId;
+/// Create a copy of TenantAccount
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TenantAccountCopyWith<TenantAccount> get copyWith => _$TenantAccountCopyWithImpl<TenantAccount>(this as TenantAccount, _$identity);
+
+  /// Serializes this TenantAccount to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as TenantAccount;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TenantAccount&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.handle, _this.handle) || other.handle == _this.handle)&&(identical(other.tenantKey, _this.tenantKey) || other.tenantKey == _this.tenantKey)&&(identical(other.tenantName, _this.tenantName) || other.tenantName == _this.tenantName)&&(identical(other.userId, _this.userId) || other.userId == _this.userId));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as TenantAccount;
+  return Object.hash(runtimeType,_this.actorId,_this.displayName,_this.email,_this.handle,_this.tenantKey,_this.tenantName,_this.userId);
+}
+
+@override
+String toString() {
+  final _this = this as TenantAccount;
+  return 'TenantAccount(actorId: ${_this.actorId}, displayName: ${_this.displayName}, email: ${_this.email}, handle: ${_this.handle}, tenantKey: ${_this.tenantKey}, tenantName: ${_this.tenantName}, userId: ${_this.userId})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TenantAccountCopyWith<$Res>  {
+  factory $TenantAccountCopyWith(TenantAccount value, $Res Function(TenantAccount) _then) = _$TenantAccountCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'handle') String handle,@JsonKey(name: 'tenant_key') String tenantKey,@JsonKey(name: 'tenant_name') String tenantName,@JsonKey(name: 'user_id') String userId
+});
+
+
+
+
+}
+/// @nodoc
+class _$TenantAccountCopyWithImpl<$Res>
+    implements $TenantAccountCopyWith<$Res> {
+  _$TenantAccountCopyWithImpl(this._self, this._then);
+
+  final TenantAccount _self;
+  final $Res Function(TenantAccount) _then;
+
+/// Create a copy of TenantAccount
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? actorId = null,Object? displayName = null,Object? email = null,Object? handle = null,Object? tenantKey = null,Object? tenantName = null,Object? userId = null,}) {
+  return _then(TenantAccount(
+actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
+as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,handle: null == handle ? _self.handle : handle // ignore: cast_nullable_to_non_nullable
+as String,tenantKey: null == tenantKey ? _self.tenantKey : tenantKey // ignore: cast_nullable_to_non_nullable
+as String,tenantName: null == tenantName ? _self.tenantName : tenantName // ignore: cast_nullable_to_non_nullable
+as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [TenantAccount].
+extension TenantAccountPatterns on TenantAccount {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TenantAccount value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TenantAccount() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TenantAccount value)  $default,){
+final _that = this;
+switch (_that) {
+case _TenantAccount():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TenantAccount value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TenantAccount() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'tenant_key')  String tenantKey, @JsonKey(name: 'tenant_name')  String tenantName, @JsonKey(name: 'user_id')  String userId)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TenantAccount() when $default != null:
+return $default(_that.actorId,_that.displayName,_that.email,_that.handle,_that.tenantKey,_that.tenantName,_that.userId);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'tenant_key')  String tenantKey, @JsonKey(name: 'tenant_name')  String tenantName, @JsonKey(name: 'user_id')  String userId)  $default,) {final _that = this;
+switch (_that) {
+case _TenantAccount():
+return $default(_that.actorId,_that.displayName,_that.email,_that.handle,_that.tenantKey,_that.tenantName,_that.userId);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'tenant_key')  String tenantKey, @JsonKey(name: 'tenant_name')  String tenantName, @JsonKey(name: 'user_id')  String userId)?  $default,) {final _that = this;
+switch (_that) {
+case _TenantAccount() when $default != null:
+return $default(_that.actorId,_that.displayName,_that.email,_that.handle,_that.tenantKey,_that.tenantName,_that.userId);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _TenantAccount implements TenantAccount {
+  const _TenantAccount({@JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'display_name') this.displayName = '', @JsonKey(name: 'email') this.email = '', @JsonKey(name: 'handle') this.handle = '', @JsonKey(name: 'tenant_key') this.tenantKey = '', @JsonKey(name: 'tenant_name') this.tenantName = '', @JsonKey(name: 'user_id') this.userId = ''});
+  factory _TenantAccount.fromJson(Map<String, dynamic> json) => _$TenantAccountFromJson(json);
+
+/// ActorID is the account's actor in the tenant.
+@override@JsonKey(name: 'actor_id') final  String actorId;
+/// DisplayName is the name shown for the account in that tenant.
+@override@JsonKey(name: 'display_name') final  String displayName;
+/// Email is the account's sign-in address.
+@override@JsonKey(name: 'email') final  String email;
+/// Handle is that actor's handle, unique within the tenant only.
+@override@JsonKey(name: 'handle') final  String handle;
+/// TenantKey is the tenant's key.
+@override@JsonKey(name: 'tenant_key') final  String tenantKey;
+/// TenantName is the tenant's name.
+@override@JsonKey(name: 'tenant_name') final  String tenantName;
+/// UserID is the account.
+@override@JsonKey(name: 'user_id') final  String userId;
+
+/// Create a copy of TenantAccount
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TenantAccountCopyWith<_TenantAccount> get copyWith => __$TenantAccountCopyWithImpl<_TenantAccount>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$TenantAccountToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TenantAccount&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.email, email) || other.email == email)&&(identical(other.handle, handle) || other.handle == handle)&&(identical(other.tenantKey, tenantKey) || other.tenantKey == tenantKey)&&(identical(other.tenantName, tenantName) || other.tenantName == tenantName)&&(identical(other.userId, userId) || other.userId == userId));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,actorId,displayName,email,handle,tenantKey,tenantName,userId);
+}
+
+@override
+String toString() {
+    return 'TenantAccount(actorId: $actorId, displayName: $displayName, email: $email, handle: $handle, tenantKey: $tenantKey, tenantName: $tenantName, userId: $userId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TenantAccountCopyWith<$Res> implements $TenantAccountCopyWith<$Res> {
+  factory _$TenantAccountCopyWith(_TenantAccount value, $Res Function(_TenantAccount) _then) = __$TenantAccountCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'handle') String handle,@JsonKey(name: 'tenant_key') String tenantKey,@JsonKey(name: 'tenant_name') String tenantName,@JsonKey(name: 'user_id') String userId
+});
+
+
+
+
+}
+/// @nodoc
+class __$TenantAccountCopyWithImpl<$Res>
+    implements _$TenantAccountCopyWith<$Res> {
+  __$TenantAccountCopyWithImpl(this._self, this._then);
+
+  final _TenantAccount _self;
+  final $Res Function(_TenantAccount) _then;
+
+/// Create a copy of TenantAccount
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? actorId = null,Object? displayName = null,Object? email = null,Object? handle = null,Object? tenantKey = null,Object? tenantName = null,Object? userId = null,}) {
+  return _then(_TenantAccount(
+actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
+as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,handle: null == handle ? _self.handle : handle // ignore: cast_nullable_to_non_nullable
+as String,tenantKey: null == tenantKey ? _self.tenantKey : tenantKey // ignore: cast_nullable_to_non_nullable
+as String,tenantName: null == tenantName ? _self.tenantName : tenantName // ignore: cast_nullable_to_non_nullable
+as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$TenantAdminInput {
 
 /// DisplayName is the name shown for the administrator.
-@JsonKey(name: 'display_name') String? get displayName;/// Email is the administrator's sign-in address, lowercased. Required.
+@JsonKey(name: 'display_name') String? get displayName;/// Email is the administrator's sign-in address, lowercased. Required. A value
+/// with no "@" is the handle of an existing account in any tenant, which must
+/// be held by exactly one account.
 @JsonKey(name: 'email') String? get email;/// Handle is the administrator's short name in the new tenant, lowercased;
 /// empty uses the part of the email before the "@".
 @JsonKey(name: 'handle') String? get handle;/// Password is at least 12 characters. Empty generates a random one, which the
@@ -57751,7 +58061,9 @@ class _TenantAdminInput implements TenantAdminInput {
 
 /// DisplayName is the name shown for the administrator.
 @override@JsonKey(name: 'display_name') final  String? displayName;
-/// Email is the administrator's sign-in address, lowercased. Required.
+/// Email is the administrator's sign-in address, lowercased. Required. A value
+/// with no "@" is the handle of an existing account in any tenant, which must
+/// be held by exactly one account.
 @override@JsonKey(name: 'email') final  String? email;
 /// Handle is the administrator's short name in the new tenant, lowercased;
 /// empty uses the part of the email before the "@".
