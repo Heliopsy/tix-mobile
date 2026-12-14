@@ -1644,7 +1644,9 @@ abstract class CreateTenantInput with _$CreateTenantInput {
     /// Admins are the first administrators of the new tenant, each given the admin
     /// role there in the same operation as the tenant. A new address becomes a
     /// user; an address that already has an account keeps it, with its password and
-    /// second factor. Omitted creates a tenant with no members.
+    /// second factor. An entry whose email holds no "@" names an existing account
+    /// by its handle instead, and is refused when no account or more than one holds
+    /// it. Omitted creates a tenant with no members.
     @JsonKey(name: 'admins') List<TenantAdminInput>? admins,
 
     /// Key is the tenant's short unique key, lowercased: letters, digits, hyphens
@@ -6343,8 +6345,8 @@ abstract class TaskImportInput with _$TaskImportInput {
 
     /// Mapping is a mapping file, YAML or JSON: which column fills which field, how
     /// values translate, and what to do with unknown ones. Empty uses the suggested
-    /// mapping, which reads a tix export and the common headers of Jira, GitHub,
-    /// Trello and Linear as they are.
+    /// mapping, which reads a tix export, a Taskwarrior export and the common
+    /// headers of Jira, GitHub, Trello and Linear as they are.
     @JsonKey(name: 'mapping') String? mapping,
 
     /// TaskImportMode says what an import does with a row that matches a task the
@@ -6769,6 +6771,39 @@ abstract class Tenant with _$Tenant {
   factory Tenant.fromJson(Map<String, dynamic> json) => _$TenantFromJson(json);
 }
 
+/// TenantAccount is one account's membership in one tenant, as a global admin's
+/// listing of every tenant's people shows it.
+@freezed
+abstract class TenantAccount with _$TenantAccount {
+  /// Creates a [TenantAccount].
+  const factory TenantAccount({
+    /// ActorID is the account's actor in the tenant.
+    @JsonKey(name: 'actor_id') @Default('') String actorId,
+
+    /// DisplayName is the name shown for the account in that tenant.
+    @JsonKey(name: 'display_name') @Default('') String displayName,
+
+    /// Email is the account's sign-in address.
+    @JsonKey(name: 'email') @Default('') String email,
+
+    /// Handle is that actor's handle, unique within the tenant only.
+    @JsonKey(name: 'handle') @Default('') String handle,
+
+    /// TenantKey is the tenant's key.
+    @JsonKey(name: 'tenant_key') @Default('') String tenantKey,
+
+    /// TenantName is the tenant's name.
+    @JsonKey(name: 'tenant_name') @Default('') String tenantName,
+
+    /// UserID is the account.
+    @JsonKey(name: 'user_id') @Default('') String userId,
+  }) = _TenantAccount;
+
+  /// Reads a [TenantAccount] from its JSON object.
+  factory TenantAccount.fromJson(Map<String, dynamic> json) =>
+      _$TenantAccountFromJson(json);
+}
+
 /// TenantAdminInput names one first administrator of a new tenant.
 @freezed
 abstract class TenantAdminInput with _$TenantAdminInput {
@@ -6777,7 +6812,9 @@ abstract class TenantAdminInput with _$TenantAdminInput {
     /// DisplayName is the name shown for the administrator.
     @JsonKey(name: 'display_name') String? displayName,
 
-    /// Email is the administrator's sign-in address, lowercased. Required.
+    /// Email is the administrator's sign-in address, lowercased. Required. A value
+    /// with no "@" is the handle of an existing account in any tenant, which must
+    /// be held by exactly one account.
     @JsonKey(name: 'email') String? email,
 
     /// Handle is the administrator's short name in the new tenant, lowercased;

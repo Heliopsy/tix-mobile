@@ -1,5 +1,5 @@
 {
-  "commit": "a19370c5b13df76b3382bcc6bf6ac45da62a8ef7",
+  "commit": "123259fbb8ed3fe92d62e74ce3acb7f76f7506bd",
   "pages": {
     "README.md": [
       "documentation",
@@ -248,6 +248,8 @@
       "who-may-export",
       "importing-tasks-into-a-project",
       "what-tix-suggests",
+      "from-taskwarrior",
+      "from-todotxt",
       "matching-rows-imported-before",
       "the-mapping-file",
       "in-the-browser-1",
@@ -265,6 +267,12 @@
       "cursor",
       "vs-code",
       "zed",
+      "goose",
+      "cline",
+      "kilo-code",
+      "openhands",
+      "without-a-server",
+      "plugins-extensions-and-registries",
       "what-becomes-a-tool",
       "scopes-and-destructive-tools",
       "the-overlay",

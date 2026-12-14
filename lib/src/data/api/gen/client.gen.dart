@@ -160,6 +160,57 @@ class AccountOps {
 
   final TixTransport _t;
 
+  /// ListAccounts lists the people of every live tenant, one row per membership
+  /// with the account's email and the handle it holds in that tenant, ordered by
+  /// handle and keyset paginated.
+  ///
+  /// `GET /api/v1/accounts` (`account.list.any`), scope `global:admin`.
+  Future<Page<TenantAccount>> listAny({
+    int? limit,
+    String? cursor,
+    String? sort,
+    String? direction,
+    String? handle,
+  }) async {
+    return Page.fromJson(
+      await _t.json(
+        'GET',
+        '/api/v1/accounts',
+        query: {
+          'limit': limit,
+          'cursor': cursor,
+          'sort': sort,
+          'direction': direction,
+          'handle': handle,
+        },
+      ),
+      (e) => TenantAccount.fromJson(e! as Map<String, dynamic>),
+    );
+  }
+
+  /// ListAccounts lists the people of every live tenant, one row per membership
+  /// with the account's email and the handle it holds in that tenant, ordered by
+  /// handle and keyset paginated.
+  ///
+  /// `GET /api/v1/accounts` (`account.list.any`) as NDJSON, one item per line, scope `global:admin`.
+  Stream<TenantAccount> listAnyStream({
+    int? limit,
+    String? sort,
+    String? direction,
+    String? handle,
+  }) => _t
+      .ndjson(
+        'GET',
+        '/api/v1/accounts',
+        query: {
+          'limit': limit,
+          'sort': sort,
+          'direction': direction,
+          'handle': handle,
+        },
+      )
+      .map((e) => TenantAccount.fromJson(e! as Map<String, dynamic>));
+
   /// GetAccountLog returns the caller's own account log, oldest first unless the
   /// page asks for desc: every change to their password, second factor, disabled
   /// state, global admin standing and memberships, in every tenant they belong
@@ -2916,8 +2967,8 @@ class TaskOps {
   }
 
   /// ImportTasks reads a file of tasks into one project: CSV, JSON or NDJSON,
-  /// including files Jira, GitHub, Trello and Linear write, or a list of
-  /// quick-add lines.
+  /// including files Jira, GitHub, Trello, Linear and Taskwarrior write, a
+  /// todo.txt file, or a list of quick-add lines.
   ///
   /// `POST /api/v1/projects/{ref}/tasks/import` (`task.import`), scope `import`.
   Future<TaskImportResult> import(
