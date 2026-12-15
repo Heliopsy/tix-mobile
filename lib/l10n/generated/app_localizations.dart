@@ -625,6 +625,12 @@ abstract class AppLocalizations {
   /// **'Created in this app\'s documents folder.'**
   String get dbNameHelp;
 
+  /// The name a new local instance and its first tenant start with.
+  ///
+  /// In en, this message translates to:
+  /// **'Local'**
+  String get localDefaultName;
+
   /// No description provided for @localNewFile.
   ///
   /// In en, this message translates to:

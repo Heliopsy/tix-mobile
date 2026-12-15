@@ -99,6 +99,9 @@ App Store, F-Droid, Flathub) are on the [roadmap](ROADMAP.md), not available tod
   Nextcloud, Syncthing or iCloud Drive syncs (Android needs "All files access" for it, and a Google Play build can
   leave that out). The engine runs only for the active local instance, stops after 10 minutes without a request
   (a setting) and starts again on the next one. It costs about 32 MB per Android ABI and 34 MB on desktop.
+  A fresh install starts here, filled in: a database `tix.db`, an instance and a tenant both named Local (key
+  `local`), so the defaults alone get you to your first task. Every value can be changed before you tap on, and an
+  invite or a server address still starts on the server form.
 - **Projects** visible to the active connection, each in its colour with its open task count, and a switcher in
   the project's title. Create one, change its name, key, description, colour, icon, workflow and lease bounds,
   archive it, or delete it with its tasks moved or deleted. Archived projects show behind a filter, badged.

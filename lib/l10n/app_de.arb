@@ -87,6 +87,7 @@
   "localIntro": "Erstellen Sie eine neue tix-Datenbank oder öffnen Sie eine vorhandene.",
   "dbNameLabel": "Datenbankname",
   "dbNameHelp": "Wird im Dokumentordner dieser App erstellt.",
+  "localDefaultName": "Lokal",
   "localNewFile": "Neue Datenbank…",
   "localCreate": "Datenbank erstellen",
   "localOpenFile": "Datenbankdatei öffnen…",

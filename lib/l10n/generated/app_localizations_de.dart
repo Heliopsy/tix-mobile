@@ -321,6 +321,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dbNameHelp => 'Wird im Dokumentordner dieser App erstellt.';
 
   @override
+  String get localDefaultName => 'Lokal';
+
+  @override
   String get localNewFile => 'Neue Datenbank…';
 
   @override
