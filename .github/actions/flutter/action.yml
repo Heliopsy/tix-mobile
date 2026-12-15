@@ -34,6 +34,14 @@ runs:
     # install one on ubuntu-24.04-arm. A clone of the release tag bootstraps
     # itself instead: the first `flutter` run downloads the Dart SDK and engine
     # for the host it finds itself on.
+    #
+    # On a cache miss the setup action unpacks the SDK with unzip, which Git
+    # Bash on windows-2025 does not ship. A warm cache hides that until the
+    # cache is evicted, so install it whenever it is missing.
+    - if: runner.os == 'Windows'
+      shell: bash
+      run: command -v unzip >/dev/null || choco install unzip --no-progress -y
+
     - if: runner.os != 'Linux' || runner.arch != 'ARM64'
       uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2.23.0
       with:
