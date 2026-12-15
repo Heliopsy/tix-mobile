@@ -321,6 +321,9 @@ class AppLocalizationsBg extends AppLocalizations {
   String get dbNameHelp => 'Създава се в папката с документи на приложението.';
 
   @override
+  String get localDefaultName => 'Локално';
+
+  @override
   String get localNewFile => 'Нова база данни…';
 
   @override

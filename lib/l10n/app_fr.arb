@@ -87,6 +87,7 @@
   "localIntro": "Créez une base de données tix ou ouvrez-en une existante.",
   "dbNameLabel": "Nom de la base de données",
   "dbNameHelp": "Créée dans le dossier Documents de l’application.",
+  "localDefaultName": "Local",
   "localNewFile": "Nouvelle base de données…",
   "localCreate": "Créer la base de données",
   "localOpenFile": "Ouvrir un fichier de base de données…",

@@ -319,6 +319,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dbNameHelp => 'Created in this app\'s documents folder.';
 
   @override
+  String get localDefaultName => 'Local';
+
+  @override
   String get localNewFile => 'New database…';
 
   @override

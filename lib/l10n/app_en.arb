@@ -146,6 +146,10 @@
   "localIntro": "Create a new tix database or open one you already have.",
   "dbNameLabel": "Database name",
   "dbNameHelp": "Created in this app's documents folder.",
+  "localDefaultName": "Local",
+  "@localDefaultName": {
+    "description": "The name a new local instance and its first tenant start with."
+  },
   "localNewFile": "New database…",
   "localCreate": "Create database",
   "localOpenFile": "Open a database file…",

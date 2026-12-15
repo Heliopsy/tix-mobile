@@ -90,7 +90,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
   final _code = TextEditingController();
   final _newPassword = TextEditingController();
   final _confirm = TextEditingController();
-  final _dbName = TextEditingController();
+  final _dbName = TextEditingController(text: defaultLocalDatabase);
   final _tenantKey = TextEditingController();
   final _tenantName = TextEditingController();
   late final _inviteLink = TextEditingController(text: widget.invite);
@@ -116,6 +116,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
   Timer? _optionsSettle;
   String? _ssoWaiting;
   String? _ssoLast;
+  String? _localName;
 
   /// How long the address must stay unchanged before its sign-in options
   /// are read.
@@ -148,7 +149,18 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     final old = repo.connection(widget.connectionId ?? '');
     if (old != null) _email.text = old.email;
     final saved = repo.instance(widget.instanceId ?? '');
-    if (saved != null) _kind = saved.kind;
+    _kind =
+        saved?.kind ??
+        defaultInstanceKind(
+          offered: ref.read(localInstancesEnabledProvider),
+          firstInstance: repo.instances().isEmpty,
+          plain:
+              widget.url.isEmpty &&
+              widget.email.isEmpty &&
+              widget.invite.isEmpty &&
+              old == null &&
+              widget.connectionId == null,
+        );
     final known = repo.instance(old?.instanceId ?? widget.instanceId ?? '');
     _optionsUrl = known?.baseUrl ?? normalizeServerUrl(_url.text);
     _url.addListener(_urlEdited);
@@ -187,6 +199,40 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     await _run(() => _flow.resumeSso(left!));
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_localName != null) return;
+    _localName = context.l10n.localDefaultName;
+    if (_kind == InstanceKind.local && widget.instanceId == null) {
+      _prefillLocalName();
+    }
+  }
+
+  void _prefillLocalName() {
+    if (_name.text.isEmpty) _name.text = _localName!;
+  }
+
+  void _chooseKind(InstanceKind kind) {
+    setState(() {
+      _kind = kind;
+      _error = null;
+    });
+    if (kind == InstanceKind.local) {
+      _prefillLocalName();
+    } else if (_name.text == _localName) {
+      _name.clear();
+    }
+  }
+
+  void _prefillTenant(ConnectStep? previous, ConnectStep next) {
+    if (next is! LocalTenants || previous is LocalTenants) return;
+    final key = suggestedLocalTenantKey(next.tenants);
+    if (key == null) return;
+    if (_tenantKey.text.isEmpty) _tenantKey.text = key;
+    if (_tenantName.text.isEmpty) _tenantName.text = _localName!;
+  }
+
   void _takeShares() {
     final intake = ref.read(shareIntakeProvider);
     _shares = intake.shares.listen((share) {
@@ -195,10 +241,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
         ref.read(quickAddDraftsProvider.notifier).open(text: line);
         return;
       }
-      setState(() {
-        _kind = InstanceKind.remote;
-        _method = ConnectMethod.invite;
-      });
+      _chooseKind(InstanceKind.remote);
+      setState(() => _method = ConnectMethod.invite);
       _inviteLink.text = line;
       _previewInvite().ignore();
     });
@@ -464,6 +508,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final step = ref.watch(_provider);
+    ref.listen(_provider, _prefillTenant);
     final optionsOnEveryStep = _options;
     final error = _error;
     final repo = ref.read(instancesRepositoryProvider);
@@ -644,12 +689,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
               ),
             ],
             selected: {_kind},
-            onSelectionChanged: _busy
-                ? null
-                : (s) => setState(() {
-                    _kind = s.first;
-                    _error = null;
-                  }),
+            onSelectionChanged: _busy ? null : (s) => _chooseKind(s.first),
           ),
         ),
         if (!localEnabled) ...[

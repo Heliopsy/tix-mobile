@@ -33,6 +33,29 @@ bool rememberOffered(SessionPolicy? policy) {
   return kept != null && ordinary != null && kept > ordinary;
 }
 
+/// The database file name a new local instance starts with.
+const defaultLocalDatabase = 'tix';
+
+/// The key a new local tenant starts with.
+const defaultLocalTenantKey = 'local';
+
+/// The kind the add-instance screen starts on: this device for a plain
+/// first run when local databases are [offered], a server otherwise.
+InstanceKind defaultInstanceKind({
+  required bool offered,
+  required bool firstInstance,
+  required bool plain,
+}) => offered && firstInstance && plain
+    ? InstanceKind.local
+    : InstanceKind.remote;
+
+/// The key to suggest for a new tenant beside [tenants], or null when the
+/// default is taken.
+String? suggestedLocalTenantKey(List<TenantRef> tenants) =>
+    tenants.any((t) => t.key == defaultLocalTenantKey)
+    ? null
+    : defaultLocalTenantKey;
+
 /// What the sign-in step at [url] offers. Provider sign-in is left out
 /// where the platform has no external user agent.
 @riverpod

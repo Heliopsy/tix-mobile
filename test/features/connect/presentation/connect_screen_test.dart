@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tix_mobile/src/core/errors/tix_exception.dart';
@@ -699,6 +700,7 @@ void main() {
       );
       await tester.tap(find.text('This device'));
       await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('connect.name')), '');
       await tester.enterText(find.byKey(const Key('connect.dbName')), 'notes');
       await tap(tester, find.byKey(const Key('connect.newDb')));
       await tester.pumpAndSettle();
@@ -794,7 +796,7 @@ void main() {
       await tap(tester, find.byKey(const Key('connect.newDb')));
       await tester.pumpAndSettle();
       expect(engine.exists('/home/a/new.db'), isTrue);
-      expect(files.names, ['']);
+      expect(files.names, ['tix']);
     });
 
     testWidgets('a cancelled dialog does nothing', (tester) async {
@@ -856,6 +858,7 @@ void main() {
       await tester.pumpAndSettle();
       await tap(tester, find.byKey(const Key('connect.inPlace')));
       await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('connect.tenantKey')), '');
       await tap(tester, find.byKey(const Key('connect.createTenant')));
       await tester.pumpAndSettle();
       expect(find.text('Enter a key for the tenant.'), findsOneWidget);
@@ -1240,6 +1243,202 @@ void main() {
             .text,
         'https://tix.example',
       );
+    });
+  });
+  group('first run', () {
+    InstanceKind kindOf(WidgetTester tester) => tester
+        .widget<SegmentedButton<InstanceKind>>(
+          find.byKey(const Key('connect.kind')),
+        )
+        .selected
+        .single;
+
+    String textOf(WidgetTester tester, String key) =>
+        tester.widget<TextField>(find.byKey(Key(key))).controller!.text;
+
+    List<Override> local(
+      InMemoryLocalTixEngine engine, {
+      FakeFilePicking? files,
+      MemoryKeyValueStore? settings,
+    }) => fakeOverrides(
+      server,
+      settings: settings,
+      secrets: secrets,
+      engine: engine,
+      files: files ?? FakeFilePicking(desktop: false),
+      local: true,
+    );
+
+    for (final MapEntry(key: width, value: size) in widths.entries) {
+      testWidgets('$width: a fresh install starts on this device, filled in', (
+        tester,
+      ) async {
+        await pumpScreen(
+          tester,
+          const ConnectScreen(),
+          size: size,
+          overrides: local(InMemoryLocalTixEngine()),
+        );
+        expect(kindOf(tester), InstanceKind.local);
+        expect(find.byKey(const Key('connect.url')), findsNothing);
+        expect(textOf(tester, 'connect.name'), 'Local');
+        expect(textOf(tester, 'connect.dbName'), 'tix');
+      });
+
+      testWidgets('$width: defaults only finish in a local tenant', (
+        tester,
+      ) async {
+        final engine = InMemoryLocalTixEngine();
+        final files = FakeFilePicking(desktop: false);
+        final c = await pumpScreen(
+          tester,
+          const ConnectScreen(),
+          size: size,
+          overrides: local(engine, files: files),
+        );
+        await tap(tester, find.byKey(const Key('connect.newDb')));
+        await tester.pumpAndSettle();
+        expect(textOf(tester, 'connect.tenantKey'), 'local');
+        expect(textOf(tester, 'connect.tenantName'), 'Local');
+        await tap(tester, find.byKey(const Key('connect.createTenant')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('connect.error')), findsNothing);
+        expect(files.names, ['tix']);
+        expect(engine.exists('/docs/tix.db'), isTrue);
+        expect(engine.minted.keys, ['local']);
+        final s = c.read(sessionControllerProvider).value!;
+        expect(s.instance.kind, InstanceKind.local);
+        expect(s.instance.name, 'Local');
+        expect(s.instance.dbPath, '/docs/tix.db');
+        expect(s.connection.tenantKey, 'local');
+      });
+    }
+
+    for (final (name, screen) in [
+      ('an invite', const ConnectScreen(invite: 'https://tix.example/i/x')),
+      ('an address', const ConnectScreen(url: 'https://tix.example')),
+      ('a sign-in email', const ConnectScreen(email: 'ana@example.com')),
+    ]) {
+      testWidgets('opened with $name it starts on a server', (tester) async {
+        await pumpScreen(
+          tester,
+          screen,
+          overrides: local(InMemoryLocalTixEngine()),
+        );
+        expect(kindOf(tester), InstanceKind.remote);
+        expect(find.byKey(const Key('connect.newDb')), findsNothing);
+        expect(find.text('Local'), findsNothing);
+      });
+    }
+
+    testWidgets('without local databases it starts on a server', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        const ConnectScreen(),
+        overrides: fakeOverrides(server),
+      );
+      expect(kindOf(tester), InstanceKind.remote);
+      expect(find.byKey(const Key('connect.localNote')), findsOneWidget);
+      expect(textOf(tester, 'connect.name'), isEmpty);
+    });
+
+    testWidgets('another instance starts on a server', (tester) async {
+      final settings = MemoryKeyValueStore()
+        ..values['storage.version'] = '2'
+        ..values['instances'] =
+            '[{"id":"l1","name":"Notes","kind":"local","db_path":"/n.db",'
+            '"created_at":"2026-11-01T00:00:00.000Z"}]';
+      await pumpScreen(
+        tester,
+        const ConnectScreen(adding: true),
+        overrides: local(InMemoryLocalTixEngine(), settings: settings),
+      );
+      expect(kindOf(tester), InstanceKind.remote);
+    });
+
+    testWidgets('the defaults are in Bulgarian too', (tester) async {
+      await pumpScreen(
+        tester,
+        const ConnectScreen(),
+        overrides: local(InMemoryLocalTixEngine()),
+        locale: const Locale('bg'),
+      );
+      expect(textOf(tester, 'connect.name'), 'Локално');
+    });
+
+    testWidgets('a server clears the untouched name, never a typed one', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        const ConnectScreen(),
+        overrides: local(InMemoryLocalTixEngine()),
+      );
+      await tester.tap(find.text('Server'));
+      await tester.pumpAndSettle();
+      expect(textOf(tester, 'connect.name'), isEmpty);
+      await tester.tap(find.text('This device'));
+      await tester.pumpAndSettle();
+      expect(textOf(tester, 'connect.name'), 'Local');
+      await tester.enterText(find.byKey(const Key('connect.name')), 'Notes');
+      await tester.enterText(find.byKey(const Key('connect.dbName')), 'work');
+      await tester.tap(find.text('Server'));
+      await tester.pumpAndSettle();
+      expect(textOf(tester, 'connect.name'), 'Notes');
+      await tester.tap(find.text('This device'));
+      await tester.pumpAndSettle();
+      expect(textOf(tester, 'connect.name'), 'Notes');
+      expect(textOf(tester, 'connect.dbName'), 'work');
+    });
+
+    testWidgets('a typed tenant survives going back and opening again', (
+      tester,
+    ) async {
+      final engine = InMemoryLocalTixEngine();
+      final c = await pumpScreen(
+        tester,
+        const ConnectScreen(),
+        overrides: local(engine),
+      );
+      await tap(tester, find.byKey(const Key('connect.newDb')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('connect.tenantKey')),
+        'home',
+      );
+      await tester.enterText(find.byKey(const Key('connect.tenantName')), '');
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tap(tester, find.byKey(const Key('connect.newDb')));
+      await tester.pumpAndSettle();
+      expect(textOf(tester, 'connect.tenantKey'), 'home');
+      expect(textOf(tester, 'connect.tenantName'), 'Local');
+      await tap(tester, find.byKey(const Key('connect.createTenant')));
+      await tester.pumpAndSettle();
+      expect(
+        c.read(sessionControllerProvider).value!.connection.tenantKey,
+        'home',
+      );
+    });
+
+    testWidgets('a database that has the local tenant gets no suggestion', (
+      tester,
+    ) async {
+      final engine = InMemoryLocalTixEngine();
+      final h = await engine.start(dbPath: '/docs/tix.db');
+      await engine.createTenant(h, key: 'local', name: 'Mine');
+      await engine.stop(h);
+      await pumpScreen(tester, const ConnectScreen(), overrides: local(engine));
+      await tap(tester, find.byKey(const Key('connect.newDb')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('connect.localTenant.local')),
+        findsOneWidget,
+      );
+      expect(textOf(tester, 'connect.tenantKey'), isEmpty);
+      expect(textOf(tester, 'connect.tenantName'), isEmpty);
     });
   });
 }
