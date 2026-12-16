@@ -2896,5 +2896,19 @@
   "dependencyGraphTruncated": "Es hängen mehr Aufgaben zusammen, als gezeichnet werden können; nur die nächsten werden gezeigt.",
   "dependencyGraphEdges": "Abhängigkeiten im Graphen",
   "dependencyGraphEdge": "{task} wartet auf {dependsOn}",
-  "dependencyGraphWaiting": "wartet"
+  "dependencyGraphWaiting": "wartet",
+  "signUpOffer": "Konto erstellen",
+  "signUpIntro": "Auf diesem Server können Sie selbst ein Konto erstellen.",
+  "signUpRole": "Neue Konten beginnen als {role}.",
+  "signUpDomains": "Nur Adressen unter {domains} werden angenommen.",
+  "signUpHandleLabel": "Kurzname (optional)",
+  "signUpHandleHelp": "Leer gelassen, wird er aus Ihrer Adresse gebildet. Ist er vergeben, kommt eine Zahl dazu.",
+  "helpHandleBody": "Ihr Kurzname auf diesem Server, für Erwähnungen und Zuweisungen. Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche.",
+  "signUpDisplayNameLabel": "Ihr Name (optional)",
+  "signUpPasswordHelp": "Der Server sagt Bescheid, wenn es zu kurz ist.",
+  "signUpPasswordAgain": "Passwort wiederholen",
+  "signUpSubmit": "Konto erstellen",
+  "signUpHaveAccount": "Ich habe schon ein Konto",
+  "errorSignUpFailed": "Das Konto konnte nicht erstellt werden.",
+  "errorSignedUpNotSignedIn": "Die Registrierung wurde gesendet, aber die Anmeldung damit hat nicht geklappt."
 }

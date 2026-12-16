@@ -25,7 +25,8 @@ with the sign-in error.
 The repository leaves an `invalid` refusal that names a field as it is, so the screen can draw it under the
 field. Every other failure of the sign-up call is wrapped as `signUpFailed` carrying the original, and is shown
 as "Could not create the account." followed by the original's text, network failures and throttling included.
-A refusal naming a field the form does not draw is shown above the button, never dropped.
+A refusal naming a field the form does not draw is shown below the form with the screen's other errors,
+never dropped.
 
 The app checks only what a form needs before sending: an address and a password are present and the two
 password fields match. Length, address syntax, handle rules and domains are left to tix.

@@ -10595,4 +10595,54 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get dependencyGraphWaiting => 'чака';
+
+  @override
+  String get signUpOffer => 'Създайте профил';
+
+  @override
+  String get signUpIntro =>
+      'Този сървър ви позволява сами да си създадете профил.';
+
+  @override
+  String signUpRole(String role) {
+    return 'Новите профили започват с роля $role.';
+  }
+
+  @override
+  String signUpDomains(String domains) {
+    return 'Приемат се само адреси в $domains.';
+  }
+
+  @override
+  String get signUpHandleLabel => 'Кратко име (по избор)';
+
+  @override
+  String get signUpHandleHelp =>
+      'Ако е празно, се взима от адреса ви. Към заето се добавя число.';
+
+  @override
+  String get helpHandleBody =>
+      'Краткото ви име на този сървър, използвано в споменавания и възлагания. Букви, цифри, точки, тирета и долни черти.';
+
+  @override
+  String get signUpDisplayNameLabel => 'Вашето име (по избор)';
+
+  @override
+  String get signUpPasswordHelp => 'Сървърът ще каже, ако е твърде кратка.';
+
+  @override
+  String get signUpPasswordAgain => 'Паролата отново';
+
+  @override
+  String get signUpSubmit => 'Създаване на профил';
+
+  @override
+  String get signUpHaveAccount => 'Вече имам профил';
+
+  @override
+  String get errorSignUpFailed => 'Профилът не можа да бъде създаден.';
+
+  @override
+  String get errorSignedUpNotSignedIn =>
+      'Регистрацията беше изпратена, но входът с нея не успя.';
 }

@@ -2896,5 +2896,19 @@
   "dependencyGraphTruncated": "Свързани са повече задачи, отколкото може да се начертаят; показани са само най-близките.",
   "dependencyGraphEdges": "Зависимости в графа",
   "dependencyGraphEdge": "{task} чака {dependsOn}",
-  "dependencyGraphWaiting": "чака"
+  "dependencyGraphWaiting": "чака",
+  "signUpOffer": "Създайте профил",
+  "signUpIntro": "Този сървър ви позволява сами да си създадете профил.",
+  "signUpRole": "Новите профили започват с роля {role}.",
+  "signUpDomains": "Приемат се само адреси в {domains}.",
+  "signUpHandleLabel": "Кратко име (по избор)",
+  "signUpHandleHelp": "Ако е празно, се взима от адреса ви. Към заето се добавя число.",
+  "helpHandleBody": "Краткото ви име на този сървър, използвано в споменавания и възлагания. Букви, цифри, точки, тирета и долни черти.",
+  "signUpDisplayNameLabel": "Вашето име (по избор)",
+  "signUpPasswordHelp": "Сървърът ще каже, ако е твърде кратка.",
+  "signUpPasswordAgain": "Паролата отново",
+  "signUpSubmit": "Създаване на профил",
+  "signUpHaveAccount": "Вече имам профил",
+  "errorSignUpFailed": "Профилът не можа да бъде създаден.",
+  "errorSignedUpNotSignedIn": "Регистрацията беше изпратена, но входът с нея не успя."
 }

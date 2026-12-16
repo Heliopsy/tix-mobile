@@ -37,7 +37,7 @@ them.
 
 A sign-up refused as `invalid` naming `email`, `password`, `handle` or `display_name` SHALL be shown under that
 field with the server's message, keeping what was typed. A refusal naming no field the form draws SHALL be shown
-above the button.
+below the form, never dropped.
 
 #### Scenario: Short password
 
