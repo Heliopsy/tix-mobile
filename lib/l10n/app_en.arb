@@ -3851,6 +3851,23 @@
   "tenantGeneralTitle": "General",
   "tenantIconTitle": "Icon",
   "tenantIconInfo": "Shown beside the tenant's name in the switcher, so tenants are easy to tell apart. With none, the switcher shows the first letters of the name.",
+  "avatarTitle": "Picture",
+  "avatarHelp": "Shown beside the name wherever it appears in this tenant. PNG, JPEG or WebP; tix crops it to a square and keeps nothing else from the file.",
+  "avatarChoose": "Choose picture",
+  "avatarReplace": "Replace picture",
+  "avatarTakePhoto": "Take photo",
+  "avatarRemove": "Remove picture",
+  "avatarRemoveTitle": "Remove the picture?",
+  "avatarRemoveBody": "{name} is shown with initials again.",
+  "@avatarRemoveBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "avatarSaved": "Picture saved",
+  "avatarRemoved": "Picture removed",
   "tenantName": "Name",
   "tenantKey": "Key",
   "tenantKeyHelp": "Short and unique: letters, digits, hyphens and underscores, starting with a letter. It cannot change later.",

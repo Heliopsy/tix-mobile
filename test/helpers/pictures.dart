@@ -3,6 +3,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
 /// A real 48 by 48 PNG, small enough to inline.
 final Uint8List pngBytes = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAABYklEQVR42u3OTUsCURTG8eeT'
@@ -17,3 +20,22 @@ final Uint8List pngBytes = base64Decode(
 
 /// Bytes that are no image at all.
 final Uint8List notAnImage = Uint8List.fromList(utf8.encode('not a picture'));
+
+/// Decodes every image on screen outside the fake async zone, where the
+/// engine's codec runs, then settles.
+Future<void> settleImages(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  await tester.runAsync(() async {
+    for (final e in find.byType(Image).evaluate()) {
+      await precacheImage((e.widget as Image).image, e, onError: (_, _) {});
+    }
+  });
+  await tester.pumpAndSettle();
+}
+
+/// Whether [avatar] draws a decoded picture rather than its monogram.
+bool drawsPicture(WidgetTester tester, Finder avatar) {
+  final raw = find.descendant(of: avatar, matching: find.byType(RawImage));
+  return raw.evaluate().isNotEmpty &&
+      tester.widget<RawImage>(raw.first).image != null;
+}

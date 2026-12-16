@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:tix_mobile/src/core/config/config.dart';
 import 'package:tix_mobile/src/core/config/server_url.dart';
@@ -40,6 +42,16 @@ class TixApi extends TixClient {
            ),
          ),
        );
+
+  /// The picture of actor [ref] (`actor.avatar`), read again only when it
+  /// changed since [etag]; null bytes mean it did not.
+  Future<({Uint8List? bytes, String etag})> actorAvatarImage(
+    String ref, {
+    String etag = '',
+  }) => transport.bytesIfChanged(
+    '/api/v1/actors/${transport.segment(ref)}/avatar',
+    etag: etag,
+  );
 
   /// The Dio every request of one connection goes through.
   ///

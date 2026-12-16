@@ -11,6 +11,7 @@ import 'package:tix_mobile/src/core/l10n/durations.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
 import 'package:tix_mobile/src/core/time/times.dart';
+import 'package:tix_mobile/src/core/widgets/actor_avatar.dart';
 import 'package:tix_mobile/src/data/models/actor.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
 import 'package:tix_mobile/src/features/tasks/application/task_detail.dart';
@@ -606,7 +607,14 @@ class AssigneeName extends ConsumerWidget {
     final name = actor == null ? actorId : actor.label;
     return Row(
       children: [
-        TixAvatar(label: name, seed: actor?.handle ?? actorId, size: 22),
+        ActorAvatar(
+          actorId: actorId,
+          label: name,
+          digest: actor?.avatarImage ?? '',
+          seed: actor?.handle ?? actorId,
+          hued: false,
+          size: 22,
+        ),
         const SizedBox(width: TixSpace.s2),
         Flexible(child: Text(name)),
       ],
