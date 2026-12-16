@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tix_mobile/src/core/design/design.dart';
+import 'package:tix_mobile/src/core/widgets/actor_avatar.dart';
 import 'package:tix_mobile/src/data/events/event_stream.dart';
 import 'package:tix_mobile/src/features/watch/application/watch.dart';
 import 'package:tix_mobile/src/features/watch/presentation/watch_screen.dart';
@@ -245,7 +246,7 @@ void main() {
       'via web',
     );
     expect(
-      tester.widget<TixAvatar>(find.byKey(const Key('watch.7.avatar'))).label,
+      tester.widget<ActorAvatar>(find.byKey(const Key('watch.7.avatar'))).label,
       'Pax Ito',
     );
   });
