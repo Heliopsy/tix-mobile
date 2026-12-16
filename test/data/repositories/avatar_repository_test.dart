@@ -90,7 +90,7 @@ void main() {
     },
   );
 
-  test('a refusal is tix\'s invalid with its message', () async {
+  test("a refusal is tix's invalid with its message", () async {
     server.avatarRefusal = 'a picture may be at most 1 MiB';
     await expectLater(
       repo.set('~', name: 'big.png', contentType: 'image/png', data: 'AAAA'),
@@ -102,7 +102,7 @@ void main() {
     );
   });
 
-  test('removing sends DELETE to the actor\'s picture', () async {
+  test("removing sends DELETE to the actor's picture", () async {
     await repo.remove('a1');
     final del = server.adapter.requests.last;
     expect(del.method, 'DELETE');

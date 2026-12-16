@@ -109,7 +109,7 @@ void main() {
         expect(find.byKey(const Key('avatar.remove')), findsOneWidget);
       });
 
-      testWidgets('a refusal is shown with tix\'s words, nothing changes', (
+      testWidgets("a refusal is shown with tix's words, nothing changes", (
         tester,
       ) async {
         final rig = PeopleRig();

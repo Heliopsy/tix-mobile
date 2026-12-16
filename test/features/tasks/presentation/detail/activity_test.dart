@@ -196,7 +196,7 @@ void main() {
       'compact': tallPhone,
       'expanded': Size(1280, 3000),
     }.entries) {
-      testWidgets('$width: a byline wears its author\'s picture', (
+      testWidgets("$width: a byline wears its author's picture", (
         tester,
       ) async {
         server.actors['a1']!['avatar_image'] = 'd1';
@@ -208,7 +208,7 @@ void main() {
         expect(drawsPicture(tester, bylineOf('c1')), isTrue);
         expect(
           tester.getSemantics(bylineOf('c1')),
-          containsSemantics(label: 'Raj', isImage: true),
+          isSemantics(label: 'Raj', isImage: true),
         );
       });
     }
