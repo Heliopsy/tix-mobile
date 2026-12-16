@@ -162,7 +162,8 @@ class FakePeople {
     final s = path.substring('/api/v1/'.length).split('/');
     switch ((o.method, s)) {
       case ('GET', ['whoami']) when caller.email == null:
-        return FakeResponse(200, me);
+        final picture = server.actors['me']?['avatar_image'];
+        return FakeResponse(200, {...me, 'avatar_image': ?picture});
       case ('GET', ['users']):
         return FakeResponse(200, _page(users, o.uri.queryParameters['cursor']));
       case ('POST', ['users']):

@@ -5824,6 +5824,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shown beside the tenant\'s name in the switcher, so tenants are easy to tell apart. With none, the switcher shows the first letters of the name.';
 
   @override
+  String get avatarTitle => 'Picture';
+
+  @override
+  String get avatarHelp =>
+      'Shown beside the name wherever it appears in this tenant. PNG, JPEG or WebP; tix crops it to a square and keeps nothing else from the file.';
+
+  @override
+  String get avatarChoose => 'Choose picture';
+
+  @override
+  String get avatarReplace => 'Replace picture';
+
+  @override
+  String get avatarTakePhoto => 'Take photo';
+
+  @override
+  String get avatarRemove => 'Remove picture';
+
+  @override
+  String get avatarRemoveTitle => 'Remove the picture?';
+
+  @override
+  String avatarRemoveBody(String name) {
+    return '$name is shown with initials again.';
+  }
+
+  @override
+  String get avatarSaved => 'Picture saved';
+
+  @override
+  String get avatarRemoved => 'Picture removed';
+
+  @override
   String get tenantName => 'Name';
 
   @override

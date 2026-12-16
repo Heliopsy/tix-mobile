@@ -150,6 +150,28 @@ class TixTransport {
     return data is List<int> ? Uint8List.fromList(data) : Uint8List(0);
   }
 
+  /// A file read again only when it changed: a non-empty [etag] goes out as
+  /// `If-None-Match`, and a 304 answers with null bytes and the same tag.
+  Future<({Uint8List? bytes, String etag})> bytesIfChanged(
+    String path, {
+    String etag = '',
+  }) async {
+    final response = await _send(
+      'GET',
+      path,
+      accept: '*/*',
+      type: ResponseType.bytes,
+      headers: {'If-None-Match': etag.isEmpty ? null : etag},
+      notModifiedIsOk: true,
+    );
+    if (response.statusCode == 304) return (bytes: null, etag: etag);
+    final data = response.data;
+    return (
+      bytes: data is List<int> ? Uint8List.fromList(data) : Uint8List(0),
+      etag: response.headers.value('etag') ?? '',
+    );
+  }
+
   /// A listing streamed as NDJSON: one decoded JSON value per line, with no
   /// envelope and no cursor.
   Stream<Object?> ndjson(
@@ -191,6 +213,7 @@ class TixTransport {
     String? accept,
     ResponseType? type,
     Map<String, String?>? headers,
+    bool notModifiedIsOk = false,
   }) async {
     try {
       return await dio.request<Object?>(
@@ -201,6 +224,11 @@ class TixTransport {
           method: method,
           contentType: contentType,
           responseType: type,
+          validateStatus: notModifiedIsOk
+              ? (status) =>
+                    status != null &&
+                    (status == 304 || (status >= 200 && status < 300))
+              : null,
           headers: {
             'Accept': ?accept,
             for (final MapEntry(:key, :value) in (headers ?? const {}).entries)

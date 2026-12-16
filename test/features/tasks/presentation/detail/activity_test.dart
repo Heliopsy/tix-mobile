@@ -11,6 +11,7 @@ import 'package:tix_mobile/src/core/platform/attachments.dart';
 
 import '../../../../helpers/attachments.dart';
 import '../../../../helpers/fake_tix.dart';
+import '../../../../helpers/pictures.dart';
 import 'harness.dart';
 
 void main() {
@@ -182,6 +183,50 @@ void main() {
       await press(tester, find.byKey(const Key('confirm.ok')));
       expect(count(server, 'DELETE', '/comments/c1'), 1);
       expect(find.byKey(const Key('comment.c1')), findsNothing);
+    });
+  });
+
+  group('pictures', () {
+    Finder bylineOf(String id) => find.descendant(
+      of: find.byKey(Key('comment.$id')),
+      matching: find.byType(TixAvatar),
+    );
+
+    for (final MapEntry(key: width, value: size) in const {
+      'compact': tallPhone,
+      'expanded': Size(1280, 3000),
+    }.entries) {
+      testWidgets('$width: a byline wears its author\'s picture', (
+        tester,
+      ) async {
+        server.actors['a1']!['avatar_image'] = 'd1';
+        server.avatars['a1'] = pngBytes;
+        server.comments['infra-1'] = [comment('c1', 'Hello')];
+        await pumpTask(tester, server, size: size);
+        await tester.ensureVisible(find.byKey(const Key('comment.c1')));
+        await settleImages(tester);
+        expect(drawsPicture(tester, bylineOf('c1')), isTrue);
+        expect(
+          tester.getSemantics(bylineOf('c1')),
+          containsSemantics(label: 'Raj', isImage: true),
+        );
+      });
+    }
+
+    testWidgets('an author without a picture costs no request', (tester) async {
+      server.comments['infra-1'] = [comment('c1', 'Hello')];
+      await pumpTask(tester, server);
+      await tester.ensureVisible(find.byKey(const Key('comment.c1')));
+      await settleImages(tester);
+      expect(drawsPicture(tester, bylineOf('c1')), isFalse);
+      expect(
+        find.descendant(of: bylineOf('c1'), matching: find.text('R')),
+        findsOneWidget,
+      );
+      expect(
+        server.adapter.requests.where((r) => r.uri.path.endsWith('/avatar')),
+        isEmpty,
+      );
     });
   });
 

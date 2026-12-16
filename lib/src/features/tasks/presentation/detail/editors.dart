@@ -11,6 +11,7 @@ import 'package:tix_mobile/src/core/design/design.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/session/project_stars.dart';
 import 'package:tix_mobile/src/core/time/times.dart';
+import 'package:tix_mobile/src/core/widgets/actor_avatar.dart';
 import 'package:tix_mobile/src/data/models/actor.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
 import 'package:tix_mobile/src/features/tasks/application/task_detail.dart';
@@ -119,11 +120,12 @@ class _ActorPickerState extends ConsumerState<_ActorPicker> {
                     onTap: () => Navigator.of(context).pop(Choice(a.id)),
                     child: Row(
                       children: [
-                        TixAvatar(
+                        ActorAvatar(
+                          actorId: a.id,
                           label: a.label,
+                          digest: a.avatarImage,
                           seed: a.handle.isEmpty ? a.id : a.handle,
                           size: 28,
-                          hued: true,
                           icon: a.kind == ActorKind.agent
                               ? Icons.smart_toy_outlined
                               : null,

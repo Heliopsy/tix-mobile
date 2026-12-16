@@ -5830,6 +5830,39 @@ class AppLocalizationsBg extends AppLocalizations {
       'Показва се до името на наемателя в превключвателя, за да се различават наемателите лесно. Без икона превключвателят показва първите букви от името.';
 
   @override
+  String get avatarTitle => 'Снимка';
+
+  @override
+  String get avatarHelp =>
+      'Показва се до името навсякъде в този наемател. PNG, JPEG или WebP; tix я изрязва като квадрат и не пази нищо друго от файла.';
+
+  @override
+  String get avatarChoose => 'Избор на снимка';
+
+  @override
+  String get avatarReplace => 'Смяна на снимката';
+
+  @override
+  String get avatarTakePhoto => 'Снимай';
+
+  @override
+  String get avatarRemove => 'Премахване на снимката';
+
+  @override
+  String get avatarRemoveTitle => 'Да се премахне ли снимката?';
+
+  @override
+  String avatarRemoveBody(String name) {
+    return '$name отново се показва с инициали.';
+  }
+
+  @override
+  String get avatarSaved => 'Снимката е запазена';
+
+  @override
+  String get avatarRemoved => 'Снимката е премахната';
+
+  @override
   String get tenantName => 'Име';
 
   @override

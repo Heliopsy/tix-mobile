@@ -23,11 +23,15 @@ class FakeResponse {
     this.status, [
     this.body,
     this.contentType = 'application/json',
+    this.headers = const {},
   ]);
 
   final int status;
   final Object? body;
   final String contentType;
+
+  /// Response headers beyond the content type.
+  final Map<String, String> headers;
 }
 
 /// A Dio adapter that answers from [handler] and records every request.
@@ -53,6 +57,7 @@ class FakeAdapter implements HttpClientAdapter {
         headers: {
           Headers.contentTypeHeader: [r.contentType],
           'x-request-id': ['req-1'],
+          for (final MapEntry(:key, :value) in r.headers.entries) key: [value],
         },
       );
     }
@@ -62,6 +67,7 @@ class FakeAdapter implements HttpClientAdapter {
       headers: {
         Headers.contentTypeHeader: [r.contentType],
         'x-request-id': ['req-1'],
+        for (final MapEntry(:key, :value) in r.headers.entries) key: [value],
       },
     );
   }
@@ -842,6 +848,11 @@ class FakeTix {
     final detail = _detail(o, path);
     if (detail != null) return detail;
     final segments = path.substring(1).split('/');
+    if (segments.length == 5 &&
+        segments[2] == 'actors' &&
+        segments[4] == 'avatar') {
+      return _avatar(o, segments[3] == '~' ? 'me' : segments[3]);
+    }
     if (o.method == 'GET' &&
         segments.length == 5 &&
         segments[2] == 'tenants' &&
@@ -1956,6 +1967,49 @@ class FakeTix {
       }
     }
     return null;
+  }
+
+  /// Each actor's picture by actor id; its digest is the actor's
+  /// `avatar_image`.
+  final avatars = <String, Uint8List>{};
+
+  /// When set, every picture upload is refused as invalid with this.
+  String? avatarRefusal;
+
+  /// The picture uploads received, as sent.
+  final avatarUploads = <Map<String, dynamic>>[];
+
+  FakeResponse _avatar(RequestOptions o, String id) {
+    final actor = actors[id];
+    if (actor == null) return FakeResponse(404, envelope('not_found', 'actor'));
+    switch (o.method) {
+      case 'GET':
+        final bytes = avatars[id];
+        final digest = actor['avatar_image'] as String? ?? '';
+        if (bytes == null || digest.isEmpty) {
+          return FakeResponse(404, envelope('not_found', 'picture'));
+        }
+        final etag = '"$digest"';
+        if (o.headers['If-None-Match'] == etag) {
+          return FakeResponse(304, '', 'image/png', {'etag': etag});
+        }
+        return FakeResponse(200, bytes, 'image/png', {'etag': etag});
+      case 'PUT':
+        final body = o.data as Map<String, dynamic>;
+        avatarUploads.add(body);
+        final refusal = avatarRefusal;
+        if (refusal != null) {
+          return FakeResponse(400, envelope('invalid', refusal));
+        }
+        avatars[id] = base64Decode(body['data'] as String);
+        actor['avatar_image'] = 'pic-${++_ids}';
+        return FakeResponse(200, actor);
+      case 'DELETE':
+        avatars.remove(id);
+        actor.remove('avatar_image');
+        return const FakeResponse(204);
+    }
+    return FakeResponse(405, envelope('invalid', o.method));
   }
 
   /// What `whoami` adds to the actor: its role and scopes. Everything by

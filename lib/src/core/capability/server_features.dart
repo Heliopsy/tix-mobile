@@ -16,6 +16,18 @@ bool supportsTenantIcons(String version) {
   return _compare(parsed, tenantIconsSince) >= 0;
 }
 
+/// The first tix release with actor pictures (`actor.avatar`,
+/// `actor.avatar.set` and `actor.avatar.remove`).
+const avatarsSince = (0, 74, 0);
+
+/// Whether a server reporting [version] has actor pictures. A version the
+/// app cannot read is taken to have them.
+bool supportsAvatars(String version) {
+  final parsed = _parse(version);
+  if (parsed == null) return true;
+  return _compare(parsed, avatarsSince) >= 0;
+}
+
 (int, int, int)? _parse(String version) {
   final m = RegExp(r'^v?(\d+)\.(\d+)\.(\d+)').firstMatch(version.trim());
   if (m == null) return null;

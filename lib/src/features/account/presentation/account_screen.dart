@@ -5,8 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tix_mobile/src/core/design/design.dart';
 import 'package:tix_mobile/src/core/l10n/dates.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
+import 'package:tix_mobile/src/core/session/avatars.dart';
 import 'package:tix_mobile/src/core/session/people.dart';
+import 'package:tix_mobile/src/core/widgets/actor_avatar.dart';
 import 'package:tix_mobile/src/core/widgets/async_body.dart';
+import 'package:tix_mobile/src/core/widgets/avatar_editor.dart';
 import 'package:tix_mobile/src/core/widgets/paged_list_view.dart';
 import 'package:tix_mobile/src/data/models/actor.dart';
 import 'package:tix_mobile/src/data/repositories/account_repository.dart';
@@ -118,7 +121,14 @@ class _Profile extends ConsumerWidget {
           padding: const EdgeInsets.all(TixSpace.s4),
           child: Row(
             children: [
-              TixAvatar(label: me.label, seed: me.handle, hued: true, size: 48),
+              ActorAvatar(
+                key: const Key('account.avatar'),
+                actorId: me.id,
+                label: me.label,
+                digest: me.avatarImage,
+                seed: me.handle,
+                size: TixSize.target,
+              ),
               const SizedBox(width: TixSpace.s3),
               Expanded(
                 child: Column(
@@ -177,6 +187,12 @@ class _Profile extends ConsumerWidget {
             ],
           ),
         ),
+        if (me.projectId.isEmpty &&
+            ref.watch(avatarsSupportedProvider).value == true)
+          AvatarEditor(
+            actor: me,
+            onChanged: () => ref.invalidate(currentAccessProvider),
+          ),
         if (me.memberships.isNotEmpty)
           TixSection(
             key: const Key('account.memberships'),

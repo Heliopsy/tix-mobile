@@ -3,16 +3,21 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tix_mobile/src/core/design/design.dart';
+import 'package:tix_mobile/src/core/platform/attachments.dart';
 import 'package:tix_mobile/src/features/people/presentation/actor_screen.dart';
 
 import '../../../helpers/app.dart';
+import '../../../helpers/attachments.dart';
 import '../../../helpers/fake_tix.dart';
+import '../../../helpers/pictures.dart';
 
 void main() {
   late FakeTix server;
+  late FakeAttachments files;
 
   setUp(() {
     server = FakeTix();
+    files = FakeAttachments();
     server.routes.add((o, path, _) {
       if (o.method != 'GET') return null;
       switch (path) {
@@ -76,11 +81,14 @@ void main() {
       tester,
       ActorScreen(actorRef: actor),
       size: size,
-      overrides: fakeOverrides(
-        server,
-        settings: stores.settings,
-        secrets: stores.secrets,
-      ),
+      overrides: [
+        ...fakeOverrides(
+          server,
+          settings: stores.settings,
+          secrets: stores.secrets,
+        ),
+        files.asOverride,
+      ],
     );
   }
 
@@ -142,5 +150,85 @@ void main() {
     );
     await pump(tester);
     expect(find.byType(ErrorState), findsOneWidget);
+  });
+
+  group('pictures', () {
+    setUp(() {
+      server.actors['bot'] = {'id': 'bot', 'handle': 'atlas', 'kind': 'agent'};
+    });
+
+    testWidgets('an actor with a picture wears it', (tester) async {
+      server.actors['a1']!['avatar_image'] = 'd1';
+      server.avatars['a1'] = pngBytes;
+      await pump(tester);
+      await settleImages(tester);
+      expect(
+        drawsPicture(tester, find.byKey(const Key('actor.avatar'))),
+        isTrue,
+      );
+    });
+
+    testWidgets('an agent without a picture keeps its glyph', (tester) async {
+      await pump(tester, actor: 'bot');
+      await settleImages(tester);
+      final avatar = find.byKey(const Key('actor.avatar'));
+      expect(drawsPicture(tester, avatar), isFalse);
+      expect(
+        find.descendant(
+          of: avatar,
+          matching: find.byIcon(Icons.smart_toy_outlined),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    for (final MapEntry(key: width, value: size) in widths.entries) {
+      testWidgets('$width: an admin gives an agent a picture', (tester) async {
+        server.identity = {
+          'scopes': ['user:admin', 'task:read'],
+        };
+        files.image = PickedFile(
+          name: 'logo.webp',
+          bytes: pngBytes,
+          mimeType: 'image/webp',
+        );
+        await pump(tester, actor: 'bot', size: size);
+        final choose = find.byKey(const Key('avatar.choose'));
+        await tester.ensureVisible(choose);
+        await tester.pumpAndSettle();
+        await tester.tap(choose);
+        await settleImages(tester);
+        final put = server.adapter.requests.lastWhere((r) => r.method == 'PUT');
+        expect(put.uri.path, '/api/v1/actors/bot/avatar');
+        expect(server.avatarUploads.single['content_type'], 'image/webp');
+        expect(server.avatars['bot'], pngBytes);
+        expect(
+          drawsPicture(tester, find.byKey(const Key('actor.avatar'))),
+          isTrue,
+        );
+      });
+    }
+
+    testWidgets('a member sees no picture controls for somebody else', (
+      tester,
+    ) async {
+      server.identity = {
+        'scopes': ['task:read', 'task:write'],
+      };
+      await pump(tester, actor: 'bot');
+      expect(find.byKey(const Key('actor.avatar')), findsOneWidget);
+      expect(find.byKey(const Key('avatar.section')), findsNothing);
+      expect(find.byKey(const Key('avatar.choose')), findsNothing);
+    });
+
+    testWidgets('a member changes their own picture from their actor screen', (
+      tester,
+    ) async {
+      server.identity = {
+        'scopes': ['task:read'],
+      };
+      await pump(tester, actor: 'me');
+      expect(find.byKey(const Key('avatar.section')), findsOneWidget);
+    });
   });
 }
