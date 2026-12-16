@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.26.0](https://github.com/Heliopsy/tix-mobile/compare/v0.25.0...v0.26.0) (2026-12-16)
+
+
+### Features
+
+* **connect:** start a fresh install on this device, filled in ([0c53e5d](https://github.com/Heliopsy/tix-mobile/commit/0c53e5d762eacda58829c6ee55b0682a1ba74995))
+
+
+### Dependencies
+
+* pin tix at v0.73.0 and go 1.27.5 ([b9ba3e5](https://github.com/Heliopsy/tix-mobile/commit/b9ba3e5537cdee3773f51b7c61a93f98328c76ab))
+
 ## [0.25.0](https://github.com/Heliopsy/tix-mobile/compare/v0.24.0...v0.25.0) (2026-12-05)
 
 
