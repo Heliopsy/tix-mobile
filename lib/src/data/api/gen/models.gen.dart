@@ -5118,11 +5118,75 @@ abstract class SignInOptions with _$SignInOptions {
     @JsonKey(name: 'providers')
     @Default(<SSOProviderOption>[])
     List<SSOProviderOption> providers,
+
+    /// SignUp is present while people may create their own account on this tenant:
+    /// auth.signup names it and it takes passwords.
+    @JsonKey(name: 'sign_up') SignUpOffer? signUp,
   }) = _SignInOptions;
 
   /// Reads a [SignInOptions] from its JSON object.
   factory SignInOptions.fromJson(Map<String, dynamic> json) =>
       _$SignInOptionsFromJson(json);
+}
+
+/// SignUpInput creates one's own account.
+@freezed
+abstract class SignUpInput with _$SignUpInput {
+  /// Creates a [SignUpInput].
+  const factory SignUpInput({
+    /// DisplayName is the name shown for the person.
+    @JsonKey(name: 'display_name') String? displayName,
+
+    /// Email is the sign-in address. Required.
+    @JsonKey(name: 'email') String? email,
+
+    /// Handle is the short name asked for; empty derives one from the address. A
+    /// taken handle is replaced by the next free one.
+    @JsonKey(name: 'handle') String? handle,
+
+    /// Password is at least 12 characters. Required.
+    @JsonKey(name: 'password') String? password,
+  }) = _SignUpInput;
+
+  /// Reads a [SignUpInput] from its JSON object.
+  factory SignUpInput.fromJson(Map<String, dynamic> json) =>
+      _$SignUpInputFromJson(json);
+}
+
+/// SignUpOffer is what a sign-in screen learns about sign-up on its tenant.
+@freezed
+abstract class SignUpOffer with _$SignUpOffer {
+  /// Creates a [SignUpOffer].
+  const factory SignUpOffer({
+    /// Domains are the only address domains accepted, empty when any is.
+    @JsonKey(name: 'domains') @Default(<String>[]) List<String> domains,
+
+    /// Role is the role a new account gets.
+    @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
+    Role? role,
+  }) = _SignUpOffer;
+
+  /// Reads a [SignUpOffer] from its JSON object.
+  factory SignUpOffer.fromJson(Map<String, dynamic> json) =>
+      _$SignUpOfferFromJson(json);
+}
+
+/// SignUpReceipt is the answer to every accepted sign-up, the same whether the
+/// address was free or not.
+@freezed
+abstract class SignUpReceipt with _$SignUpReceipt {
+  /// Creates a [SignUpReceipt].
+  const factory SignUpReceipt({
+    /// Email is the address as it was read, trimmed and lowercased.
+    @JsonKey(name: 'email') @Default('') String email,
+
+    /// Message tells the person what to do next.
+    @JsonKey(name: 'message') @Default('') String message,
+  }) = _SignUpReceipt;
+
+  /// Reads a [SignUpReceipt] from its JSON object.
+  factory SignUpReceipt.fromJson(Map<String, dynamic> json) =>
+      _$SignUpReceiptFromJson(json);
 }
 
 /// SnoozeInput says until when a task sleeps.

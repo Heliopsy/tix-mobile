@@ -2304,6 +2304,17 @@ class SessionOps {
     );
   }
 
+  /// SignUp creates an account with a password, without a credential, in the
+  /// tenant the server's auth.signup.tenant names, at the role auth.signup.role
+  /// names (viewer unless member).
+  ///
+  /// `POST /api/v1/auth/signup` (`session.signup`).
+  Future<SignUpReceipt> signup(SignUpInput body) async {
+    return SignUpReceipt.fromJson(
+      await _t.json('POST', '/api/v1/auth/signup', body: body.toJson()),
+    );
+  }
+
   /// SSHLoginChallenge issues a short-lived nonce for an SSH key sign-in, bound
   /// to this tenant and to the host the request was made to.
   ///

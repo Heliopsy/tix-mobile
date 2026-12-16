@@ -3883,6 +3883,9 @@ _SignInOptions _$SignInOptionsFromJson(Map<String, dynamic> json) =>
               )
               .toList() ??
           const <SSOProviderOption>[],
+      signUp: json['sign_up'] == null
+          ? null
+          : SignUpOffer.fromJson(json['sign_up'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$SignInOptionsToJson(_SignInOptions instance) =>
@@ -3890,7 +3893,49 @@ Map<String, dynamic> _$SignInOptionsToJson(_SignInOptions instance) =>
       'app_sign_in': instance.appSignIn,
       'password_login': instance.passwordLogin,
       'providers': instance.providers.map((e) => e.toJson()).toList(),
+      'sign_up': ?instance.signUp?.toJson(),
     };
+
+_SignUpInput _$SignUpInputFromJson(Map<String, dynamic> json) => _SignUpInput(
+  displayName: json['display_name'] as String?,
+  email: json['email'] as String?,
+  handle: json['handle'] as String?,
+  password: json['password'] as String?,
+);
+
+Map<String, dynamic> _$SignUpInputToJson(_SignUpInput instance) =>
+    <String, dynamic>{
+      'display_name': ?instance.displayName,
+      'email': ?instance.email,
+      'handle': ?instance.handle,
+      'password': ?instance.password,
+    };
+
+_SignUpOffer _$SignUpOfferFromJson(Map<String, dynamic> json) => _SignUpOffer(
+  domains:
+      (json['domains'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const <String>[],
+  role: $enumDecodeNullable(
+    _$RoleEnumMap,
+    json['role'],
+    unknownValue: JsonKey.nullForUndefinedEnumValue,
+  ),
+);
+
+Map<String, dynamic> _$SignUpOfferToJson(_SignUpOffer instance) =>
+    <String, dynamic>{
+      'domains': instance.domains,
+      'role': ?_$RoleEnumMap[instance.role],
+    };
+
+_SignUpReceipt _$SignUpReceiptFromJson(Map<String, dynamic> json) =>
+    _SignUpReceipt(
+      email: json['email'] as String? ?? '',
+      message: json['message'] as String? ?? '',
+    );
+
+Map<String, dynamic> _$SignUpReceiptToJson(_SignUpReceipt instance) =>
+    <String, dynamic>{'email': instance.email, 'message': instance.message};
 
 _SnoozeInput _$SnoozeInputFromJson(Map<String, dynamic> json) => _SnoozeInput(
   until: _$JsonConverterFromJson<String, DateTime>(

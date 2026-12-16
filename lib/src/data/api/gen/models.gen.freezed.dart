@@ -43467,7 +43467,9 @@ mixin _$SignInOptions {
 /// auth.sso_app_redirects.
 @JsonKey(name: 'app_sign_in') bool get appSignIn;/// PasswordLogin is a tenant's password sign-in policy.
 @JsonKey(name: 'password_login') String get passwordLogin;/// Providers are the tenant's enabled providers.
-@JsonKey(name: 'providers') List<SSOProviderOption> get providers;
+@JsonKey(name: 'providers') List<SSOProviderOption> get providers;/// SignUp is present while people may create their own account on this tenant:
+/// auth.signup names it and it takes passwords.
+@JsonKey(name: 'sign_up') SignUpOffer? get signUp;
 /// Create a copy of SignInOptions
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -43481,20 +43483,20 @@ $SignInOptionsCopyWith<SignInOptions> get copyWith => _$SignInOptionsCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as SignInOptions;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignInOptions&&(identical(other.appSignIn, _this.appSignIn) || other.appSignIn == _this.appSignIn)&&(identical(other.passwordLogin, _this.passwordLogin) || other.passwordLogin == _this.passwordLogin)&&const DeepCollectionEquality().equals(other.providers, _this.providers));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignInOptions&&(identical(other.appSignIn, _this.appSignIn) || other.appSignIn == _this.appSignIn)&&(identical(other.passwordLogin, _this.passwordLogin) || other.passwordLogin == _this.passwordLogin)&&const DeepCollectionEquality().equals(other.providers, _this.providers)&&(identical(other.signUp, _this.signUp) || other.signUp == _this.signUp));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SignInOptions;
-  return Object.hash(runtimeType,_this.appSignIn,_this.passwordLogin,const DeepCollectionEquality().hash(_this.providers));
+  return Object.hash(runtimeType,_this.appSignIn,_this.passwordLogin,const DeepCollectionEquality().hash(_this.providers),_this.signUp);
 }
 
 @override
 String toString() {
   final _this = this as SignInOptions;
-  return 'SignInOptions(appSignIn: ${_this.appSignIn}, passwordLogin: ${_this.passwordLogin}, providers: ${_this.providers})';
+  return 'SignInOptions(appSignIn: ${_this.appSignIn}, passwordLogin: ${_this.passwordLogin}, providers: ${_this.providers}, signUp: ${_this.signUp})';
 }
 
 
@@ -43505,11 +43507,11 @@ abstract mixin class $SignInOptionsCopyWith<$Res>  {
   factory $SignInOptionsCopyWith(SignInOptions value, $Res Function(SignInOptions) _then) = _$SignInOptionsCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'app_sign_in') bool appSignIn,@JsonKey(name: 'password_login') String passwordLogin,@JsonKey(name: 'providers') List<SSOProviderOption> providers
+@JsonKey(name: 'app_sign_in') bool appSignIn,@JsonKey(name: 'password_login') String passwordLogin,@JsonKey(name: 'providers') List<SSOProviderOption> providers,@JsonKey(name: 'sign_up') SignUpOffer? signUp
 });
 
 
-
+$SignUpOfferCopyWith<$Res>? get signUp;
 
 }
 /// @nodoc
@@ -43522,15 +43524,28 @@ class _$SignInOptionsCopyWithImpl<$Res>
 
 /// Create a copy of SignInOptions
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? appSignIn = null,Object? passwordLogin = null,Object? providers = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? appSignIn = null,Object? passwordLogin = null,Object? providers = null,Object? signUp = freezed,}) {
   return _then(SignInOptions(
 appSignIn: null == appSignIn ? _self.appSignIn : appSignIn // ignore: cast_nullable_to_non_nullable
 as bool,passwordLogin: null == passwordLogin ? _self.passwordLogin : passwordLogin // ignore: cast_nullable_to_non_nullable
 as String,providers: null == providers ? _self.providers : providers // ignore: cast_nullable_to_non_nullable
-as List<SSOProviderOption>,
+as List<SSOProviderOption>,signUp: freezed == signUp ? _self.signUp : signUp // ignore: cast_nullable_to_non_nullable
+as SignUpOffer?,
   ));
 }
+/// Create a copy of SignInOptions
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SignUpOfferCopyWith<$Res>? get signUp {
+    if (_self.signUp == null) {
+    return null;
+  }
 
+  return $SignUpOfferCopyWith<$Res>(_self.signUp!, (value) {
+    return _then(_self.copyWith(signUp: value));
+  });
+}
 }
 
 
@@ -43612,10 +43627,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'app_sign_in')  bool appSignIn, @JsonKey(name: 'password_login')  String passwordLogin, @JsonKey(name: 'providers')  List<SSOProviderOption> providers)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'app_sign_in')  bool appSignIn, @JsonKey(name: 'password_login')  String passwordLogin, @JsonKey(name: 'providers')  List<SSOProviderOption> providers, @JsonKey(name: 'sign_up')  SignUpOffer? signUp)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SignInOptions() when $default != null:
-return $default(_that.appSignIn,_that.passwordLogin,_that.providers);case _:
+return $default(_that.appSignIn,_that.passwordLogin,_that.providers,_that.signUp);case _:
   return orElse();
 
 }
@@ -43633,10 +43648,10 @@ return $default(_that.appSignIn,_that.passwordLogin,_that.providers);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'app_sign_in')  bool appSignIn, @JsonKey(name: 'password_login')  String passwordLogin, @JsonKey(name: 'providers')  List<SSOProviderOption> providers)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'app_sign_in')  bool appSignIn, @JsonKey(name: 'password_login')  String passwordLogin, @JsonKey(name: 'providers')  List<SSOProviderOption> providers, @JsonKey(name: 'sign_up')  SignUpOffer? signUp)  $default,) {final _that = this;
 switch (_that) {
 case _SignInOptions():
-return $default(_that.appSignIn,_that.passwordLogin,_that.providers);case _:
+return $default(_that.appSignIn,_that.passwordLogin,_that.providers,_that.signUp);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -43653,10 +43668,10 @@ return $default(_that.appSignIn,_that.passwordLogin,_that.providers);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'app_sign_in')  bool appSignIn, @JsonKey(name: 'password_login')  String passwordLogin, @JsonKey(name: 'providers')  List<SSOProviderOption> providers)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'app_sign_in')  bool appSignIn, @JsonKey(name: 'password_login')  String passwordLogin, @JsonKey(name: 'providers')  List<SSOProviderOption> providers, @JsonKey(name: 'sign_up')  SignUpOffer? signUp)?  $default,) {final _that = this;
 switch (_that) {
 case _SignInOptions() when $default != null:
-return $default(_that.appSignIn,_that.passwordLogin,_that.providers);case _:
+return $default(_that.appSignIn,_that.passwordLogin,_that.providers,_that.signUp);case _:
   return null;
 
 }
@@ -43668,7 +43683,7 @@ return $default(_that.appSignIn,_that.passwordLogin,_that.providers);case _:
 @JsonSerializable()
 
 class _SignInOptions implements SignInOptions {
-  const _SignInOptions({@JsonKey(name: 'app_sign_in') this.appSignIn = false, @JsonKey(name: 'password_login') this.passwordLogin = '', @JsonKey(name: 'providers')  List<SSOProviderOption> providers = const <SSOProviderOption>[]}): _providers = providers;
+  const _SignInOptions({@JsonKey(name: 'app_sign_in') this.appSignIn = false, @JsonKey(name: 'password_login') this.passwordLogin = '', @JsonKey(name: 'providers')  List<SSOProviderOption> providers = const <SSOProviderOption>[], @JsonKey(name: 'sign_up') this.signUp}): _providers = providers;
   factory _SignInOptions.fromJson(Map<String, dynamic> json) => _$SignInOptionsFromJson(json);
 
 /// AppSignIn reports that a native app may sign in through these providers in
@@ -43686,6 +43701,9 @@ class _SignInOptions implements SignInOptions {
   return EqualUnmodifiableListView(_providers);
 }
 
+/// SignUp is present while people may create their own account on this tenant:
+/// auth.signup names it and it takes passwords.
+@override@JsonKey(name: 'sign_up') final  SignUpOffer? signUp;
 
 /// Create a copy of SignInOptions
 /// with the given fields replaced by the non-null parameter values.
@@ -43700,18 +43718,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SignInOptions&&(identical(other.appSignIn, appSignIn) || other.appSignIn == appSignIn)&&(identical(other.passwordLogin, passwordLogin) || other.passwordLogin == passwordLogin)&&const DeepCollectionEquality().equals(other.providers, _providers));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SignInOptions&&(identical(other.appSignIn, appSignIn) || other.appSignIn == appSignIn)&&(identical(other.passwordLogin, passwordLogin) || other.passwordLogin == passwordLogin)&&const DeepCollectionEquality().equals(other.providers, _providers)&&(identical(other.signUp, signUp) || other.signUp == signUp));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,appSignIn,passwordLogin,const DeepCollectionEquality().hash(_providers));
+    return Object.hash(runtimeType,appSignIn,passwordLogin,const DeepCollectionEquality().hash(_providers),signUp);
 }
 
 @override
 String toString() {
-    return 'SignInOptions(appSignIn: $appSignIn, passwordLogin: $passwordLogin, providers: $providers)';
+    return 'SignInOptions(appSignIn: $appSignIn, passwordLogin: $passwordLogin, providers: $providers, signUp: $signUp)';
 }
 
 
@@ -43722,11 +43740,11 @@ abstract mixin class _$SignInOptionsCopyWith<$Res> implements $SignInOptionsCopy
   factory _$SignInOptionsCopyWith(_SignInOptions value, $Res Function(_SignInOptions) _then) = __$SignInOptionsCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'app_sign_in') bool appSignIn,@JsonKey(name: 'password_login') String passwordLogin,@JsonKey(name: 'providers') List<SSOProviderOption> providers
+@JsonKey(name: 'app_sign_in') bool appSignIn,@JsonKey(name: 'password_login') String passwordLogin,@JsonKey(name: 'providers') List<SSOProviderOption> providers,@JsonKey(name: 'sign_up') SignUpOffer? signUp
 });
 
 
-
+@override $SignUpOfferCopyWith<$Res>? get signUp;
 
 }
 /// @nodoc
@@ -43739,12 +43757,875 @@ class __$SignInOptionsCopyWithImpl<$Res>
 
 /// Create a copy of SignInOptions
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? appSignIn = null,Object? passwordLogin = null,Object? providers = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? appSignIn = null,Object? passwordLogin = null,Object? providers = null,Object? signUp = freezed,}) {
   return _then(_SignInOptions(
 appSignIn: null == appSignIn ? _self.appSignIn : appSignIn // ignore: cast_nullable_to_non_nullable
 as bool,passwordLogin: null == passwordLogin ? _self.passwordLogin : passwordLogin // ignore: cast_nullable_to_non_nullable
 as String,providers: null == providers ? _self._providers : providers // ignore: cast_nullable_to_non_nullable
-as List<SSOProviderOption>,
+as List<SSOProviderOption>,signUp: freezed == signUp ? _self.signUp : signUp // ignore: cast_nullable_to_non_nullable
+as SignUpOffer?,
+  ));
+}
+
+/// Create a copy of SignInOptions
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SignUpOfferCopyWith<$Res>? get signUp {
+    if (_self.signUp == null) {
+    return null;
+  }
+
+  return $SignUpOfferCopyWith<$Res>(_self.signUp!, (value) {
+    return _then(_self.copyWith(signUp: value));
+  });
+}
+}
+
+
+/// @nodoc
+mixin _$SignUpInput {
+
+/// DisplayName is the name shown for the person.
+@JsonKey(name: 'display_name') String? get displayName;/// Email is the sign-in address. Required.
+@JsonKey(name: 'email') String? get email;/// Handle is the short name asked for; empty derives one from the address. A
+/// taken handle is replaced by the next free one.
+@JsonKey(name: 'handle') String? get handle;/// Password is at least 12 characters. Required.
+@JsonKey(name: 'password') String? get password;
+/// Create a copy of SignUpInput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SignUpInputCopyWith<SignUpInput> get copyWith => _$SignUpInputCopyWithImpl<SignUpInput>(this as SignUpInput, _$identity);
+
+  /// Serializes this SignUpInput to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SignUpInput;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignUpInput&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.handle, _this.handle) || other.handle == _this.handle)&&(identical(other.password, _this.password) || other.password == _this.password));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SignUpInput;
+  return Object.hash(runtimeType,_this.displayName,_this.email,_this.handle,_this.password);
+}
+
+@override
+String toString() {
+  final _this = this as SignUpInput;
+  return 'SignUpInput(displayName: ${_this.displayName}, email: ${_this.email}, handle: ${_this.handle}, password: ${_this.password})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SignUpInputCopyWith<$Res>  {
+  factory $SignUpInputCopyWith(SignUpInput value, $Res Function(SignUpInput) _then) = _$SignUpInputCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'email') String? email,@JsonKey(name: 'handle') String? handle,@JsonKey(name: 'password') String? password
+});
+
+
+
+
+}
+/// @nodoc
+class _$SignUpInputCopyWithImpl<$Res>
+    implements $SignUpInputCopyWith<$Res> {
+  _$SignUpInputCopyWithImpl(this._self, this._then);
+
+  final SignUpInput _self;
+  final $Res Function(SignUpInput) _then;
+
+/// Create a copy of SignUpInput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? displayName = freezed,Object? email = freezed,Object? handle = freezed,Object? password = freezed,}) {
+  return _then(SignUpInput(
+displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String?,handle: freezed == handle ? _self.handle : handle // ignore: cast_nullable_to_non_nullable
+as String?,password: freezed == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SignUpInput].
+extension SignUpInputPatterns on SignUpInput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SignUpInput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SignUpInput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SignUpInput value)  $default,){
+final _that = this;
+switch (_that) {
+case _SignUpInput():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SignUpInput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SignUpInput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'email')  String? email, @JsonKey(name: 'handle')  String? handle, @JsonKey(name: 'password')  String? password)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SignUpInput() when $default != null:
+return $default(_that.displayName,_that.email,_that.handle,_that.password);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'email')  String? email, @JsonKey(name: 'handle')  String? handle, @JsonKey(name: 'password')  String? password)  $default,) {final _that = this;
+switch (_that) {
+case _SignUpInput():
+return $default(_that.displayName,_that.email,_that.handle,_that.password);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'email')  String? email, @JsonKey(name: 'handle')  String? handle, @JsonKey(name: 'password')  String? password)?  $default,) {final _that = this;
+switch (_that) {
+case _SignUpInput() when $default != null:
+return $default(_that.displayName,_that.email,_that.handle,_that.password);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SignUpInput implements SignUpInput {
+  const _SignUpInput({@JsonKey(name: 'display_name') this.displayName, @JsonKey(name: 'email') this.email, @JsonKey(name: 'handle') this.handle, @JsonKey(name: 'password') this.password});
+  factory _SignUpInput.fromJson(Map<String, dynamic> json) => _$SignUpInputFromJson(json);
+
+/// DisplayName is the name shown for the person.
+@override@JsonKey(name: 'display_name') final  String? displayName;
+/// Email is the sign-in address. Required.
+@override@JsonKey(name: 'email') final  String? email;
+/// Handle is the short name asked for; empty derives one from the address. A
+/// taken handle is replaced by the next free one.
+@override@JsonKey(name: 'handle') final  String? handle;
+/// Password is at least 12 characters. Required.
+@override@JsonKey(name: 'password') final  String? password;
+
+/// Create a copy of SignUpInput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SignUpInputCopyWith<_SignUpInput> get copyWith => __$SignUpInputCopyWithImpl<_SignUpInput>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SignUpInputToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SignUpInput&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.email, email) || other.email == email)&&(identical(other.handle, handle) || other.handle == handle)&&(identical(other.password, password) || other.password == password));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,displayName,email,handle,password);
+}
+
+@override
+String toString() {
+    return 'SignUpInput(displayName: $displayName, email: $email, handle: $handle, password: $password)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SignUpInputCopyWith<$Res> implements $SignUpInputCopyWith<$Res> {
+  factory _$SignUpInputCopyWith(_SignUpInput value, $Res Function(_SignUpInput) _then) = __$SignUpInputCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'email') String? email,@JsonKey(name: 'handle') String? handle,@JsonKey(name: 'password') String? password
+});
+
+
+
+
+}
+/// @nodoc
+class __$SignUpInputCopyWithImpl<$Res>
+    implements _$SignUpInputCopyWith<$Res> {
+  __$SignUpInputCopyWithImpl(this._self, this._then);
+
+  final _SignUpInput _self;
+  final $Res Function(_SignUpInput) _then;
+
+/// Create a copy of SignUpInput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? displayName = freezed,Object? email = freezed,Object? handle = freezed,Object? password = freezed,}) {
+  return _then(_SignUpInput(
+displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String?,handle: freezed == handle ? _self.handle : handle // ignore: cast_nullable_to_non_nullable
+as String?,password: freezed == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SignUpOffer {
+
+/// Domains are the only address domains accepted, empty when any is.
+@JsonKey(name: 'domains') List<String> get domains;/// Role is the role a new account gets.
+@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? get role;
+/// Create a copy of SignUpOffer
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SignUpOfferCopyWith<SignUpOffer> get copyWith => _$SignUpOfferCopyWithImpl<SignUpOffer>(this as SignUpOffer, _$identity);
+
+  /// Serializes this SignUpOffer to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SignUpOffer;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignUpOffer&&const DeepCollectionEquality().equals(other.domains, _this.domains)&&(identical(other.role, _this.role) || other.role == _this.role));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SignUpOffer;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.domains),_this.role);
+}
+
+@override
+String toString() {
+  final _this = this as SignUpOffer;
+  return 'SignUpOffer(domains: ${_this.domains}, role: ${_this.role})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SignUpOfferCopyWith<$Res>  {
+  factory $SignUpOfferCopyWith(SignUpOffer value, $Res Function(SignUpOffer) _then) = _$SignUpOfferCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'domains') List<String> domains,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role
+});
+
+
+
+
+}
+/// @nodoc
+class _$SignUpOfferCopyWithImpl<$Res>
+    implements $SignUpOfferCopyWith<$Res> {
+  _$SignUpOfferCopyWithImpl(this._self, this._then);
+
+  final SignUpOffer _self;
+  final $Res Function(SignUpOffer) _then;
+
+/// Create a copy of SignUpOffer
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? domains = null,Object? role = freezed,}) {
+  return _then(SignUpOffer(
+domains: null == domains ? _self.domains : domains // ignore: cast_nullable_to_non_nullable
+as List<String>,role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as Role?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SignUpOffer].
+extension SignUpOfferPatterns on SignUpOffer {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SignUpOffer value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SignUpOffer() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SignUpOffer value)  $default,){
+final _that = this;
+switch (_that) {
+case _SignUpOffer():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SignUpOffer value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SignUpOffer() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'domains')  List<String> domains, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SignUpOffer() when $default != null:
+return $default(_that.domains,_that.role);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'domains')  List<String> domains, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role)  $default,) {final _that = this;
+switch (_that) {
+case _SignUpOffer():
+return $default(_that.domains,_that.role);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'domains')  List<String> domains, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role)?  $default,) {final _that = this;
+switch (_that) {
+case _SignUpOffer() when $default != null:
+return $default(_that.domains,_that.role);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SignUpOffer implements SignUpOffer {
+  const _SignUpOffer({@JsonKey(name: 'domains')  List<String> domains = const <String>[], @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.role}): _domains = domains;
+  factory _SignUpOffer.fromJson(Map<String, dynamic> json) => _$SignUpOfferFromJson(json);
+
+/// Domains are the only address domains accepted, empty when any is.
+ final  List<String> _domains;
+/// Domains are the only address domains accepted, empty when any is.
+@override@JsonKey(name: 'domains') List<String> get domains {
+  if (_domains is EqualUnmodifiableListView) return _domains;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_domains);
+}
+
+/// Role is the role a new account gets.
+@override@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  Role? role;
+
+/// Create a copy of SignUpOffer
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SignUpOfferCopyWith<_SignUpOffer> get copyWith => __$SignUpOfferCopyWithImpl<_SignUpOffer>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SignUpOfferToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SignUpOffer&&const DeepCollectionEquality().equals(other.domains, _domains)&&(identical(other.role, role) || other.role == role));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_domains),role);
+}
+
+@override
+String toString() {
+    return 'SignUpOffer(domains: $domains, role: $role)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SignUpOfferCopyWith<$Res> implements $SignUpOfferCopyWith<$Res> {
+  factory _$SignUpOfferCopyWith(_SignUpOffer value, $Res Function(_SignUpOffer) _then) = __$SignUpOfferCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'domains') List<String> domains,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role
+});
+
+
+
+
+}
+/// @nodoc
+class __$SignUpOfferCopyWithImpl<$Res>
+    implements _$SignUpOfferCopyWith<$Res> {
+  __$SignUpOfferCopyWithImpl(this._self, this._then);
+
+  final _SignUpOffer _self;
+  final $Res Function(_SignUpOffer) _then;
+
+/// Create a copy of SignUpOffer
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? domains = null,Object? role = freezed,}) {
+  return _then(_SignUpOffer(
+domains: null == domains ? _self._domains : domains // ignore: cast_nullable_to_non_nullable
+as List<String>,role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as Role?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SignUpReceipt {
+
+/// Email is the address as it was read, trimmed and lowercased.
+@JsonKey(name: 'email') String get email;/// Message tells the person what to do next.
+@JsonKey(name: 'message') String get message;
+/// Create a copy of SignUpReceipt
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SignUpReceiptCopyWith<SignUpReceipt> get copyWith => _$SignUpReceiptCopyWithImpl<SignUpReceipt>(this as SignUpReceipt, _$identity);
+
+  /// Serializes this SignUpReceipt to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SignUpReceipt;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SignUpReceipt&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.message, _this.message) || other.message == _this.message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SignUpReceipt;
+  return Object.hash(runtimeType,_this.email,_this.message);
+}
+
+@override
+String toString() {
+  final _this = this as SignUpReceipt;
+  return 'SignUpReceipt(email: ${_this.email}, message: ${_this.message})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SignUpReceiptCopyWith<$Res>  {
+  factory $SignUpReceiptCopyWith(SignUpReceipt value, $Res Function(SignUpReceipt) _then) = _$SignUpReceiptCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'email') String email,@JsonKey(name: 'message') String message
+});
+
+
+
+
+}
+/// @nodoc
+class _$SignUpReceiptCopyWithImpl<$Res>
+    implements $SignUpReceiptCopyWith<$Res> {
+  _$SignUpReceiptCopyWithImpl(this._self, this._then);
+
+  final SignUpReceipt _self;
+  final $Res Function(SignUpReceipt) _then;
+
+/// Create a copy of SignUpReceipt
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? email = null,Object? message = null,}) {
+  return _then(SignUpReceipt(
+email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SignUpReceipt].
+extension SignUpReceiptPatterns on SignUpReceipt {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SignUpReceipt value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SignUpReceipt() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SignUpReceipt value)  $default,){
+final _that = this;
+switch (_that) {
+case _SignUpReceipt():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SignUpReceipt value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SignUpReceipt() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'email')  String email, @JsonKey(name: 'message')  String message)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SignUpReceipt() when $default != null:
+return $default(_that.email,_that.message);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'email')  String email, @JsonKey(name: 'message')  String message)  $default,) {final _that = this;
+switch (_that) {
+case _SignUpReceipt():
+return $default(_that.email,_that.message);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'email')  String email, @JsonKey(name: 'message')  String message)?  $default,) {final _that = this;
+switch (_that) {
+case _SignUpReceipt() when $default != null:
+return $default(_that.email,_that.message);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SignUpReceipt implements SignUpReceipt {
+  const _SignUpReceipt({@JsonKey(name: 'email') this.email = '', @JsonKey(name: 'message') this.message = ''});
+  factory _SignUpReceipt.fromJson(Map<String, dynamic> json) => _$SignUpReceiptFromJson(json);
+
+/// Email is the address as it was read, trimmed and lowercased.
+@override@JsonKey(name: 'email') final  String email;
+/// Message tells the person what to do next.
+@override@JsonKey(name: 'message') final  String message;
+
+/// Create a copy of SignUpReceipt
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SignUpReceiptCopyWith<_SignUpReceipt> get copyWith => __$SignUpReceiptCopyWithImpl<_SignUpReceipt>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SignUpReceiptToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SignUpReceipt&&(identical(other.email, email) || other.email == email)&&(identical(other.message, message) || other.message == message));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,email,message);
+}
+
+@override
+String toString() {
+    return 'SignUpReceipt(email: $email, message: $message)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SignUpReceiptCopyWith<$Res> implements $SignUpReceiptCopyWith<$Res> {
+  factory _$SignUpReceiptCopyWith(_SignUpReceipt value, $Res Function(_SignUpReceipt) _then) = __$SignUpReceiptCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'email') String email,@JsonKey(name: 'message') String message
+});
+
+
+
+
+}
+/// @nodoc
+class __$SignUpReceiptCopyWithImpl<$Res>
+    implements _$SignUpReceiptCopyWith<$Res> {
+  __$SignUpReceiptCopyWithImpl(this._self, this._then);
+
+  final _SignUpReceipt _self;
+  final $Res Function(_SignUpReceipt) _then;
+
+/// Create a copy of SignUpReceipt
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? email = null,Object? message = null,}) {
+  return _then(_SignUpReceipt(
+email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
