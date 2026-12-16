@@ -114,6 +114,8 @@ const Map<String, DocSection?> screenDocs = {
   '/settings/security': DocSection('web-ui.md', 'the-second-factor'),
   '/settings/offline': null,
   '/settings/conflicts': null,
+  // Pairing is not in the pinned tix's docs yet (qr-connect).
+  '/pair': null,
 };
 
 /// Where tix's docs are read on GitHub.
