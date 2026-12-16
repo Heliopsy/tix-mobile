@@ -201,6 +201,10 @@ abstract class Actor with _$Actor {
     /// AccountID is the account behind a user actor, on the answer to WhoAmI.
     @JsonKey(name: 'account_id') @Default('') String accountId,
 
+    /// AvatarImage is the digest of the actor's picture, when one is set; the
+    /// picture is read from GET /api/v1/actors/{id}/avatar.
+    @JsonKey(name: 'avatar_image') @Default('') String avatarImage,
+
     /// DisplayName is the human-readable name, when one is set.
     @JsonKey(name: 'display_name') @Default('') String displayName,
 
@@ -566,6 +570,30 @@ abstract class AuditEntry with _$AuditEntry {
   /// Reads a [AuditEntry] from its JSON object.
   factory AuditEntry.fromJson(Map<String, dynamic> json) =>
       _$AuditEntryFromJson(json);
+}
+
+/// AvatarFile is an image a caller uploads as an actor's picture. The bytes
+/// decide its format; a name or content type, when given, must agree with them.
+@freezed
+abstract class AvatarFile with _$AvatarFile {
+  /// Creates a [AvatarFile].
+  const factory AvatarFile({
+    /// ContentType is the declared media type. When set to anything but
+    /// application/octet-stream it must agree with the bytes.
+    @JsonKey(name: 'content_type') String? contentType,
+
+    /// Data is the image, base64 in JSON: a PNG, JPEG or WebP of at most 1 MiB, at
+    /// most 4096 pixels on each side. It is stored re-encoded as a 128x128 PNG.
+    @JsonKey(name: 'data') String? data,
+
+    /// Name is the uploaded file's name. When set, its extension must be .png,
+    /// .jpg, .jpeg or .webp and name the format the bytes are.
+    @JsonKey(name: 'name') String? name,
+  }) = _AvatarFile;
+
+  /// Reads a [AvatarFile] from its JSON object.
+  factory AvatarFile.fromJson(Map<String, dynamic> json) =>
+      _$AvatarFileFromJson(json);
 }
 
 /// BeginSSOInput starts a sign-in through a provider.
@@ -6836,6 +6864,10 @@ abstract class TenantAdminInput with _$TenantAdminInput {
 abstract class TenantUser with _$TenantUser {
   /// Creates a [TenantUser].
   const factory TenantUser({
+    /// AvatarImage is the digest of the user's picture in this tenant, when one is
+    /// set; the picture is read from GET /api/v1/actors/{id}/avatar.
+    @JsonKey(name: 'avatar_image') @Default('') String avatarImage,
+
     /// CreatedAt is when the user was created, RFC 3339.
     @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
 
@@ -7528,6 +7560,10 @@ abstract class UseTemplateInput with _$UseTemplateInput {
 abstract class User with _$User {
   /// Creates a [User].
   const factory User({
+    /// AvatarImage is the digest of the user's picture in this tenant, when one is
+    /// set; the picture is read from GET /api/v1/actors/{id}/avatar.
+    @JsonKey(name: 'avatar_image') @Default('') String avatarImage,
+
     /// CreatedAt is when the user was created, RFC 3339.
     @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
 

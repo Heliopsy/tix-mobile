@@ -175,6 +175,7 @@ const _$RoleEnumMap = {
 
 _Actor _$ActorFromJson(Map<String, dynamic> json) => _Actor(
   accountId: json['account_id'] as String? ?? '',
+  avatarImage: json['avatar_image'] as String? ?? '',
   displayName: json['display_name'] as String? ?? '',
   email: json['email'] as String? ?? '',
   globalAdmin: json['global_admin'] as bool? ?? false,
@@ -223,6 +224,7 @@ _Actor _$ActorFromJson(Map<String, dynamic> json) => _Actor(
 
 Map<String, dynamic> _$ActorToJson(_Actor instance) => <String, dynamic>{
   'account_id': instance.accountId,
+  'avatar_image': instance.avatarImage,
   'display_name': instance.displayName,
   'email': instance.email,
   'global_admin': instance.globalAdmin,
@@ -474,6 +476,19 @@ const _$SourceEnumMap = {
   Source.tui: 'tui',
   Source.system: 'system',
 };
+
+_AvatarFile _$AvatarFileFromJson(Map<String, dynamic> json) => _AvatarFile(
+  contentType: json['content_type'] as String?,
+  data: json['data'] as String?,
+  name: json['name'] as String?,
+);
+
+Map<String, dynamic> _$AvatarFileToJson(_AvatarFile instance) =>
+    <String, dynamic>{
+      'content_type': ?instance.contentType,
+      'data': ?instance.data,
+      'name': ?instance.name,
+    };
 
 _BeginSSOInput _$BeginSSOInputFromJson(Map<String, dynamic> json) =>
     _BeginSSOInput(
@@ -5146,6 +5161,7 @@ Map<String, dynamic> _$TenantAdminInputToJson(_TenantAdminInput instance) =>
     };
 
 _TenantUser _$TenantUserFromJson(Map<String, dynamic> json) => _TenantUser(
+  avatarImage: json['avatar_image'] as String? ?? '',
   createdAt: _$JsonConverterFromJson<String, DateTime>(
     json['created_at'],
     const TixDateTime().fromJson,
@@ -5174,6 +5190,7 @@ _TenantUser _$TenantUserFromJson(Map<String, dynamic> json) => _TenantUser(
 
 Map<String, dynamic> _$TenantUserToJson(_TenantUser instance) =>
     <String, dynamic>{
+      'avatar_image': instance.avatarImage,
       'created_at': ?_$JsonConverterToJson<String, DateTime>(
         instance.createdAt,
         const TixDateTime().toJson,
@@ -5608,6 +5625,7 @@ Map<String, dynamic> _$UseTemplateInputToJson(_UseTemplateInput instance) =>
     };
 
 _User _$UserFromJson(Map<String, dynamic> json) => _User(
+  avatarImage: json['avatar_image'] as String? ?? '',
   createdAt: _$JsonConverterFromJson<String, DateTime>(
     json['created_at'],
     const TixDateTime().fromJson,
@@ -5630,6 +5648,7 @@ _User _$UserFromJson(Map<String, dynamic> json) => _User(
 );
 
 Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
+  'avatar_image': instance.avatarImage,
   'created_at': ?_$JsonConverterToJson<String, DateTime>(
     instance.createdAt,
     const TixDateTime().toJson,

@@ -307,6 +307,45 @@ class ActorOps {
 
   final TixTransport _t;
 
+  /// GetActorAvatar returns an actor's picture, a 128x128 PNG; an empty reference
+  /// means the caller.
+  ///
+  /// `GET /api/v1/actors/{id}/avatar` (`actor.avatar`).
+  Future<Uint8List> avatar(String id) async {
+    return _t.bytes('GET', '/api/v1/actors/${_t.segment(id)}/avatar');
+  }
+
+  /// RemoveActorAvatar removes an actor's picture, so it is drawn with its
+  /// monogram again; an empty reference means the caller.
+  ///
+  /// `DELETE /api/v1/actors/{id}/avatar` (`actor.avatar.remove`), scope `task:read`.
+  Future<void> avatarRemove(String id, {String? idempotencyKey}) async {
+    await _t.empty(
+      'DELETE',
+      '/api/v1/actors/${_t.segment(id)}/avatar',
+      headers: {'Idempotency-Key': idempotencyKey},
+    );
+  }
+
+  /// SetActorAvatar sets an actor's picture, by identifier or handle; an empty
+  /// reference means the caller.
+  ///
+  /// `PUT /api/v1/actors/{id}/avatar` (`actor.avatar.set`), scope `task:read`.
+  Future<Actor> avatarSet(
+    String id,
+    AvatarFile body, {
+    String? idempotencyKey,
+  }) async {
+    return Actor.fromJson(
+      await _t.json(
+        'PUT',
+        '/api/v1/actors/${_t.segment(id)}/avatar',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
   /// ListActors lists this tenant's actors, agents included, keyset paginated.
   ///
   /// `GET /api/v1/actors` (`actor.list`).

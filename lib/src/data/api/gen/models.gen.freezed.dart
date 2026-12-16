@@ -1324,7 +1324,9 @@ as String,
 mixin _$Actor {
 
 /// AccountID is the account behind a user actor, on the answer to WhoAmI.
-@JsonKey(name: 'account_id') String get accountId;/// DisplayName is the human-readable name, when one is set.
+@JsonKey(name: 'account_id') String get accountId;/// AvatarImage is the digest of the actor's picture, when one is set; the
+/// picture is read from GET /api/v1/actors/{id}/avatar.
+@JsonKey(name: 'avatar_image') String get avatarImage;/// DisplayName is the human-readable name, when one is set.
 @JsonKey(name: 'display_name') String get displayName;/// Email is that account's sign-in address, on the answer to WhoAmI.
 @JsonKey(name: 'email') String get email;/// GlobalAdmin reports, on the answer to WhoAmI, that the actor may act as a
 /// global admin right now. It is a report for interfaces deciding what to
@@ -1371,20 +1373,20 @@ $ActorCopyWith<Actor> get copyWith => _$ActorCopyWithImpl<Actor>(this as Actor, 
 @override
 bool operator ==(Object other) {
   final _this = this as Actor;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Actor&&(identical(other.accountId, _this.accountId) || other.accountId == _this.accountId)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.globalAdmin, _this.globalAdmin) || other.globalAdmin == _this.globalAdmin)&&(identical(other.handle, _this.handle) || other.handle == _this.handle)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&const DeepCollectionEquality().equals(other.memberships, _this.memberships)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.role, _this.role) || other.role == _this.role)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.secondFactorDue, _this.secondFactorDue) || other.secondFactorDue == _this.secondFactorDue)&&(identical(other.secondFactorEnrollmentRequired, _this.secondFactorEnrollmentRequired) || other.secondFactorEnrollmentRequired == _this.secondFactorEnrollmentRequired)&&(identical(other.sessionExpiresAt, _this.sessionExpiresAt) || other.sessionExpiresAt == _this.sessionExpiresAt)&&(identical(other.tenantIcon, _this.tenantIcon) || other.tenantIcon == _this.tenantIcon)&&(identical(other.tenantIconImage, _this.tenantIconImage) || other.tenantIconImage == _this.tenantIconImage)&&(identical(other.tenantIconName, _this.tenantIconName) || other.tenantIconName == _this.tenantIconName)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId)&&(identical(other.tenantKey, _this.tenantKey) || other.tenantKey == _this.tenantKey)&&(identical(other.tenantName, _this.tenantName) || other.tenantName == _this.tenantName)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.tokenId, _this.tokenId) || other.tokenId == _this.tokenId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Actor&&(identical(other.accountId, _this.accountId) || other.accountId == _this.accountId)&&(identical(other.avatarImage, _this.avatarImage) || other.avatarImage == _this.avatarImage)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.globalAdmin, _this.globalAdmin) || other.globalAdmin == _this.globalAdmin)&&(identical(other.handle, _this.handle) || other.handle == _this.handle)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&const DeepCollectionEquality().equals(other.memberships, _this.memberships)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.role, _this.role) || other.role == _this.role)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.secondFactorDue, _this.secondFactorDue) || other.secondFactorDue == _this.secondFactorDue)&&(identical(other.secondFactorEnrollmentRequired, _this.secondFactorEnrollmentRequired) || other.secondFactorEnrollmentRequired == _this.secondFactorEnrollmentRequired)&&(identical(other.sessionExpiresAt, _this.sessionExpiresAt) || other.sessionExpiresAt == _this.sessionExpiresAt)&&(identical(other.tenantIcon, _this.tenantIcon) || other.tenantIcon == _this.tenantIcon)&&(identical(other.tenantIconImage, _this.tenantIconImage) || other.tenantIconImage == _this.tenantIconImage)&&(identical(other.tenantIconName, _this.tenantIconName) || other.tenantIconName == _this.tenantIconName)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId)&&(identical(other.tenantKey, _this.tenantKey) || other.tenantKey == _this.tenantKey)&&(identical(other.tenantName, _this.tenantName) || other.tenantName == _this.tenantName)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.tokenId, _this.tokenId) || other.tokenId == _this.tokenId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Actor;
-  return Object.hashAll([runtimeType,_this.accountId,_this.displayName,_this.email,_this.globalAdmin,_this.handle,_this.id,_this.kind,const DeepCollectionEquality().hash(_this.memberships),_this.projectId,_this.role,const DeepCollectionEquality().hash(_this.scopes),_this.secondFactorDue,_this.secondFactorEnrollmentRequired,_this.sessionExpiresAt,_this.tenantIcon,_this.tenantIconImage,_this.tenantIconName,_this.tenantId,_this.tenantKey,_this.tenantName,_this.theme,_this.tokenId]);
+  return Object.hashAll([runtimeType,_this.accountId,_this.avatarImage,_this.displayName,_this.email,_this.globalAdmin,_this.handle,_this.id,_this.kind,const DeepCollectionEquality().hash(_this.memberships),_this.projectId,_this.role,const DeepCollectionEquality().hash(_this.scopes),_this.secondFactorDue,_this.secondFactorEnrollmentRequired,_this.sessionExpiresAt,_this.tenantIcon,_this.tenantIconImage,_this.tenantIconName,_this.tenantId,_this.tenantKey,_this.tenantName,_this.theme,_this.tokenId]);
 }
 
 @override
 String toString() {
   final _this = this as Actor;
-  return 'Actor(accountId: ${_this.accountId}, displayName: ${_this.displayName}, email: ${_this.email}, globalAdmin: ${_this.globalAdmin}, handle: ${_this.handle}, id: ${_this.id}, kind: ${_this.kind}, memberships: ${_this.memberships}, projectId: ${_this.projectId}, role: ${_this.role}, scopes: ${_this.scopes}, secondFactorDue: ${_this.secondFactorDue}, secondFactorEnrollmentRequired: ${_this.secondFactorEnrollmentRequired}, sessionExpiresAt: ${_this.sessionExpiresAt}, tenantIcon: ${_this.tenantIcon}, tenantIconImage: ${_this.tenantIconImage}, tenantIconName: ${_this.tenantIconName}, tenantId: ${_this.tenantId}, tenantKey: ${_this.tenantKey}, tenantName: ${_this.tenantName}, theme: ${_this.theme}, tokenId: ${_this.tokenId})';
+  return 'Actor(accountId: ${_this.accountId}, avatarImage: ${_this.avatarImage}, displayName: ${_this.displayName}, email: ${_this.email}, globalAdmin: ${_this.globalAdmin}, handle: ${_this.handle}, id: ${_this.id}, kind: ${_this.kind}, memberships: ${_this.memberships}, projectId: ${_this.projectId}, role: ${_this.role}, scopes: ${_this.scopes}, secondFactorDue: ${_this.secondFactorDue}, secondFactorEnrollmentRequired: ${_this.secondFactorEnrollmentRequired}, sessionExpiresAt: ${_this.sessionExpiresAt}, tenantIcon: ${_this.tenantIcon}, tenantIconImage: ${_this.tenantIconImage}, tenantIconName: ${_this.tenantIconName}, tenantId: ${_this.tenantId}, tenantKey: ${_this.tenantKey}, tenantName: ${_this.tenantName}, theme: ${_this.theme}, tokenId: ${_this.tokenId})';
 }
 
 
@@ -1395,7 +1397,7 @@ abstract mixin class $ActorCopyWith<$Res>  {
   factory $ActorCopyWith(Actor value, $Res Function(Actor) _then) = _$ActorCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'account_id') String accountId,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'handle') String handle,@JsonKey(name: 'id') String id,@JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) ActorKind? kind,@JsonKey(name: 'memberships') List<AccountMembership> memberships,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'second_factor_due')@TixDateTime() DateTime? secondFactorDue,@JsonKey(name: 'second_factor_enrollment_required') bool secondFactorEnrollmentRequired,@JsonKey(name: 'session_expires_at')@TixDateTime() DateTime? sessionExpiresAt,@JsonKey(name: 'tenant_icon') String tenantIcon,@JsonKey(name: 'tenant_icon_image') String tenantIconImage,@JsonKey(name: 'tenant_icon_name') String tenantIconName,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'tenant_key') String tenantKey,@JsonKey(name: 'tenant_name') String tenantName,@JsonKey(name: 'theme') Theme? theme,@JsonKey(name: 'token_id') String tokenId
+@JsonKey(name: 'account_id') String accountId,@JsonKey(name: 'avatar_image') String avatarImage,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'handle') String handle,@JsonKey(name: 'id') String id,@JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) ActorKind? kind,@JsonKey(name: 'memberships') List<AccountMembership> memberships,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'second_factor_due')@TixDateTime() DateTime? secondFactorDue,@JsonKey(name: 'second_factor_enrollment_required') bool secondFactorEnrollmentRequired,@JsonKey(name: 'session_expires_at')@TixDateTime() DateTime? sessionExpiresAt,@JsonKey(name: 'tenant_icon') String tenantIcon,@JsonKey(name: 'tenant_icon_image') String tenantIconImage,@JsonKey(name: 'tenant_icon_name') String tenantIconName,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'tenant_key') String tenantKey,@JsonKey(name: 'tenant_name') String tenantName,@JsonKey(name: 'theme') Theme? theme,@JsonKey(name: 'token_id') String tokenId
 });
 
 
@@ -1412,9 +1414,10 @@ class _$ActorCopyWithImpl<$Res>
 
 /// Create a copy of Actor
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? accountId = null,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? handle = null,Object? id = null,Object? kind = freezed,Object? memberships = null,Object? projectId = null,Object? role = freezed,Object? scopes = null,Object? secondFactorDue = freezed,Object? secondFactorEnrollmentRequired = null,Object? sessionExpiresAt = freezed,Object? tenantIcon = null,Object? tenantIconImage = null,Object? tenantIconName = null,Object? tenantId = null,Object? tenantKey = null,Object? tenantName = null,Object? theme = freezed,Object? tokenId = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? accountId = null,Object? avatarImage = null,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? handle = null,Object? id = null,Object? kind = freezed,Object? memberships = null,Object? projectId = null,Object? role = freezed,Object? scopes = null,Object? secondFactorDue = freezed,Object? secondFactorEnrollmentRequired = null,Object? sessionExpiresAt = freezed,Object? tenantIcon = null,Object? tenantIconImage = null,Object? tenantIconName = null,Object? tenantId = null,Object? tenantKey = null,Object? tenantName = null,Object? theme = freezed,Object? tokenId = null,}) {
   return _then(Actor(
 accountId: null == accountId ? _self.accountId : accountId // ignore: cast_nullable_to_non_nullable
+as String,avatarImage: null == avatarImage ? _self.avatarImage : avatarImage // ignore: cast_nullable_to_non_nullable
 as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,globalAdmin: null == globalAdmin ? _self.globalAdmin : globalAdmin // ignore: cast_nullable_to_non_nullable
@@ -1533,10 +1536,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'account_id')  String accountId, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'id')  String id, @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  ActorKind? kind, @JsonKey(name: 'memberships')  List<AccountMembership> memberships, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'second_factor_enrollment_required')  bool secondFactorEnrollmentRequired, @JsonKey(name: 'session_expires_at')@TixDateTime()  DateTime? sessionExpiresAt, @JsonKey(name: 'tenant_icon')  String tenantIcon, @JsonKey(name: 'tenant_icon_image')  String tenantIconImage, @JsonKey(name: 'tenant_icon_name')  String tenantIconName, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'tenant_key')  String tenantKey, @JsonKey(name: 'tenant_name')  String tenantName, @JsonKey(name: 'theme')  Theme? theme, @JsonKey(name: 'token_id')  String tokenId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'account_id')  String accountId, @JsonKey(name: 'avatar_image')  String avatarImage, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'id')  String id, @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  ActorKind? kind, @JsonKey(name: 'memberships')  List<AccountMembership> memberships, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'second_factor_enrollment_required')  bool secondFactorEnrollmentRequired, @JsonKey(name: 'session_expires_at')@TixDateTime()  DateTime? sessionExpiresAt, @JsonKey(name: 'tenant_icon')  String tenantIcon, @JsonKey(name: 'tenant_icon_image')  String tenantIconImage, @JsonKey(name: 'tenant_icon_name')  String tenantIconName, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'tenant_key')  String tenantKey, @JsonKey(name: 'tenant_name')  String tenantName, @JsonKey(name: 'theme')  Theme? theme, @JsonKey(name: 'token_id')  String tokenId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Actor() when $default != null:
-return $default(_that.accountId,_that.displayName,_that.email,_that.globalAdmin,_that.handle,_that.id,_that.kind,_that.memberships,_that.projectId,_that.role,_that.scopes,_that.secondFactorDue,_that.secondFactorEnrollmentRequired,_that.sessionExpiresAt,_that.tenantIcon,_that.tenantIconImage,_that.tenantIconName,_that.tenantId,_that.tenantKey,_that.tenantName,_that.theme,_that.tokenId);case _:
+return $default(_that.accountId,_that.avatarImage,_that.displayName,_that.email,_that.globalAdmin,_that.handle,_that.id,_that.kind,_that.memberships,_that.projectId,_that.role,_that.scopes,_that.secondFactorDue,_that.secondFactorEnrollmentRequired,_that.sessionExpiresAt,_that.tenantIcon,_that.tenantIconImage,_that.tenantIconName,_that.tenantId,_that.tenantKey,_that.tenantName,_that.theme,_that.tokenId);case _:
   return orElse();
 
 }
@@ -1554,10 +1557,10 @@ return $default(_that.accountId,_that.displayName,_that.email,_that.globalAdmin,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'account_id')  String accountId, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'id')  String id, @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  ActorKind? kind, @JsonKey(name: 'memberships')  List<AccountMembership> memberships, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'second_factor_enrollment_required')  bool secondFactorEnrollmentRequired, @JsonKey(name: 'session_expires_at')@TixDateTime()  DateTime? sessionExpiresAt, @JsonKey(name: 'tenant_icon')  String tenantIcon, @JsonKey(name: 'tenant_icon_image')  String tenantIconImage, @JsonKey(name: 'tenant_icon_name')  String tenantIconName, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'tenant_key')  String tenantKey, @JsonKey(name: 'tenant_name')  String tenantName, @JsonKey(name: 'theme')  Theme? theme, @JsonKey(name: 'token_id')  String tokenId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'account_id')  String accountId, @JsonKey(name: 'avatar_image')  String avatarImage, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'id')  String id, @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  ActorKind? kind, @JsonKey(name: 'memberships')  List<AccountMembership> memberships, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'second_factor_enrollment_required')  bool secondFactorEnrollmentRequired, @JsonKey(name: 'session_expires_at')@TixDateTime()  DateTime? sessionExpiresAt, @JsonKey(name: 'tenant_icon')  String tenantIcon, @JsonKey(name: 'tenant_icon_image')  String tenantIconImage, @JsonKey(name: 'tenant_icon_name')  String tenantIconName, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'tenant_key')  String tenantKey, @JsonKey(name: 'tenant_name')  String tenantName, @JsonKey(name: 'theme')  Theme? theme, @JsonKey(name: 'token_id')  String tokenId)  $default,) {final _that = this;
 switch (_that) {
 case _Actor():
-return $default(_that.accountId,_that.displayName,_that.email,_that.globalAdmin,_that.handle,_that.id,_that.kind,_that.memberships,_that.projectId,_that.role,_that.scopes,_that.secondFactorDue,_that.secondFactorEnrollmentRequired,_that.sessionExpiresAt,_that.tenantIcon,_that.tenantIconImage,_that.tenantIconName,_that.tenantId,_that.tenantKey,_that.tenantName,_that.theme,_that.tokenId);case _:
+return $default(_that.accountId,_that.avatarImage,_that.displayName,_that.email,_that.globalAdmin,_that.handle,_that.id,_that.kind,_that.memberships,_that.projectId,_that.role,_that.scopes,_that.secondFactorDue,_that.secondFactorEnrollmentRequired,_that.sessionExpiresAt,_that.tenantIcon,_that.tenantIconImage,_that.tenantIconName,_that.tenantId,_that.tenantKey,_that.tenantName,_that.theme,_that.tokenId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1574,10 +1577,10 @@ return $default(_that.accountId,_that.displayName,_that.email,_that.globalAdmin,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'account_id')  String accountId, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'id')  String id, @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  ActorKind? kind, @JsonKey(name: 'memberships')  List<AccountMembership> memberships, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'second_factor_enrollment_required')  bool secondFactorEnrollmentRequired, @JsonKey(name: 'session_expires_at')@TixDateTime()  DateTime? sessionExpiresAt, @JsonKey(name: 'tenant_icon')  String tenantIcon, @JsonKey(name: 'tenant_icon_image')  String tenantIconImage, @JsonKey(name: 'tenant_icon_name')  String tenantIconName, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'tenant_key')  String tenantKey, @JsonKey(name: 'tenant_name')  String tenantName, @JsonKey(name: 'theme')  Theme? theme, @JsonKey(name: 'token_id')  String tokenId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'account_id')  String accountId, @JsonKey(name: 'avatar_image')  String avatarImage, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'id')  String id, @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  ActorKind? kind, @JsonKey(name: 'memberships')  List<AccountMembership> memberships, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'second_factor_enrollment_required')  bool secondFactorEnrollmentRequired, @JsonKey(name: 'session_expires_at')@TixDateTime()  DateTime? sessionExpiresAt, @JsonKey(name: 'tenant_icon')  String tenantIcon, @JsonKey(name: 'tenant_icon_image')  String tenantIconImage, @JsonKey(name: 'tenant_icon_name')  String tenantIconName, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'tenant_key')  String tenantKey, @JsonKey(name: 'tenant_name')  String tenantName, @JsonKey(name: 'theme')  Theme? theme, @JsonKey(name: 'token_id')  String tokenId)?  $default,) {final _that = this;
 switch (_that) {
 case _Actor() when $default != null:
-return $default(_that.accountId,_that.displayName,_that.email,_that.globalAdmin,_that.handle,_that.id,_that.kind,_that.memberships,_that.projectId,_that.role,_that.scopes,_that.secondFactorDue,_that.secondFactorEnrollmentRequired,_that.sessionExpiresAt,_that.tenantIcon,_that.tenantIconImage,_that.tenantIconName,_that.tenantId,_that.tenantKey,_that.tenantName,_that.theme,_that.tokenId);case _:
+return $default(_that.accountId,_that.avatarImage,_that.displayName,_that.email,_that.globalAdmin,_that.handle,_that.id,_that.kind,_that.memberships,_that.projectId,_that.role,_that.scopes,_that.secondFactorDue,_that.secondFactorEnrollmentRequired,_that.sessionExpiresAt,_that.tenantIcon,_that.tenantIconImage,_that.tenantIconName,_that.tenantId,_that.tenantKey,_that.tenantName,_that.theme,_that.tokenId);case _:
   return null;
 
 }
@@ -1589,11 +1592,14 @@ return $default(_that.accountId,_that.displayName,_that.email,_that.globalAdmin,
 @JsonSerializable()
 
 class _Actor implements Actor {
-  const _Actor({@JsonKey(name: 'account_id') this.accountId = '', @JsonKey(name: 'display_name') this.displayName = '', @JsonKey(name: 'email') this.email = '', @JsonKey(name: 'global_admin') this.globalAdmin = false, @JsonKey(name: 'handle') this.handle = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.kind, @JsonKey(name: 'memberships')  List<AccountMembership> memberships = const <AccountMembership>[], @JsonKey(name: 'project_id') this.projectId = '', @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.role, @JsonKey(name: 'scopes')  List<String> scopes = const <String>[], @JsonKey(name: 'second_factor_due')@TixDateTime() this.secondFactorDue, @JsonKey(name: 'second_factor_enrollment_required') this.secondFactorEnrollmentRequired = false, @JsonKey(name: 'session_expires_at')@TixDateTime() this.sessionExpiresAt, @JsonKey(name: 'tenant_icon') this.tenantIcon = '', @JsonKey(name: 'tenant_icon_image') this.tenantIconImage = '', @JsonKey(name: 'tenant_icon_name') this.tenantIconName = '', @JsonKey(name: 'tenant_id') this.tenantId = '', @JsonKey(name: 'tenant_key') this.tenantKey = '', @JsonKey(name: 'tenant_name') this.tenantName = '', @JsonKey(name: 'theme') this.theme, @JsonKey(name: 'token_id') this.tokenId = ''}): _memberships = memberships,_scopes = scopes;
+  const _Actor({@JsonKey(name: 'account_id') this.accountId = '', @JsonKey(name: 'avatar_image') this.avatarImage = '', @JsonKey(name: 'display_name') this.displayName = '', @JsonKey(name: 'email') this.email = '', @JsonKey(name: 'global_admin') this.globalAdmin = false, @JsonKey(name: 'handle') this.handle = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.kind, @JsonKey(name: 'memberships')  List<AccountMembership> memberships = const <AccountMembership>[], @JsonKey(name: 'project_id') this.projectId = '', @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.role, @JsonKey(name: 'scopes')  List<String> scopes = const <String>[], @JsonKey(name: 'second_factor_due')@TixDateTime() this.secondFactorDue, @JsonKey(name: 'second_factor_enrollment_required') this.secondFactorEnrollmentRequired = false, @JsonKey(name: 'session_expires_at')@TixDateTime() this.sessionExpiresAt, @JsonKey(name: 'tenant_icon') this.tenantIcon = '', @JsonKey(name: 'tenant_icon_image') this.tenantIconImage = '', @JsonKey(name: 'tenant_icon_name') this.tenantIconName = '', @JsonKey(name: 'tenant_id') this.tenantId = '', @JsonKey(name: 'tenant_key') this.tenantKey = '', @JsonKey(name: 'tenant_name') this.tenantName = '', @JsonKey(name: 'theme') this.theme, @JsonKey(name: 'token_id') this.tokenId = ''}): _memberships = memberships,_scopes = scopes;
   factory _Actor.fromJson(Map<String, dynamic> json) => _$ActorFromJson(json);
 
 /// AccountID is the account behind a user actor, on the answer to WhoAmI.
 @override@JsonKey(name: 'account_id') final  String accountId;
+/// AvatarImage is the digest of the actor's picture, when one is set; the
+/// picture is read from GET /api/v1/actors/{id}/avatar.
+@override@JsonKey(name: 'avatar_image') final  String avatarImage;
 /// DisplayName is the human-readable name, when one is set.
 @override@JsonKey(name: 'display_name') final  String displayName;
 /// Email is that account's sign-in address, on the answer to WhoAmI.
@@ -1678,18 +1684,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Actor&&(identical(other.accountId, accountId) || other.accountId == accountId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.email, email) || other.email == email)&&(identical(other.globalAdmin, globalAdmin) || other.globalAdmin == globalAdmin)&&(identical(other.handle, handle) || other.handle == handle)&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&const DeepCollectionEquality().equals(other.memberships, _memberships)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.role, role) || other.role == role)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.secondFactorDue, secondFactorDue) || other.secondFactorDue == secondFactorDue)&&(identical(other.secondFactorEnrollmentRequired, secondFactorEnrollmentRequired) || other.secondFactorEnrollmentRequired == secondFactorEnrollmentRequired)&&(identical(other.sessionExpiresAt, sessionExpiresAt) || other.sessionExpiresAt == sessionExpiresAt)&&(identical(other.tenantIcon, tenantIcon) || other.tenantIcon == tenantIcon)&&(identical(other.tenantIconImage, tenantIconImage) || other.tenantIconImage == tenantIconImage)&&(identical(other.tenantIconName, tenantIconName) || other.tenantIconName == tenantIconName)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.tenantKey, tenantKey) || other.tenantKey == tenantKey)&&(identical(other.tenantName, tenantName) || other.tenantName == tenantName)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.tokenId, tokenId) || other.tokenId == tokenId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Actor&&(identical(other.accountId, accountId) || other.accountId == accountId)&&(identical(other.avatarImage, avatarImage) || other.avatarImage == avatarImage)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.email, email) || other.email == email)&&(identical(other.globalAdmin, globalAdmin) || other.globalAdmin == globalAdmin)&&(identical(other.handle, handle) || other.handle == handle)&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&const DeepCollectionEquality().equals(other.memberships, _memberships)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.role, role) || other.role == role)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.secondFactorDue, secondFactorDue) || other.secondFactorDue == secondFactorDue)&&(identical(other.secondFactorEnrollmentRequired, secondFactorEnrollmentRequired) || other.secondFactorEnrollmentRequired == secondFactorEnrollmentRequired)&&(identical(other.sessionExpiresAt, sessionExpiresAt) || other.sessionExpiresAt == sessionExpiresAt)&&(identical(other.tenantIcon, tenantIcon) || other.tenantIcon == tenantIcon)&&(identical(other.tenantIconImage, tenantIconImage) || other.tenantIconImage == tenantIconImage)&&(identical(other.tenantIconName, tenantIconName) || other.tenantIconName == tenantIconName)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.tenantKey, tenantKey) || other.tenantKey == tenantKey)&&(identical(other.tenantName, tenantName) || other.tenantName == tenantName)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.tokenId, tokenId) || other.tokenId == tokenId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,accountId,displayName,email,globalAdmin,handle,id,kind,const DeepCollectionEquality().hash(_memberships),projectId,role,const DeepCollectionEquality().hash(_scopes),secondFactorDue,secondFactorEnrollmentRequired,sessionExpiresAt,tenantIcon,tenantIconImage,tenantIconName,tenantId,tenantKey,tenantName,theme,tokenId]);
+    return Object.hashAll([runtimeType,accountId,avatarImage,displayName,email,globalAdmin,handle,id,kind,const DeepCollectionEquality().hash(_memberships),projectId,role,const DeepCollectionEquality().hash(_scopes),secondFactorDue,secondFactorEnrollmentRequired,sessionExpiresAt,tenantIcon,tenantIconImage,tenantIconName,tenantId,tenantKey,tenantName,theme,tokenId]);
 }
 
 @override
 String toString() {
-    return 'Actor(accountId: $accountId, displayName: $displayName, email: $email, globalAdmin: $globalAdmin, handle: $handle, id: $id, kind: $kind, memberships: $memberships, projectId: $projectId, role: $role, scopes: $scopes, secondFactorDue: $secondFactorDue, secondFactorEnrollmentRequired: $secondFactorEnrollmentRequired, sessionExpiresAt: $sessionExpiresAt, tenantIcon: $tenantIcon, tenantIconImage: $tenantIconImage, tenantIconName: $tenantIconName, tenantId: $tenantId, tenantKey: $tenantKey, tenantName: $tenantName, theme: $theme, tokenId: $tokenId)';
+    return 'Actor(accountId: $accountId, avatarImage: $avatarImage, displayName: $displayName, email: $email, globalAdmin: $globalAdmin, handle: $handle, id: $id, kind: $kind, memberships: $memberships, projectId: $projectId, role: $role, scopes: $scopes, secondFactorDue: $secondFactorDue, secondFactorEnrollmentRequired: $secondFactorEnrollmentRequired, sessionExpiresAt: $sessionExpiresAt, tenantIcon: $tenantIcon, tenantIconImage: $tenantIconImage, tenantIconName: $tenantIconName, tenantId: $tenantId, tenantKey: $tenantKey, tenantName: $tenantName, theme: $theme, tokenId: $tokenId)';
 }
 
 
@@ -1700,7 +1706,7 @@ abstract mixin class _$ActorCopyWith<$Res> implements $ActorCopyWith<$Res> {
   factory _$ActorCopyWith(_Actor value, $Res Function(_Actor) _then) = __$ActorCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'account_id') String accountId,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'handle') String handle,@JsonKey(name: 'id') String id,@JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) ActorKind? kind,@JsonKey(name: 'memberships') List<AccountMembership> memberships,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'second_factor_due')@TixDateTime() DateTime? secondFactorDue,@JsonKey(name: 'second_factor_enrollment_required') bool secondFactorEnrollmentRequired,@JsonKey(name: 'session_expires_at')@TixDateTime() DateTime? sessionExpiresAt,@JsonKey(name: 'tenant_icon') String tenantIcon,@JsonKey(name: 'tenant_icon_image') String tenantIconImage,@JsonKey(name: 'tenant_icon_name') String tenantIconName,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'tenant_key') String tenantKey,@JsonKey(name: 'tenant_name') String tenantName,@JsonKey(name: 'theme') Theme? theme,@JsonKey(name: 'token_id') String tokenId
+@JsonKey(name: 'account_id') String accountId,@JsonKey(name: 'avatar_image') String avatarImage,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'handle') String handle,@JsonKey(name: 'id') String id,@JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) ActorKind? kind,@JsonKey(name: 'memberships') List<AccountMembership> memberships,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'second_factor_due')@TixDateTime() DateTime? secondFactorDue,@JsonKey(name: 'second_factor_enrollment_required') bool secondFactorEnrollmentRequired,@JsonKey(name: 'session_expires_at')@TixDateTime() DateTime? sessionExpiresAt,@JsonKey(name: 'tenant_icon') String tenantIcon,@JsonKey(name: 'tenant_icon_image') String tenantIconImage,@JsonKey(name: 'tenant_icon_name') String tenantIconName,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'tenant_key') String tenantKey,@JsonKey(name: 'tenant_name') String tenantName,@JsonKey(name: 'theme') Theme? theme,@JsonKey(name: 'token_id') String tokenId
 });
 
 
@@ -1717,9 +1723,10 @@ class __$ActorCopyWithImpl<$Res>
 
 /// Create a copy of Actor
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? accountId = null,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? handle = null,Object? id = null,Object? kind = freezed,Object? memberships = null,Object? projectId = null,Object? role = freezed,Object? scopes = null,Object? secondFactorDue = freezed,Object? secondFactorEnrollmentRequired = null,Object? sessionExpiresAt = freezed,Object? tenantIcon = null,Object? tenantIconImage = null,Object? tenantIconName = null,Object? tenantId = null,Object? tenantKey = null,Object? tenantName = null,Object? theme = freezed,Object? tokenId = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? accountId = null,Object? avatarImage = null,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? handle = null,Object? id = null,Object? kind = freezed,Object? memberships = null,Object? projectId = null,Object? role = freezed,Object? scopes = null,Object? secondFactorDue = freezed,Object? secondFactorEnrollmentRequired = null,Object? sessionExpiresAt = freezed,Object? tenantIcon = null,Object? tenantIconImage = null,Object? tenantIconName = null,Object? tenantId = null,Object? tenantKey = null,Object? tenantName = null,Object? theme = freezed,Object? tokenId = null,}) {
   return _then(_Actor(
 accountId: null == accountId ? _self.accountId : accountId // ignore: cast_nullable_to_non_nullable
+as String,avatarImage: null == avatarImage ? _self.avatarImage : avatarImage // ignore: cast_nullable_to_non_nullable
 as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,globalAdmin: null == globalAdmin ? _self.globalAdmin : globalAdmin // ignore: cast_nullable_to_non_nullable
@@ -4181,6 +4188,294 @@ $ViaCopyWith<$Res>? get via {
     return _then(_self.copyWith(via: value));
   });
 }
+}
+
+
+/// @nodoc
+mixin _$AvatarFile {
+
+/// ContentType is the declared media type. When set to anything but
+/// application/octet-stream it must agree with the bytes.
+@JsonKey(name: 'content_type') String? get contentType;/// Data is the image, base64 in JSON: a PNG, JPEG or WebP of at most 1 MiB, at
+/// most 4096 pixels on each side. It is stored re-encoded as a 128x128 PNG.
+@JsonKey(name: 'data') String? get data;/// Name is the uploaded file's name. When set, its extension must be .png,
+/// .jpg, .jpeg or .webp and name the format the bytes are.
+@JsonKey(name: 'name') String? get name;
+/// Create a copy of AvatarFile
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AvatarFileCopyWith<AvatarFile> get copyWith => _$AvatarFileCopyWithImpl<AvatarFile>(this as AvatarFile, _$identity);
+
+  /// Serializes this AvatarFile to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AvatarFile;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AvatarFile&&(identical(other.contentType, _this.contentType) || other.contentType == _this.contentType)&&(identical(other.data, _this.data) || other.data == _this.data)&&(identical(other.name, _this.name) || other.name == _this.name));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AvatarFile;
+  return Object.hash(runtimeType,_this.contentType,_this.data,_this.name);
+}
+
+@override
+String toString() {
+  final _this = this as AvatarFile;
+  return 'AvatarFile(contentType: ${_this.contentType}, data: ${_this.data}, name: ${_this.name})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AvatarFileCopyWith<$Res>  {
+  factory $AvatarFileCopyWith(AvatarFile value, $Res Function(AvatarFile) _then) = _$AvatarFileCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'content_type') String? contentType,@JsonKey(name: 'data') String? data,@JsonKey(name: 'name') String? name
+});
+
+
+
+
+}
+/// @nodoc
+class _$AvatarFileCopyWithImpl<$Res>
+    implements $AvatarFileCopyWith<$Res> {
+  _$AvatarFileCopyWithImpl(this._self, this._then);
+
+  final AvatarFile _self;
+  final $Res Function(AvatarFile) _then;
+
+/// Create a copy of AvatarFile
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? contentType = freezed,Object? data = freezed,Object? name = freezed,}) {
+  return _then(AvatarFile(
+contentType: freezed == contentType ? _self.contentType : contentType // ignore: cast_nullable_to_non_nullable
+as String?,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AvatarFile].
+extension AvatarFilePatterns on AvatarFile {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AvatarFile value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AvatarFile() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AvatarFile value)  $default,){
+final _that = this;
+switch (_that) {
+case _AvatarFile():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AvatarFile value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AvatarFile() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'content_type')  String? contentType, @JsonKey(name: 'data')  String? data, @JsonKey(name: 'name')  String? name)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AvatarFile() when $default != null:
+return $default(_that.contentType,_that.data,_that.name);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'content_type')  String? contentType, @JsonKey(name: 'data')  String? data, @JsonKey(name: 'name')  String? name)  $default,) {final _that = this;
+switch (_that) {
+case _AvatarFile():
+return $default(_that.contentType,_that.data,_that.name);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'content_type')  String? contentType, @JsonKey(name: 'data')  String? data, @JsonKey(name: 'name')  String? name)?  $default,) {final _that = this;
+switch (_that) {
+case _AvatarFile() when $default != null:
+return $default(_that.contentType,_that.data,_that.name);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _AvatarFile implements AvatarFile {
+  const _AvatarFile({@JsonKey(name: 'content_type') this.contentType, @JsonKey(name: 'data') this.data, @JsonKey(name: 'name') this.name});
+  factory _AvatarFile.fromJson(Map<String, dynamic> json) => _$AvatarFileFromJson(json);
+
+/// ContentType is the declared media type. When set to anything but
+/// application/octet-stream it must agree with the bytes.
+@override@JsonKey(name: 'content_type') final  String? contentType;
+/// Data is the image, base64 in JSON: a PNG, JPEG or WebP of at most 1 MiB, at
+/// most 4096 pixels on each side. It is stored re-encoded as a 128x128 PNG.
+@override@JsonKey(name: 'data') final  String? data;
+/// Name is the uploaded file's name. When set, its extension must be .png,
+/// .jpg, .jpeg or .webp and name the format the bytes are.
+@override@JsonKey(name: 'name') final  String? name;
+
+/// Create a copy of AvatarFile
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AvatarFileCopyWith<_AvatarFile> get copyWith => __$AvatarFileCopyWithImpl<_AvatarFile>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AvatarFileToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AvatarFile&&(identical(other.contentType, contentType) || other.contentType == contentType)&&(identical(other.data, data) || other.data == data)&&(identical(other.name, name) || other.name == name));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,contentType,data,name);
+}
+
+@override
+String toString() {
+    return 'AvatarFile(contentType: $contentType, data: $data, name: $name)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AvatarFileCopyWith<$Res> implements $AvatarFileCopyWith<$Res> {
+  factory _$AvatarFileCopyWith(_AvatarFile value, $Res Function(_AvatarFile) _then) = __$AvatarFileCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'content_type') String? contentType,@JsonKey(name: 'data') String? data,@JsonKey(name: 'name') String? name
+});
+
+
+
+
+}
+/// @nodoc
+class __$AvatarFileCopyWithImpl<$Res>
+    implements _$AvatarFileCopyWith<$Res> {
+  __$AvatarFileCopyWithImpl(this._self, this._then);
+
+  final _AvatarFile _self;
+  final $Res Function(_AvatarFile) _then;
+
+/// Create a copy of AvatarFile
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? contentType = freezed,Object? data = freezed,Object? name = freezed,}) {
+  return _then(_AvatarFile(
+contentType: freezed == contentType ? _self.contentType : contentType // ignore: cast_nullable_to_non_nullable
+as String?,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
+as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
 }
 
 
@@ -58141,7 +58436,9 @@ as String?,
 /// @nodoc
 mixin _$TenantUser {
 
-/// CreatedAt is when the user was created, RFC 3339.
+/// AvatarImage is the digest of the user's picture in this tenant, when one is
+/// set; the picture is read from GET /api/v1/actors/{id}/avatar.
+@JsonKey(name: 'avatar_image') String get avatarImage;/// CreatedAt is when the user was created, RFC 3339.
 @JsonKey(name: 'created_at')@TixDateTime() DateTime? get createdAt;/// DisabledAt is when the user was disabled, RFC 3339. A disabled user cannot
 /// sign in; absent on an active user.
 @JsonKey(name: 'disabled_at')@TixDateTime() DateTime? get disabledAt;/// DisplayName is the name shown for the user. Empty means the email is shown
@@ -58177,20 +58474,20 @@ $TenantUserCopyWith<TenantUser> get copyWith => _$TenantUserCopyWithImpl<TenantU
 @override
 bool operator ==(Object other) {
   final _this = this as TenantUser;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TenantUser&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.disabledAt, _this.disabledAt) || other.disabledAt == _this.disabledAt)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.globalAdmin, _this.globalAdmin) || other.globalAdmin == _this.globalAdmin)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.removed, _this.removed) || other.removed == _this.removed)&&(identical(other.requirePasswordChange, _this.requirePasswordChange) || other.requirePasswordChange == _this.requirePasswordChange)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.totpEnrolled, _this.totpEnrolled) || other.totpEnrolled == _this.totpEnrolled)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TenantUser&&(identical(other.avatarImage, _this.avatarImage) || other.avatarImage == _this.avatarImage)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.disabledAt, _this.disabledAt) || other.disabledAt == _this.disabledAt)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.globalAdmin, _this.globalAdmin) || other.globalAdmin == _this.globalAdmin)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.removed, _this.removed) || other.removed == _this.removed)&&(identical(other.requirePasswordChange, _this.requirePasswordChange) || other.requirePasswordChange == _this.requirePasswordChange)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.totpEnrolled, _this.totpEnrolled) || other.totpEnrolled == _this.totpEnrolled)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TenantUser;
-  return Object.hash(runtimeType,_this.createdAt,_this.disabledAt,_this.displayName,_this.email,_this.globalAdmin,_this.id,_this.removed,_this.requirePasswordChange,_this.role,_this.totpEnrolled,_this.updatedAt);
+  return Object.hash(runtimeType,_this.avatarImage,_this.createdAt,_this.disabledAt,_this.displayName,_this.email,_this.globalAdmin,_this.id,_this.removed,_this.requirePasswordChange,_this.role,_this.totpEnrolled,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as TenantUser;
-  return 'TenantUser(createdAt: ${_this.createdAt}, disabledAt: ${_this.disabledAt}, displayName: ${_this.displayName}, email: ${_this.email}, globalAdmin: ${_this.globalAdmin}, id: ${_this.id}, removed: ${_this.removed}, requirePasswordChange: ${_this.requirePasswordChange}, role: ${_this.role}, totpEnrolled: ${_this.totpEnrolled}, updatedAt: ${_this.updatedAt})';
+  return 'TenantUser(avatarImage: ${_this.avatarImage}, createdAt: ${_this.createdAt}, disabledAt: ${_this.disabledAt}, displayName: ${_this.displayName}, email: ${_this.email}, globalAdmin: ${_this.globalAdmin}, id: ${_this.id}, removed: ${_this.removed}, requirePasswordChange: ${_this.requirePasswordChange}, role: ${_this.role}, totpEnrolled: ${_this.totpEnrolled}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -58201,7 +58498,7 @@ abstract mixin class $TenantUserCopyWith<$Res>  {
   factory $TenantUserCopyWith(TenantUser value, $Res Function(TenantUser) _then) = _$TenantUserCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'disabled_at')@TixDateTime() DateTime? disabledAt,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'id') String id,@JsonKey(name: 'removed') bool removed,@JsonKey(name: 'require_password_change') bool requirePasswordChange,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role,@JsonKey(name: 'totp_enrolled') bool totpEnrolled,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
+@JsonKey(name: 'avatar_image') String avatarImage,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'disabled_at')@TixDateTime() DateTime? disabledAt,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'id') String id,@JsonKey(name: 'removed') bool removed,@JsonKey(name: 'require_password_change') bool requirePasswordChange,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role,@JsonKey(name: 'totp_enrolled') bool totpEnrolled,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
 });
 
 
@@ -58218,9 +58515,10 @@ class _$TenantUserCopyWithImpl<$Res>
 
 /// Create a copy of TenantUser
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? createdAt = freezed,Object? disabledAt = freezed,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? id = null,Object? removed = null,Object? requirePasswordChange = null,Object? role = freezed,Object? totpEnrolled = null,Object? updatedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? avatarImage = null,Object? createdAt = freezed,Object? disabledAt = freezed,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? id = null,Object? removed = null,Object? requirePasswordChange = null,Object? role = freezed,Object? totpEnrolled = null,Object? updatedAt = freezed,}) {
   return _then(TenantUser(
-createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+avatarImage: null == avatarImage ? _self.avatarImage : avatarImage // ignore: cast_nullable_to_non_nullable
+as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,disabledAt: freezed == disabledAt ? _self.disabledAt : disabledAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -58316,10 +58614,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'avatar_image')  String avatarImage, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TenantUser() when $default != null:
-return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.role,_that.totpEnrolled,_that.updatedAt);case _:
+return $default(_that.avatarImage,_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.role,_that.totpEnrolled,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -58337,10 +58635,10 @@ return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'avatar_image')  String avatarImage, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _TenantUser():
-return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.role,_that.totpEnrolled,_that.updatedAt);case _:
+return $default(_that.avatarImage,_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.role,_that.totpEnrolled,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -58357,10 +58655,10 @@ return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'avatar_image')  String avatarImage, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _TenantUser() when $default != null:
-return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.role,_that.totpEnrolled,_that.updatedAt);case _:
+return $default(_that.avatarImage,_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.role,_that.totpEnrolled,_that.updatedAt);case _:
   return null;
 
 }
@@ -58372,9 +58670,12 @@ return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_
 @JsonSerializable()
 
 class _TenantUser implements TenantUser {
-  const _TenantUser({@JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'disabled_at')@TixDateTime() this.disabledAt, @JsonKey(name: 'display_name') this.displayName = '', @JsonKey(name: 'email') this.email = '', @JsonKey(name: 'global_admin') this.globalAdmin = false, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'removed') this.removed = false, @JsonKey(name: 'require_password_change') this.requirePasswordChange = false, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.role, @JsonKey(name: 'totp_enrolled') this.totpEnrolled = false, @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt});
+  const _TenantUser({@JsonKey(name: 'avatar_image') this.avatarImage = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'disabled_at')@TixDateTime() this.disabledAt, @JsonKey(name: 'display_name') this.displayName = '', @JsonKey(name: 'email') this.email = '', @JsonKey(name: 'global_admin') this.globalAdmin = false, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'removed') this.removed = false, @JsonKey(name: 'require_password_change') this.requirePasswordChange = false, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.role, @JsonKey(name: 'totp_enrolled') this.totpEnrolled = false, @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt});
   factory _TenantUser.fromJson(Map<String, dynamic> json) => _$TenantUserFromJson(json);
 
+/// AvatarImage is the digest of the user's picture in this tenant, when one is
+/// set; the picture is read from GET /api/v1/actors/{id}/avatar.
+@override@JsonKey(name: 'avatar_image') final  String avatarImage;
 /// CreatedAt is when the user was created, RFC 3339.
 @override@JsonKey(name: 'created_at')@TixDateTime() final  DateTime? createdAt;
 /// DisabledAt is when the user was disabled, RFC 3339. A disabled user cannot
@@ -58422,18 +58723,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TenantUser&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.disabledAt, disabledAt) || other.disabledAt == disabledAt)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.email, email) || other.email == email)&&(identical(other.globalAdmin, globalAdmin) || other.globalAdmin == globalAdmin)&&(identical(other.id, id) || other.id == id)&&(identical(other.removed, removed) || other.removed == removed)&&(identical(other.requirePasswordChange, requirePasswordChange) || other.requirePasswordChange == requirePasswordChange)&&(identical(other.role, role) || other.role == role)&&(identical(other.totpEnrolled, totpEnrolled) || other.totpEnrolled == totpEnrolled)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TenantUser&&(identical(other.avatarImage, avatarImage) || other.avatarImage == avatarImage)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.disabledAt, disabledAt) || other.disabledAt == disabledAt)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.email, email) || other.email == email)&&(identical(other.globalAdmin, globalAdmin) || other.globalAdmin == globalAdmin)&&(identical(other.id, id) || other.id == id)&&(identical(other.removed, removed) || other.removed == removed)&&(identical(other.requirePasswordChange, requirePasswordChange) || other.requirePasswordChange == requirePasswordChange)&&(identical(other.role, role) || other.role == role)&&(identical(other.totpEnrolled, totpEnrolled) || other.totpEnrolled == totpEnrolled)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,createdAt,disabledAt,displayName,email,globalAdmin,id,removed,requirePasswordChange,role,totpEnrolled,updatedAt);
+    return Object.hash(runtimeType,avatarImage,createdAt,disabledAt,displayName,email,globalAdmin,id,removed,requirePasswordChange,role,totpEnrolled,updatedAt);
 }
 
 @override
 String toString() {
-    return 'TenantUser(createdAt: $createdAt, disabledAt: $disabledAt, displayName: $displayName, email: $email, globalAdmin: $globalAdmin, id: $id, removed: $removed, requirePasswordChange: $requirePasswordChange, role: $role, totpEnrolled: $totpEnrolled, updatedAt: $updatedAt)';
+    return 'TenantUser(avatarImage: $avatarImage, createdAt: $createdAt, disabledAt: $disabledAt, displayName: $displayName, email: $email, globalAdmin: $globalAdmin, id: $id, removed: $removed, requirePasswordChange: $requirePasswordChange, role: $role, totpEnrolled: $totpEnrolled, updatedAt: $updatedAt)';
 }
 
 
@@ -58444,7 +58745,7 @@ abstract mixin class _$TenantUserCopyWith<$Res> implements $TenantUserCopyWith<$
   factory _$TenantUserCopyWith(_TenantUser value, $Res Function(_TenantUser) _then) = __$TenantUserCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'disabled_at')@TixDateTime() DateTime? disabledAt,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'id') String id,@JsonKey(name: 'removed') bool removed,@JsonKey(name: 'require_password_change') bool requirePasswordChange,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role,@JsonKey(name: 'totp_enrolled') bool totpEnrolled,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
+@JsonKey(name: 'avatar_image') String avatarImage,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'disabled_at')@TixDateTime() DateTime? disabledAt,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'id') String id,@JsonKey(name: 'removed') bool removed,@JsonKey(name: 'require_password_change') bool requirePasswordChange,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role,@JsonKey(name: 'totp_enrolled') bool totpEnrolled,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
 });
 
 
@@ -58461,9 +58762,10 @@ class __$TenantUserCopyWithImpl<$Res>
 
 /// Create a copy of TenantUser
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? createdAt = freezed,Object? disabledAt = freezed,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? id = null,Object? removed = null,Object? requirePasswordChange = null,Object? role = freezed,Object? totpEnrolled = null,Object? updatedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? avatarImage = null,Object? createdAt = freezed,Object? disabledAt = freezed,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? id = null,Object? removed = null,Object? requirePasswordChange = null,Object? role = freezed,Object? totpEnrolled = null,Object? updatedAt = freezed,}) {
   return _then(_TenantUser(
-createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+avatarImage: null == avatarImage ? _self.avatarImage : avatarImage // ignore: cast_nullable_to_non_nullable
+as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,disabledAt: freezed == disabledAt ? _self.disabledAt : disabledAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -63496,7 +63798,9 @@ as String?,
 /// @nodoc
 mixin _$User {
 
-/// CreatedAt is when the user was created, RFC 3339.
+/// AvatarImage is the digest of the user's picture in this tenant, when one is
+/// set; the picture is read from GET /api/v1/actors/{id}/avatar.
+@JsonKey(name: 'avatar_image') String get avatarImage;/// CreatedAt is when the user was created, RFC 3339.
 @JsonKey(name: 'created_at')@TixDateTime() DateTime? get createdAt;/// DisabledAt is when the user was disabled, RFC 3339. A disabled user cannot
 /// sign in; absent on an active user.
 @JsonKey(name: 'disabled_at')@TixDateTime() DateTime? get disabledAt;/// DisplayName is the name shown for the user. Empty means the email is shown
@@ -63530,20 +63834,20 @@ $UserCopyWith<User> get copyWith => _$UserCopyWithImpl<User>(this as User, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as User;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is User&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.disabledAt, _this.disabledAt) || other.disabledAt == _this.disabledAt)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.globalAdmin, _this.globalAdmin) || other.globalAdmin == _this.globalAdmin)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.removed, _this.removed) || other.removed == _this.removed)&&(identical(other.requirePasswordChange, _this.requirePasswordChange) || other.requirePasswordChange == _this.requirePasswordChange)&&(identical(other.totpEnrolled, _this.totpEnrolled) || other.totpEnrolled == _this.totpEnrolled)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is User&&(identical(other.avatarImage, _this.avatarImage) || other.avatarImage == _this.avatarImage)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.disabledAt, _this.disabledAt) || other.disabledAt == _this.disabledAt)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.globalAdmin, _this.globalAdmin) || other.globalAdmin == _this.globalAdmin)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.removed, _this.removed) || other.removed == _this.removed)&&(identical(other.requirePasswordChange, _this.requirePasswordChange) || other.requirePasswordChange == _this.requirePasswordChange)&&(identical(other.totpEnrolled, _this.totpEnrolled) || other.totpEnrolled == _this.totpEnrolled)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as User;
-  return Object.hash(runtimeType,_this.createdAt,_this.disabledAt,_this.displayName,_this.email,_this.globalAdmin,_this.id,_this.removed,_this.requirePasswordChange,_this.totpEnrolled,_this.updatedAt);
+  return Object.hash(runtimeType,_this.avatarImage,_this.createdAt,_this.disabledAt,_this.displayName,_this.email,_this.globalAdmin,_this.id,_this.removed,_this.requirePasswordChange,_this.totpEnrolled,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as User;
-  return 'User(createdAt: ${_this.createdAt}, disabledAt: ${_this.disabledAt}, displayName: ${_this.displayName}, email: ${_this.email}, globalAdmin: ${_this.globalAdmin}, id: ${_this.id}, removed: ${_this.removed}, requirePasswordChange: ${_this.requirePasswordChange}, totpEnrolled: ${_this.totpEnrolled}, updatedAt: ${_this.updatedAt})';
+  return 'User(avatarImage: ${_this.avatarImage}, createdAt: ${_this.createdAt}, disabledAt: ${_this.disabledAt}, displayName: ${_this.displayName}, email: ${_this.email}, globalAdmin: ${_this.globalAdmin}, id: ${_this.id}, removed: ${_this.removed}, requirePasswordChange: ${_this.requirePasswordChange}, totpEnrolled: ${_this.totpEnrolled}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -63554,7 +63858,7 @@ abstract mixin class $UserCopyWith<$Res>  {
   factory $UserCopyWith(User value, $Res Function(User) _then) = _$UserCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'disabled_at')@TixDateTime() DateTime? disabledAt,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'id') String id,@JsonKey(name: 'removed') bool removed,@JsonKey(name: 'require_password_change') bool requirePasswordChange,@JsonKey(name: 'totp_enrolled') bool totpEnrolled,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
+@JsonKey(name: 'avatar_image') String avatarImage,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'disabled_at')@TixDateTime() DateTime? disabledAt,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'id') String id,@JsonKey(name: 'removed') bool removed,@JsonKey(name: 'require_password_change') bool requirePasswordChange,@JsonKey(name: 'totp_enrolled') bool totpEnrolled,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
 });
 
 
@@ -63571,9 +63875,10 @@ class _$UserCopyWithImpl<$Res>
 
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? createdAt = freezed,Object? disabledAt = freezed,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? id = null,Object? removed = null,Object? requirePasswordChange = null,Object? totpEnrolled = null,Object? updatedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? avatarImage = null,Object? createdAt = freezed,Object? disabledAt = freezed,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? id = null,Object? removed = null,Object? requirePasswordChange = null,Object? totpEnrolled = null,Object? updatedAt = freezed,}) {
   return _then(User(
-createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+avatarImage: null == avatarImage ? _self.avatarImage : avatarImage // ignore: cast_nullable_to_non_nullable
+as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,disabledAt: freezed == disabledAt ? _self.disabledAt : disabledAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -63668,10 +63973,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'avatar_image')  String avatarImage, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _User() when $default != null:
-return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.totpEnrolled,_that.updatedAt);case _:
+return $default(_that.avatarImage,_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.totpEnrolled,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -63689,10 +63994,10 @@ return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'avatar_image')  String avatarImage, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _User():
-return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.totpEnrolled,_that.updatedAt);case _:
+return $default(_that.avatarImage,_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.totpEnrolled,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -63709,10 +64014,10 @@ return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'avatar_image')  String avatarImage, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'disabled_at')@TixDateTime()  DateTime? disabledAt, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'id')  String id, @JsonKey(name: 'removed')  bool removed, @JsonKey(name: 'require_password_change')  bool requirePasswordChange, @JsonKey(name: 'totp_enrolled')  bool totpEnrolled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _User() when $default != null:
-return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.totpEnrolled,_that.updatedAt);case _:
+return $default(_that.avatarImage,_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_that.globalAdmin,_that.id,_that.removed,_that.requirePasswordChange,_that.totpEnrolled,_that.updatedAt);case _:
   return null;
 
 }
@@ -63724,9 +64029,12 @@ return $default(_that.createdAt,_that.disabledAt,_that.displayName,_that.email,_
 @JsonSerializable()
 
 class _User implements User {
-  const _User({@JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'disabled_at')@TixDateTime() this.disabledAt, @JsonKey(name: 'display_name') this.displayName = '', @JsonKey(name: 'email') this.email = '', @JsonKey(name: 'global_admin') this.globalAdmin = false, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'removed') this.removed = false, @JsonKey(name: 'require_password_change') this.requirePasswordChange = false, @JsonKey(name: 'totp_enrolled') this.totpEnrolled = false, @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt});
+  const _User({@JsonKey(name: 'avatar_image') this.avatarImage = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'disabled_at')@TixDateTime() this.disabledAt, @JsonKey(name: 'display_name') this.displayName = '', @JsonKey(name: 'email') this.email = '', @JsonKey(name: 'global_admin') this.globalAdmin = false, @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'removed') this.removed = false, @JsonKey(name: 'require_password_change') this.requirePasswordChange = false, @JsonKey(name: 'totp_enrolled') this.totpEnrolled = false, @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt});
   factory _User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
 
+/// AvatarImage is the digest of the user's picture in this tenant, when one is
+/// set; the picture is read from GET /api/v1/actors/{id}/avatar.
+@override@JsonKey(name: 'avatar_image') final  String avatarImage;
 /// CreatedAt is when the user was created, RFC 3339.
 @override@JsonKey(name: 'created_at')@TixDateTime() final  DateTime? createdAt;
 /// DisabledAt is when the user was disabled, RFC 3339. A disabled user cannot
@@ -63771,18 +64079,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _User&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.disabledAt, disabledAt) || other.disabledAt == disabledAt)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.email, email) || other.email == email)&&(identical(other.globalAdmin, globalAdmin) || other.globalAdmin == globalAdmin)&&(identical(other.id, id) || other.id == id)&&(identical(other.removed, removed) || other.removed == removed)&&(identical(other.requirePasswordChange, requirePasswordChange) || other.requirePasswordChange == requirePasswordChange)&&(identical(other.totpEnrolled, totpEnrolled) || other.totpEnrolled == totpEnrolled)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _User&&(identical(other.avatarImage, avatarImage) || other.avatarImage == avatarImage)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.disabledAt, disabledAt) || other.disabledAt == disabledAt)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.email, email) || other.email == email)&&(identical(other.globalAdmin, globalAdmin) || other.globalAdmin == globalAdmin)&&(identical(other.id, id) || other.id == id)&&(identical(other.removed, removed) || other.removed == removed)&&(identical(other.requirePasswordChange, requirePasswordChange) || other.requirePasswordChange == requirePasswordChange)&&(identical(other.totpEnrolled, totpEnrolled) || other.totpEnrolled == totpEnrolled)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,createdAt,disabledAt,displayName,email,globalAdmin,id,removed,requirePasswordChange,totpEnrolled,updatedAt);
+    return Object.hash(runtimeType,avatarImage,createdAt,disabledAt,displayName,email,globalAdmin,id,removed,requirePasswordChange,totpEnrolled,updatedAt);
 }
 
 @override
 String toString() {
-    return 'User(createdAt: $createdAt, disabledAt: $disabledAt, displayName: $displayName, email: $email, globalAdmin: $globalAdmin, id: $id, removed: $removed, requirePasswordChange: $requirePasswordChange, totpEnrolled: $totpEnrolled, updatedAt: $updatedAt)';
+    return 'User(avatarImage: $avatarImage, createdAt: $createdAt, disabledAt: $disabledAt, displayName: $displayName, email: $email, globalAdmin: $globalAdmin, id: $id, removed: $removed, requirePasswordChange: $requirePasswordChange, totpEnrolled: $totpEnrolled, updatedAt: $updatedAt)';
 }
 
 
@@ -63793,7 +64101,7 @@ abstract mixin class _$UserCopyWith<$Res> implements $UserCopyWith<$Res> {
   factory _$UserCopyWith(_User value, $Res Function(_User) _then) = __$UserCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'disabled_at')@TixDateTime() DateTime? disabledAt,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'id') String id,@JsonKey(name: 'removed') bool removed,@JsonKey(name: 'require_password_change') bool requirePasswordChange,@JsonKey(name: 'totp_enrolled') bool totpEnrolled,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
+@JsonKey(name: 'avatar_image') String avatarImage,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'disabled_at')@TixDateTime() DateTime? disabledAt,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'id') String id,@JsonKey(name: 'removed') bool removed,@JsonKey(name: 'require_password_change') bool requirePasswordChange,@JsonKey(name: 'totp_enrolled') bool totpEnrolled,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
 });
 
 
@@ -63810,9 +64118,10 @@ class __$UserCopyWithImpl<$Res>
 
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? createdAt = freezed,Object? disabledAt = freezed,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? id = null,Object? removed = null,Object? requirePasswordChange = null,Object? totpEnrolled = null,Object? updatedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? avatarImage = null,Object? createdAt = freezed,Object? disabledAt = freezed,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? id = null,Object? removed = null,Object? requirePasswordChange = null,Object? totpEnrolled = null,Object? updatedAt = freezed,}) {
   return _then(_User(
-createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+avatarImage: null == avatarImage ? _self.avatarImage : avatarImage // ignore: cast_nullable_to_non_nullable
+as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,disabledAt: freezed == disabledAt ? _self.disabledAt : disabledAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
