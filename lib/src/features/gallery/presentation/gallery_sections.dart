@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:tix_mobile/src/core/design/design.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
@@ -310,6 +313,55 @@ class GalleryMarks extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A small landscape, so a picture avatar reads as a picture, not initials.
+final galleryAvatarPicture = MemoryImage(
+  base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAABYklEQVR42u3OTUsCURTG8eeT'
+    'tA5atGjRomjRokWLiKBFUoGEUDFYYsiQSYa9SCIDJkn2LmKYMCBBBBFEEPiZWrUYCBE8c+ee'
+    'G5zFhd/y8Jw/RmM9UTC2+i0Kxte/RMFE/FMUTG58iIKpxLsomNl8EwWz26+iYM55MeinNz2M'
+    '4gLmd7qmEDUBlREspHwjQmsCoTtYSnf4FGsC9BSWM22mSDUBYg0rbotJI4hYw9p+k0kjiFhD'
+    'PPfIpBFErCFxeM+kEUSsYevohkkjiFiDc1xn0ggi1rB7WmPSCCLWsFesMmkEEWtwSxW+SDX0'
+    'FA7KnhGKNaE7yHtlU0JrVEZQqJwbRNQoLuCsWhQFpcsTUeBdFUTBxXVeFNRuc6Kg/pAVBXcN'
+    'VxQ0mhkjRpKLBPUdtJ7SHHTHAJVBPLdTeiKl9KNn8Xfnd5KKtFP6DRvHwF3XdwhGUuiP+I8f'
+    'HDbIBtkgG2SDpAf9AtUoi8tWvUl4AAAAAElFTkSuQmCC',
+  ),
+);
+
+/// Avatars with a picture, one whose picture is broken, and without one.
+class GalleryAvatars extends StatelessWidget {
+  /// Creates the avatars.
+  const GalleryAvatars({super.key});
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: TixSpace.s3,
+    runSpacing: TixSpace.s2,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      TixAvatar(label: 'Ada Lovelace', size: 48, image: galleryAvatarPicture),
+      TixAvatar(label: 'Ada Lovelace', image: galleryAvatarPicture),
+      TixAvatar(
+        label: 'Atlas (build agent)',
+        size: 28,
+        hued: true,
+        image: galleryAvatarPicture,
+      ),
+      TixAvatar(label: 'raj', size: 22, image: galleryAvatarPicture),
+      TixAvatar(
+        label: 'Broken Picture',
+        hued: true,
+        image: MemoryImage(Uint8List.fromList(const [0, 1, 2, 3])),
+      ),
+      const TixAvatar(label: 'Ada Lovelace', size: 48),
+      const TixAvatar(
+        label: 'Atlas (build agent)',
+        hued: true,
+        icon: Icons.smart_toy_outlined,
+      ),
+    ],
+  );
 }
 
 /// Task rows and board cards with every marking.
