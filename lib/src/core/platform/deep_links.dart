@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
+import 'package:tix_mobile/src/data/models/pairing_link.dart'
+    show isPairingLink;
 import 'package:tix_mobile/src/data/models/sso.dart' show ssoScheme;
 
 part 'deep_links.g.dart';
@@ -153,7 +155,9 @@ class DeepLinkIntake {
   final DateTime Function() now;
   final _links = StreamController<Uri>.broadcast();
   final _sso = StreamController<Uri>.broadcast();
+  final _pairings = StreamController<Uri>.broadcast();
   Uri? _waiting;
+  Uri? _pairingWaiting;
   ({Uri uri, DateTime at})? _ssoWaiting;
 
   /// Links as they arrive, while someone listens.
@@ -163,6 +167,18 @@ class DeepLinkIntake {
   /// reach [links]. One that arrives while no sign-in listens, such as the
   /// one that restarted the app, is held for [takeSso].
   Stream<Uri> get ssoRedirects => _sso.stream;
+
+  /// Pairing links (`tix://pair`) as they arrive. They never reach
+  /// [links]; one that arrives while nobody listens is held for
+  /// [takePairing].
+  Stream<Uri> get pairings => _pairings.stream;
+
+  /// Takes the pairing link that arrived while nobody listened.
+  Uri? takePairing() {
+    final waiting = _pairingWaiting;
+    _pairingWaiting = null;
+    return waiting;
+  }
 
   /// Whether a sign-in redirect arrived while nobody listened.
   bool get hasSsoRedirect => _ssoWaiting != null;
@@ -209,6 +225,14 @@ class DeepLinkIntake {
       }
       return;
     }
+    if (isPairingLink(uri)) {
+      if (_pairings.hasListener) {
+        _pairings.add(uri);
+      } else {
+        _pairingWaiting = uri;
+      }
+      return;
+    }
     if (_links.hasListener) {
       _links.add(uri);
     } else {
@@ -221,6 +245,7 @@ class DeepLinkIntake {
     channel.setMethodCallHandler(null);
     unawaited(_links.close());
     unawaited(_sso.close());
+    unawaited(_pairings.close());
   }
 }
 

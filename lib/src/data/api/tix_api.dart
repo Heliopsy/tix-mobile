@@ -7,6 +7,7 @@ import 'package:tix_mobile/src/core/logging/log.dart';
 import 'package:tix_mobile/src/data/api/credential.dart';
 import 'package:tix_mobile/src/data/api/gen/client.gen.dart';
 import 'package:tix_mobile/src/data/api/transport.dart';
+import 'package:tix_mobile/src/data/models/pairing_link.dart';
 
 export 'package:tix_mobile/src/data/api/credential.dart';
 export 'package:tix_mobile/src/data/api/gen/client.gen.dart';
@@ -40,6 +41,10 @@ class TixApi extends TixClient {
            ),
          ),
        );
+
+  /// The QR pairing operations, written by hand until the pinned tix's
+  /// OpenAPI document carries them.
+  late final pairing = PairingOps(transport);
 
   /// The Dio every request of one connection goes through.
   ///
@@ -86,4 +91,21 @@ class TixApi extends TixClient {
     );
     return dio;
   }
+}
+
+/// Redeeming a pairing code from a tix QR code.
+class PairingOps {
+  /// Sends through [_t].
+  const PairingOps(this._t);
+
+  final TixTransport _t;
+
+  /// Trades the one-time [code] for what it was issued for, without a
+  /// credential, in the tenant the client names: an API token, a session,
+  /// or the challenge a sign-in would answer.
+  ///
+  /// `POST /api/v1/auth/pair` (`pairing.redeem`).
+  Future<PairingResult> redeem(String code) async => PairingResult.fromJson(
+    await _t.json('POST', '/api/v1/auth/pair', body: {'code': code}),
+  );
 }

@@ -12,6 +12,7 @@ import 'package:tix_mobile/src/core/design/design.dart';
 import 'package:tix_mobile/src/core/errors/tix_exception.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/platform/attachments.dart';
+import 'package:tix_mobile/src/core/platform/deep_links.dart';
 import 'package:tix_mobile/src/core/platform/files.dart';
 import 'package:tix_mobile/src/core/platform/local_access.dart';
 import 'package:tix_mobile/src/core/platform/share_intake.dart';
@@ -26,6 +27,7 @@ import 'package:tix_mobile/src/data/models/connection.dart';
 import 'package:tix_mobile/src/data/models/instance.dart';
 import 'package:tix_mobile/src/data/models/invite_link.dart';
 import 'package:tix_mobile/src/data/models/membership.dart';
+import 'package:tix_mobile/src/data/models/pairing_link.dart';
 import 'package:tix_mobile/src/data/models/sso.dart';
 import 'package:tix_mobile/src/features/connect/application/connect_flow.dart';
 import 'package:tix_mobile/src/features/connect/presentation/in_place_browser.dart';
@@ -53,6 +55,7 @@ class ConnectScreen extends ConsumerStatefulWidget {
     this.url = '',
     this.email = '',
     this.invite = '',
+    this.flow = '',
     super.key,
   });
 
@@ -74,6 +77,10 @@ class ConnectScreen extends ConsumerStatefulWidget {
 
   /// An invite link to accept.
   final String invite;
+
+  /// A connect flow already under way to go on with, such as a pairing's
+  /// sign-in asking for a second factor; empty for a new one.
+  final String flow;
 
   @override
   ConsumerState<ConnectScreen> createState() => _ConnectScreenState();
@@ -132,14 +139,16 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
       ConnectionKind.token;
 
   ConnectFlowProvider get _provider => connectFlowProvider(
-    [
-      widget.adding,
-      widget.instanceId,
-      widget.connectionId,
-      widget.url,
-      widget.email,
-      widget.invite,
-    ].join('|'),
+    widget.flow.isNotEmpty
+        ? widget.flow
+        : [
+            widget.adding,
+            widget.instanceId,
+            widget.connectionId,
+            widget.url,
+            widget.email,
+            widget.invite,
+          ].join('|'),
   );
 
   @override
@@ -158,6 +167,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
               widget.url.isEmpty &&
               widget.email.isEmpty &&
               widget.invite.isEmpty &&
+              widget.flow.isEmpty &&
               old == null &&
               widget.connectionId == null,
         );
@@ -237,6 +247,12 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     final intake = ref.read(shareIntakeProvider);
     _shares = intake.shares.listen((share) {
       final line = sharedLine(share);
+      final shared = Uri.tryParse(line.trim());
+      if (shared != null && isPairingLink(shared)) {
+        if (!mounted) return;
+        unawaited(context.push(Routes.pair, extra: line.trim()));
+        return;
+      }
       if (InviteLink.parse(line) == null) {
         ref.read(quickAddDraftsProvider.notifier).open(text: line);
         return;
@@ -247,6 +263,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
       _previewInvite().ignore();
     });
     unawaited(intake.start());
+    unawaited(ref.read(deepLinkIntakeProvider).start());
   }
 
   void _urlEdited() {
@@ -666,6 +683,23 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
         const Center(child: TixMark()),
         const SizedBox(height: 24),
         Text(l10n.connectIntro),
+        const SizedBox(height: TixSpace.s4),
+        _Helped(
+          help: HelpButton(
+            key: const Key('connect.help.scan'),
+            title: l10n.connectScanQr,
+            body: l10n.connectScanQrHelp,
+          ),
+          child: TixButton(
+            key: const Key('connect.scanQr'),
+            label: l10n.connectScanQr,
+            icon: Icons.qr_code_scanner,
+            expand: true,
+            onPressed: _busy
+                ? null
+                : () => unawaited(context.push(Routes.pair)),
+          ),
+        ),
         const SizedBox(height: 24),
         _Helped(
           help: HelpButton(

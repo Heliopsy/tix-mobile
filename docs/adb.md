@@ -216,4 +216,5 @@ brought up, open it first or add `--allow-background-activity-starts` to `am bro
   details, with the saved tokens and sessions on top: no token, password, cookie or URL query is printed. Contexts
   are listed by name and host; a local database by its file name only.
 - **Links only navigate.** Anyone can open a `tix://` link, from a browser too, so links never change data. Switching
-  context through one changes which context is shown, and asks when the name is ambiguous.
+  context through one changes which context is shown, and asks when the name is ambiguous. A `tix://pair` link
+  opens the pairing confirmation, which shows the server and tenant and redeems nothing until Connect is pressed.

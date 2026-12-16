@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tix_mobile/src/core/help/screen_help.dart';
+import 'package:tix_mobile/src/core/platform/deep_links.dart';
+import 'package:tix_mobile/src/core/router/pairing_links.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
 import 'package:tix_mobile/src/core/session/session.dart';
 import 'package:tix_mobile/src/core/storage/providers.dart';
@@ -28,6 +30,7 @@ import 'package:tix_mobile/src/features/audit/presentation/audit_screen.dart';
 import 'package:tix_mobile/src/features/bundles/presentation/bundles_screen.dart';
 import 'package:tix_mobile/src/features/bundles/presentation/snapshot_import_screen.dart';
 import 'package:tix_mobile/src/features/connect/presentation/connect_screen.dart';
+import 'package:tix_mobile/src/features/connect/presentation/pair_screen.dart';
 import 'package:tix_mobile/src/features/dav/presentation/other_apps_screen.dart';
 import 'package:tix_mobile/src/features/gallery/presentation/gallery_screen.dart';
 import 'package:tix_mobile/src/features/inbox/presentation/channel_screen.dart';
@@ -97,7 +100,7 @@ String? redirectFor(
     return path == Routes.splash ? null : Routes.splash;
   }
   if (session.value == null) {
-    if (path == Routes.connect) return null;
+    if (path == Routes.connect || path == Routes.pair) return null;
     return awaitingSignIn == null
         ? Routes.connect
         : Routes.reconnect(awaitingSignIn);
@@ -233,8 +236,15 @@ GoRouter router(Ref ref) {
             url: q['url'] ?? '',
             email: q['email'] ?? '',
             invite: q['invite'] ?? '',
+            flow: q['flow'] ?? '',
           );
         },
+      ),
+      GoRoute(
+        path: Routes.pair,
+        builder: (_, state) => PairScreen(
+          link: state.extra is String ? state.extra! as String : '',
+        ),
       ),
       if (Routes.galleryEnabled)
         GoRoute(path: Routes.gallery, builder: (_, _) => const GalleryScreen()),
@@ -490,7 +500,14 @@ GoRouter router(Ref ref) {
   router.routerDelegate.addListener(
     () => unawaited(ref.read(sessionControllerProvider.notifier).wakeLocal()),
   );
-  ref.onDispose(router.dispose);
+  final pairings = PairingLinks(
+    ref.read(deepLinkIntakeProvider),
+    router,
+    session,
+  );
+  ref
+    ..onDispose(pairings.dispose)
+    ..onDispose(router.dispose);
   return router;
 }
 

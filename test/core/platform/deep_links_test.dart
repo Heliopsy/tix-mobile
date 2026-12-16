@@ -242,5 +242,33 @@ void main() {
       intake.deliver(Uri.parse('red.tix.mobile:/sso?code=c&state=s'));
       expect(intake.hasSsoRedirect, isFalse);
     });
+    test('a pairing link goes to the pairings, never to the links', () async {
+      const link = 'tix://pair?v=1&server=tix.example&tenant=t&code=c';
+      pending = link;
+      final intake = DeepLinkIntake(channel);
+      addTearDown(intake.dispose);
+      final links = <Uri>[];
+      final pairings = <Uri>[];
+      intake.links.listen(links.add);
+      intake.pairings.listen(pairings.add);
+      await intake.start();
+      await pumpEventQueue();
+      expect(pairings, [Uri.parse(link)]);
+      expect(links, isEmpty);
+      expect(intake.take(), isNull);
+    });
+
+    test('a pairing link nobody listens for is held for the pairing', () {
+      final intake = DeepLinkIntake(channel);
+      addTearDown(intake.dispose);
+      intake.deliver(Uri.parse('tix://pair?v=2'));
+      expect(intake.take(), isNull);
+      expect(intake.takePairing(), Uri.parse('tix://pair?v=2'));
+      expect(intake.takePairing(), isNull);
+    });
+
+    test('parseTixLink does not know a pairing link', () {
+      expect(parseTixLink(Uri.parse('tix://pair?v=1')), isNull);
+    });
   });
 }
