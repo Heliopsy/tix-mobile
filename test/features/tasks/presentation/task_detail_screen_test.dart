@@ -37,7 +37,10 @@ void main() {
       tester,
     ) async {
       await pumpTask(tester, server, ref: 'infra-99', size: size);
-      expect(find.textContaining('Not found.'), findsOneWidget);
+      expect(
+        find.text('infra-99 is gone, or no longer shared with you.'),
+        findsOneWidget,
+      );
       expect(find.byType(SkeletonBox), findsNothing);
       expect(find.byType(TaskProperties), findsNothing);
       server.tasks['infra']!.add(taskJson('infra-99', title: 'Late'));

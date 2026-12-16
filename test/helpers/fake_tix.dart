@@ -397,6 +397,11 @@ class FakeTix {
   /// Rows per page, so tests can force pagination.
   int pageSize = 50;
 
+  /// Project keys the project list leaves out unless asked for archived
+  /// ones, while `GET /projects/{ref}` still shows them: an archived
+  /// project, as a list without archived projects sees it.
+  final listLeavesOut = <String>{};
+
   /// The caller's inbox, newest first.
   final inbox = <Map<String, Object?>>[
     inboxJson('i1', excerpt: '@ana can you look at this?'),
@@ -464,6 +469,10 @@ class FakeTix {
 
   /// The keys of the projects the caller starred, in order.
   final projectStars = <String>[];
+
+  /// The grants on each project by key, in the order they were set, as
+  /// `GET /projects/{ref}/access` lists them.
+  final projectGrants = <String, List<Map<String, Object?>>>{};
 
   List<Map<String, Object?>> _starMarked(List<Map<String, Object?>> list) => [
     for (final p in list)
@@ -785,7 +794,12 @@ class FakeTix {
         return FakeResponse(
           200,
           _page(
-            _starMarked(tenantProjects[caller.tenant] ?? projects),
+            _starMarked([
+              for (final p in tenantProjects[caller.tenant] ?? projects)
+                if (q['include_archived'] == 'true' ||
+                    !listLeavesOut.contains(p['key']))
+                  p,
+            ]),
             q['cursor'],
           ),
         );
@@ -2092,6 +2106,56 @@ class FakeTix {
                   {'from': 'doing', 'to': 'in_progress', 'tasks': 1},
                 ],
         });
+      case ('GET', ['projects', final key, 'access']):
+        final p = _project(key);
+        if (p == null) return FakeResponse(404, envelope('not_found', key));
+        return FakeResponse(200, {
+          'project': p['key'],
+          'restricted': p['restricted'] ?? false,
+          'grants': projectGrants[p['key']] ?? const [],
+        });
+      case ('PUT', ['projects', final key, 'restriction']):
+        final p = _project(key);
+        if (p == null) return FakeResponse(404, envelope('not_found', key));
+        p['restricted'] = body['restricted'] == true;
+        return FakeResponse(200, p);
+      case ('PUT', ['projects', final key, 'grants']):
+        final p = _project(key);
+        if (p == null) return FakeResponse(404, envelope('not_found', key));
+        final subject = (body['subject'] as String? ?? '').trim();
+        if (subject.isEmpty) {
+          return FakeResponse(
+            400,
+            envelope('invalid', 'a subject is required'),
+          );
+        }
+        final group = subject.toLowerCase().startsWith('group:')
+            ? subject.substring(6)
+            : '';
+        final grant = <String, Object?>{
+          'project_id': p['id'],
+          'subject': subject,
+          'group': group,
+          'role': body['role'],
+          'updated_at': '2026-12-16T10:00:00Z',
+        };
+        final list = projectGrants.putIfAbsent(p['key']! as String, () => []);
+        final at = list.indexWhere((g) => g['subject'] == subject);
+        if (at < 0) {
+          list.add(grant);
+        } else {
+          list[at] = grant;
+        }
+        return FakeResponse(200, grant);
+      case ('DELETE', ['projects', final key, 'grants', final raw]):
+        final subject = Uri.decodeComponent(raw);
+        final list = projectGrants[_project(key)?['key']];
+        final before = list?.length ?? 0;
+        list?.removeWhere((g) => g['subject'] == subject);
+        if (list == null || list.length == before) {
+          return FakeResponse(404, envelope('not_found', subject));
+        }
+        return const FakeResponse(204);
       case ('GET', ['projects', final key, 'icon']):
         final bytes = icons[key];
         if (bytes == null) return FakeResponse(404, envelope('not_found', key));

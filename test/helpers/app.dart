@@ -281,6 +281,7 @@ Future<ProviderContainer> pumpScreen(
               ),
               GoRoute(path: 'settings', builder: stub),
               GoRoute(path: 'fields', builder: stub),
+              GoRoute(path: 'access', builder: stub),
             ],
           ),
         ],

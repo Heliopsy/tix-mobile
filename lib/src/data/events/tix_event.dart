@@ -59,6 +59,7 @@ abstract final class TixEventTypes {
     'tag.added',
     'project.created',
     'project.updated',
+    'project.access_changed',
     'workflow.updated',
     'field.updated',
     'webhook.delivered',

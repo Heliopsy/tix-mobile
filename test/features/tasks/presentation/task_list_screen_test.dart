@@ -97,7 +97,7 @@ void main() {
           size: size,
         );
         expect(
-          find.text('This token is not allowed to do that.'),
+          find.text('Your role, or this token, does not allow that here.'),
           findsOneWidget,
         );
         server.override = null;
@@ -256,5 +256,88 @@ void main() {
       server.requestsTo('/api/v1/tasks').where((r) => r.method == 'POST'),
       isEmpty,
     );
+  });
+
+  group('the role in the project', () {
+    void roleInInfra(String role) =>
+        server.projects.firstWhere((p) => p['key'] == 'infra')['your_role'] =
+            role;
+
+    for (final MapEntry(key: width, value: size) in widths.entries) {
+      testWidgets('$width: a viewer reads the tasks, says so and cannot add', (
+        tester,
+      ) async {
+        roleInInfra('viewer');
+        await pump(
+          tester,
+          const TaskListScreen(projectKey: 'infra'),
+          size: size,
+        );
+        expect(find.text('Fix login'), findsOneWidget);
+        expect(find.byKey(const Key('tasks.viewOnly')), findsOneWidget);
+        expect(find.byKey(const Key('tasks.quickAdd')), findsNothing);
+      });
+
+      testWidgets('$width: a member adds tasks and is not told view only', (
+        tester,
+      ) async {
+        roleInInfra('member');
+        await pump(
+          tester,
+          const TaskListScreen(projectKey: 'infra'),
+          size: size,
+        );
+        expect(find.byKey(const Key('tasks.viewOnly')), findsNothing);
+        expect(find.byKey(const Key('tasks.quickAdd')), findsOneWidget);
+      });
+    }
+
+    for (final (role, shown) in [('viewer', false), ('member', true)]) {
+      testWidgets('a $role ${shown ? 'is' : 'is not'} offered changes in a '
+          "row's menu", (tester) async {
+        roleInInfra(role);
+        await pump(tester, const TaskListScreen(projectKey: 'infra'));
+        await tester.tap(
+          find.descendant(
+            of: find.ancestor(
+              of: find.text('Fix login'),
+              matching: find.byType(TaskRow),
+            ),
+            matching: find.byKey(const Key('row.more')),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('menu.star')), findsOneWidget);
+        for (final item in ['done', 'move', 'assign', 'priority', 'tag']) {
+          expect(
+            find.byKey(Key('menu.$item')),
+            shown ? findsOneWidget : findsNothing,
+            reason: item,
+          );
+        }
+      });
+    }
+
+    testWidgets('an empty project a viewer reads offers no New task', (
+      tester,
+    ) async {
+      roleInInfra('viewer');
+      server.tasks['infra'] = [];
+      await pump(tester, const TaskListScreen(projectKey: 'infra'));
+      expect(find.text('No tasks in this project.'), findsOneWidget);
+      expect(find.byKey(const Key('tasks.empty.add')), findsNothing);
+    });
+
+    testWidgets('a project no longer shared says so', (tester) async {
+      server.failing['/api/v1/tasks'] = FakeResponse(
+        404,
+        envelope('not_found', 'project "infra"'),
+      );
+      await pump(tester, const TaskListScreen(projectKey: 'infra'));
+      expect(
+        find.text('The project infra is gone, or no longer shared with you.'),
+        findsOneWidget,
+      );
+    });
   });
 }

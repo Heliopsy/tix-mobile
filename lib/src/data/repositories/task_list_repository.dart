@@ -6,6 +6,7 @@ import 'package:tix_mobile/src/core/errors/tix_exception.dart';
 import 'package:tix_mobile/src/data/api/gen/models.gen.dart'
     show RouteInput, SnoozeInput;
 import 'package:tix_mobile/src/data/api/tix_api.dart';
+import 'package:tix_mobile/src/data/cache/project_eviction.dart';
 import 'package:tix_mobile/src/data/cache/response_cache.dart';
 import 'package:tix_mobile/src/data/models/actor.dart';
 import 'package:tix_mobile/src/data/models/bulk.dart';
@@ -31,11 +32,17 @@ typedef ListingRequest = ({
 /// cache, each with a `cached…` twin for a screen to draw at once.
 class TaskListRepository {
   /// Reads through [_api], keeping copies in [_cache].
-  TaskListRepository(this._api, this._cache, {this._outbox});
+  TaskListRepository(
+    this._api,
+    this._cache, {
+    this._outbox,
+    ProjectEviction? eviction,
+  }) : _eviction = eviction ?? ProjectEviction(_cache);
 
   final TixApi _api;
   final ResponseCache _cache;
   final Outbox? _outbox;
+  final ProjectEviction _eviction;
 
   Future<void> _write(
     OutboxOp op,
@@ -92,16 +99,24 @@ class TaskListRepository {
     (e) => Task.fromJson(e! as Map<String, dynamic>),
   );
 
-  /// One page of the tasks [listing] selects.
-  Future<Page<Task>> list(ListingRequest listing, {String? cursor}) {
-    final fresh = _send(listing, cursor);
-    if (cursor != null) return fresh;
-    return _cache.remember(
-      _key(listing),
-      fresh,
-      (p) => p.toJson((e) => e.toJson()),
-      decode: _tasks,
-    );
+  /// One page of the tasks [listing] selects. A listing of one project
+  /// that answers not found forgets what was saved about the project.
+  Future<Page<Task>> list(ListingRequest listing, {String? cursor}) async {
+    try {
+      final fresh = _send(listing, cursor);
+      if (cursor != null) return await fresh;
+      return await _cache.remember(
+        _key(listing),
+        fresh,
+        (p) => p.toJson((e) => e.toJson()),
+        decode: _tasks,
+      );
+    } on TixException catch (e) {
+      final project = listing.params['project'];
+      if (e.kind != TixErrorKind.notFound || project?.length != 1) rethrow;
+      await _eviction.forget({project!.single});
+      throw e.about(project: project.single);
+    }
   }
 
   /// Every page of [listing], at most [max] tasks, kept under the first

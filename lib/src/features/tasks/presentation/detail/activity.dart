@@ -13,6 +13,7 @@ import 'package:tix_mobile/src/core/l10n/via_label.dart';
 import 'package:tix_mobile/src/core/platform/attachments.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
 import 'package:tix_mobile/src/core/session/access.dart';
+import 'package:tix_mobile/src/core/session/project_rights.dart';
 import 'package:tix_mobile/src/core/time/times.dart';
 import 'package:tix_mobile/src/core/widgets/actor_link.dart';
 import 'package:tix_mobile/src/core/widgets/audit_entry_detail.dart';
@@ -170,6 +171,9 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
     final l10n = context.l10n;
     final provider = taskCommentsProvider(widget.task.ref);
     final comments = ref.watch(provider);
+    final canComment = ref
+        .watch(projectRightsNowProvider(projectKeyOf(widget.task.ref)))
+        .canComment;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -195,31 +199,33 @@ class _CommentsPanelState extends ConsumerState<CommentsPanel> {
           ),
           _ => const SkeletonList(rows: 2, inline: true),
         },
-        const SizedBox(height: TixSpace.s3),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: TixMeasure.form),
-          child: MentionTextField(
-            fieldKey: const Key('comment.field'),
-            controller: _composer,
-            focusNode: widget.focusNode,
-            label: l10n.taskDetailCommentLabel,
-            hint: l10n.taskDetailCommentHint,
-            minLines: 2,
-            maxLines: 8,
-            onSubmit: _send,
+        if (canComment) ...[
+          const SizedBox(height: TixSpace.s3),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: TixMeasure.form),
+            child: MentionTextField(
+              fieldKey: const Key('comment.field'),
+              controller: _composer,
+              focusNode: widget.focusNode,
+              label: l10n.taskDetailCommentLabel,
+              hint: l10n.taskDetailCommentHint,
+              minLines: 2,
+              maxLines: 8,
+              onSubmit: _send,
+            ),
           ),
-        ),
-        const SizedBox(height: TixSpace.s2),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: TixButton(
-            key: const Key('comment.send'),
-            label: l10n.taskDetailCommentSend,
-            icon: Icons.send_outlined,
-            busy: _sending,
-            onPressed: _composer.text.trim().isEmpty ? null : _send,
+          const SizedBox(height: TixSpace.s2),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TixButton(
+              key: const Key('comment.send'),
+              label: l10n.taskDetailCommentSend,
+              icon: Icons.send_outlined,
+              busy: _sending,
+              onPressed: _composer.text.trim().isEmpty ? null : _send,
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -473,7 +479,9 @@ class CommentReactions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final supported = ref.watch(reactionSupportProvider);
+    final supported =
+        ref.watch(reactionSupportProvider) &&
+        ref.watch(projectRightsNowProvider(projectKeyOf(task.ref))).canComment;
     final me = ref.watch(currentAccessProvider).value?.actor.id;
     final reactions = comment.reactions;
     if (!comment.sent || (reactions.isEmpty && !supported)) {
@@ -839,30 +847,35 @@ class _ArtifactsPanelState extends ConsumerState<ArtifactsPanel> {
     final l10n = context.l10n;
     final files = ref.watch(attachmentsProvider);
     final provider = taskArtifactsProvider(widget.task.ref);
+    final canAttach = ref
+        .watch(projectRightsNowProvider(projectKeyOf(widget.task.ref)))
+        .canAttach;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: TixSpace.s2,
-          runSpacing: TixSpace.s2,
-          children: [
-            TixButton(
-              key: const Key('artifact.file'),
-              label: l10n.taskDetailAttachFile,
-              icon: Icons.upload_file_outlined,
-              busy: _busy,
-              onPressed: () => _attach(files.pickFile),
-            ),
-            if (files.hasCamera)
+        if (canAttach) ...[
+          Wrap(
+            spacing: TixSpace.s2,
+            runSpacing: TixSpace.s2,
+            children: [
               TixButton(
-                key: const Key('artifact.photo'),
-                label: l10n.taskDetailTakePhoto,
-                icon: Icons.photo_camera_outlined,
-                onPressed: _busy ? null : () => _attach(files.takePhoto),
+                key: const Key('artifact.file'),
+                label: l10n.taskDetailAttachFile,
+                icon: Icons.upload_file_outlined,
+                busy: _busy,
+                onPressed: () => _attach(files.pickFile),
               ),
-          ],
-        ),
-        const SizedBox(height: TixSpace.s3),
+              if (files.hasCamera)
+                TixButton(
+                  key: const Key('artifact.photo'),
+                  label: l10n.taskDetailTakePhoto,
+                  icon: Icons.photo_camera_outlined,
+                  onPressed: _busy ? null : () => _attach(files.takePhoto),
+                ),
+            ],
+          ),
+          const SizedBox(height: TixSpace.s3),
+        ],
         switch (ref.watch(provider)) {
           AsyncData(:final value) when value.isEmpty => Text(
             l10n.taskDetailNoArtifacts,

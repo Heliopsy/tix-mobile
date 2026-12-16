@@ -2349,6 +2349,8 @@ enum EventType {
   workflowUpdated('workflow.updated'),
   @JsonValue('field.updated')
   fieldUpdated('field.updated'),
+  @JsonValue('project.access_changed')
+  projectAccessChanged('project.access_changed'),
   @JsonValue('webhook.delivered')
   webhookDelivered('webhook.delivered'),
   @JsonValue('import.completed')
@@ -3801,6 +3803,10 @@ abstract class Project with _$Project {
     /// Name is the project's display name.
     @JsonKey(name: 'name') @Default('') String name,
 
+    /// Restricted is true when only tenant admins and the subjects of the project's
+    /// grants may see it.
+    @JsonKey(name: 'restricted') @Default(false) bool restricted,
+
     /// Starred is the reading actor's own star on the project, never anybody
     /// else's. Only a read that knows its reader sets it, so it is omitted rather
     /// than false wherever nobody asked.
@@ -3814,11 +3820,37 @@ abstract class Project with _$Project {
 
     /// WorkflowID is the ID of the workflow the project's tasks follow.
     @JsonKey(name: 'workflow_id') @Default('') String workflowId,
+
+    /// ProjectRole is what a grant lets its subject do in one project.
+    @JsonKey(name: 'your_role') @Default('') String yourRole,
   }) = _Project;
 
   /// Reads a [Project] from its JSON object.
   factory Project.fromJson(Map<String, dynamic> json) =>
       _$ProjectFromJson(json);
+}
+
+/// ProjectAccess is who may use a project beyond what their tenant role says.
+@freezed
+abstract class ProjectAccess with _$ProjectAccess {
+  /// Creates a [ProjectAccess].
+  const factory ProjectAccess({
+    /// Grants are the project's grants, actors first and then groups, each by name.
+    @JsonKey(name: 'grants')
+    @Default(<ProjectGrant>[])
+    List<ProjectGrant> grants,
+
+    /// Project is the project's key.
+    @JsonKey(name: 'project') @Default('') String project,
+
+    /// Restricted is true when only tenant admins and the subjects of a grant may
+    /// see the project.
+    @JsonKey(name: 'restricted') @Default(false) bool restricted,
+  }) = _ProjectAccess;
+
+  /// Reads a [ProjectAccess] from its JSON object.
+  factory ProjectAccess.fromJson(Map<String, dynamic> json) =>
+      _$ProjectAccessFromJson(json);
 }
 
 /// ProjectDeletion is what deleting a project does, or did, to its tasks.
@@ -3863,6 +3895,57 @@ abstract class ProjectDeletion with _$ProjectDeletion {
       _$ProjectDeletionFromJson(json);
 }
 
+/// ProjectGrant gives one actor, or every member of one group, a role in a
+/// project, replacing what their tenant role would give them there.
+@freezed
+abstract class ProjectGrant with _$ProjectGrant {
+  /// Creates a [ProjectGrant].
+  const factory ProjectGrant({
+    /// ActorID is the actor a grant to one actor is for. Empty for a group.
+    @JsonKey(name: 'actor_id') @Default('') String actorId,
+
+    /// CreatedBy is the actor who last set the grant.
+    @JsonKey(name: 'created_by') @Default('') String createdBy,
+
+    /// Group is the group a grant to a group is for, as it was typed. Empty for an
+    /// actor.
+    @JsonKey(name: 'group') @Default('') String group,
+
+    /// ProjectID is the project the grant is on.
+    @JsonKey(name: 'project_id') @Default('') String projectId,
+
+    /// ProjectRole is what a grant lets its subject do in one project.
+    @JsonKey(name: 'role') @Default('') String role,
+
+    /// Subject names who the grant is for: an actor's handle, or group:NAME.
+    @JsonKey(name: 'subject') @Default('') String subject,
+
+    /// UpdatedAt is when the grant was last set, RFC 3339.
+    @JsonKey(name: 'updated_at') @TixDateTime() DateTime? updatedAt,
+  }) = _ProjectGrant;
+
+  /// Reads a [ProjectGrant] from its JSON object.
+  factory ProjectGrant.fromJson(Map<String, dynamic> json) =>
+      _$ProjectGrantFromJson(json);
+}
+
+/// ProjectGrantInput sets the role of one subject in a project.
+@freezed
+abstract class ProjectGrantInput with _$ProjectGrantInput {
+  /// Creates a [ProjectGrantInput].
+  const factory ProjectGrantInput({
+    /// ProjectRole is what a grant lets its subject do in one project.
+    @JsonKey(name: 'role') String? role,
+
+    /// Subject is an actor's handle or identifier, or group:NAME. Required.
+    @JsonKey(name: 'subject') String? subject,
+  }) = _ProjectGrantInput;
+
+  /// Reads a [ProjectGrantInput] from its JSON object.
+  factory ProjectGrantInput.fromJson(Map<String, dynamic> json) =>
+      _$ProjectGrantInputFromJson(json);
+}
+
 /// ProjectIconFile is an image a caller uploads as a project's icon. The
 /// declared content type is advisory: the bytes decide.
 @freezed
@@ -3880,6 +3963,21 @@ abstract class ProjectIconFile with _$ProjectIconFile {
   /// Reads a [ProjectIconFile] from its JSON object.
   factory ProjectIconFile.fromJson(Map<String, dynamic> json) =>
       _$ProjectIconFileFromJson(json);
+}
+
+/// ProjectRestrictionInput says whether a project is restricted.
+@freezed
+abstract class ProjectRestrictionInput with _$ProjectRestrictionInput {
+  /// Creates a [ProjectRestrictionInput].
+  const factory ProjectRestrictionInput({
+    /// Restricted keeps the project to tenant admins and the subjects of its grants
+    /// when true, and opens it to the whole tenant when false.
+    @JsonKey(name: 'restricted') bool? restricted,
+  }) = _ProjectRestrictionInput;
+
+  /// Reads a [ProjectRestrictionInput] from its JSON object.
+  factory ProjectRestrictionInput.fromJson(Map<String, dynamic> json) =>
+      _$ProjectRestrictionInputFromJson(json);
 }
 
 /// PruneInput removes records past their retention window.

@@ -31205,13 +31205,16 @@ mixin _$Project {
 /// as "24h". It narrows the tenant's ceiling and never raises it; zero or
 /// absent inherits.
 @JsonKey(name: 'lease_max') String get leaseMax;/// Name is the project's display name.
-@JsonKey(name: 'name') String get name;/// Starred is the reading actor's own star on the project, never anybody
+@JsonKey(name: 'name') String get name;/// Restricted is true when only tenant admins and the subjects of the project's
+/// grants may see it.
+@JsonKey(name: 'restricted') bool get restricted;/// Starred is the reading actor's own star on the project, never anybody
 /// else's. Only a read that knows its reader sets it, so it is omitted rather
 /// than false wherever nobody asked.
 @JsonKey(name: 'starred') bool get starred;/// TenantID is the tenant that owns the project.
 @JsonKey(name: 'tenant_id') String get tenantId;/// UpdatedAt is when the project was last changed, RFC 3339.
 @JsonKey(name: 'updated_at')@TixDateTime() DateTime? get updatedAt;/// WorkflowID is the ID of the workflow the project's tasks follow.
-@JsonKey(name: 'workflow_id') String get workflowId;
+@JsonKey(name: 'workflow_id') String get workflowId;/// ProjectRole is what a grant lets its subject do in one project.
+@JsonKey(name: 'your_role') String get yourRole;
 /// Create a copy of Project
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31225,20 +31228,20 @@ $ProjectCopyWith<Project> get copyWith => _$ProjectCopyWithImpl<Project>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Project;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Project&&(identical(other.archivedAt, _this.archivedAt) || other.archivedAt == _this.archivedAt)&&(identical(other.color, _this.color) || other.color == _this.color)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.iconImage, _this.iconImage) || other.iconImage == _this.iconImage)&&(identical(other.iconName, _this.iconName) || other.iconName == _this.iconName)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.leaseDefault, _this.leaseDefault) || other.leaseDefault == _this.leaseDefault)&&(identical(other.leaseMax, _this.leaseMax) || other.leaseMax == _this.leaseMax)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.starred, _this.starred) || other.starred == _this.starred)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.workflowId, _this.workflowId) || other.workflowId == _this.workflowId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Project&&(identical(other.archivedAt, _this.archivedAt) || other.archivedAt == _this.archivedAt)&&(identical(other.color, _this.color) || other.color == _this.color)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.iconImage, _this.iconImage) || other.iconImage == _this.iconImage)&&(identical(other.iconName, _this.iconName) || other.iconName == _this.iconName)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.leaseDefault, _this.leaseDefault) || other.leaseDefault == _this.leaseDefault)&&(identical(other.leaseMax, _this.leaseMax) || other.leaseMax == _this.leaseMax)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.restricted, _this.restricted) || other.restricted == _this.restricted)&&(identical(other.starred, _this.starred) || other.starred == _this.starred)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.workflowId, _this.workflowId) || other.workflowId == _this.workflowId)&&(identical(other.yourRole, _this.yourRole) || other.yourRole == _this.yourRole));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Project;
-  return Object.hash(runtimeType,_this.archivedAt,_this.color,_this.createdAt,_this.description,_this.icon,_this.iconImage,_this.iconName,_this.id,_this.key,_this.leaseDefault,_this.leaseMax,_this.name,_this.starred,_this.tenantId,_this.updatedAt,_this.workflowId);
+  return Object.hash(runtimeType,_this.archivedAt,_this.color,_this.createdAt,_this.description,_this.icon,_this.iconImage,_this.iconName,_this.id,_this.key,_this.leaseDefault,_this.leaseMax,_this.name,_this.restricted,_this.starred,_this.tenantId,_this.updatedAt,_this.workflowId,_this.yourRole);
 }
 
 @override
 String toString() {
   final _this = this as Project;
-  return 'Project(archivedAt: ${_this.archivedAt}, color: ${_this.color}, createdAt: ${_this.createdAt}, description: ${_this.description}, icon: ${_this.icon}, iconImage: ${_this.iconImage}, iconName: ${_this.iconName}, id: ${_this.id}, key: ${_this.key}, leaseDefault: ${_this.leaseDefault}, leaseMax: ${_this.leaseMax}, name: ${_this.name}, starred: ${_this.starred}, tenantId: ${_this.tenantId}, updatedAt: ${_this.updatedAt}, workflowId: ${_this.workflowId})';
+  return 'Project(archivedAt: ${_this.archivedAt}, color: ${_this.color}, createdAt: ${_this.createdAt}, description: ${_this.description}, icon: ${_this.icon}, iconImage: ${_this.iconImage}, iconName: ${_this.iconName}, id: ${_this.id}, key: ${_this.key}, leaseDefault: ${_this.leaseDefault}, leaseMax: ${_this.leaseMax}, name: ${_this.name}, restricted: ${_this.restricted}, starred: ${_this.starred}, tenantId: ${_this.tenantId}, updatedAt: ${_this.updatedAt}, workflowId: ${_this.workflowId}, yourRole: ${_this.yourRole})';
 }
 
 
@@ -31249,7 +31252,7 @@ abstract mixin class $ProjectCopyWith<$Res>  {
   factory $ProjectCopyWith(Project value, $Res Function(Project) _then) = _$ProjectCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'archived_at')@TixDateTime() DateTime? archivedAt,@JsonKey(name: 'color') String color,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'description') String description,@JsonKey(name: 'icon') String icon,@JsonKey(name: 'icon_image') String iconImage,@JsonKey(name: 'icon_name') String iconName,@JsonKey(name: 'id') String id,@JsonKey(name: 'key') String key,@JsonKey(name: 'lease_default') String leaseDefault,@JsonKey(name: 'lease_max') String leaseMax,@JsonKey(name: 'name') String name,@JsonKey(name: 'starred') bool starred,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt,@JsonKey(name: 'workflow_id') String workflowId
+@JsonKey(name: 'archived_at')@TixDateTime() DateTime? archivedAt,@JsonKey(name: 'color') String color,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'description') String description,@JsonKey(name: 'icon') String icon,@JsonKey(name: 'icon_image') String iconImage,@JsonKey(name: 'icon_name') String iconName,@JsonKey(name: 'id') String id,@JsonKey(name: 'key') String key,@JsonKey(name: 'lease_default') String leaseDefault,@JsonKey(name: 'lease_max') String leaseMax,@JsonKey(name: 'name') String name,@JsonKey(name: 'restricted') bool restricted,@JsonKey(name: 'starred') bool starred,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt,@JsonKey(name: 'workflow_id') String workflowId,@JsonKey(name: 'your_role') String yourRole
 });
 
 
@@ -31266,7 +31269,7 @@ class _$ProjectCopyWithImpl<$Res>
 
 /// Create a copy of Project
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? archivedAt = freezed,Object? color = null,Object? createdAt = freezed,Object? description = null,Object? icon = null,Object? iconImage = null,Object? iconName = null,Object? id = null,Object? key = null,Object? leaseDefault = null,Object? leaseMax = null,Object? name = null,Object? starred = null,Object? tenantId = null,Object? updatedAt = freezed,Object? workflowId = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? archivedAt = freezed,Object? color = null,Object? createdAt = freezed,Object? description = null,Object? icon = null,Object? iconImage = null,Object? iconName = null,Object? id = null,Object? key = null,Object? leaseDefault = null,Object? leaseMax = null,Object? name = null,Object? restricted = null,Object? starred = null,Object? tenantId = null,Object? updatedAt = freezed,Object? workflowId = null,Object? yourRole = null,}) {
   return _then(Project(
 archivedAt: freezed == archivedAt ? _self.archivedAt : archivedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
@@ -31280,10 +31283,12 @@ as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nul
 as String,leaseDefault: null == leaseDefault ? _self.leaseDefault : leaseDefault // ignore: cast_nullable_to_non_nullable
 as String,leaseMax: null == leaseMax ? _self.leaseMax : leaseMax // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,starred: null == starred ? _self.starred : starred // ignore: cast_nullable_to_non_nullable
+as String,restricted: null == restricted ? _self.restricted : restricted // ignore: cast_nullable_to_non_nullable
+as bool,starred: null == starred ? _self.starred : starred // ignore: cast_nullable_to_non_nullable
 as bool,tenantId: null == tenantId ? _self.tenantId : tenantId // ignore: cast_nullable_to_non_nullable
 as String,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,workflowId: null == workflowId ? _self.workflowId : workflowId // ignore: cast_nullable_to_non_nullable
+as String,yourRole: null == yourRole ? _self.yourRole : yourRole // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -31369,10 +31374,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'archived_at')@TixDateTime()  DateTime? archivedAt, @JsonKey(name: 'color')  String color, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'description')  String description, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'name')  String name, @JsonKey(name: 'starred')  bool starred, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt, @JsonKey(name: 'workflow_id')  String workflowId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'archived_at')@TixDateTime()  DateTime? archivedAt, @JsonKey(name: 'color')  String color, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'description')  String description, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'name')  String name, @JsonKey(name: 'restricted')  bool restricted, @JsonKey(name: 'starred')  bool starred, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt, @JsonKey(name: 'workflow_id')  String workflowId, @JsonKey(name: 'your_role')  String yourRole)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Project() when $default != null:
-return $default(_that.archivedAt,_that.color,_that.createdAt,_that.description,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.key,_that.leaseDefault,_that.leaseMax,_that.name,_that.starred,_that.tenantId,_that.updatedAt,_that.workflowId);case _:
+return $default(_that.archivedAt,_that.color,_that.createdAt,_that.description,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.key,_that.leaseDefault,_that.leaseMax,_that.name,_that.restricted,_that.starred,_that.tenantId,_that.updatedAt,_that.workflowId,_that.yourRole);case _:
   return orElse();
 
 }
@@ -31390,10 +31395,10 @@ return $default(_that.archivedAt,_that.color,_that.createdAt,_that.description,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'archived_at')@TixDateTime()  DateTime? archivedAt, @JsonKey(name: 'color')  String color, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'description')  String description, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'name')  String name, @JsonKey(name: 'starred')  bool starred, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt, @JsonKey(name: 'workflow_id')  String workflowId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'archived_at')@TixDateTime()  DateTime? archivedAt, @JsonKey(name: 'color')  String color, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'description')  String description, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'name')  String name, @JsonKey(name: 'restricted')  bool restricted, @JsonKey(name: 'starred')  bool starred, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt, @JsonKey(name: 'workflow_id')  String workflowId, @JsonKey(name: 'your_role')  String yourRole)  $default,) {final _that = this;
 switch (_that) {
 case _Project():
-return $default(_that.archivedAt,_that.color,_that.createdAt,_that.description,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.key,_that.leaseDefault,_that.leaseMax,_that.name,_that.starred,_that.tenantId,_that.updatedAt,_that.workflowId);case _:
+return $default(_that.archivedAt,_that.color,_that.createdAt,_that.description,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.key,_that.leaseDefault,_that.leaseMax,_that.name,_that.restricted,_that.starred,_that.tenantId,_that.updatedAt,_that.workflowId,_that.yourRole);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -31410,10 +31415,10 @@ return $default(_that.archivedAt,_that.color,_that.createdAt,_that.description,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'archived_at')@TixDateTime()  DateTime? archivedAt, @JsonKey(name: 'color')  String color, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'description')  String description, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'name')  String name, @JsonKey(name: 'starred')  bool starred, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt, @JsonKey(name: 'workflow_id')  String workflowId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'archived_at')@TixDateTime()  DateTime? archivedAt, @JsonKey(name: 'color')  String color, @JsonKey(name: 'created_at')@TixDateTime()  DateTime? createdAt, @JsonKey(name: 'description')  String description, @JsonKey(name: 'icon')  String icon, @JsonKey(name: 'icon_image')  String iconImage, @JsonKey(name: 'icon_name')  String iconName, @JsonKey(name: 'id')  String id, @JsonKey(name: 'key')  String key, @JsonKey(name: 'lease_default')  String leaseDefault, @JsonKey(name: 'lease_max')  String leaseMax, @JsonKey(name: 'name')  String name, @JsonKey(name: 'restricted')  bool restricted, @JsonKey(name: 'starred')  bool starred, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt, @JsonKey(name: 'workflow_id')  String workflowId, @JsonKey(name: 'your_role')  String yourRole)?  $default,) {final _that = this;
 switch (_that) {
 case _Project() when $default != null:
-return $default(_that.archivedAt,_that.color,_that.createdAt,_that.description,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.key,_that.leaseDefault,_that.leaseMax,_that.name,_that.starred,_that.tenantId,_that.updatedAt,_that.workflowId);case _:
+return $default(_that.archivedAt,_that.color,_that.createdAt,_that.description,_that.icon,_that.iconImage,_that.iconName,_that.id,_that.key,_that.leaseDefault,_that.leaseMax,_that.name,_that.restricted,_that.starred,_that.tenantId,_that.updatedAt,_that.workflowId,_that.yourRole);case _:
   return null;
 
 }
@@ -31425,7 +31430,7 @@ return $default(_that.archivedAt,_that.color,_that.createdAt,_that.description,_
 @JsonSerializable()
 
 class _Project implements Project {
-  const _Project({@JsonKey(name: 'archived_at')@TixDateTime() this.archivedAt, @JsonKey(name: 'color') this.color = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'description') this.description = '', @JsonKey(name: 'icon') this.icon = '', @JsonKey(name: 'icon_image') this.iconImage = '', @JsonKey(name: 'icon_name') this.iconName = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'key') this.key = '', @JsonKey(name: 'lease_default') this.leaseDefault = '', @JsonKey(name: 'lease_max') this.leaseMax = '', @JsonKey(name: 'name') this.name = '', @JsonKey(name: 'starred') this.starred = false, @JsonKey(name: 'tenant_id') this.tenantId = '', @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt, @JsonKey(name: 'workflow_id') this.workflowId = ''});
+  const _Project({@JsonKey(name: 'archived_at')@TixDateTime() this.archivedAt, @JsonKey(name: 'color') this.color = '', @JsonKey(name: 'created_at')@TixDateTime() this.createdAt, @JsonKey(name: 'description') this.description = '', @JsonKey(name: 'icon') this.icon = '', @JsonKey(name: 'icon_image') this.iconImage = '', @JsonKey(name: 'icon_name') this.iconName = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'key') this.key = '', @JsonKey(name: 'lease_default') this.leaseDefault = '', @JsonKey(name: 'lease_max') this.leaseMax = '', @JsonKey(name: 'name') this.name = '', @JsonKey(name: 'restricted') this.restricted = false, @JsonKey(name: 'starred') this.starred = false, @JsonKey(name: 'tenant_id') this.tenantId = '', @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt, @JsonKey(name: 'workflow_id') this.workflowId = '', @JsonKey(name: 'your_role') this.yourRole = ''});
   factory _Project.fromJson(Map<String, dynamic> json) => _$ProjectFromJson(json);
 
 /// ArchivedAt is when the project was archived, RFC 3339. Absent on an active
@@ -31462,6 +31467,9 @@ class _Project implements Project {
 @override@JsonKey(name: 'lease_max') final  String leaseMax;
 /// Name is the project's display name.
 @override@JsonKey(name: 'name') final  String name;
+/// Restricted is true when only tenant admins and the subjects of the project's
+/// grants may see it.
+@override@JsonKey(name: 'restricted') final  bool restricted;
 /// Starred is the reading actor's own star on the project, never anybody
 /// else's. Only a read that knows its reader sets it, so it is omitted rather
 /// than false wherever nobody asked.
@@ -31472,6 +31480,8 @@ class _Project implements Project {
 @override@JsonKey(name: 'updated_at')@TixDateTime() final  DateTime? updatedAt;
 /// WorkflowID is the ID of the workflow the project's tasks follow.
 @override@JsonKey(name: 'workflow_id') final  String workflowId;
+/// ProjectRole is what a grant lets its subject do in one project.
+@override@JsonKey(name: 'your_role') final  String yourRole;
 
 /// Create a copy of Project
 /// with the given fields replaced by the non-null parameter values.
@@ -31486,18 +31496,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Project&&(identical(other.archivedAt, archivedAt) || other.archivedAt == archivedAt)&&(identical(other.color, color) || other.color == color)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.iconImage, iconImage) || other.iconImage == iconImage)&&(identical(other.iconName, iconName) || other.iconName == iconName)&&(identical(other.id, id) || other.id == id)&&(identical(other.key, key) || other.key == key)&&(identical(other.leaseDefault, leaseDefault) || other.leaseDefault == leaseDefault)&&(identical(other.leaseMax, leaseMax) || other.leaseMax == leaseMax)&&(identical(other.name, name) || other.name == name)&&(identical(other.starred, starred) || other.starred == starred)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.workflowId, workflowId) || other.workflowId == workflowId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Project&&(identical(other.archivedAt, archivedAt) || other.archivedAt == archivedAt)&&(identical(other.color, color) || other.color == color)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.iconImage, iconImage) || other.iconImage == iconImage)&&(identical(other.iconName, iconName) || other.iconName == iconName)&&(identical(other.id, id) || other.id == id)&&(identical(other.key, key) || other.key == key)&&(identical(other.leaseDefault, leaseDefault) || other.leaseDefault == leaseDefault)&&(identical(other.leaseMax, leaseMax) || other.leaseMax == leaseMax)&&(identical(other.name, name) || other.name == name)&&(identical(other.restricted, restricted) || other.restricted == restricted)&&(identical(other.starred, starred) || other.starred == starred)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.workflowId, workflowId) || other.workflowId == workflowId)&&(identical(other.yourRole, yourRole) || other.yourRole == yourRole));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,archivedAt,color,createdAt,description,icon,iconImage,iconName,id,key,leaseDefault,leaseMax,name,starred,tenantId,updatedAt,workflowId);
+    return Object.hash(runtimeType,archivedAt,color,createdAt,description,icon,iconImage,iconName,id,key,leaseDefault,leaseMax,name,restricted,starred,tenantId,updatedAt,workflowId,yourRole);
 }
 
 @override
 String toString() {
-    return 'Project(archivedAt: $archivedAt, color: $color, createdAt: $createdAt, description: $description, icon: $icon, iconImage: $iconImage, iconName: $iconName, id: $id, key: $key, leaseDefault: $leaseDefault, leaseMax: $leaseMax, name: $name, starred: $starred, tenantId: $tenantId, updatedAt: $updatedAt, workflowId: $workflowId)';
+    return 'Project(archivedAt: $archivedAt, color: $color, createdAt: $createdAt, description: $description, icon: $icon, iconImage: $iconImage, iconName: $iconName, id: $id, key: $key, leaseDefault: $leaseDefault, leaseMax: $leaseMax, name: $name, restricted: $restricted, starred: $starred, tenantId: $tenantId, updatedAt: $updatedAt, workflowId: $workflowId, yourRole: $yourRole)';
 }
 
 
@@ -31508,7 +31518,7 @@ abstract mixin class _$ProjectCopyWith<$Res> implements $ProjectCopyWith<$Res> {
   factory _$ProjectCopyWith(_Project value, $Res Function(_Project) _then) = __$ProjectCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'archived_at')@TixDateTime() DateTime? archivedAt,@JsonKey(name: 'color') String color,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'description') String description,@JsonKey(name: 'icon') String icon,@JsonKey(name: 'icon_image') String iconImage,@JsonKey(name: 'icon_name') String iconName,@JsonKey(name: 'id') String id,@JsonKey(name: 'key') String key,@JsonKey(name: 'lease_default') String leaseDefault,@JsonKey(name: 'lease_max') String leaseMax,@JsonKey(name: 'name') String name,@JsonKey(name: 'starred') bool starred,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt,@JsonKey(name: 'workflow_id') String workflowId
+@JsonKey(name: 'archived_at')@TixDateTime() DateTime? archivedAt,@JsonKey(name: 'color') String color,@JsonKey(name: 'created_at')@TixDateTime() DateTime? createdAt,@JsonKey(name: 'description') String description,@JsonKey(name: 'icon') String icon,@JsonKey(name: 'icon_image') String iconImage,@JsonKey(name: 'icon_name') String iconName,@JsonKey(name: 'id') String id,@JsonKey(name: 'key') String key,@JsonKey(name: 'lease_default') String leaseDefault,@JsonKey(name: 'lease_max') String leaseMax,@JsonKey(name: 'name') String name,@JsonKey(name: 'restricted') bool restricted,@JsonKey(name: 'starred') bool starred,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt,@JsonKey(name: 'workflow_id') String workflowId,@JsonKey(name: 'your_role') String yourRole
 });
 
 
@@ -31525,7 +31535,7 @@ class __$ProjectCopyWithImpl<$Res>
 
 /// Create a copy of Project
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? archivedAt = freezed,Object? color = null,Object? createdAt = freezed,Object? description = null,Object? icon = null,Object? iconImage = null,Object? iconName = null,Object? id = null,Object? key = null,Object? leaseDefault = null,Object? leaseMax = null,Object? name = null,Object? starred = null,Object? tenantId = null,Object? updatedAt = freezed,Object? workflowId = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? archivedAt = freezed,Object? color = null,Object? createdAt = freezed,Object? description = null,Object? icon = null,Object? iconImage = null,Object? iconName = null,Object? id = null,Object? key = null,Object? leaseDefault = null,Object? leaseMax = null,Object? name = null,Object? restricted = null,Object? starred = null,Object? tenantId = null,Object? updatedAt = freezed,Object? workflowId = null,Object? yourRole = null,}) {
   return _then(_Project(
 archivedAt: freezed == archivedAt ? _self.archivedAt : archivedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
@@ -31539,11 +31549,304 @@ as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nul
 as String,leaseDefault: null == leaseDefault ? _self.leaseDefault : leaseDefault // ignore: cast_nullable_to_non_nullable
 as String,leaseMax: null == leaseMax ? _self.leaseMax : leaseMax // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,starred: null == starred ? _self.starred : starred // ignore: cast_nullable_to_non_nullable
+as String,restricted: null == restricted ? _self.restricted : restricted // ignore: cast_nullable_to_non_nullable
+as bool,starred: null == starred ? _self.starred : starred // ignore: cast_nullable_to_non_nullable
 as bool,tenantId: null == tenantId ? _self.tenantId : tenantId // ignore: cast_nullable_to_non_nullable
 as String,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,workflowId: null == workflowId ? _self.workflowId : workflowId // ignore: cast_nullable_to_non_nullable
+as String,yourRole: null == yourRole ? _self.yourRole : yourRole // ignore: cast_nullable_to_non_nullable
 as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$ProjectAccess {
+
+/// Grants are the project's grants, actors first and then groups, each by name.
+@JsonKey(name: 'grants') List<ProjectGrant> get grants;/// Project is the project's key.
+@JsonKey(name: 'project') String get project;/// Restricted is true when only tenant admins and the subjects of a grant may
+/// see the project.
+@JsonKey(name: 'restricted') bool get restricted;
+/// Create a copy of ProjectAccess
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ProjectAccessCopyWith<ProjectAccess> get copyWith => _$ProjectAccessCopyWithImpl<ProjectAccess>(this as ProjectAccess, _$identity);
+
+  /// Serializes this ProjectAccess to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ProjectAccess;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectAccess&&const DeepCollectionEquality().equals(other.grants, _this.grants)&&(identical(other.project, _this.project) || other.project == _this.project)&&(identical(other.restricted, _this.restricted) || other.restricted == _this.restricted));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as ProjectAccess;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.grants),_this.project,_this.restricted);
+}
+
+@override
+String toString() {
+  final _this = this as ProjectAccess;
+  return 'ProjectAccess(grants: ${_this.grants}, project: ${_this.project}, restricted: ${_this.restricted})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ProjectAccessCopyWith<$Res>  {
+  factory $ProjectAccessCopyWith(ProjectAccess value, $Res Function(ProjectAccess) _then) = _$ProjectAccessCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'grants') List<ProjectGrant> grants,@JsonKey(name: 'project') String project,@JsonKey(name: 'restricted') bool restricted
+});
+
+
+
+
+}
+/// @nodoc
+class _$ProjectAccessCopyWithImpl<$Res>
+    implements $ProjectAccessCopyWith<$Res> {
+  _$ProjectAccessCopyWithImpl(this._self, this._then);
+
+  final ProjectAccess _self;
+  final $Res Function(ProjectAccess) _then;
+
+/// Create a copy of ProjectAccess
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? grants = null,Object? project = null,Object? restricted = null,}) {
+  return _then(ProjectAccess(
+grants: null == grants ? _self.grants : grants // ignore: cast_nullable_to_non_nullable
+as List<ProjectGrant>,project: null == project ? _self.project : project // ignore: cast_nullable_to_non_nullable
+as String,restricted: null == restricted ? _self.restricted : restricted // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ProjectAccess].
+extension ProjectAccessPatterns on ProjectAccess {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ProjectAccess value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ProjectAccess() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ProjectAccess value)  $default,){
+final _that = this;
+switch (_that) {
+case _ProjectAccess():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ProjectAccess value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ProjectAccess() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'grants')  List<ProjectGrant> grants, @JsonKey(name: 'project')  String project, @JsonKey(name: 'restricted')  bool restricted)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ProjectAccess() when $default != null:
+return $default(_that.grants,_that.project,_that.restricted);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'grants')  List<ProjectGrant> grants, @JsonKey(name: 'project')  String project, @JsonKey(name: 'restricted')  bool restricted)  $default,) {final _that = this;
+switch (_that) {
+case _ProjectAccess():
+return $default(_that.grants,_that.project,_that.restricted);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'grants')  List<ProjectGrant> grants, @JsonKey(name: 'project')  String project, @JsonKey(name: 'restricted')  bool restricted)?  $default,) {final _that = this;
+switch (_that) {
+case _ProjectAccess() when $default != null:
+return $default(_that.grants,_that.project,_that.restricted);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ProjectAccess implements ProjectAccess {
+  const _ProjectAccess({@JsonKey(name: 'grants')  List<ProjectGrant> grants = const <ProjectGrant>[], @JsonKey(name: 'project') this.project = '', @JsonKey(name: 'restricted') this.restricted = false}): _grants = grants;
+  factory _ProjectAccess.fromJson(Map<String, dynamic> json) => _$ProjectAccessFromJson(json);
+
+/// Grants are the project's grants, actors first and then groups, each by name.
+ final  List<ProjectGrant> _grants;
+/// Grants are the project's grants, actors first and then groups, each by name.
+@override@JsonKey(name: 'grants') List<ProjectGrant> get grants {
+  if (_grants is EqualUnmodifiableListView) return _grants;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_grants);
+}
+
+/// Project is the project's key.
+@override@JsonKey(name: 'project') final  String project;
+/// Restricted is true when only tenant admins and the subjects of a grant may
+/// see the project.
+@override@JsonKey(name: 'restricted') final  bool restricted;
+
+/// Create a copy of ProjectAccess
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ProjectAccessCopyWith<_ProjectAccess> get copyWith => __$ProjectAccessCopyWithImpl<_ProjectAccess>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ProjectAccessToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProjectAccess&&const DeepCollectionEquality().equals(other.grants, _grants)&&(identical(other.project, project) || other.project == project)&&(identical(other.restricted, restricted) || other.restricted == restricted));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_grants),project,restricted);
+}
+
+@override
+String toString() {
+    return 'ProjectAccess(grants: $grants, project: $project, restricted: $restricted)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ProjectAccessCopyWith<$Res> implements $ProjectAccessCopyWith<$Res> {
+  factory _$ProjectAccessCopyWith(_ProjectAccess value, $Res Function(_ProjectAccess) _then) = __$ProjectAccessCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'grants') List<ProjectGrant> grants,@JsonKey(name: 'project') String project,@JsonKey(name: 'restricted') bool restricted
+});
+
+
+
+
+}
+/// @nodoc
+class __$ProjectAccessCopyWithImpl<$Res>
+    implements _$ProjectAccessCopyWith<$Res> {
+  __$ProjectAccessCopyWithImpl(this._self, this._then);
+
+  final _ProjectAccess _self;
+  final $Res Function(_ProjectAccess) _then;
+
+/// Create a copy of ProjectAccess
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? grants = null,Object? project = null,Object? restricted = null,}) {
+  return _then(_ProjectAccess(
+grants: null == grants ? _self._grants : grants // ignore: cast_nullable_to_non_nullable
+as List<ProjectGrant>,project: null == project ? _self.project : project // ignore: cast_nullable_to_non_nullable
+as String,restricted: null == restricted ? _self.restricted : restricted // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -31875,6 +32178,587 @@ as int,
 
 
 /// @nodoc
+mixin _$ProjectGrant {
+
+/// ActorID is the actor a grant to one actor is for. Empty for a group.
+@JsonKey(name: 'actor_id') String get actorId;/// CreatedBy is the actor who last set the grant.
+@JsonKey(name: 'created_by') String get createdBy;/// Group is the group a grant to a group is for, as it was typed. Empty for an
+/// actor.
+@JsonKey(name: 'group') String get group;/// ProjectID is the project the grant is on.
+@JsonKey(name: 'project_id') String get projectId;/// ProjectRole is what a grant lets its subject do in one project.
+@JsonKey(name: 'role') String get role;/// Subject names who the grant is for: an actor's handle, or group:NAME.
+@JsonKey(name: 'subject') String get subject;/// UpdatedAt is when the grant was last set, RFC 3339.
+@JsonKey(name: 'updated_at')@TixDateTime() DateTime? get updatedAt;
+/// Create a copy of ProjectGrant
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ProjectGrantCopyWith<ProjectGrant> get copyWith => _$ProjectGrantCopyWithImpl<ProjectGrant>(this as ProjectGrant, _$identity);
+
+  /// Serializes this ProjectGrant to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ProjectGrant;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectGrant&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&(identical(other.createdBy, _this.createdBy) || other.createdBy == _this.createdBy)&&(identical(other.group, _this.group) || other.group == _this.group)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.subject, _this.subject) || other.subject == _this.subject)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as ProjectGrant;
+  return Object.hash(runtimeType,_this.actorId,_this.createdBy,_this.group,_this.projectId,_this.role,_this.subject,_this.updatedAt);
+}
+
+@override
+String toString() {
+  final _this = this as ProjectGrant;
+  return 'ProjectGrant(actorId: ${_this.actorId}, createdBy: ${_this.createdBy}, group: ${_this.group}, projectId: ${_this.projectId}, role: ${_this.role}, subject: ${_this.subject}, updatedAt: ${_this.updatedAt})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ProjectGrantCopyWith<$Res>  {
+  factory $ProjectGrantCopyWith(ProjectGrant value, $Res Function(ProjectGrant) _then) = _$ProjectGrantCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_by') String createdBy,@JsonKey(name: 'group') String group,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'role') String role,@JsonKey(name: 'subject') String subject,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
+});
+
+
+
+
+}
+/// @nodoc
+class _$ProjectGrantCopyWithImpl<$Res>
+    implements $ProjectGrantCopyWith<$Res> {
+  _$ProjectGrantCopyWithImpl(this._self, this._then);
+
+  final ProjectGrant _self;
+  final $Res Function(ProjectGrant) _then;
+
+/// Create a copy of ProjectGrant
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? actorId = null,Object? createdBy = null,Object? group = null,Object? projectId = null,Object? role = null,Object? subject = null,Object? updatedAt = freezed,}) {
+  return _then(ProjectGrant(
+actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
+as String,createdBy: null == createdBy ? _self.createdBy : createdBy // ignore: cast_nullable_to_non_nullable
+as String,group: null == group ? _self.group : group // ignore: cast_nullable_to_non_nullable
+as String,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
+as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as String,subject: null == subject ? _self.subject : subject // ignore: cast_nullable_to_non_nullable
+as String,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ProjectGrant].
+extension ProjectGrantPatterns on ProjectGrant {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ProjectGrant value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ProjectGrant() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ProjectGrant value)  $default,){
+final _that = this;
+switch (_that) {
+case _ProjectGrant():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ProjectGrant value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ProjectGrant() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_by')  String createdBy, @JsonKey(name: 'group')  String group, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'role')  String role, @JsonKey(name: 'subject')  String subject, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ProjectGrant() when $default != null:
+return $default(_that.actorId,_that.createdBy,_that.group,_that.projectId,_that.role,_that.subject,_that.updatedAt);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_by')  String createdBy, @JsonKey(name: 'group')  String group, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'role')  String role, @JsonKey(name: 'subject')  String subject, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)  $default,) {final _that = this;
+switch (_that) {
+case _ProjectGrant():
+return $default(_that.actorId,_that.createdBy,_that.group,_that.projectId,_that.role,_that.subject,_that.updatedAt);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'created_by')  String createdBy, @JsonKey(name: 'group')  String group, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'role')  String role, @JsonKey(name: 'subject')  String subject, @JsonKey(name: 'updated_at')@TixDateTime()  DateTime? updatedAt)?  $default,) {final _that = this;
+switch (_that) {
+case _ProjectGrant() when $default != null:
+return $default(_that.actorId,_that.createdBy,_that.group,_that.projectId,_that.role,_that.subject,_that.updatedAt);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ProjectGrant implements ProjectGrant {
+  const _ProjectGrant({@JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'created_by') this.createdBy = '', @JsonKey(name: 'group') this.group = '', @JsonKey(name: 'project_id') this.projectId = '', @JsonKey(name: 'role') this.role = '', @JsonKey(name: 'subject') this.subject = '', @JsonKey(name: 'updated_at')@TixDateTime() this.updatedAt});
+  factory _ProjectGrant.fromJson(Map<String, dynamic> json) => _$ProjectGrantFromJson(json);
+
+/// ActorID is the actor a grant to one actor is for. Empty for a group.
+@override@JsonKey(name: 'actor_id') final  String actorId;
+/// CreatedBy is the actor who last set the grant.
+@override@JsonKey(name: 'created_by') final  String createdBy;
+/// Group is the group a grant to a group is for, as it was typed. Empty for an
+/// actor.
+@override@JsonKey(name: 'group') final  String group;
+/// ProjectID is the project the grant is on.
+@override@JsonKey(name: 'project_id') final  String projectId;
+/// ProjectRole is what a grant lets its subject do in one project.
+@override@JsonKey(name: 'role') final  String role;
+/// Subject names who the grant is for: an actor's handle, or group:NAME.
+@override@JsonKey(name: 'subject') final  String subject;
+/// UpdatedAt is when the grant was last set, RFC 3339.
+@override@JsonKey(name: 'updated_at')@TixDateTime() final  DateTime? updatedAt;
+
+/// Create a copy of ProjectGrant
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ProjectGrantCopyWith<_ProjectGrant> get copyWith => __$ProjectGrantCopyWithImpl<_ProjectGrant>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ProjectGrantToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProjectGrant&&(identical(other.actorId, actorId) || other.actorId == actorId)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.group, group) || other.group == group)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.role, role) || other.role == role)&&(identical(other.subject, subject) || other.subject == subject)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,actorId,createdBy,group,projectId,role,subject,updatedAt);
+}
+
+@override
+String toString() {
+    return 'ProjectGrant(actorId: $actorId, createdBy: $createdBy, group: $group, projectId: $projectId, role: $role, subject: $subject, updatedAt: $updatedAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ProjectGrantCopyWith<$Res> implements $ProjectGrantCopyWith<$Res> {
+  factory _$ProjectGrantCopyWith(_ProjectGrant value, $Res Function(_ProjectGrant) _then) = __$ProjectGrantCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'created_by') String createdBy,@JsonKey(name: 'group') String group,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'role') String role,@JsonKey(name: 'subject') String subject,@JsonKey(name: 'updated_at')@TixDateTime() DateTime? updatedAt
+});
+
+
+
+
+}
+/// @nodoc
+class __$ProjectGrantCopyWithImpl<$Res>
+    implements _$ProjectGrantCopyWith<$Res> {
+  __$ProjectGrantCopyWithImpl(this._self, this._then);
+
+  final _ProjectGrant _self;
+  final $Res Function(_ProjectGrant) _then;
+
+/// Create a copy of ProjectGrant
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? actorId = null,Object? createdBy = null,Object? group = null,Object? projectId = null,Object? role = null,Object? subject = null,Object? updatedAt = freezed,}) {
+  return _then(_ProjectGrant(
+actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
+as String,createdBy: null == createdBy ? _self.createdBy : createdBy // ignore: cast_nullable_to_non_nullable
+as String,group: null == group ? _self.group : group // ignore: cast_nullable_to_non_nullable
+as String,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
+as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as String,subject: null == subject ? _self.subject : subject // ignore: cast_nullable_to_non_nullable
+as String,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$ProjectGrantInput {
+
+/// ProjectRole is what a grant lets its subject do in one project.
+@JsonKey(name: 'role') String? get role;/// Subject is an actor's handle or identifier, or group:NAME. Required.
+@JsonKey(name: 'subject') String? get subject;
+/// Create a copy of ProjectGrantInput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ProjectGrantInputCopyWith<ProjectGrantInput> get copyWith => _$ProjectGrantInputCopyWithImpl<ProjectGrantInput>(this as ProjectGrantInput, _$identity);
+
+  /// Serializes this ProjectGrantInput to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ProjectGrantInput;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectGrantInput&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.subject, _this.subject) || other.subject == _this.subject));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as ProjectGrantInput;
+  return Object.hash(runtimeType,_this.role,_this.subject);
+}
+
+@override
+String toString() {
+  final _this = this as ProjectGrantInput;
+  return 'ProjectGrantInput(role: ${_this.role}, subject: ${_this.subject})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ProjectGrantInputCopyWith<$Res>  {
+  factory $ProjectGrantInputCopyWith(ProjectGrantInput value, $Res Function(ProjectGrantInput) _then) = _$ProjectGrantInputCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'role') String? role,@JsonKey(name: 'subject') String? subject
+});
+
+
+
+
+}
+/// @nodoc
+class _$ProjectGrantInputCopyWithImpl<$Res>
+    implements $ProjectGrantInputCopyWith<$Res> {
+  _$ProjectGrantInputCopyWithImpl(this._self, this._then);
+
+  final ProjectGrantInput _self;
+  final $Res Function(ProjectGrantInput) _then;
+
+/// Create a copy of ProjectGrantInput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? role = freezed,Object? subject = freezed,}) {
+  return _then(ProjectGrantInput(
+role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as String?,subject: freezed == subject ? _self.subject : subject // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ProjectGrantInput].
+extension ProjectGrantInputPatterns on ProjectGrantInput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ProjectGrantInput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ProjectGrantInput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ProjectGrantInput value)  $default,){
+final _that = this;
+switch (_that) {
+case _ProjectGrantInput():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ProjectGrantInput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ProjectGrantInput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'role')  String? role, @JsonKey(name: 'subject')  String? subject)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ProjectGrantInput() when $default != null:
+return $default(_that.role,_that.subject);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'role')  String? role, @JsonKey(name: 'subject')  String? subject)  $default,) {final _that = this;
+switch (_that) {
+case _ProjectGrantInput():
+return $default(_that.role,_that.subject);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'role')  String? role, @JsonKey(name: 'subject')  String? subject)?  $default,) {final _that = this;
+switch (_that) {
+case _ProjectGrantInput() when $default != null:
+return $default(_that.role,_that.subject);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ProjectGrantInput implements ProjectGrantInput {
+  const _ProjectGrantInput({@JsonKey(name: 'role') this.role, @JsonKey(name: 'subject') this.subject});
+  factory _ProjectGrantInput.fromJson(Map<String, dynamic> json) => _$ProjectGrantInputFromJson(json);
+
+/// ProjectRole is what a grant lets its subject do in one project.
+@override@JsonKey(name: 'role') final  String? role;
+/// Subject is an actor's handle or identifier, or group:NAME. Required.
+@override@JsonKey(name: 'subject') final  String? subject;
+
+/// Create a copy of ProjectGrantInput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ProjectGrantInputCopyWith<_ProjectGrantInput> get copyWith => __$ProjectGrantInputCopyWithImpl<_ProjectGrantInput>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ProjectGrantInputToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProjectGrantInput&&(identical(other.role, role) || other.role == role)&&(identical(other.subject, subject) || other.subject == subject));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,role,subject);
+}
+
+@override
+String toString() {
+    return 'ProjectGrantInput(role: $role, subject: $subject)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ProjectGrantInputCopyWith<$Res> implements $ProjectGrantInputCopyWith<$Res> {
+  factory _$ProjectGrantInputCopyWith(_ProjectGrantInput value, $Res Function(_ProjectGrantInput) _then) = __$ProjectGrantInputCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'role') String? role,@JsonKey(name: 'subject') String? subject
+});
+
+
+
+
+}
+/// @nodoc
+class __$ProjectGrantInputCopyWithImpl<$Res>
+    implements _$ProjectGrantInputCopyWith<$Res> {
+  __$ProjectGrantInputCopyWithImpl(this._self, this._then);
+
+  final _ProjectGrantInput _self;
+  final $Res Function(_ProjectGrantInput) _then;
+
+/// Create a copy of ProjectGrantInput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? role = freezed,Object? subject = freezed,}) {
+  return _then(_ProjectGrantInput(
+role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as String?,subject: freezed == subject ? _self.subject : subject // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$ProjectIconFile {
 
 /// ContentType is the declared media type, advisory only; the bytes decide.
@@ -32146,6 +33030,280 @@ class __$ProjectIconFileCopyWithImpl<$Res>
 contentType: freezed == contentType ? _self.contentType : contentType // ignore: cast_nullable_to_non_nullable
 as String?,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
 as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$ProjectRestrictionInput {
+
+/// Restricted keeps the project to tenant admins and the subjects of its grants
+/// when true, and opens it to the whole tenant when false.
+@JsonKey(name: 'restricted') bool? get restricted;
+/// Create a copy of ProjectRestrictionInput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ProjectRestrictionInputCopyWith<ProjectRestrictionInput> get copyWith => _$ProjectRestrictionInputCopyWithImpl<ProjectRestrictionInput>(this as ProjectRestrictionInput, _$identity);
+
+  /// Serializes this ProjectRestrictionInput to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ProjectRestrictionInput;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectRestrictionInput&&(identical(other.restricted, _this.restricted) || other.restricted == _this.restricted));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as ProjectRestrictionInput;
+  return Object.hash(runtimeType,_this.restricted);
+}
+
+@override
+String toString() {
+  final _this = this as ProjectRestrictionInput;
+  return 'ProjectRestrictionInput(restricted: ${_this.restricted})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ProjectRestrictionInputCopyWith<$Res>  {
+  factory $ProjectRestrictionInputCopyWith(ProjectRestrictionInput value, $Res Function(ProjectRestrictionInput) _then) = _$ProjectRestrictionInputCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'restricted') bool? restricted
+});
+
+
+
+
+}
+/// @nodoc
+class _$ProjectRestrictionInputCopyWithImpl<$Res>
+    implements $ProjectRestrictionInputCopyWith<$Res> {
+  _$ProjectRestrictionInputCopyWithImpl(this._self, this._then);
+
+  final ProjectRestrictionInput _self;
+  final $Res Function(ProjectRestrictionInput) _then;
+
+/// Create a copy of ProjectRestrictionInput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? restricted = freezed,}) {
+  return _then(ProjectRestrictionInput(
+restricted: freezed == restricted ? _self.restricted : restricted // ignore: cast_nullable_to_non_nullable
+as bool?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ProjectRestrictionInput].
+extension ProjectRestrictionInputPatterns on ProjectRestrictionInput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ProjectRestrictionInput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ProjectRestrictionInput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ProjectRestrictionInput value)  $default,){
+final _that = this;
+switch (_that) {
+case _ProjectRestrictionInput():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ProjectRestrictionInput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ProjectRestrictionInput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'restricted')  bool? restricted)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ProjectRestrictionInput() when $default != null:
+return $default(_that.restricted);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'restricted')  bool? restricted)  $default,) {final _that = this;
+switch (_that) {
+case _ProjectRestrictionInput():
+return $default(_that.restricted);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'restricted')  bool? restricted)?  $default,) {final _that = this;
+switch (_that) {
+case _ProjectRestrictionInput() when $default != null:
+return $default(_that.restricted);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ProjectRestrictionInput implements ProjectRestrictionInput {
+  const _ProjectRestrictionInput({@JsonKey(name: 'restricted') this.restricted});
+  factory _ProjectRestrictionInput.fromJson(Map<String, dynamic> json) => _$ProjectRestrictionInputFromJson(json);
+
+/// Restricted keeps the project to tenant admins and the subjects of its grants
+/// when true, and opens it to the whole tenant when false.
+@override@JsonKey(name: 'restricted') final  bool? restricted;
+
+/// Create a copy of ProjectRestrictionInput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ProjectRestrictionInputCopyWith<_ProjectRestrictionInput> get copyWith => __$ProjectRestrictionInputCopyWithImpl<_ProjectRestrictionInput>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ProjectRestrictionInputToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProjectRestrictionInput&&(identical(other.restricted, restricted) || other.restricted == restricted));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,restricted);
+}
+
+@override
+String toString() {
+    return 'ProjectRestrictionInput(restricted: $restricted)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ProjectRestrictionInputCopyWith<$Res> implements $ProjectRestrictionInputCopyWith<$Res> {
+  factory _$ProjectRestrictionInputCopyWith(_ProjectRestrictionInput value, $Res Function(_ProjectRestrictionInput) _then) = __$ProjectRestrictionInputCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'restricted') bool? restricted
+});
+
+
+
+
+}
+/// @nodoc
+class __$ProjectRestrictionInputCopyWithImpl<$Res>
+    implements _$ProjectRestrictionInputCopyWith<$Res> {
+  __$ProjectRestrictionInputCopyWithImpl(this._self, this._then);
+
+  final _ProjectRestrictionInput _self;
+  final $Res Function(_ProjectRestrictionInput) _then;
+
+/// Create a copy of ProjectRestrictionInput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? restricted = freezed,}) {
+  return _then(_ProjectRestrictionInput(
+restricted: freezed == restricted ? _self.restricted : restricted // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 

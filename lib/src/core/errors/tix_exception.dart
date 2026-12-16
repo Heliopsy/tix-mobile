@@ -77,6 +77,8 @@ class TixException implements Exception {
     this.requestId,
     this.details = const {},
     this.cause,
+    this.project,
+    this.task,
   });
 
   /// Maps a [DioException] to the tix error it carries.
@@ -164,6 +166,25 @@ class TixException implements Exception {
   /// What the transport threw underneath, such as a `SocketException`, or
   /// the Dio failure type when it threw nothing: for diagnostics only.
   final Object? cause;
+
+  /// The project the refused read was about, set where the app knows it.
+  final String? project;
+
+  /// The task the refused read was about, set where the app knows it.
+  final String? task;
+
+  /// This refusal, naming the [project] or [task] it was about, so the
+  /// message can say which one is gone or no longer shared.
+  TixException about({String? project, String? task}) => TixException(
+    kind,
+    message: message,
+    status: status,
+    requestId: requestId,
+    details: details,
+    cause: cause,
+    project: project ?? this.project,
+    task: task ?? this.task,
+  );
 
   /// Whether this is how a server without the route answers: 405, or 404 with
   /// no envelope or tix's `no such route`. A missing record is a 404 that

@@ -10,6 +10,7 @@ import 'package:tix_mobile/src/core/design/design.dart';
 import 'package:tix_mobile/src/core/l10n/durations.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
+import 'package:tix_mobile/src/core/session/project_rights.dart';
 import 'package:tix_mobile/src/core/time/times.dart';
 import 'package:tix_mobile/src/data/models/actor.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
@@ -283,6 +284,8 @@ class TaskProperties extends ConsumerWidget {
         ref.watch(projectFieldsProvider(task.projectId)).value ?? const [];
     final project = ref.watch(projectByIdProvider(task.projectId)).value;
     final lease = ref.watch(taskLeaseProvider(task.ref)).value;
+    final rights = ref.watch(projectRightsNowProvider(projectKeyOf(task.ref)));
+    final write = rights.canWrite;
     final due = task.dueAt;
     final muted = TextStyle(color: t.muted);
     return TixPropertyList(
@@ -291,7 +294,9 @@ class TaskProperties extends ConsumerWidget {
           key: const Key('prop.status'),
           label: l10n.fieldStatus,
           editLabel: l10n.taskDetailMoveTitle,
-          onTap: () => ref.moveTask(context, task),
+          onTap: rights.canTransition
+              ? () => ref.moveTask(context, task)
+              : null,
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: StatusPill(
@@ -308,7 +313,7 @@ class TaskProperties extends ConsumerWidget {
           key: const Key('prop.priority'),
           label: l10n.fieldPriority,
           editLabel: l10n.taskDetailPriorityTitle,
-          onTap: () => ref.setPriority(context, task),
+          onTap: write ? () => ref.setPriority(context, task) : null,
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: PriorityMark(priority: task.priority, emphasizeNormal: true),
@@ -318,7 +323,7 @@ class TaskProperties extends ConsumerWidget {
           key: const Key('prop.assignee'),
           label: l10n.fieldAssignee,
           editLabel: l10n.taskDetailAssigneeTitle,
-          onTap: () => ref.setAssignee(context, task),
+          onTap: write ? () => ref.setAssignee(context, task) : null,
           child: task.assigneeActorId.isEmpty
               ? Text(l10n.unassigned, style: muted)
               : AssigneeName(actorId: task.assigneeActorId),
@@ -327,7 +332,7 @@ class TaskProperties extends ConsumerWidget {
           key: const Key('prop.due'),
           label: l10n.fieldDue,
           editLabel: l10n.taskDetailDueTitle,
-          onTap: () => ref.setDue(context, task),
+          onTap: write ? () => ref.setDue(context, task) : null,
           child: due == null
               ? Text(l10n.noDueDate, style: muted)
               : Text(
@@ -346,17 +351,22 @@ class TaskProperties extends ConsumerWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               for (final tag in task.tags)
-                _RemovableTag(
-                  tag: tag,
-                  onRemove: () => ref.removeTag(context, task, tag),
+                if (write)
+                  _RemovableTag(
+                    tag: tag,
+                    onRemove: () => ref.removeTag(context, task, tag),
+                  )
+                else
+                  TagChip(tag),
+              if (write)
+                TixButton.quiet(
+                  key: const Key('tag.open'),
+                  label: l10n.taskDetailAddTag,
+                  icon: Icons.add,
+                  size: TixButtonSize.small,
+                  onPressed: () => ref.addTag(context, task),
                 ),
-              TixButton.quiet(
-                key: const Key('tag.open'),
-                label: l10n.taskDetailAddTag,
-                icon: Icons.add,
-                size: TixButtonSize.small,
-                onPressed: () => ref.addTag(context, task),
-              ),
+              if (!write && task.tags.isEmpty) Text('—', style: muted),
             ],
           ),
         ),
@@ -365,7 +375,7 @@ class TaskProperties extends ConsumerWidget {
           label: l10n.taskDetailRepeat,
           info: l10n.taskDetailRepeatInfo,
           editLabel: l10n.taskDetailRepeatTitle,
-          onTap: () => ref.setRecurrence(context, task),
+          onTap: write ? () => ref.setRecurrence(context, task) : null,
           child: task.recurrence.isEmpty
               ? Text(l10n.taskDetailNoRepeat, style: muted)
               : Row(
@@ -376,7 +386,8 @@ class TaskProperties extends ConsumerWidget {
                   ],
                 ),
         ),
-        for (final def in fields) _FieldRow(task: task, def: def),
+        for (final def in fields)
+          _FieldRow(task: task, def: def, editable: write),
         TixPropertyRow(
           label: l10n.taskDetailProject,
           child: Text(
@@ -508,10 +519,15 @@ class _RemovableTag extends StatelessWidget {
 }
 
 class _FieldRow extends ConsumerWidget {
-  const _FieldRow({required this.task, required this.def});
+  const _FieldRow({
+    required this.task,
+    required this.def,
+    required this.editable,
+  });
 
   final Task task;
   final FieldDef def;
+  final bool editable;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -535,7 +551,7 @@ class _FieldRow extends ConsumerWidget {
         child: Switch(
           key: Key('field.${def.key}.switch'),
           value: value == true,
-          onChanged: (_) => edit(),
+          onChanged: editable ? (_) => edit() : null,
         ),
       );
     } else if (def.typeName == 'actor' && value is String && value.isNotEmpty) {
@@ -550,7 +566,7 @@ class _FieldRow extends ConsumerWidget {
       key: Key('field.${def.key}'),
       label: def.required ? '${def.name} *' : def.name,
       editLabel: l10n.taskDetailEditField(def.name),
-      onTap: def.typeName == 'bool' ? null : edit,
+      onTap: def.typeName == 'bool' || !editable ? null : edit,
       child: shown,
     );
   }

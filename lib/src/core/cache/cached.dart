@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:tix_mobile/src/core/errors/tix_exception.dart';
 
 /// Answers a provider's build from the cache when it can, then from the
 /// server.
@@ -14,6 +15,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 /// so a slow answer never overwrites a newer one. `fresh()` starts on the
 /// next event, after the build has delivered the hit, so the two can never
 /// arrive the wrong way round.
+///
+/// Without [onStale], a server that answers not found rebuilds the provider,
+/// so a record that is gone, or no longer shared with the reader, is not
+/// left on screen from its saved copy.
 Future<T> cachedFirst<T>({
   required Ref ref,
   required Future<T?> cached,
@@ -29,7 +34,12 @@ Future<T> cachedFirst<T>({
       try {
         value = await fresh();
       } on Object catch (e, s) {
-        if (ref.mounted) onStale?.call(e, s);
+        if (!ref.mounted) return;
+        if (onStale != null) {
+          onStale(e, s);
+        } else if (e is TixException && e.kind == TixErrorKind.notFound) {
+          ref.invalidateSelf();
+        }
         return;
       }
       if (ref.mounted) onFresh(value);

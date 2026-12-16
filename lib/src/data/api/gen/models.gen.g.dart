@@ -1782,6 +1782,7 @@ const _$EventTypeEnumMap = {
   EventType.projectUpdated: 'project.updated',
   EventType.workflowUpdated: 'workflow.updated',
   EventType.fieldUpdated: 'field.updated',
+  EventType.projectAccessChanged: 'project.access_changed',
   EventType.webhookDelivered: 'webhook.delivered',
   EventType.importCompleted: 'import.completed',
   EventType.webhookPing: 'webhook.ping',
@@ -2890,6 +2891,7 @@ _Project _$ProjectFromJson(Map<String, dynamic> json) => _Project(
   leaseDefault: json['lease_default'] as String? ?? '',
   leaseMax: json['lease_max'] as String? ?? '',
   name: json['name'] as String? ?? '',
+  restricted: json['restricted'] as bool? ?? false,
   starred: json['starred'] as bool? ?? false,
   tenantId: json['tenant_id'] as String? ?? '',
   updatedAt: _$JsonConverterFromJson<String, DateTime>(
@@ -2897,6 +2899,7 @@ _Project _$ProjectFromJson(Map<String, dynamic> json) => _Project(
     const TixDateTime().fromJson,
   ),
   workflowId: json['workflow_id'] as String? ?? '',
+  yourRole: json['your_role'] as String? ?? '',
 );
 
 Map<String, dynamic> _$ProjectToJson(_Project instance) => <String, dynamic>{
@@ -2918,6 +2921,7 @@ Map<String, dynamic> _$ProjectToJson(_Project instance) => <String, dynamic>{
   'lease_default': instance.leaseDefault,
   'lease_max': instance.leaseMax,
   'name': instance.name,
+  'restricted': instance.restricted,
   'starred': instance.starred,
   'tenant_id': instance.tenantId,
   'updated_at': ?_$JsonConverterToJson<String, DateTime>(
@@ -2925,7 +2929,26 @@ Map<String, dynamic> _$ProjectToJson(_Project instance) => <String, dynamic>{
     const TixDateTime().toJson,
   ),
   'workflow_id': instance.workflowId,
+  'your_role': instance.yourRole,
 };
+
+_ProjectAccess _$ProjectAccessFromJson(Map<String, dynamic> json) =>
+    _ProjectAccess(
+      grants:
+          (json['grants'] as List<dynamic>?)
+              ?.map((e) => ProjectGrant.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <ProjectGrant>[],
+      project: json['project'] as String? ?? '',
+      restricted: json['restricted'] as bool? ?? false,
+    );
+
+Map<String, dynamic> _$ProjectAccessToJson(_ProjectAccess instance) =>
+    <String, dynamic>{
+      'grants': instance.grants.map((e) => e.toJson()).toList(),
+      'project': instance.project,
+      'restricted': instance.restricted,
+    };
 
 _ProjectDeletion _$ProjectDeletionFromJson(Map<String, dynamic> json) =>
     _ProjectDeletion(
@@ -2957,6 +2980,43 @@ Map<String, dynamic> _$ProjectDeletionToJson(_ProjectDeletion instance) =>
       'would_delete': instance.wouldDelete,
     };
 
+_ProjectGrant _$ProjectGrantFromJson(Map<String, dynamic> json) =>
+    _ProjectGrant(
+      actorId: json['actor_id'] as String? ?? '',
+      createdBy: json['created_by'] as String? ?? '',
+      group: json['group'] as String? ?? '',
+      projectId: json['project_id'] as String? ?? '',
+      role: json['role'] as String? ?? '',
+      subject: json['subject'] as String? ?? '',
+      updatedAt: _$JsonConverterFromJson<String, DateTime>(
+        json['updated_at'],
+        const TixDateTime().fromJson,
+      ),
+    );
+
+Map<String, dynamic> _$ProjectGrantToJson(_ProjectGrant instance) =>
+    <String, dynamic>{
+      'actor_id': instance.actorId,
+      'created_by': instance.createdBy,
+      'group': instance.group,
+      'project_id': instance.projectId,
+      'role': instance.role,
+      'subject': instance.subject,
+      'updated_at': ?_$JsonConverterToJson<String, DateTime>(
+        instance.updatedAt,
+        const TixDateTime().toJson,
+      ),
+    };
+
+_ProjectGrantInput _$ProjectGrantInputFromJson(Map<String, dynamic> json) =>
+    _ProjectGrantInput(
+      role: json['role'] as String?,
+      subject: json['subject'] as String?,
+    );
+
+Map<String, dynamic> _$ProjectGrantInputToJson(_ProjectGrantInput instance) =>
+    <String, dynamic>{'role': ?instance.role, 'subject': ?instance.subject};
+
 _ProjectIconFile _$ProjectIconFileFromJson(Map<String, dynamic> json) =>
     _ProjectIconFile(
       contentType: json['content_type'] as String?,
@@ -2968,6 +3028,14 @@ Map<String, dynamic> _$ProjectIconFileToJson(_ProjectIconFile instance) =>
       'content_type': ?instance.contentType,
       'data': ?instance.data,
     };
+
+_ProjectRestrictionInput _$ProjectRestrictionInputFromJson(
+  Map<String, dynamic> json,
+) => _ProjectRestrictionInput(restricted: json['restricted'] as bool?);
+
+Map<String, dynamic> _$ProjectRestrictionInputToJson(
+  _ProjectRestrictionInput instance,
+) => <String, dynamic>{'restricted': ?instance.restricted};
 
 _PruneInput _$PruneInputFromJson(Map<String, dynamic> json) => _PruneInput(
   dryRun: json['dry_run'] as bool?,

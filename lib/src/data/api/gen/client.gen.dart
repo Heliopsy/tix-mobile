@@ -1855,6 +1855,16 @@ class ProjectOps {
 
   final TixTransport _t;
 
+  /// GetProjectAccess returns who may use a project beyond what their tenant role
+  /// says: whether it is restricted, and every grant on it.
+  ///
+  /// `GET /api/v1/projects/{ref}/access` (`project.access`), scope `project:write`.
+  Future<ProjectAccess> access(String ref) async {
+    return ProjectAccess.fromJson(
+      await _t.json('GET', '/api/v1/projects/${_t.segment(ref)}/access'),
+    );
+  }
+
   /// CreateProject creates a project with a unique key, on the named workflow or
   /// the builtin one.
   ///
@@ -1910,6 +1920,26 @@ class ProjectOps {
         'GET',
         '/api/v1/projects/${_t.segment(ref)}/deletion',
         query: {'move_tasks_to': moveTasksTo, 'delete_tasks': deleteTasks},
+      ),
+    );
+  }
+
+  /// PutProjectGrant gives one actor, by handle, or every member of one group, as
+  /// group:NAME, a role in a project: none, viewer, member, maintainer or
+  /// manager.
+  ///
+  /// `PUT /api/v1/projects/{ref}/grants` (`project.grant`), scope `project:write`.
+  Future<ProjectGrant> grant(
+    String ref,
+    ProjectGrantInput body, {
+    String? idempotencyKey,
+  }) async {
+    return ProjectGrant.fromJson(
+      await _t.json(
+        'PUT',
+        '/api/v1/projects/${_t.segment(ref)}/grants',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
       ),
     );
   }
@@ -1974,6 +2004,25 @@ class ProjectOps {
       )
       .map((e) => Project.fromJson(e! as Map<String, dynamic>));
 
+  /// SetProjectRestricted restricts a project to tenant admins and the subjects
+  /// of its grants, or opens it to the whole tenant again.
+  ///
+  /// `PUT /api/v1/projects/{ref}/restriction` (`project.restrict`), scope `project:write`.
+  Future<Project> restrict(
+    String ref,
+    ProjectRestrictionInput body, {
+    String? idempotencyKey,
+  }) async {
+    return Project.fromJson(
+      await _t.json(
+        'PUT',
+        '/api/v1/projects/${_t.segment(ref)}/restriction',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
   /// GetProject returns a project by identifier, key, or one of its old keys.
   ///
   /// `GET /api/v1/projects/{ref}` (`project.show`), scope `project:read`.
@@ -2013,6 +2062,23 @@ class ProjectOps {
   Stream<Project> starredStream() => _t
       .ndjson('GET', '/api/v1/me/starred-projects')
       .map((e) => Project.fromJson(e! as Map<String, dynamic>));
+
+  /// RemoveProjectGrant removes the grant one actor or group holds on a project,
+  /// which takes effect on the subject's next request and closes its live event
+  /// streams.
+  ///
+  /// `DELETE /api/v1/projects/{ref}/grants/{subject}` (`project.ungrant`), scope `project:write`.
+  Future<void> ungrant(
+    String ref,
+    String subject, {
+    String? idempotencyKey,
+  }) async {
+    await _t.empty(
+      'DELETE',
+      '/api/v1/projects/${_t.segment(ref)}/grants/${_t.segment(subject)}',
+      headers: {'Idempotency-Key': idempotencyKey},
+    );
+  }
 
   /// UnstarProject clears the caller's own star on a project.
   ///

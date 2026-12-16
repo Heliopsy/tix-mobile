@@ -13,6 +13,8 @@ import 'package:tix_mobile/src/core/errors/tix_exception.dart';
 import 'package:tix_mobile/src/core/logging/log.dart';
 import 'package:tix_mobile/src/core/notifications/local_notifier.dart';
 import 'package:tix_mobile/src/core/offline/outbox_owner.dart';
+import 'package:tix_mobile/src/core/offline/sync.dart'
+    show offlinePrefsRepositoryProvider;
 import 'package:tix_mobile/src/core/platform/files.dart';
 import 'package:tix_mobile/src/core/session/api.dart';
 import 'package:tix_mobile/src/core/session/local.dart';
@@ -20,6 +22,7 @@ import 'package:tix_mobile/src/core/session/refused.dart';
 import 'package:tix_mobile/src/core/session/signed_out.dart';
 import 'package:tix_mobile/src/core/storage/providers.dart';
 import 'package:tix_mobile/src/data/api/tix_api.dart';
+import 'package:tix_mobile/src/data/cache/project_eviction.dart';
 import 'package:tix_mobile/src/data/cache/response_cache.dart';
 import 'package:tix_mobile/src/data/local/in_place.dart';
 import 'package:tix_mobile/src/data/local/local_engine.dart';
@@ -971,7 +974,20 @@ TasksRepository tasksRepository(Ref ref) => TasksRepository(
   ref.watch(sessionApiProvider),
   ref.watch(responseCacheProvider),
   outbox: ref.watch(outboxProvider),
+  eviction: ref.watch(projectEvictionProvider),
 );
+
+/// Drops what the active context saved about projects the reader may no
+/// longer see, with them the offline selection.
+@riverpod
+ProjectEviction projectEviction(Ref ref) {
+  final scope = ref.watch(activeCacheScopeProvider);
+  final prefs = ref.watch(offlinePrefsRepositoryProvider);
+  return ProjectEviction(
+    ref.watch(responseCacheProvider),
+    onForget: scope == null ? null : (keys) => prefs.dropProjects(scope, keys),
+  );
+}
 
 /// What the task screen reads and changes, for the active session.
 @riverpod
@@ -987,6 +1003,7 @@ TaskListRepository taskListRepository(Ref ref) => TaskListRepository(
   ref.watch(sessionApiProvider),
   ref.watch(responseCacheProvider),
   outbox: ref.watch(outboxProvider),
+  eviction: ref.watch(projectEvictionProvider),
 );
 
 /// View arrangements and saved filters for the active session.
@@ -1029,6 +1046,7 @@ ProjectsRepository projectsRepository(Ref ref) => ProjectsRepository(
   ref.watch(sessionApiProvider),
   ref.watch(responseCacheProvider),
   outbox: ref.watch(outboxProvider),
+  eviction: ref.watch(projectEvictionProvider),
 );
 
 /// The tenant's workflows, for the active session.

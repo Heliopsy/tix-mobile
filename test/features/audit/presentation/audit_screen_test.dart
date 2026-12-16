@@ -100,7 +100,7 @@ void main() {
         server.override = FakeResponse(403, envelope('forbidden', 'no'));
         await pump(tester, size: size);
         expect(
-          find.text('This token is not allowed to do that.'),
+          find.text('Your role, or this token, does not allow that here.'),
           findsOneWidget,
         );
       });
