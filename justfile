@@ -280,12 +280,13 @@ release-files-check HEAD_REF="":
     case "{{HEAD_REF}}" in release-please--*) echo "release-please branch, skipped"; exit 0;; esac
     got=$(sed -nE 's/.*"\.": *"([^"]+)".*/\1/p' .release-please-manifest.json)
     # CI on the release commit starts before release-please tags it, so the
-    # commit that bumps the manifest is checked against its own subject. That
+    # commit that bumps the manifest is checked against its own subject (the
+    # merge queue squashes, so the subject may end in " (#N)"). That
     # commit, not HEAD: in the merge queue, and on the push to main after it,
     # other pull requests can sit on top of the release commit. A replayed old
     # release commit names a version already tagged and still fails below.
     last=$(git log -1 --format=%s -- .release-please-manifest.json)
-    if [ "$last" = "chore(main): release $got" ] && ! git rev-parse -q --verify "refs/tags/v$got" >/dev/null; then
+    if [[ "$last" =~ ^chore\(main\):\ release\ ${got//./\\.}(\ \(#[0-9]+\))?$ ]] && ! git rev-parse -q --verify "refs/tags/v$got" >/dev/null; then
       echo "release commit for $got, tagged by release-please after this run starts"
       exit 0
     fi
