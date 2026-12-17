@@ -310,10 +310,11 @@ destinations, the rest open from More, which ends with About. The rail ends with
   always offers providers: outside a Flatpak, when `xdg-mime` names no `red.tix.mobile` handler, the first
   provider sign-in writes `red.tix.tix_mobile.desktop` for the running executable under
   `$XDG_DATA_HOME/applications` and makes it the default with `xdg-mime`, never replacing a handler already
-  there, and a failure says how else to connect. The desktop gives up after 5 minutes. `finishSso` checks the state and posts the code with the verifier to
-  `POST /api/v1/auth/sso/exchange`, whose answer goes through the same path as a password login, so reconnecting
-  this way also clears `refused_at`. `access_denied` (a decline at the provider, but also a disabled account or a
-  disallowed domain), `not_linked` and `expired` have their own messages; the first two offer no Retry.
+  there, and a failure says how else to connect. The desktop gives up after 5 minutes. `finishSso` checks the
+  state and posts the code with the verifier to `POST /api/v1/auth/sso/exchange`, whose answer goes through the
+  same path as a password login, so reconnecting this way also clears `refused_at`. `access_denied` (a decline
+  at the provider, but also a disabled account or a disallowed domain), `not_linked` and `expired` have their own
+  messages; the first two offer no Retry.
 - While the browser is open the attempt is kept under `sso.pending` (`PendingSsoStore`, `core/platform`), in
   case the platform ends the app. A redirect that arrives with nothing listening is held by `DeepLinkIntake`;
   the connect screen finishes the kept attempt with it on start, or says the sign-in was interrupted, and
