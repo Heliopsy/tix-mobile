@@ -1454,6 +1454,42 @@ abstract class CreateInviteInput with _$CreateInviteInput {
       _$CreateInviteInputFromJson(json);
 }
 
+/// CreatePairingInput asks for a one-time code the tix mobile app scans. With
+/// no scopes it signs in the caller's own person; with scopes it mints a token
+/// for an actor, as CreateTokenInput would.
+@freezed
+abstract class CreatePairingInput with _$CreatePairingInput {
+  /// Creates a [CreatePairingInput].
+  const factory CreatePairingInput({
+    /// ActorID is the actor the app acts as, by identifier or handle; empty means
+    /// the caller. Only a token pairing may name another actor.
+    @JsonKey(name: 'actor_id') String? actorId,
+
+    /// ExpiresAt is when the token stops working, RFC 3339; omitted means it does
+    /// not expire.
+    @JsonKey(name: 'expires_at') @TixDateTime() DateTime? expiresAt,
+
+    /// Name labels the token a token pairing mints; empty picks one from the time
+    /// of pairing.
+    @JsonKey(name: 'name') String? name,
+
+    /// ProjectID confines the token to one project, by key or identifier.
+    @JsonKey(name: 'project_id') String? projectId,
+
+    /// RequireClaim mints a token that changes a task only while its actor holds a
+    /// live claim on it.
+    @JsonKey(name: 'require_claim') bool? requireClaim,
+
+    /// Scopes make it a token pairing: the token carries them, each one the caller
+    /// must hold. Empty makes it a sign-in pairing.
+    @JsonKey(name: 'scopes') List<String>? scopes,
+  }) = _CreatePairingInput;
+
+  /// Reads a [CreatePairingInput] from its JSON object.
+  factory CreatePairingInput.fromJson(Map<String, dynamic> json) =>
+      _$CreatePairingInputFromJson(json);
+}
+
 /// CreateProjectInput creates a project.
 @freezed
 abstract class CreateProjectInput with _$CreateProjectInput {
@@ -2377,6 +2413,8 @@ enum EventType {
   workflowUpdated('workflow.updated'),
   @JsonValue('field.updated')
   fieldUpdated('field.updated'),
+  @JsonValue('project.access_changed')
+  projectAccessChanged('project.access_changed'),
   @JsonValue('webhook.delivered')
   webhookDelivered('webhook.delivered'),
   @JsonValue('import.completed')
@@ -3432,6 +3470,71 @@ abstract class IssuedInvite with _$IssuedInvite {
       _$IssuedInviteFromJson(json);
 }
 
+/// IssuedPairing is a pairing with its code, returned once by the call that
+/// created it.
+@freezed
+abstract class IssuedPairing with _$IssuedPairing {
+  /// Creates a [IssuedPairing].
+  const factory IssuedPairing({
+    /// ActorHandle is that actor's handle.
+    @JsonKey(name: 'actor_handle') @Default('') String actorHandle,
+
+    /// ActorID is the actor the app acts as.
+    @JsonKey(name: 'actor_id') @Default('') String actorId,
+
+    /// Code is the one-time secret the app redeems.
+    @JsonKey(name: 'code') @Default('') String code,
+
+    /// CreatedAt is when the pairing was created, RFC 3339.
+    @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
+
+    /// CreatedBy is the actor who created the pairing.
+    @JsonKey(name: 'created_by') @Default('') String createdBy,
+
+    /// ExpiresAt is when the code stops working, RFC 3339.
+    @JsonKey(name: 'expires_at') @TixDateTime() DateTime? expiresAt,
+
+    /// ID identifies the pairing in the audit trail.
+    @JsonKey(name: 'id') @Default('') String id,
+
+    /// PairingKind says what redeeming a pairing gives the app.
+    @JsonKey(name: 'kind') @Default('') String kind,
+
+    /// Link is the tix://pair link the QR code holds, empty without Server.
+    @JsonKey(name: 'link') @Default('') String link,
+
+    /// ProjectID is the project that token is confined to.
+    @JsonKey(name: 'project_id') @Default('') String projectId,
+
+    /// RequireClaim reports that token changes a task only under its actor's live
+    /// claim.
+    @JsonKey(name: 'require_claim') @Default(false) bool requireClaim,
+
+    /// Scopes are the scopes that token carries.
+    @JsonKey(name: 'scopes') @Default(<String>[]) List<String> scopes,
+
+    /// Server is the server root the app reaches, empty when no address is known.
+    @JsonKey(name: 'server') @Default('') String server,
+
+    /// TenantID is the tenant the app joins.
+    @JsonKey(name: 'tenant_id') @Default('') String tenantId,
+
+    /// TenantKey is that tenant's key, which the app sends as X-Tix-Tenant.
+    @JsonKey(name: 'tenant_key') @Default('') String tenantKey,
+
+    /// TokenExpiresAt is when that token stops working, RFC 3339; absent when it
+    /// does not expire.
+    @JsonKey(name: 'token_expires_at') @TixDateTime() DateTime? tokenExpiresAt,
+
+    /// TokenName is the name of the token a token pairing mints.
+    @JsonKey(name: 'token_name') @Default('') String tokenName,
+  }) = _IssuedPairing;
+
+  /// Reads a [IssuedPairing] from its JSON object.
+  factory IssuedPairing.fromJson(Map<String, dynamic> json) =>
+      _$IssuedPairingFromJson(json);
+}
+
 /// IssuedToken carries a newly minted token value.
 @freezed
 abstract class IssuedToken with _$IssuedToken {
@@ -3778,6 +3881,65 @@ abstract class OpenDependency with _$OpenDependency {
       _$OpenDependencyFromJson(json);
 }
 
+/// PairingResult is what a redeemed pairing gives the app: a token for a token
+/// pairing, and for a sign-in pairing a session or the second factor challenge
+/// a sign-in would answer, completed at the sign-in route.
+@freezed
+abstract class PairingResult with _$PairingResult {
+  /// Creates a [PairingResult].
+  const factory PairingResult({
+    /// ActorHandle is that actor's handle.
+    @JsonKey(name: 'actor_handle') @Default('') String actorHandle,
+
+    /// ActorID is the actor the credential acts as.
+    @JsonKey(name: 'actor_id') @Default('') String actorId,
+
+    /// Challenge is set when a second factor or a new password is still needed.
+    @JsonKey(name: 'challenge') TOTPChallenge? challenge,
+
+    /// PairingKind says what redeeming a pairing gives the app.
+    @JsonKey(name: 'kind') @Default('') String kind,
+
+    /// Next is the screen a browser sign-in through a provider returns to, as the
+    /// sign-in began with it.
+    @JsonKey(name: 'next') @Default('') String next,
+
+    /// RecoveryCodes is set once, when a sign-in completed by enrolling. The caller
+    /// must show them and cannot ask for them again.
+    @JsonKey(name: 'recovery_codes')
+    @Default(<String>[])
+    List<String> recoveryCodes,
+
+    /// Remember carries a provider sign-in's keep me signed in choice to the second
+    /// factor step that completes it.
+    @JsonKey(name: 'remember') @Default(false) bool remember,
+
+    /// SecondFactorDue is set on a session minted for a person who holds no factor
+    /// under the tenant's second factor policy: when the policy starts refusing
+    /// them, RFC 3339. A time already past means the session can do nothing but
+    /// enrol.
+    @JsonKey(name: 'second_factor_due')
+    @TixDateTime()
+    DateTime? secondFactorDue,
+
+    /// Session is the new session, set when sign-in is complete.
+    @JsonKey(name: 'session') AuthSession? session,
+
+    /// TenantID is the tenant the credential works in.
+    @JsonKey(name: 'tenant_id') @Default('') String tenantId,
+
+    /// TenantKey is that tenant's key, sent as X-Tix-Tenant from now on.
+    @JsonKey(name: 'tenant_key') @Default('') String tenantKey,
+
+    /// Token is the token a token pairing minted, its value shown once.
+    @JsonKey(name: 'token') IssuedToken? token,
+  }) = _PairingResult;
+
+  /// Reads a [PairingResult] from its JSON object.
+  factory PairingResult.fromJson(Map<String, dynamic> json) =>
+      _$PairingResultFromJson(json);
+}
+
 /// Project groups tasks and is assigned exactly one workflow.
 @freezed
 abstract class Project with _$Project {
@@ -3829,6 +3991,10 @@ abstract class Project with _$Project {
     /// Name is the project's display name.
     @JsonKey(name: 'name') @Default('') String name,
 
+    /// Restricted is true when only tenant admins and the subjects of the project's
+    /// grants may see it.
+    @JsonKey(name: 'restricted') @Default(false) bool restricted,
+
     /// Starred is the reading actor's own star on the project, never anybody
     /// else's. Only a read that knows its reader sets it, so it is omitted rather
     /// than false wherever nobody asked.
@@ -3842,11 +4008,37 @@ abstract class Project with _$Project {
 
     /// WorkflowID is the ID of the workflow the project's tasks follow.
     @JsonKey(name: 'workflow_id') @Default('') String workflowId,
+
+    /// ProjectRole is what a grant lets its subject do in one project.
+    @JsonKey(name: 'your_role') @Default('') String yourRole,
   }) = _Project;
 
   /// Reads a [Project] from its JSON object.
   factory Project.fromJson(Map<String, dynamic> json) =>
       _$ProjectFromJson(json);
+}
+
+/// ProjectAccess is who may use a project beyond what their tenant role says.
+@freezed
+abstract class ProjectAccess with _$ProjectAccess {
+  /// Creates a [ProjectAccess].
+  const factory ProjectAccess({
+    /// Grants are the project's grants, actors first and then groups, each by name.
+    @JsonKey(name: 'grants')
+    @Default(<ProjectGrant>[])
+    List<ProjectGrant> grants,
+
+    /// Project is the project's key.
+    @JsonKey(name: 'project') @Default('') String project,
+
+    /// Restricted is true when only tenant admins and the subjects of a grant may
+    /// see the project.
+    @JsonKey(name: 'restricted') @Default(false) bool restricted,
+  }) = _ProjectAccess;
+
+  /// Reads a [ProjectAccess] from its JSON object.
+  factory ProjectAccess.fromJson(Map<String, dynamic> json) =>
+      _$ProjectAccessFromJson(json);
 }
 
 /// ProjectDeletion is what deleting a project does, or did, to its tasks.
@@ -3891,6 +4083,57 @@ abstract class ProjectDeletion with _$ProjectDeletion {
       _$ProjectDeletionFromJson(json);
 }
 
+/// ProjectGrant gives one actor, or every member of one group, a role in a
+/// project, replacing what their tenant role would give them there.
+@freezed
+abstract class ProjectGrant with _$ProjectGrant {
+  /// Creates a [ProjectGrant].
+  const factory ProjectGrant({
+    /// ActorID is the actor a grant to one actor is for. Empty for a group.
+    @JsonKey(name: 'actor_id') @Default('') String actorId,
+
+    /// CreatedBy is the actor who last set the grant.
+    @JsonKey(name: 'created_by') @Default('') String createdBy,
+
+    /// Group is the group a grant to a group is for, as it was typed. Empty for an
+    /// actor.
+    @JsonKey(name: 'group') @Default('') String group,
+
+    /// ProjectID is the project the grant is on.
+    @JsonKey(name: 'project_id') @Default('') String projectId,
+
+    /// ProjectRole is what a grant lets its subject do in one project.
+    @JsonKey(name: 'role') @Default('') String role,
+
+    /// Subject names who the grant is for: an actor's handle, or group:NAME.
+    @JsonKey(name: 'subject') @Default('') String subject,
+
+    /// UpdatedAt is when the grant was last set, RFC 3339.
+    @JsonKey(name: 'updated_at') @TixDateTime() DateTime? updatedAt,
+  }) = _ProjectGrant;
+
+  /// Reads a [ProjectGrant] from its JSON object.
+  factory ProjectGrant.fromJson(Map<String, dynamic> json) =>
+      _$ProjectGrantFromJson(json);
+}
+
+/// ProjectGrantInput sets the role of one subject in a project.
+@freezed
+abstract class ProjectGrantInput with _$ProjectGrantInput {
+  /// Creates a [ProjectGrantInput].
+  const factory ProjectGrantInput({
+    /// ProjectRole is what a grant lets its subject do in one project.
+    @JsonKey(name: 'role') String? role,
+
+    /// Subject is an actor's handle or identifier, or group:NAME. Required.
+    @JsonKey(name: 'subject') String? subject,
+  }) = _ProjectGrantInput;
+
+  /// Reads a [ProjectGrantInput] from its JSON object.
+  factory ProjectGrantInput.fromJson(Map<String, dynamic> json) =>
+      _$ProjectGrantInputFromJson(json);
+}
+
 /// ProjectIconFile is an image a caller uploads as a project's icon. The
 /// declared content type is advisory: the bytes decide.
 @freezed
@@ -3908,6 +4151,21 @@ abstract class ProjectIconFile with _$ProjectIconFile {
   /// Reads a [ProjectIconFile] from its JSON object.
   factory ProjectIconFile.fromJson(Map<String, dynamic> json) =>
       _$ProjectIconFileFromJson(json);
+}
+
+/// ProjectRestrictionInput says whether a project is restricted.
+@freezed
+abstract class ProjectRestrictionInput with _$ProjectRestrictionInput {
+  /// Creates a [ProjectRestrictionInput].
+  const factory ProjectRestrictionInput({
+    /// Restricted keeps the project to tenant admins and the subjects of its grants
+    /// when true, and opens it to the whole tenant when false.
+    @JsonKey(name: 'restricted') bool? restricted,
+  }) = _ProjectRestrictionInput;
+
+  /// Reads a [ProjectRestrictionInput] from its JSON object.
+  factory ProjectRestrictionInput.fromJson(Map<String, dynamic> json) =>
+      _$ProjectRestrictionInputFromJson(json);
 }
 
 /// PruneInput removes records past their retention window.
@@ -3994,6 +4252,20 @@ abstract class ReadyBody with _$ReadyBody {
   /// Reads a [ReadyBody] from its JSON object.
   factory ReadyBody.fromJson(Map<String, dynamic> json) =>
       _$ReadyBodyFromJson(json);
+}
+
+/// RedeemPairingInput is the code the app scanned.
+@freezed
+abstract class RedeemPairingInput with _$RedeemPairingInput {
+  /// Creates a [RedeemPairingInput].
+  const factory RedeemPairingInput({
+    /// Code is the one-time code from the link. Required.
+    @JsonKey(name: 'code') String? code,
+  }) = _RedeemPairingInput;
+
+  /// Reads a [RedeemPairingInput] from its JSON object.
+  factory RedeemPairingInput.fromJson(Map<String, dynamic> json) =>
+      _$RedeemPairingInputFromJson(json);
 }
 
 /// ReissueInviteInput replaces a pending invite's link.
@@ -5146,11 +5418,75 @@ abstract class SignInOptions with _$SignInOptions {
     @JsonKey(name: 'providers')
     @Default(<SSOProviderOption>[])
     List<SSOProviderOption> providers,
+
+    /// SignUp is present while people may create their own account on this tenant:
+    /// auth.signup names it and it takes passwords.
+    @JsonKey(name: 'sign_up') SignUpOffer? signUp,
   }) = _SignInOptions;
 
   /// Reads a [SignInOptions] from its JSON object.
   factory SignInOptions.fromJson(Map<String, dynamic> json) =>
       _$SignInOptionsFromJson(json);
+}
+
+/// SignUpInput creates one's own account.
+@freezed
+abstract class SignUpInput with _$SignUpInput {
+  /// Creates a [SignUpInput].
+  const factory SignUpInput({
+    /// DisplayName is the name shown for the person.
+    @JsonKey(name: 'display_name') String? displayName,
+
+    /// Email is the sign-in address. Required.
+    @JsonKey(name: 'email') String? email,
+
+    /// Handle is the short name asked for; empty derives one from the address. A
+    /// taken handle is replaced by the next free one.
+    @JsonKey(name: 'handle') String? handle,
+
+    /// Password is at least 12 characters. Required.
+    @JsonKey(name: 'password') String? password,
+  }) = _SignUpInput;
+
+  /// Reads a [SignUpInput] from its JSON object.
+  factory SignUpInput.fromJson(Map<String, dynamic> json) =>
+      _$SignUpInputFromJson(json);
+}
+
+/// SignUpOffer is what a sign-in screen learns about sign-up on its tenant.
+@freezed
+abstract class SignUpOffer with _$SignUpOffer {
+  /// Creates a [SignUpOffer].
+  const factory SignUpOffer({
+    /// Domains are the only address domains accepted, empty when any is.
+    @JsonKey(name: 'domains') @Default(<String>[]) List<String> domains,
+
+    /// Role is the role a new account gets.
+    @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
+    Role? role,
+  }) = _SignUpOffer;
+
+  /// Reads a [SignUpOffer] from its JSON object.
+  factory SignUpOffer.fromJson(Map<String, dynamic> json) =>
+      _$SignUpOfferFromJson(json);
+}
+
+/// SignUpReceipt is the answer to every accepted sign-up, the same whether the
+/// address was free or not.
+@freezed
+abstract class SignUpReceipt with _$SignUpReceipt {
+  /// Creates a [SignUpReceipt].
+  const factory SignUpReceipt({
+    /// Email is the address as it was read, trimmed and lowercased.
+    @JsonKey(name: 'email') @Default('') String email,
+
+    /// Message tells the person what to do next.
+    @JsonKey(name: 'message') @Default('') String message,
+  }) = _SignUpReceipt;
+
+  /// Reads a [SignUpReceipt] from its JSON object.
+  factory SignUpReceipt.fromJson(Map<String, dynamic> json) =>
+      _$SignUpReceiptFromJson(json);
 }
 
 /// SnoozeInput says until when a task sleeps.

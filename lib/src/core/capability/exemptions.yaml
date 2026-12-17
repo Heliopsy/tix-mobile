@@ -61,6 +61,16 @@ pending:
     - artifact.limits
   # Wave 2, team: projects, workflows, fields, users, members, invites, tokens, calendar, export.
   wave2:
+    - actor.avatar
+    - actor.avatar.remove
+    - actor.avatar.set
+    - pairing.create
+    - pairing.redeem
+    - project.access
+    - project.grant
+    - project.restrict
+    - project.ungrant
+    - session.signup
     - workflow.template.list
     - workflow.template.apply
   # Wave 3, admin: tenants, global admin, domains, webhooks, sync, retention, audit, second factor, SSH keys.

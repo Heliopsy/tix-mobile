@@ -1109,6 +1109,34 @@ Map<String, dynamic> _$CreateInviteInputToJson(_CreateInviteInput instance) =>
       'role': ?_$RoleEnumMap[instance.role],
     };
 
+_CreatePairingInput _$CreatePairingInputFromJson(Map<String, dynamic> json) =>
+    _CreatePairingInput(
+      actorId: json['actor_id'] as String?,
+      expiresAt: _$JsonConverterFromJson<String, DateTime>(
+        json['expires_at'],
+        const TixDateTime().fromJson,
+      ),
+      name: json['name'] as String?,
+      projectId: json['project_id'] as String?,
+      requireClaim: json['require_claim'] as bool?,
+      scopes: (json['scopes'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
+    );
+
+Map<String, dynamic> _$CreatePairingInputToJson(_CreatePairingInput instance) =>
+    <String, dynamic>{
+      'actor_id': ?instance.actorId,
+      'expires_at': ?_$JsonConverterToJson<String, DateTime>(
+        instance.expiresAt,
+        const TixDateTime().toJson,
+      ),
+      'name': ?instance.name,
+      'project_id': ?instance.projectId,
+      'require_claim': ?instance.requireClaim,
+      'scopes': ?instance.scopes,
+    };
+
 _CreateProjectInput _$CreateProjectInputFromJson(Map<String, dynamic> json) =>
     _CreateProjectInput(
       color: json['color'] as String?,
@@ -1797,6 +1825,7 @@ const _$EventTypeEnumMap = {
   EventType.projectUpdated: 'project.updated',
   EventType.workflowUpdated: 'workflow.updated',
   EventType.fieldUpdated: 'field.updated',
+  EventType.projectAccessChanged: 'project.access_changed',
   EventType.webhookDelivered: 'webhook.delivered',
   EventType.importCompleted: 'import.completed',
   EventType.webhookPing: 'webhook.ping',
@@ -2641,6 +2670,70 @@ Map<String, dynamic> _$IssuedInviteToJson(_IssuedInvite instance) =>
       'user_id': instance.userId,
     };
 
+_IssuedPairing _$IssuedPairingFromJson(Map<String, dynamic> json) =>
+    _IssuedPairing(
+      actorHandle: json['actor_handle'] as String? ?? '',
+      actorId: json['actor_id'] as String? ?? '',
+      code: json['code'] as String? ?? '',
+      createdAt: _$JsonConverterFromJson<String, DateTime>(
+        json['created_at'],
+        const TixDateTime().fromJson,
+      ),
+      createdBy: json['created_by'] as String? ?? '',
+      expiresAt: _$JsonConverterFromJson<String, DateTime>(
+        json['expires_at'],
+        const TixDateTime().fromJson,
+      ),
+      id: json['id'] as String? ?? '',
+      kind: json['kind'] as String? ?? '',
+      link: json['link'] as String? ?? '',
+      projectId: json['project_id'] as String? ?? '',
+      requireClaim: json['require_claim'] as bool? ?? false,
+      scopes:
+          (json['scopes'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const <String>[],
+      server: json['server'] as String? ?? '',
+      tenantId: json['tenant_id'] as String? ?? '',
+      tenantKey: json['tenant_key'] as String? ?? '',
+      tokenExpiresAt: _$JsonConverterFromJson<String, DateTime>(
+        json['token_expires_at'],
+        const TixDateTime().fromJson,
+      ),
+      tokenName: json['token_name'] as String? ?? '',
+    );
+
+Map<String, dynamic> _$IssuedPairingToJson(_IssuedPairing instance) =>
+    <String, dynamic>{
+      'actor_handle': instance.actorHandle,
+      'actor_id': instance.actorId,
+      'code': instance.code,
+      'created_at': ?_$JsonConverterToJson<String, DateTime>(
+        instance.createdAt,
+        const TixDateTime().toJson,
+      ),
+      'created_by': instance.createdBy,
+      'expires_at': ?_$JsonConverterToJson<String, DateTime>(
+        instance.expiresAt,
+        const TixDateTime().toJson,
+      ),
+      'id': instance.id,
+      'kind': instance.kind,
+      'link': instance.link,
+      'project_id': instance.projectId,
+      'require_claim': instance.requireClaim,
+      'scopes': instance.scopes,
+      'server': instance.server,
+      'tenant_id': instance.tenantId,
+      'tenant_key': instance.tenantKey,
+      'token_expires_at': ?_$JsonConverterToJson<String, DateTime>(
+        instance.tokenExpiresAt,
+        const TixDateTime().toJson,
+      ),
+      'token_name': instance.tokenName,
+    };
+
 _IssuedToken _$IssuedTokenFromJson(Map<String, dynamic> json) => _IssuedToken(
   actorId: json['actor_id'] as String? ?? '',
   createdAt: _$JsonConverterFromJson<String, DateTime>(
@@ -2886,6 +2979,54 @@ Map<String, dynamic> _$OpenDependencyToJson(_OpenDependency instance) =>
       'title': instance.title,
     };
 
+_PairingResult _$PairingResultFromJson(Map<String, dynamic> json) =>
+    _PairingResult(
+      actorHandle: json['actor_handle'] as String? ?? '',
+      actorId: json['actor_id'] as String? ?? '',
+      challenge: json['challenge'] == null
+          ? null
+          : TOTPChallenge.fromJson(json['challenge'] as Map<String, dynamic>),
+      kind: json['kind'] as String? ?? '',
+      next: json['next'] as String? ?? '',
+      recoveryCodes:
+          (json['recovery_codes'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const <String>[],
+      remember: json['remember'] as bool? ?? false,
+      secondFactorDue: _$JsonConverterFromJson<String, DateTime>(
+        json['second_factor_due'],
+        const TixDateTime().fromJson,
+      ),
+      session: json['session'] == null
+          ? null
+          : AuthSession.fromJson(json['session'] as Map<String, dynamic>),
+      tenantId: json['tenant_id'] as String? ?? '',
+      tenantKey: json['tenant_key'] as String? ?? '',
+      token: json['token'] == null
+          ? null
+          : IssuedToken.fromJson(json['token'] as Map<String, dynamic>),
+    );
+
+Map<String, dynamic> _$PairingResultToJson(_PairingResult instance) =>
+    <String, dynamic>{
+      'actor_handle': instance.actorHandle,
+      'actor_id': instance.actorId,
+      'challenge': ?instance.challenge?.toJson(),
+      'kind': instance.kind,
+      'next': instance.next,
+      'recovery_codes': instance.recoveryCodes,
+      'remember': instance.remember,
+      'second_factor_due': ?_$JsonConverterToJson<String, DateTime>(
+        instance.secondFactorDue,
+        const TixDateTime().toJson,
+      ),
+      'session': ?instance.session?.toJson(),
+      'tenant_id': instance.tenantId,
+      'tenant_key': instance.tenantKey,
+      'token': ?instance.token?.toJson(),
+    };
+
 _Project _$ProjectFromJson(Map<String, dynamic> json) => _Project(
   archivedAt: _$JsonConverterFromJson<String, DateTime>(
     json['archived_at'],
@@ -2905,6 +3046,7 @@ _Project _$ProjectFromJson(Map<String, dynamic> json) => _Project(
   leaseDefault: json['lease_default'] as String? ?? '',
   leaseMax: json['lease_max'] as String? ?? '',
   name: json['name'] as String? ?? '',
+  restricted: json['restricted'] as bool? ?? false,
   starred: json['starred'] as bool? ?? false,
   tenantId: json['tenant_id'] as String? ?? '',
   updatedAt: _$JsonConverterFromJson<String, DateTime>(
@@ -2912,6 +3054,7 @@ _Project _$ProjectFromJson(Map<String, dynamic> json) => _Project(
     const TixDateTime().fromJson,
   ),
   workflowId: json['workflow_id'] as String? ?? '',
+  yourRole: json['your_role'] as String? ?? '',
 );
 
 Map<String, dynamic> _$ProjectToJson(_Project instance) => <String, dynamic>{
@@ -2933,6 +3076,7 @@ Map<String, dynamic> _$ProjectToJson(_Project instance) => <String, dynamic>{
   'lease_default': instance.leaseDefault,
   'lease_max': instance.leaseMax,
   'name': instance.name,
+  'restricted': instance.restricted,
   'starred': instance.starred,
   'tenant_id': instance.tenantId,
   'updated_at': ?_$JsonConverterToJson<String, DateTime>(
@@ -2940,7 +3084,26 @@ Map<String, dynamic> _$ProjectToJson(_Project instance) => <String, dynamic>{
     const TixDateTime().toJson,
   ),
   'workflow_id': instance.workflowId,
+  'your_role': instance.yourRole,
 };
+
+_ProjectAccess _$ProjectAccessFromJson(Map<String, dynamic> json) =>
+    _ProjectAccess(
+      grants:
+          (json['grants'] as List<dynamic>?)
+              ?.map((e) => ProjectGrant.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <ProjectGrant>[],
+      project: json['project'] as String? ?? '',
+      restricted: json['restricted'] as bool? ?? false,
+    );
+
+Map<String, dynamic> _$ProjectAccessToJson(_ProjectAccess instance) =>
+    <String, dynamic>{
+      'grants': instance.grants.map((e) => e.toJson()).toList(),
+      'project': instance.project,
+      'restricted': instance.restricted,
+    };
 
 _ProjectDeletion _$ProjectDeletionFromJson(Map<String, dynamic> json) =>
     _ProjectDeletion(
@@ -2972,6 +3135,43 @@ Map<String, dynamic> _$ProjectDeletionToJson(_ProjectDeletion instance) =>
       'would_delete': instance.wouldDelete,
     };
 
+_ProjectGrant _$ProjectGrantFromJson(Map<String, dynamic> json) =>
+    _ProjectGrant(
+      actorId: json['actor_id'] as String? ?? '',
+      createdBy: json['created_by'] as String? ?? '',
+      group: json['group'] as String? ?? '',
+      projectId: json['project_id'] as String? ?? '',
+      role: json['role'] as String? ?? '',
+      subject: json['subject'] as String? ?? '',
+      updatedAt: _$JsonConverterFromJson<String, DateTime>(
+        json['updated_at'],
+        const TixDateTime().fromJson,
+      ),
+    );
+
+Map<String, dynamic> _$ProjectGrantToJson(_ProjectGrant instance) =>
+    <String, dynamic>{
+      'actor_id': instance.actorId,
+      'created_by': instance.createdBy,
+      'group': instance.group,
+      'project_id': instance.projectId,
+      'role': instance.role,
+      'subject': instance.subject,
+      'updated_at': ?_$JsonConverterToJson<String, DateTime>(
+        instance.updatedAt,
+        const TixDateTime().toJson,
+      ),
+    };
+
+_ProjectGrantInput _$ProjectGrantInputFromJson(Map<String, dynamic> json) =>
+    _ProjectGrantInput(
+      role: json['role'] as String?,
+      subject: json['subject'] as String?,
+    );
+
+Map<String, dynamic> _$ProjectGrantInputToJson(_ProjectGrantInput instance) =>
+    <String, dynamic>{'role': ?instance.role, 'subject': ?instance.subject};
+
 _ProjectIconFile _$ProjectIconFileFromJson(Map<String, dynamic> json) =>
     _ProjectIconFile(
       contentType: json['content_type'] as String?,
@@ -2983,6 +3183,14 @@ Map<String, dynamic> _$ProjectIconFileToJson(_ProjectIconFile instance) =>
       'content_type': ?instance.contentType,
       'data': ?instance.data,
     };
+
+_ProjectRestrictionInput _$ProjectRestrictionInputFromJson(
+  Map<String, dynamic> json,
+) => _ProjectRestrictionInput(restricted: json['restricted'] as bool?);
+
+Map<String, dynamic> _$ProjectRestrictionInputToJson(
+  _ProjectRestrictionInput instance,
+) => <String, dynamic>{'restricted': ?instance.restricted};
 
 _PruneInput _$PruneInputFromJson(Map<String, dynamic> json) => _PruneInput(
   dryRun: json['dry_run'] as bool?,
@@ -3040,6 +3248,12 @@ Map<String, dynamic> _$ReadyBodyToJson(_ReadyBody instance) =>
       'checks': instance.checks.map((e) => e.toJson()).toList(),
       'ready': instance.ready,
     };
+
+_RedeemPairingInput _$RedeemPairingInputFromJson(Map<String, dynamic> json) =>
+    _RedeemPairingInput(code: json['code'] as String?);
+
+Map<String, dynamic> _$RedeemPairingInputToJson(_RedeemPairingInput instance) =>
+    <String, dynamic>{'code': ?instance.code};
 
 _ReissueInviteInput _$ReissueInviteInputFromJson(Map<String, dynamic> json) =>
     _ReissueInviteInput(expiresIn: json['expires_in'] as String?);
@@ -3898,6 +4112,9 @@ _SignInOptions _$SignInOptionsFromJson(Map<String, dynamic> json) =>
               )
               .toList() ??
           const <SSOProviderOption>[],
+      signUp: json['sign_up'] == null
+          ? null
+          : SignUpOffer.fromJson(json['sign_up'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$SignInOptionsToJson(_SignInOptions instance) =>
@@ -3905,7 +4122,49 @@ Map<String, dynamic> _$SignInOptionsToJson(_SignInOptions instance) =>
       'app_sign_in': instance.appSignIn,
       'password_login': instance.passwordLogin,
       'providers': instance.providers.map((e) => e.toJson()).toList(),
+      'sign_up': ?instance.signUp?.toJson(),
     };
+
+_SignUpInput _$SignUpInputFromJson(Map<String, dynamic> json) => _SignUpInput(
+  displayName: json['display_name'] as String?,
+  email: json['email'] as String?,
+  handle: json['handle'] as String?,
+  password: json['password'] as String?,
+);
+
+Map<String, dynamic> _$SignUpInputToJson(_SignUpInput instance) =>
+    <String, dynamic>{
+      'display_name': ?instance.displayName,
+      'email': ?instance.email,
+      'handle': ?instance.handle,
+      'password': ?instance.password,
+    };
+
+_SignUpOffer _$SignUpOfferFromJson(Map<String, dynamic> json) => _SignUpOffer(
+  domains:
+      (json['domains'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const <String>[],
+  role: $enumDecodeNullable(
+    _$RoleEnumMap,
+    json['role'],
+    unknownValue: JsonKey.nullForUndefinedEnumValue,
+  ),
+);
+
+Map<String, dynamic> _$SignUpOfferToJson(_SignUpOffer instance) =>
+    <String, dynamic>{
+      'domains': instance.domains,
+      'role': ?_$RoleEnumMap[instance.role],
+    };
+
+_SignUpReceipt _$SignUpReceiptFromJson(Map<String, dynamic> json) =>
+    _SignUpReceipt(
+      email: json['email'] as String? ?? '',
+      message: json['message'] as String? ?? '',
+    );
+
+Map<String, dynamic> _$SignUpReceiptToJson(_SignUpReceipt instance) =>
+    <String, dynamic>{'email': instance.email, 'message': instance.message};
 
 _SnoozeInput _$SnoozeInputFromJson(Map<String, dynamic> json) => _SnoozeInput(
   until: _$JsonConverterFromJson<String, DateTime>(
