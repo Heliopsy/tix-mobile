@@ -151,6 +151,12 @@ abstract class AppLocalizations {
   /// **'Create one with tix token create, or under Tokens in the web app.'**
   String get tokenHelp;
 
+  /// Visible note under the API token field: a token decides its tenant, and another tenant on the same server needs its own token
+  ///
+  /// In en, this message translates to:
+  /// **'A token opens the tenant it was made in. To add another tenant on this server, make a token there and paste it here.'**
+  String get tokenTenantNote;
+
   /// No description provided for @contextNameLabel.
   ///
   /// In en, this message translates to:
@@ -16914,6 +16920,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The sign-in was interrupted before it finished. Try again.'**
   String get errorSsoInterrupted;
+
+  /// Error on Linux when a provider sign-in cannot start because the app could not register itself as the handler for its sign-in links; names the fallbacks (package, Flatpak, QR pairing from the web app's Settings > Mobile app)
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in links can\'t reach this app yet: it could not register itself as their handler. Install the tix package or Flatpak, or pair instead: in tix on the web, open Settings > Mobile app and scan the QR code or paste its link here with Scan QR code.'**
+  String get errorSsoNoHandler;
 
   /// No description provided for @davTitle.
   ///

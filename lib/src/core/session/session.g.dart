@@ -196,7 +196,7 @@ final class SessionControllerProvider
   SessionController create() => SessionController();
 }
 
-String _$sessionControllerHash() => r'4c95f7fc705639d9aebc0b5d18e8e786986830c1';
+String _$sessionControllerHash() => r'4ac5010dae05a30274ea5d47096f55a9ba585e1b';
 
 /// The active session: null until someone connects, and again once the
 /// server refuses a sign-in's session.

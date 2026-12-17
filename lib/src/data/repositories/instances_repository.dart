@@ -253,8 +253,9 @@ class InstancesRepository {
 
   /// Saves [connection] on [instance] with [secret], replacing a connection
   /// of the same kind, handle, email and tenant there, and returns what was
-  /// saved. The instance is added or updated too. A connection saved with a
-  /// new secret is no longer refused.
+  /// saved. A tenant not known matches none, so two tenants never fold into
+  /// one connection. The instance is added or updated too. A connection
+  /// saved with a new secret is no longer refused.
   Future<Connection> save({
     required Instance instance,
     required Connection connection,
@@ -268,6 +269,7 @@ class InstancesRepository {
           c.kind == connection.kind &&
           c.handle == connection.handle &&
           c.email == connection.email &&
+          c.tenantKey.isNotEmpty &&
           c.tenantKey == connection.tenantKey,
     );
     final saved = same == null

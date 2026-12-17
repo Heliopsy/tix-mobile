@@ -904,7 +904,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
       ],
       if (_method == ConnectMethod.invite)
         ..._inviteForm(context)
-      else if (_method == ConnectMethod.token)
+      else if (_method == ConnectMethod.token) ...[
         _Helped(
           help: HelpButton(
             key: const Key('connect.help.token'),
@@ -920,8 +920,14 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
             visible: _showSecret,
             onToggle: () => setState(() => _showSecret = !_showSecret),
           ),
-        )
-      else ...[
+        ),
+        const SizedBox(height: TixSpace.s2),
+        Text(
+          l10n.tokenTenantNote,
+          key: const Key('connect.tokenTenant'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ] else ...[
         if (providers.isNotEmpty) ...[
           ..._ssoButtons(context, providers),
           if (passwords) ...[

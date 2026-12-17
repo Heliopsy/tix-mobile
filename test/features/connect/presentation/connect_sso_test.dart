@@ -2,12 +2,16 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tix_mobile/src/app.dart';
 import 'package:tix_mobile/src/core/config/config.dart';
+import 'package:tix_mobile/src/core/platform/deep_links.dart';
+import 'package:tix_mobile/src/core/platform/sso_browser.dart';
 import 'package:tix_mobile/src/core/platform/sso_pending.dart';
 import 'package:tix_mobile/src/core/session/session.dart';
 import 'package:tix_mobile/src/data/models/connection.dart';
@@ -37,7 +41,7 @@ void main() {
   final waiting = find.byKey(const Key('connect.sso.waiting'));
 
   Future<void> tap(WidgetTester tester, Finder finder) async {
-    await tester.ensureVisible(finder);
+    await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
     await tester.pump();
     await tester.tap(finder);
   }
@@ -48,12 +52,13 @@ void main() {
     WidgetTester tester, {
     String url = 'tix.example',
     Size size = phone,
+    SsoBrowser? sso,
   }) async {
     final c = await pumpScreen(
       tester,
       const ConnectScreen(),
       size: size,
-      overrides: fakeOverrides(server, secrets: secrets, sso: browser),
+      overrides: fakeOverrides(server, secrets: secrets, sso: sso ?? browser),
     );
     await tester.enterText(find.byKey(const Key('connect.url')), url);
     await tap(tester, find.text('Sign in'));
@@ -132,6 +137,74 @@ void main() {
     await signInAt(tester);
     expect(acme, findsNothing);
   });
+
+  group('Linux without a registered handler', () {
+    late List<List<String>> ran;
+    late List<Uri> launched;
+
+    setUp(() {
+      ran = [];
+      launched = [];
+      server.ssoOptions = {
+        'password_login': 'disabled',
+        'providers': [
+          {'key': 'authentik', 'display_name': 'TOC SSO', 'kind': 'oidc'},
+        ],
+        'app_sign_in': true,
+      };
+    });
+
+    PlatformSsoBrowser linux({required bool xdgMime}) {
+      final intake = DeepLinkIntake(const MethodChannel('tix/links-test'));
+      addTearDown(intake.dispose);
+      return PlatformSsoBrowser(
+        intake,
+        launch: (u) async {
+          launched.add(u);
+          return true;
+        },
+        run: (exe, args) async {
+          ran.add([exe, ...args]);
+          if (!xdgMime) throw ProcessException(exe, args);
+          return ProcessResult(1, 0, '', '');
+        },
+        read: (_) async => null,
+        write: (_, _) async {},
+        executable: () async => '/opt/tix/tix_mobile',
+        environment: const {'HOME': '/home/ana'},
+      );
+    }
+
+    final tocSso = find.byKey(const Key('connect.sso.authentik'));
+
+    for (final MapEntry(key: width, value: size) in widths.entries) {
+      testWidgets('$width: the provider buttons show', (tester) async {
+        await signInAt(tester, size: size, sso: linux(xdgMime: true));
+        expect(
+          find.descendant(
+            of: tocSso,
+            matching: find.text('Sign in with TOC SSO'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('connect.noPassword')), findsNothing);
+        expect(ran, isEmpty);
+      });
+    }
+
+    testWidgets('a failed registration explains the way on', (tester) async {
+      await signInAt(tester, sso: linux(xdgMime: false));
+      await tap(tester, tocSso);
+      await tester.pumpAndSettle();
+      expect(launched, isEmpty);
+      expect(ran.first.first, 'xdg-mime');
+      expect(
+        errorText(tester),
+        allOf(contains('Flatpak'), contains('Settings > Mobile app')),
+      );
+      expect(find.byKey(const Key('connect.sso.waiting')), findsNothing);
+    });
+  }, skip: !Platform.isLinux);
 
   testWidgets('disabled passwords hide the form but keep the token', (
     tester,

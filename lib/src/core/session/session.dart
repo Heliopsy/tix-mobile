@@ -338,9 +338,11 @@ class SessionController extends _$SessionController {
   }
 
   /// Checks that [url] is a tix server that accepts [token], then saves a
-  /// token connection on its instance and makes it active. With [instanceId]
-  /// the connection is added to that saved instance; [replacing] keeps an
-  /// existing connection's id, cache and outbox and clears its refusal.
+  /// token connection on its instance and makes it active. The token is
+  /// sent without a tenant, so it lands in its own. With [instanceId] the
+  /// connection is added to that saved instance; [replacing] keeps an
+  /// existing connection's id, cache and outbox and clears its refusal,
+  /// unless the token is in another tenant, which adds a connection.
   /// Throws a [TixException] otherwise.
   Future<void> connect({
     required String url,
@@ -360,10 +362,13 @@ class SessionController extends _$SessionController {
     final baseUrl = await auth.checkServer(address);
     final me = await auth.whoami(baseUrl, BearerCredential(secret));
     final instance = existing ?? _remoteInstance(baseUrl, name);
+    final kept = old != null && _sameTenant(old.tenantKey, me.tenantKey)
+        ? old
+        : null;
     final saved = await repo.save(
       instance: instance,
       connection: _withIdentity(
-        old?.copyWith(kind: ConnectionKind.token, pinned: true) ??
+        kept?.copyWith(kind: ConnectionKind.token, pinned: true) ??
             Connection(
               id: InstancesRepository.newId(),
               instanceId: instance.id,
@@ -375,9 +380,14 @@ class SessionController extends _$SessionController {
       ),
       secret: secret,
     );
-    await _replaced(old, saved);
+    await _replaced(kept, saved);
     await _activate(saved.ref);
   }
+
+  /// Whether a connection in [had] may take a credential in [got]: the same
+  /// tenant, or one not known on either side.
+  static bool _sameTenant(String had, String got) =>
+      had.isEmpty || got.isEmpty || had == got;
 
   /// Settles [old] once [saved] took its place: a secret stored under the
   /// old kind is deleted and the account notification goes.

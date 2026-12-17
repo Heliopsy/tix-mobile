@@ -38,6 +38,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Créez-en un avec tix token create, ou dans Jetons dans l’application web.';
 
   @override
+  String get tokenTenantNote =>
+      'Un jeton ouvre l’espace dans lequel il a été créé. Pour ajouter un autre espace de ce serveur, créez-y un jeton et collez-le ici.';
+
+  @override
   String get contextNameLabel => 'Nom (facultatif)';
 
   @override
@@ -10305,6 +10309,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorSsoInterrupted =>
       'La connexion a été interrompue avant d’aboutir. Réessayez.';
+
+  @override
+  String get errorSsoNoHandler =>
+      'Les liens de connexion ne peuvent pas encore atteindre cette appli : elle n’a pas pu s’enregistrer comme leur gestionnaire. Installez le paquet ou le Flatpak de tix, ou appairez-la : dans tix sur le web, ouvrez Paramètres > Appli mobile, puis scannez le code QR ou collez son lien ici avec Scanner un code QR.';
 
   @override
   String get davTitle => 'Tâches dans d\'autres apps';

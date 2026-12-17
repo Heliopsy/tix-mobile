@@ -125,6 +125,94 @@ void main() {
     );
   });
 
+  test('a token is asked about without a tenant, beside another', () async {
+    server
+      ..tenants['toc-bizdev'] = (name: 'TOC BizDev', host: '')
+      ..tokens['tok2'] = 'toc-bizdev';
+    final tenantHeaders = <Object?>[];
+    server.routes.add((o, path, _) {
+      if (path == '/api/v1/whoami') {
+        tenantHeaders.add(o.headers['X-Tix-Tenant']);
+      }
+      return null;
+    });
+    final c = makeContainer(
+      fakeOverrides(server, settings: settings, secrets: secrets),
+    );
+    final notifier = c.read(sessionControllerProvider.notifier);
+    await c.read(sessionControllerProvider.future);
+    await notifier.connect(url: 'https://tix.example', token: 'tok');
+    final first = c.read(sessionControllerProvider).value!.instance.id;
+    tenantHeaders.clear();
+    await notifier.connect(url: '', token: 'tok2', instanceId: first);
+    expect(tenantHeaders, isNotEmpty);
+    expect(tenantHeaders, everyElement(isNull));
+    final group = c.read(contextDirectoryProvider).groups.single;
+    expect(group.connections.map((x) => (x.handle, x.tenantKey)), [
+      ('ana', 'default'),
+      ('ana', 'toc-bizdev'),
+    ]);
+  });
+
+  test('tokens whose tenant is not named never replace each other', () async {
+    server
+      ..tenants['toc-bizdev'] = (name: 'TOC BizDev', host: '')
+      ..tokens['tok2'] = 'toc-bizdev'
+      ..narrowTokens.addAll(['tok', 'tok2']);
+    final c = makeContainer(
+      fakeOverrides(server, settings: settings, secrets: secrets),
+    );
+    final notifier = c.read(sessionControllerProvider.notifier);
+    await c.read(sessionControllerProvider.future);
+    await notifier.connect(url: 'https://tix.example', token: 'tok');
+    final first = c.read(sessionControllerProvider).value!.connection;
+    expect(first.tenantKey, isEmpty);
+    await notifier.connect(url: 'https://tix.example', token: 'tok2');
+    final group = c.read(contextDirectoryProvider).groups.single;
+    expect(group.connections, hasLength(2));
+    expect(secrets.values['token.${first.id}'], 'tok');
+  });
+
+  test('a token from another tenant never takes over a connection', () async {
+    server
+      ..tenants['toc-bizdev'] = (name: 'TOC BizDev', host: '')
+      ..tokens['tok2'] = 'toc-bizdev';
+    final c = makeContainer(
+      fakeOverrides(server, settings: settings, secrets: secrets),
+    );
+    final notifier = c.read(sessionControllerProvider.notifier);
+    await c.read(sessionControllerProvider.future);
+    await notifier.connect(url: 'https://tix.example', token: 'tok');
+    final first = c.read(sessionControllerProvider).value!.connection;
+    await notifier.connect(url: '', token: 'tok2', replacing: first.id);
+    final group = c.read(contextDirectoryProvider).groups.single;
+    expect(group.connections.map((x) => x.tenantKey), [
+      'default',
+      'toc-bizdev',
+    ]);
+    expect(group.connections.first.id, first.id);
+    expect(secrets.values['token.${first.id}'], 'tok');
+    expect(
+      c.read(sessionControllerProvider).value!.connection.tenantKey,
+      'toc-bizdev',
+    );
+  });
+
+  test('a token of the same tenant still replaces its connection', () async {
+    server.tokens['tok2'] = 'default';
+    final c = makeContainer(
+      fakeOverrides(server, settings: settings, secrets: secrets),
+    );
+    final notifier = c.read(sessionControllerProvider.notifier);
+    await c.read(sessionControllerProvider.future);
+    await notifier.connect(url: 'https://tix.example', token: 'tok');
+    final first = c.read(sessionControllerProvider).value!.connection;
+    await notifier.connect(url: '', token: 'tok2', replacing: first.id);
+    final group = c.read(contextDirectoryProvider).groups.single;
+    expect(group.connections.map((x) => x.id), [first.id]);
+    expect(secrets.values['token.${first.id}'], 'tok2');
+  });
+
   test(
     'connect refuses a bad address or an empty token before calling',
     () async {

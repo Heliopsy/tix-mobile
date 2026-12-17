@@ -39,6 +39,7 @@ enum TixErrorKind {
   ssoDenied,
   ssoExpired,
   ssoInterrupted,
+  ssoNoHandler,
   badPairingLink,
   pairingVersion,
   pairingRefused,

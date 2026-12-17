@@ -38,6 +38,10 @@ class AppLocalizationsBg extends AppLocalizations {
       'Създайте го с tix token create или от Токени в уеб приложението.';
 
   @override
+  String get tokenTenantNote =>
+      'Токенът отваря наемателя, в който е създаден. За да добавите друг наемател на този сървър, създайте токен там и го поставете тук.';
+
+  @override
   String get contextNameLabel => 'Име (по избор)';
 
   @override
@@ -10242,6 +10246,10 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get errorSsoInterrupted =>
       'Входът беше прекъснат, преди да завърши. Опитайте отново.';
+
+  @override
+  String get errorSsoNoHandler =>
+      'Връзките за вход още не стигат до приложението: то не успя да се регистрира като техен обработчик. Инсталирайте пакета или Flatpak на tix или се свържете с QR код: в уеб версията на tix отворете Настройки > Мобилно приложение и сканирайте кода или поставете връзката му тук чрез Сканиране на QR код.';
 
   @override
   String get davTitle => 'Задачи в други приложения';
