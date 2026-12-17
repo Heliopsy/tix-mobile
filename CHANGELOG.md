@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.28.0](https://github.com/Heliopsy/tix-mobile/compare/v0.27.0...v0.28.0) (2026-12-17)
+
+
+### Features
+
+* **instances:** rename a saved server and its sign-ins ([#198](https://github.com/Heliopsy/tix-mobile/issues/198)) ([618a1da](https://github.com/Heliopsy/tix-mobile/commit/618a1da9212111258721d61b6997899139fcc7e6))
+
+
+### Bug Fixes
+
+* **connect:** offer SSO on Linux without a handler and keep tokens in their own tenant ([#199](https://github.com/Heliopsy/tix-mobile/issues/199)) ([7182627](https://github.com/Heliopsy/tix-mobile/commit/71826271d6ae61b5db1a21a531fee95aa151067c))
+
 ## [0.27.0](https://github.com/Heliopsy/tix-mobile/compare/v0.26.0...v0.27.0) (2026-12-17)
 
 
