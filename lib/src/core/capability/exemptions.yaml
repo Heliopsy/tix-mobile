@@ -49,6 +49,10 @@ exempt:
     reason: >-
       the app opens the provider in the system browser through the server's sign-in page and finishes with
       sso.exchange; begin and complete are that page's own steps
+  pairing.create:
+    reason: >-
+      a pairing is issued where the person already works (the CLI, the TUI or the web UI), often for a service
+      account; the app only scans and redeems one (pairing.redeem)
   user.show:
     reason: >-
       the user administration list already shows every field a single user screen would; tix exempts it from the
@@ -61,8 +65,6 @@ pending:
     - artifact.limits
   # Wave 2, team: projects, workflows, fields, users, members, invites, tokens, calendar, export.
   wave2:
-    - pairing.create
-    - pairing.redeem
     - project.access
     - project.grant
     - project.restrict

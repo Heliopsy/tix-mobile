@@ -1,7 +1,15 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Local notifications for new inbox items, asked for when turned on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Scanning a tix QR code to connect, asked for when the scanner opens. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- The camera plugin asks for these; a QR scanner records no sound. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <!-- Pasting the pairing link works without a camera, so none is required. -->
+    <uses-feature android:name="android.hardware.camera.any" android:required="false"
+        tools:replace="android:required" />
     <application
         android:label="tix"
         android:name="${applicationName}"

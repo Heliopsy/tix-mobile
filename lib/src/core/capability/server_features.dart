@@ -28,6 +28,18 @@ bool supportsAvatars(String version) {
   return _compare(parsed, avatarsSince) >= 0;
 }
 
+/// The first tix release with QR pairing (`pairing.redeem`).
+const pairingSince = (0, 75, 0);
+
+/// Whether a server reporting [version] can redeem a pairing code. A
+/// version the app cannot read, such as a development build, is taken to
+/// have it.
+bool supportsPairing(String version) {
+  final parsed = _parse(version);
+  if (parsed == null) return true;
+  return _compare(parsed, pairingSince) >= 0;
+}
+
 (int, int, int)? _parse(String version) {
   final m = RegExp(r'^v?(\d+)\.(\d+)\.(\d+)').firstMatch(version.trim());
   if (m == null) return null;

@@ -648,6 +648,19 @@ class FakeTix {
     return t;
   }
 
+  /// What a completed sign-in answers: a new session for [email] in
+  /// [tenant].
+  Map<String, Object?> signedIn(String email, String tenant) =>
+      _session(email, tenant);
+
+  /// A second factor ticket for [email], as a sign-in that asks for a code
+  /// issues; [goodCode] completes it at `POST /auth/login`.
+  String issueTicket(String email) {
+    final t = 'ticket-${_tickets.length + 1}';
+    _tickets[t] = email;
+    return t;
+  }
+
   Map<String, Object?> _session(String email, String tenant) => {
     'session': {
       'token': startSession(email, tenant),

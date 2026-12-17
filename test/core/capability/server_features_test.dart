@@ -29,4 +29,13 @@ void main() {
     expect(supportsAvatars('dev'), isTrue);
     expect(supportsAvatars(''), isTrue);
   });
+
+  test('pairing starts at its release', () {
+    final (major, minor, patch) = pairingSince;
+    expect(pairingSince, (0, 75, 0));
+    expect(supportsPairing('v$major.$minor.$patch'), isTrue);
+    expect(supportsPairing('v$major.${minor + 1}.0'), isTrue);
+    expect(supportsPairing('v0.74.9'), isFalse);
+    expect(supportsPairing('dev'), isTrue);
+  });
 }

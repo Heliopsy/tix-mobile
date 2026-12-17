@@ -9,7 +9,13 @@ const runtimePackages = <String>{
   'battery_plus',
   'battery_plus_platform_interface',
   'boolean_selector',
+  'camera',
+  'camera_android_camerax',
+  'camera_avfoundation',
+  'camera_platform_interface',
+  'camera_web',
   'characters',
+  'charcode',
   'clock',
   'code_assets',
   'collection',
@@ -127,6 +133,7 @@ const runtimePackages = <String>{
   'stack_trace',
   'state_notifier',
   'stream_channel',
+  'stream_transform',
   'string_scanner',
   'term_glyph',
   'test_api',
@@ -151,6 +158,7 @@ const runtimePackages = <String>{
   'xdg_directories',
   'xml',
   'yaml',
+  'zxing2',
 };
 
 /// Packages only development needs, never shipped.
@@ -194,7 +202,6 @@ const devOnlyPackages = <String>{
   'shelf_web_socket',
   'source_gen',
   'source_helper',
-  'stream_transform',
   'universal_io',
   'very_good_analysis',
   'watcher',

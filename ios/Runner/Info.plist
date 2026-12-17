@@ -91,6 +91,14 @@
 					<string>red.tix.mobile</string>
 				</array>
 			</dict>
+			<dict>
+				<key>CFBundleURLName</key>
+				<string>red.tix.tixMobile.links</string>
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>tix</string>
+				</array>
+			</dict>
 		</array>
 		<key>FlutterDeepLinkingEnabled</key>
 		<false/>
@@ -105,7 +113,7 @@
 		<key>TixAppGroup</key>
 		<string>$(TIX_APP_GROUP)</string>
 		<key>NSCameraUsageDescription</key>
-		<string>Take a photo to attach to a task.</string>
+		<string>Take a photo to attach to a task, or scan a tix QR code to connect to a server.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Pick a photo to attach to a task.</string>
 		<key>ITSAppUsesNonExemptEncryption</key>

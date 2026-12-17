@@ -7640,6 +7640,83 @@ class AppLocalizationsEn extends AppLocalizations {
       'That is not an invite link. It looks like https://your-server/invite/tix_inv_…';
 
   @override
+  String get errorBadPairingLink =>
+      'That is not a pairing link. Scan the QR code tix shows, or paste the link under it.';
+
+  @override
+  String get errorPairingVersion =>
+      'This pairing link comes from a newer tix. Update the app and scan it again.';
+
+  @override
+  String get errorPairingRefused =>
+      'The server refused this pairing code. It may have expired or been used already: make a new QR code and scan it again.';
+
+  @override
+  String get errorPairingUnsupported =>
+      'This server\'s tix cannot pair devices yet. Update tix, or connect with a token or a password.';
+
+  @override
+  String get errorRateLimited =>
+      'Too many attempts. Wait a little, then try again.';
+
+  @override
+  String get connectScanQr => 'Scan QR code';
+
+  @override
+  String get connectScanQrHelp =>
+      'Connect without typing: scan the QR code tix shows for a person or a service account on the web, in the CLI, the TUI or over SSH.';
+
+  @override
+  String get pairTitle => 'Connect with a QR code';
+
+  @override
+  String get pairScanIntro => 'Point the camera at the QR code tix shows.';
+
+  @override
+  String get pairPasteLabel => 'Pairing link';
+
+  @override
+  String get pairPasteHint => 'tix://pair?v=1&server=…';
+
+  @override
+  String get pairPasteHelp =>
+      'Copy the link shown under the QR code and paste it here.';
+
+  @override
+  String get pairPaste => 'Paste the pairing link';
+
+  @override
+  String get pairContinue => 'Continue';
+
+  @override
+  String get pairCameraDenied =>
+      'tix may not use the camera. Allow it in the system settings, or paste the pairing link below.';
+
+  @override
+  String get pairCameraUnavailable =>
+      'No camera could be opened. Paste the pairing link below.';
+
+  @override
+  String get pairConfirmTitle => 'Connect to this server?';
+
+  @override
+  String get pairConfirmBody =>
+      'Only connect if you made this QR code yourself or trust whoever gave it to you. Nothing is sent until you press Connect.';
+
+  @override
+  String get pairServer => 'Server';
+
+  @override
+  String get pairTenant => 'Tenant';
+
+  @override
+  String get pairPlainHttp =>
+      'This server uses plain http, so the connection is not encrypted.';
+
+  @override
+  String get pairConnect => 'Connect';
+
+  @override
   String get methodInvite => 'Invite';
 
   @override

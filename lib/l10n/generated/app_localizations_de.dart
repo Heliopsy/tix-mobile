@@ -7705,6 +7705,84 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das ist kein Einladungslink. Er sieht so aus: https://ihr-server/invite/tix_inv_…';
 
   @override
+  String get errorBadPairingLink =>
+      'Das ist kein Kopplungslink. Scannen Sie den QR-Code, den tix zeigt, oder fügen Sie den Link darunter ein.';
+
+  @override
+  String get errorPairingVersion =>
+      'Dieser Kopplungslink stammt von einem neueren tix. Aktualisieren Sie die App und scannen Sie ihn erneut.';
+
+  @override
+  String get errorPairingRefused =>
+      'Der Server hat diesen Kopplungscode abgelehnt. Er ist vielleicht abgelaufen oder schon benutzt: Erzeugen Sie einen neuen QR-Code und scannen Sie ihn erneut.';
+
+  @override
+  String get errorPairingUnsupported =>
+      'Das tix dieses Servers kann noch keine Geräte koppeln. Aktualisieren Sie tix oder verbinden Sie sich mit einem Token oder Passwort.';
+
+  @override
+  String get errorRateLimited =>
+      'Zu viele Versuche. Warten Sie kurz und versuchen Sie es dann erneut.';
+
+  @override
+  String get connectScanQr => 'QR-Code scannen';
+
+  @override
+  String get connectScanQrHelp =>
+      'Verbinden ohne Tippen: Scannen Sie den QR-Code, den tix für eine Person oder ein Dienstkonto im Web, in der CLI, der TUI oder über SSH zeigt.';
+
+  @override
+  String get pairTitle => 'Mit QR-Code verbinden';
+
+  @override
+  String get pairScanIntro =>
+      'Richten Sie die Kamera auf den QR-Code, den tix zeigt.';
+
+  @override
+  String get pairPasteLabel => 'Kopplungslink';
+
+  @override
+  String get pairPasteHint => 'tix://pair?v=1&server=…';
+
+  @override
+  String get pairPasteHelp =>
+      'Kopieren Sie den Link unter dem QR-Code und fügen Sie ihn hier ein.';
+
+  @override
+  String get pairPaste => 'Kopplungslink einfügen';
+
+  @override
+  String get pairContinue => 'Weiter';
+
+  @override
+  String get pairCameraDenied =>
+      'tix darf die Kamera nicht verwenden. Erlauben Sie es in den Systemeinstellungen oder fügen Sie unten den Kopplungslink ein.';
+
+  @override
+  String get pairCameraUnavailable =>
+      'Es konnte keine Kamera geöffnet werden. Fügen Sie unten den Kopplungslink ein.';
+
+  @override
+  String get pairConfirmTitle => 'Mit diesem Server verbinden?';
+
+  @override
+  String get pairConfirmBody =>
+      'Verbinden Sie sich nur, wenn Sie den QR-Code selbst erzeugt haben oder der Person vertrauen, die ihn Ihnen gegeben hat. Nichts wird gesendet, bevor Sie auf Verbinden tippen.';
+
+  @override
+  String get pairServer => 'Server';
+
+  @override
+  String get pairTenant => 'Mandant';
+
+  @override
+  String get pairPlainHttp =>
+      'Dieser Server verwendet einfaches http, die Verbindung ist also nicht verschlüsselt.';
+
+  @override
+  String get pairConnect => 'Verbinden';
+
+  @override
   String get methodInvite => 'Einladung';
 
   @override
