@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.27.0](https://github.com/Heliopsy/tix-mobile/compare/v0.26.0...v0.27.0) (2026-12-17)
+
+
+### Features
+
+* **connect:** create an account where the server offers sign-up ([099ba51](https://github.com/Heliopsy/tix-mobile/commit/099ba510d7e49147576409d5d6f36415c9eb413f))
+* **connect:** scan a QR code to connect ([#187](https://github.com/Heliopsy/tix-mobile/issues/187)) ([6144b25](https://github.com/Heliopsy/tix-mobile/commit/6144b257bb94878ba5580de7f40f8025f416e943))
+* **design:** avatars draw a picture over the monogram ([72c55d1](https://github.com/Heliopsy/tix-mobile/commit/72c55d1aae85461a66ae6f1d8d65a8d476926ab5))
+* **people:** bind actor pictures to tix v0.75.0 ([6460967](https://github.com/Heliopsy/tix-mobile/commit/64609676903e302181cd1be51a94841d65b0fad8))
+* **people:** draw and set profile pictures for people and agents ([317c622](https://github.com/Heliopsy/tix-mobile/commit/317c622e9040ba8d87d08e366c9b795d5589b110))
+* **projects:** follow per-project permissions and manage project access ([#195](https://github.com/Heliopsy/tix-mobile/issues/195)) ([4e2e50c](https://github.com/Heliopsy/tix-mobile/commit/4e2e50c49f082e82e2c579e64821697c4261c330))
+
+
+### Dependencies
+
+* list the v0.75.0 operations as pending until their screens land ([f8b2e39](https://github.com/Heliopsy/tix-mobile/commit/f8b2e391b1261094875f6bc1fa3046de52fdc4fc))
+* pin tix at v0.75.0 ([755358a](https://github.com/Heliopsy/tix-mobile/commit/755358a4faf7937ad30e28af0c0ee24e48ba6016))
+
 ## [0.26.0](https://github.com/Heliopsy/tix-mobile/compare/v0.25.0...v0.26.0) (2026-12-16)
 
 
