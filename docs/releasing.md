@@ -17,8 +17,10 @@ Releases are cut by [release-please](https://github.com/googleapis/release-pleas
    internal track to production and submits its TestFlight build for App Store review (see
    [Promoting to production](#promoting-to-production)).
 
-Merge agent branches with `--ff-only` so their commits land on `main` individually. release-please reads only a
-merge commit's own subject, so the commits inside a `--no-ff` merge never reach the changelog.
+Pull requests reach `main` only through the merge queue, which squash-merges. Each lands as one commit whose
+subject is the PR title followed by the PR number in parentheses. release-please reads that subject, so the PR
+title, not the branch's commits, is what reaches the changelog. The release commit lands the same way, as
+`chore(main): release X.Y.Z (#N)`, which `just release-files-check` accepts.
 
 ## Version numbers
 
