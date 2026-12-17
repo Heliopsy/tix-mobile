@@ -91,8 +91,8 @@ fake was called. [docs/testing.md](docs/testing.md#watch-the-guard-fail) has the
   release-please reads it.
 - Never add `Co-Authored-By` trailers.
 - Keep messages concise and human. No template filler.
-- Merge agent branches with `--ff-only`. release-please ignores the commits inside a `--no-ff` merge. When a merge
-  commit is unavoidable, give it a conventional subject naming what it delivers.
+- `main` changes only through the merge queue, which squash-merges: a PR lands as one commit whose subject is the
+  PR title. That title is the changelog entry, so it names what the PR delivers.
 
 ## Parallel agents
 
@@ -106,8 +106,8 @@ fake was called. [docs/testing.md](docs/testing.md#watch-the-guard-fail) has the
   the builds for every platform and the repository linters run in CI, and `just check` once per batch.
 - **Green means every check passes.** `gh pr checks N --json bucket --jq '[.[].bucket]|all(.=="pass")'` prints
   `true`. Do not read the table by eye. Rerun a failed job only for a known flake, and name it in the PR.
-- **Rebase once, when it is your turn.** A PR waiting behind another rebases after that one merges, not on every
-  merge while waiting.
+- **Update once, when it is your turn.** A PR waiting behind another merges `origin/main` after that one lands, not
+  on every merge while waiting. Merge, never rebase and force push: the squash drops the merge commits anyway.
 - **Report early when it runs long.** An agent past an hour reports what is done and what is left.
 
 ## Before you push
