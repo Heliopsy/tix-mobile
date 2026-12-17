@@ -26,7 +26,7 @@
 
 ## 5. Contract
 
-- [ ] 5.1 Pin the tix release with `actor-avatars`, sync the spec, generate, bind `actor.avatar`, `actor.avatar.set`, `actor.avatar.remove`
+- [x] 5.1 Pin the tix release with `actor-avatars` (v0.75.0), sync the spec, generate, bind `actor.avatar`, `actor.avatar.set`, `actor.avatar.remove`
 - [x] 5.2 Fake server serves, takes and removes pictures
 
 ## 6. Tests

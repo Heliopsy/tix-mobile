@@ -18,7 +18,7 @@ bool supportsTenantIcons(String version) {
 
 /// The first tix release with actor pictures (`actor.avatar`,
 /// `actor.avatar.set` and `actor.avatar.remove`).
-const avatarsSince = (0, 74, 0);
+const avatarsSince = (0, 75, 0);
 
 /// Whether a server reporting [version] has actor pictures. A version the
 /// app cannot read is taken to have them.
