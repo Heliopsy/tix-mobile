@@ -20,8 +20,8 @@ typedef ProcessRunner = Future<ProcessResult> Function(
   List<String> arguments,
 );
 
-/// Whether a file exists at a path.
-typedef FileExists = Future<bool> Function(String path);
+/// The text of the file at a path, null when there is none.
+typedef FileReader = Future<String?> Function(String path);
 
 /// Writes a file, creating its directory; throws [FileSystemException] when
 /// it cannot.
@@ -53,13 +53,13 @@ abstract interface class SsoBrowser {
 class PlatformSsoBrowser implements SsoBrowser {
   /// Hears redirects through [intake], opens the browser with [launch] and
   /// runs `xdg-mime` and `reg` with [run]. On Linux it registers a handler
-  /// for [executable] with [exists] and [write]. A desktop sign-in fails
+  /// for [executable] with [read] and [write]. A desktop sign-in fails
   /// after [desktopWait].
   PlatformSsoBrowser(
     this.intake, {
     this.launch = _launch,
     this.run = Process.run,
-    this.exists = _exists,
+    this.read = _read,
     this.write = _write,
     this.executable = _executable,
     Map<String, String>? environment,
@@ -75,8 +75,8 @@ class PlatformSsoBrowser implements SsoBrowser {
   /// Runs a desktop command.
   final ProcessRunner run;
 
-  /// Whether a file exists, for the Linux desktop entry.
-  final FileExists exists;
+  /// Reads the Linux desktop entry already there.
+  final FileReader read;
 
   /// Writes the Linux desktop entry.
   final FileWriter write;
@@ -174,7 +174,13 @@ class PlatformSsoBrowser implements SsoBrowser {
 
   /// Custom Tabs where a browser offers them, never url_launcher's WebView
   /// fallback; the browser itself otherwise.
-  static Future<bool> _exists(String path) async => File(path).existsSync();
+  static Future<String?> _read(String path) async {
+    try {
+      return await File(path).readAsString();
+    } on FileSystemException {
+      return null;
+    }
+  }
 
   static Future<void> _write(String path, String contents) async {
     final file = File(path);
@@ -268,10 +274,11 @@ class PlatformSsoBrowser implements SsoBrowser {
   }
 
   /// Writes a desktop entry for this executable to the user's applications
-  /// directory, unless one of that name is there, and makes it the default
-  /// `red.tix.mobile` handler. A binary or tarball run has no entry of its
-  /// own, and the user's data directory needs no elevation. Nothing is
-  /// written outside the home directory.
+  /// directory, unless one of that name there already hands it the links,
+  /// and makes it the default `red.tix.mobile` handler. An entry an older
+  /// install wrote without the scheme or `%u` is rewritten. A binary or
+  /// tarball run has no entry of its own, and the user's data directory
+  /// needs no elevation. Nothing is written outside the home directory.
   @visibleForTesting
   Future<void> registerLinuxScheme() async {
     const failed = TixException(TixErrorKind.ssoNoHandler);
@@ -279,7 +286,7 @@ class PlatformSsoBrowser implements SsoBrowser {
     if (dir == null) throw failed;
     final path = '$dir/$linuxEntry';
     try {
-      if (!await exists(path)) {
+      if (!handsLinks(await read(path) ?? '')) {
         await write(path, linuxDesktopEntry(await executable()));
       }
     } on FileSystemException {
@@ -301,6 +308,20 @@ class PlatformSsoBrowser implements SsoBrowser {
       throw failed;
     }
     if (answer.exitCode != 0) throw failed;
+  }
+
+  /// Whether the desktop entry [text] declares the `red.tix.mobile` scheme
+  /// and passes the link to its command.
+  @visibleForTesting
+  static bool handsLinks(String text) {
+    String value(String key) =>
+        RegExp('^$key=(.*)\$', multiLine: true).firstMatch(text)?.group(1) ??
+        '';
+    final exec = value('Exec');
+    return value('MimeType')
+            .split(';')
+            .contains('x-scheme-handler/$ssoScheme') &&
+        (exec.contains('%u') || exec.contains('%U'));
   }
 
   /// `$XDG_DATA_HOME/applications`, or `~/.local/share/applications` when
@@ -340,7 +361,7 @@ class PlatformSsoBrowser implements SsoBrowser {
       'Terminal=false',
       'Categories=Office;ProjectManagement;',
       'StartupWMClass=red.tix.tix_mobile',
-      'MimeType=x-scheme-handler/$ssoScheme;',
+      'MimeType=x-scheme-handler/tix;x-scheme-handler/$ssoScheme;',
       '',
     ].join('\n');
   }

@@ -10,8 +10,10 @@ buttons show. `authenticate` on Linux calls `ensureLinuxHandler()` before openin
 2. `xdg-mime query default x-scheme-handler/red.tix.mobile` naming any entry means a handler is registered. It is
    left alone, even when it names another installation of the app.
 3. Otherwise `red.tix.tix_mobile.desktop` is written to `$XDG_DATA_HOME/applications` (`~/.local/share` when unset,
-   relative, or outside `$HOME`), unless a file of that name is already there. It mirrors the packaged entry's name
-   and icon, runs the resolved `/proc/self/exe` with `%u`, and declares only `x-scheme-handler/red.tix.mobile`.
+   relative, or outside `$HOME`), unless an entry of that name there already declares `red.tix.mobile` and passes
+   `%u`. It mirrors the packaged entry's name, icon and both schemes, and runs the resolved `/proc/self/exe` with
+   `%u`. An entry the README installer wrote from an older release declares only `tix` and has no `%u`; making that
+   the default would launch the app without the link, so it is rewritten.
 4. `update-desktop-database` runs on that directory when installed; its absence or failure is not an error.
 5. `xdg-mime default red.tix.tix_mobile.desktop x-scheme-handler/red.tix.mobile` makes it the handler.
 

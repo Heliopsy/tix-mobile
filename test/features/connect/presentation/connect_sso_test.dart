@@ -168,7 +168,7 @@ void main() {
           if (!xdgMime) throw ProcessException(exe, args);
           return ProcessResult(1, 0, '', '');
         },
-        exists: (_) async => false,
+        read: (_) async => null,
         write: (_, _) async {},
         executable: () async => '/opt/tix/tix_mobile',
         environment: const {'HOME': '/home/ana'},

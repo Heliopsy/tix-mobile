@@ -54,7 +54,7 @@ void main() {
         args,
       );
     },
-    exists: (path) async => files.containsKey(path),
+    read: (path) async => files[path],
     write: (path, contents) async {
       if (readOnly) throw FileSystemException('read-only', path);
       files[path] = contents;
@@ -172,7 +172,9 @@ void main() {
         files[entry],
         allOf(
           contains('Exec="/opt/tix bundle/tix_mobile" %u\n'),
-          contains('MimeType=x-scheme-handler/red.tix.mobile;\n'),
+          contains(
+            'MimeType=x-scheme-handler/tix;x-scheme-handler/red.tix.mobile;\n',
+          ),
           contains('Name=tix\n'),
         ),
       );
@@ -181,13 +183,35 @@ void main() {
       expect(await answer, redirect);
     });
 
-    test('keeps a desktop entry already there', () async {
-      files[entry] = 'mine';
+    test('keeps an entry of its name that already hands it links', () async {
+      const mine =
+          '[Desktop Entry]\nExec=/usr/bin/tix_mobile %u\n'
+          'MimeType=x-scheme-handler/red.tix.mobile;\n';
+      files[entry] = mine;
       final b = browser(answer: unregistered);
       unawaited(b.authenticate(attempt));
       await pumpEventQueue();
-      expect(files[entry], 'mine');
-      expect(ran.last[1], 'default');
+      expect(files[entry], mine);
+      expect(ran.last, [
+        'xdg-mime',
+        'default',
+        'red.tix.tix_mobile.desktop',
+        'x-scheme-handler/red.tix.mobile',
+      ]);
+      await b.cancel();
+    });
+
+    test('rewrites an older install entry without the scheme', () async {
+      files[entry] =
+          '[Desktop Entry]\n'
+          'Exec="/home/ana/.local/opt/tix-mobile/tix_mobile"\n'
+          'MimeType=x-scheme-handler/tix;\n';
+      final b = browser(answer: unregistered);
+      unawaited(b.authenticate(attempt));
+      await pumpEventQueue();
+      expect(PlatformSsoBrowser.handsLinks(files[entry]!), isTrue);
+      expect(files[entry], contains('x-scheme-handler/tix;'));
+      expect(launched, [attempt.url]);
       await b.cancel();
     });
 

@@ -42,7 +42,12 @@ On Linux outside a Flatpak, a provider sign-in SHALL first check `xdg-mime` for 
 
 ### Requirement: Linux never overwrites a handler or writes outside home
 
-The Linux registration SHALL NOT change a handler `xdg-mime` already names, SHALL NOT replace a desktop entry file already present, and SHALL NOT write outside the home directory: an `XDG_DATA_HOME` outside `$HOME` SHALL be ignored for `~/.local/share`.
+The Linux registration SHALL NOT change a handler `xdg-mime` already names, SHALL keep an entry of its name that already declares the scheme and passes `%u`, and SHALL NOT write outside the home directory: an `XDG_DATA_HOME` outside `$HOME` SHALL be ignored for `~/.local/share`.
+
+#### Scenario: An entry from an older install
+
+- **WHEN** `red.tix.tix_mobile.desktop` in the user's applications directory declares only `x-scheme-handler/tix` and no `%u`, and no handler is registered
+- **THEN** the entry is rewritten to declare both schemes and pass `%u`, then made the handler
 
 #### Scenario: XDG_DATA_HOME points at a system directory
 

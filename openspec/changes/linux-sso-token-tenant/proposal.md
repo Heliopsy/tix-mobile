@@ -19,7 +19,8 @@ an identity provider.
 - On Linux the provider buttons show whether or not a handler is registered. The first provider sign-in without
   one registers a per-user handler, as Windows already does with `reg`: a desktop entry under
   `$XDG_DATA_HOME/applications` that runs this executable, then `xdg-mime default`. A handler already registered
-  is never replaced, and nothing is written outside the home directory.
+  is never replaced, an entry of the same name is kept when it already passes the link, and nothing is written
+  outside the home directory.
 - When that registration fails, the sign-in stops before the browser opens and the screen says why, naming the
   fallbacks: install the package or the Flatpak, or pair with a QR code or link from tix on the web.
 - A token always lands in its own tenant. A connection is replaced only by one in the same known tenant, and a
