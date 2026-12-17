@@ -83,6 +83,9 @@ class TixClient {
   /// The `member` operations.
   late final member = MemberOps(transport);
 
+  /// The `pairing` operations.
+  late final pairing = PairingOps(transport);
+
   /// The `project` operations.
   late final project = ProjectOps(transport);
 
@@ -306,6 +309,45 @@ class ActorOps {
   const ActorOps(this._t);
 
   final TixTransport _t;
+
+  /// GetActorAvatar returns an actor's picture, a 128x128 PNG; an empty reference
+  /// means the caller.
+  ///
+  /// `GET /api/v1/actors/{id}/avatar` (`actor.avatar`).
+  Future<Uint8List> avatar(String id) async {
+    return _t.bytes('GET', '/api/v1/actors/${_t.segment(id)}/avatar');
+  }
+
+  /// RemoveActorAvatar removes an actor's picture, so it is drawn with its
+  /// monogram again; an empty reference means the caller.
+  ///
+  /// `DELETE /api/v1/actors/{id}/avatar` (`actor.avatar.remove`), scope `task:read`.
+  Future<void> avatarRemove(String id, {String? idempotencyKey}) async {
+    await _t.empty(
+      'DELETE',
+      '/api/v1/actors/${_t.segment(id)}/avatar',
+      headers: {'Idempotency-Key': idempotencyKey},
+    );
+  }
+
+  /// SetActorAvatar sets an actor's picture, by identifier or handle; an empty
+  /// reference means the caller.
+  ///
+  /// `PUT /api/v1/actors/{id}/avatar` (`actor.avatar.set`), scope `task:read`.
+  Future<Actor> avatarSet(
+    String id,
+    AvatarFile body, {
+    String? idempotencyKey,
+  }) async {
+    return Actor.fromJson(
+      await _t.json(
+        'PUT',
+        '/api/v1/actors/${_t.segment(id)}/avatar',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
 
   /// ListActors lists this tenant's actors, agents included, keyset paginated.
   ///
@@ -1848,6 +1890,43 @@ class MemberOps {
   }
 }
 
+/// The `pairing` operations.
+class PairingOps {
+  /// Sends through [_t].
+  const PairingOps(this._t);
+
+  final TixTransport _t;
+
+  /// CreatePairing issues a one-time code the tix mobile app scans to connect,
+  /// returned once with the tix://pair link a QR code draws.
+  ///
+  /// `POST /api/v1/pairings` (`pairing.create`).
+  Future<IssuedPairing> create({
+    CreatePairingInput? body,
+    String? idempotencyKey,
+  }) async {
+    return IssuedPairing.fromJson(
+      await _t.json(
+        'POST',
+        '/api/v1/pairings',
+        body: body?.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
+  /// RedeemPairing trades a pairing code for what it was issued for, without a
+  /// credential: a token, a session, or the second factor challenge a sign-in on
+  /// the cli surface would answer, completed at the sign-in route.
+  ///
+  /// `POST /api/v1/auth/pair` (`pairing.redeem`).
+  Future<PairingResult> redeem(RedeemPairingInput body) async {
+    return PairingResult.fromJson(
+      await _t.json('POST', '/api/v1/auth/pair', body: body.toJson()),
+    );
+  }
+}
+
 /// The `project` operations.
 class ProjectOps {
   /// Sends through [_t].
@@ -2367,6 +2446,17 @@ class SessionOps {
       'DELETE',
       '/api/v1/account/sessions/${_t.segment(id)}',
       headers: {'Idempotency-Key': idempotencyKey},
+    );
+  }
+
+  /// SignUp creates an account with a password, without a credential, in the
+  /// tenant the server's auth.signup.tenant names, at the role auth.signup.role
+  /// names (viewer unless member).
+  ///
+  /// `POST /api/v1/auth/signup` (`session.signup`).
+  Future<SignUpReceipt> signup(SignUpInput body) async {
+    return SignUpReceipt.fromJson(
+      await _t.json('POST', '/api/v1/auth/signup', body: body.toJson()),
     );
   }
 
