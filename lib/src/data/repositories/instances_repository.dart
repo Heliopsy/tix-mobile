@@ -305,6 +305,37 @@ class InstancesRepository {
     await _upsertInstance(instance);
   }
 
+  /// Renames the instance [id] to [name], trimmed, and returns it; null when
+  /// it is no longer saved. Throws [ArgumentError] when the name is empty or
+  /// longer than [InstanceNames.maxLength]. Names need not be unique.
+  Future<Instance?> renameInstance(String id, String name) async {
+    final tidy = InstanceNames.tidy(name);
+    if (tidy.isEmpty || InstanceNames.tooLong(tidy)) {
+      throw ArgumentError.value(name, 'name');
+    }
+    await reload();
+    final found = instance(id);
+    if (found == null) return null;
+    final renamed = found.copyWith(name: tidy);
+    await _upsertInstance(renamed);
+    return renamed;
+  }
+
+  /// Sets the label of the connection [id] to [label], trimmed, and returns
+  /// it; null when it is no longer saved. An empty label is stored, and the
+  /// connection then reads as its handle or email. Throws [ArgumentError]
+  /// when the label is longer than [InstanceNames.maxLength].
+  Future<Connection?> relabelConnection(String id, String label) async {
+    final tidy = InstanceNames.tidy(label);
+    if (InstanceNames.tooLong(tidy)) throw ArgumentError.value(label, 'label');
+    await reload();
+    final found = connection(id);
+    if (found == null) return null;
+    final relabelled = found.copyWith(label: tidy);
+    await _upsertConnection(relabelled);
+    return relabelled;
+  }
+
   /// Makes [ref] the active context and the most recent one.
   Future<void> activate(ContextRef ref) async {
     await reload();

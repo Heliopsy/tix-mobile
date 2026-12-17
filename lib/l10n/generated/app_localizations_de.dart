@@ -10984,4 +10984,41 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get projectRoleManagerHelp =>
       'Ändert außerdem das Projekt, seine Felder und wer es nutzen darf.';
+
+  @override
+  String get rename => 'Umbenennen';
+
+  @override
+  String get renameInstanceTitle => 'Instanz umbenennen';
+
+  @override
+  String get renameInstanceName => 'Name';
+
+  @override
+  String get renameInstanceHelp =>
+      'Nur dieses Gerät verwendet diesen Namen. Auf dem Server ändert sich nichts.';
+
+  @override
+  String get renameInstanceEmpty => 'Geben Sie einen Namen ein.';
+
+  @override
+  String renameTooLong(int max) {
+    return 'Höchstens $max Zeichen.';
+  }
+
+  @override
+  String get renameConnectionTitle => 'Verbindung umbenennen';
+
+  @override
+  String get renameConnectionLabel => 'Bezeichnung';
+
+  @override
+  String renameConnectionHelp(String fallback) {
+    return 'Leer lassen, um $fallback anzuzeigen.';
+  }
+
+  @override
+  String renameInstanceCommand(String name) {
+    return '$name umbenennen';
+  }
 }

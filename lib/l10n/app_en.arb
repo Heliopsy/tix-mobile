@@ -7620,5 +7620,36 @@
   "projectRoleViewerHelp": "Reads its tasks and comments.",
   "projectRoleMemberHelp": "Also creates, edits, moves and claims tasks, comments and attaches.",
   "projectRoleMaintainerHelp": "Also deletes and imports tasks.",
-  "projectRoleManagerHelp": "Also changes the project, its fields and who may use it."
+  "projectRoleManagerHelp": "Also changes the project, its fields and who may use it.",
+  "rename": "Rename",
+  "renameInstanceTitle": "Rename instance",
+  "renameInstanceName": "Name",
+  "renameInstanceHelp": "Only this device uses this name. Nothing on the server changes.",
+  "renameInstanceEmpty": "Enter a name.",
+  "renameTooLong": "Use at most {max} characters.",
+  "@renameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "renameConnectionTitle": "Rename connection",
+  "renameConnectionLabel": "Label",
+  "renameConnectionHelp": "Leave it empty to show {fallback}.",
+  "@renameConnectionHelp": {
+    "placeholders": {
+      "fallback": {
+        "type": "String"
+      }
+    }
+  },
+  "renameInstanceCommand": "Rename {name}",
+  "@renameInstanceCommand": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

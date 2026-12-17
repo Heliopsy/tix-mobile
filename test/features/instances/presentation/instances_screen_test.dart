@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tix_mobile/src/core/design/design.dart';
 import 'package:tix_mobile/src/core/session/local.dart';
 import 'package:tix_mobile/src/core/session/session.dart';
 import 'package:tix_mobile/src/data/local/in_place.dart';
@@ -397,5 +398,123 @@ void main() {
     expect(stores.secrets.values.keys, ['token.l1']);
     expect(server.sessions.containsKey(session), isFalse);
     expect(c.read(sessionControllerProvider).value!.instance.id, 'i2');
+  });
+
+  group('rename', () {
+    Finder inInstance(String id, Finder f) => find.descendant(
+      of: find.byKey(Key('instances.instance.$id')),
+      matching: f,
+    );
+
+    String field(WidgetTester tester) => tester
+        .widget<TextField>(find.byKey(const Key('rename.name')))
+        .controller!
+        .text;
+
+    bool saveEnabled(WidgetTester tester) =>
+        tester
+            .widget<TixButton>(find.byKey(const Key('rename.save')))
+            .onPressed !=
+        null;
+
+    Future<void> type(WidgetTester tester, String text) async {
+      await tester.enterText(find.byKey(const Key('rename.name')), text);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> save(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('rename.save')));
+      await tester.pumpAndSettle();
+    }
+
+    for (final MapEntry(key: width, value: size) in widths.entries) {
+      testWidgets('$width: the active server takes its new name', (
+        tester,
+      ) async {
+        final c = await pump(tester, size: size);
+        await menu(tester, 'instances.instance.i1.menu', 'Rename');
+        expect(find.text('Rename instance'), findsOneWidget);
+        expect(field(tester), 'Work');
+        await type(tester, '  Office  ');
+        await save(tester);
+        expect(find.byKey(const Key('rename.name')), findsNothing);
+        expect(inInstance('i1', find.text('Office')), findsOneWidget);
+        expect(inInstance('i1', find.text('Work')), findsNothing);
+        final session = c.read(sessionControllerProvider).value!;
+        expect(session.instance.name, 'Office');
+        expect(session.connection.id, 's1');
+        expect(
+          jsonDecode(stores.settings.values['instances']!),
+          contains(containsPair('name', 'Office')),
+        );
+      });
+
+      testWidgets('$width: clearing a label shows the handle', (tester) async {
+        await pump(tester, size: size);
+        await menu(tester, 'instances.connection.t1.menu', 'Rename');
+        expect(find.text('Rename connection'), findsOneWidget);
+        expect(field(tester), 'CI bot');
+        expect(find.text('Leave it empty to show @ci.'), findsOneWidget);
+        await type(tester, '');
+        expect(saveEnabled(tester), isTrue);
+        await save(tester);
+        expect(inConnection('t1', find.text('@ci')), findsOneWidget);
+        expect(inConnection('t1', find.text('CI bot')), findsNothing);
+      });
+    }
+
+    testWidgets("a local server may take a remote one's name", (tester) async {
+      await pump(tester);
+      await menu(tester, 'instances.instance.i2.menu', 'Rename');
+      expect(field(tester), 'Laptop');
+      await type(tester, 'Work');
+      await save(tester);
+      expect(inInstance('i1', find.text('Work')), findsOneWidget);
+      expect(inInstance('i2', find.text('Work')), findsOneWidget);
+    });
+
+    testWidgets('an empty name cannot be saved', (tester) async {
+      final c = await pump(tester);
+      await menu(tester, 'instances.instance.i1.menu', 'Rename');
+      await type(tester, '   ');
+      expect(find.text('Enter a name.'), findsOneWidget);
+      expect(saveEnabled(tester), isFalse);
+      await tester.tap(find.byKey(const Key('rename.cancel')));
+      await tester.pumpAndSettle();
+      expect(inInstance('i1', find.text('Work')), findsOneWidget);
+      expect(c.read(sessionControllerProvider).value!.instance.name, 'Work');
+    });
+
+    testWidgets('a sign-in can be labelled', (tester) async {
+      await pump(tester);
+      await menu(tester, 'instances.connection.s1.menu', 'Rename');
+      expect(field(tester), '');
+      await type(tester, 'Personal');
+      await save(tester);
+      expect(inConnection('s1', find.text('Personal')), findsOneWidget);
+    });
+
+    testWidgets('the palette renames each instance', (tester) async {
+      final c = await pump(tester, size: desktop);
+      final rename = [
+        for (final cmd in c.read(commandRegistryProvider).commands)
+          if (cmd.id.startsWith('instances.rename.')) cmd,
+      ];
+      expect(rename.map((cmd) => cmd.label), ['Rename Work', 'Rename Laptop']);
+      rename.last.run();
+      await tester.pumpAndSettle();
+      expect(field(tester), 'Laptop');
+    });
+
+    testWidgets('the sheet fits at twice the text size', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(tester);
+      await menu(tester, 'instances.connection.t1.menu', 'Rename');
+      await type(tester, 'x' * 81);
+      expect(find.text('Use at most 80 characters.'), findsOneWidget);
+      expect(saveEnabled(tester), isFalse);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

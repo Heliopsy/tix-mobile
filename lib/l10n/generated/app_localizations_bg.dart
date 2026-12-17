@@ -10907,4 +10907,41 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get projectRoleManagerHelp =>
       'Освен това променя проекта, полетата му и кой може да го ползва.';
+
+  @override
+  String get rename => 'Преименуване';
+
+  @override
+  String get renameInstanceTitle => 'Преименуване на инстанцията';
+
+  @override
+  String get renameInstanceName => 'Име';
+
+  @override
+  String get renameInstanceHelp =>
+      'Само това устройство ползва това име. На сървъра нищо не се променя.';
+
+  @override
+  String get renameInstanceEmpty => 'Въведете име.';
+
+  @override
+  String renameTooLong(int max) {
+    return 'Използвайте най-много $max знака.';
+  }
+
+  @override
+  String get renameConnectionTitle => 'Преименуване на връзката';
+
+  @override
+  String get renameConnectionLabel => 'Етикет';
+
+  @override
+  String renameConnectionHelp(String fallback) {
+    return 'Оставете го празно, за да се показва $fallback.';
+  }
+
+  @override
+  String renameInstanceCommand(String name) {
+    return 'Преименуване на $name';
+  }
 }
