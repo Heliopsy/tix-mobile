@@ -2981,5 +2981,15 @@
   "projectRoleViewerHelp": "Liest seine Aufgaben und Kommentare.",
   "projectRoleMemberHelp": "Erstellt, bearbeitet, verschiebt und übernimmt außerdem Aufgaben, kommentiert und hängt an.",
   "projectRoleMaintainerHelp": "Löscht und importiert außerdem Aufgaben.",
-  "projectRoleManagerHelp": "Ändert außerdem das Projekt, seine Felder und wer es nutzen darf."
+  "projectRoleManagerHelp": "Ändert außerdem das Projekt, seine Felder und wer es nutzen darf.",
+  "rename": "Umbenennen",
+  "renameInstanceTitle": "Instanz umbenennen",
+  "renameInstanceName": "Name",
+  "renameInstanceHelp": "Nur dieses Gerät verwendet diesen Namen. Auf dem Server ändert sich nichts.",
+  "renameInstanceEmpty": "Geben Sie einen Namen ein.",
+  "renameTooLong": "Höchstens {max} Zeichen.",
+  "renameConnectionTitle": "Verbindung umbenennen",
+  "renameConnectionLabel": "Bezeichnung",
+  "renameConnectionHelp": "Leer lassen, um {fallback} anzuzeigen.",
+  "renameInstanceCommand": "{name} umbenennen"
 }

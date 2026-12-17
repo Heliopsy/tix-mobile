@@ -16,6 +16,7 @@ import 'package:tix_mobile/src/core/offline/outbox_owner.dart';
 import 'package:tix_mobile/src/core/offline/sync.dart'
     show offlinePrefsRepositoryProvider;
 import 'package:tix_mobile/src/core/platform/files.dart';
+import 'package:tix_mobile/src/core/platform/widget_bridge.dart';
 import 'package:tix_mobile/src/core/session/api.dart';
 import 'package:tix_mobile/src/core/session/local.dart';
 import 'package:tix_mobile/src/core/session/refused.dart';
@@ -105,6 +106,15 @@ class Session {
 
   /// This session with [connection] in place of its own.
   Session withConnection(Connection connection) => Session(
+    instance: instance,
+    connection: connection,
+    baseUrl: baseUrl,
+    credential: credential,
+    problem: problem,
+  );
+
+  /// This session with [instance] in place of its own.
+  Session withInstance(Instance instance) => Session(
     instance: instance,
     connection: connection,
     baseUrl: baseUrl,
@@ -535,6 +545,41 @@ class SessionController extends _$SessionController {
     await future;
   }
 
+  /// Renames the instance [id] to [name] on this device. The session stays
+  /// as it is, wearing the new name. Throws [ArgumentError] for a name the
+  /// repository refuses.
+  Future<void> renameInstance(String id, String name) async {
+    final renamed = await ref
+        .read(instancesRepositoryProvider)
+        .renameInstance(id, name);
+    if (renamed == null || !ref.mounted) return;
+    final current = state.value;
+    if (current != null && current.instance.id == id) {
+      state = AsyncData(current.withInstance(renamed));
+    }
+    _renamed();
+  }
+
+  /// Sets the label of the connection [id] on this device; empty reads as
+  /// its handle or email. The session stays as it is.
+  Future<void> relabelConnection(String id, String label) async {
+    final relabelled = await ref
+        .read(instancesRepositoryProvider)
+        .relabelConnection(id, label);
+    if (relabelled == null || !ref.mounted) return;
+    final current = state.value;
+    if (current != null && current.connection.id == id) {
+      state = AsyncData(current.withConnection(relabelled));
+    }
+    _renamed();
+  }
+
+  void _renamed() {
+    ref
+      ..read(savedContextsEditedProvider.notifier).touch()
+      ..read(widgetsStaleProvider.notifier).touch();
+  }
+
   /// Swaps the API token of the remote connection [connectionId] for a
   /// rotated one and keeps only the new value; the old one keeps working for
   /// [grace]. Throws when secure storage
@@ -816,10 +861,24 @@ List<ContextEntry> entriesOf(Instance instance, Connection connection) {
   ];
 }
 
-/// The saved contexts, refreshed whenever the session changes.
+/// Ticks when a saved instance or connection changed without the session
+/// changing, such as a rename, so the directory is read again.
+@Riverpod(keepAlive: true)
+class SavedContextsEdited extends _$SavedContextsEdited {
+  @override
+  int build() => 0;
+
+  /// Says the saved contexts changed.
+  void touch() => state++;
+}
+
+/// The saved contexts, refreshed whenever the session changes or one is
+/// edited.
 @riverpod
 ContextDirectory contextDirectory(Ref ref) {
-  ref.watch(sessionControllerProvider);
+  ref
+    ..watch(sessionControllerProvider)
+    ..watch(savedContextsEditedProvider);
   final repo = ref.watch(instancesRepositoryProvider);
   final connections = repo.connections();
   final groups = [

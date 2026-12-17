@@ -41,3 +41,15 @@ abstract class Instance with _$Instance {
   String get host =>
       kind == InstanceKind.remote ? Uri.tryParse(baseUrl)?.host ?? '' : '';
 }
+
+/// The rules a name or a label chosen on this device follows.
+abstract final class InstanceNames {
+  /// The longest name or label, in Unicode code points.
+  static const maxLength = 80;
+
+  /// [raw] as it is stored: without surrounding whitespace.
+  static String tidy(String raw) => raw.trim();
+
+  /// Whether [raw], once tidied, is too long to store.
+  static bool tooLong(String raw) => tidy(raw).runes.length > maxLength;
+}
