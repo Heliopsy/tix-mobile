@@ -105,4 +105,10 @@ class _Broken implements CacheStore {
 
   @override
   Future<void> clearScope(CacheScope scope) async {}
+
+  @override
+  Future<void> removeWhere(
+    CacheScope scope,
+    bool Function(String key) test,
+  ) async {}
 }

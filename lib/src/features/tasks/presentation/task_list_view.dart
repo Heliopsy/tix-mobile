@@ -750,6 +750,7 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final rights = actions.rightsFor(task);
     final row = TaskRow(
       task: task,
       facts: facts,
@@ -765,13 +766,17 @@ class _Row extends StatelessWidget {
       onToggleDone: () => actions.toggleDone(task),
       tickLocked: actions.tickPlan(task).locked,
       onToggleStar: () => actions.toggleStar(task),
-      onStatusTap: _edit(actions.pickMove),
-      onPriorityTap: _edit(actions.setPriority),
+      onStatusTap: rights?.canTransition ?? true
+          ? _edit(actions.pickMove)
+          : null,
+      onPriorityTap: rights?.canWrite ?? true
+          ? _edit(actions.setPriority)
+          : null,
     );
     if (picked != null) return row;
     return TixSwipeActions(
       id: task.id,
-      start: done
+      start: done || !(rights?.canTransition ?? true)
           ? null
           : TixSwipeAction.complete(
               completeLabel,

@@ -11,6 +11,7 @@ import 'package:tix_mobile/src/core/design/design.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/offline/outbox.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
+import 'package:tix_mobile/src/core/session/project_rights.dart';
 import 'package:tix_mobile/src/core/session/session.dart';
 import 'package:tix_mobile/src/core/widgets/async_body.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
@@ -340,25 +341,31 @@ class _TaskHubState extends ConsumerState<_TaskHub> {
     if (mounted) showTixToast(context, context.l10n.taskDetailRefCopied);
   }
 
+  ProjectRights get _rights =>
+      ref.read(projectRightsNowProvider(projectKeyOf(task.ref)));
+
   Future<void> _menu() async {
     final l10n = context.l10n;
     final snoozed = _snoozed;
+    final rights = _rights;
     final choice = await showActionSheet<String>(
       context,
       title: l10n.taskDetailActionsFor(task.ref),
       actions: [
-        TixSheetAction(
-          key: const Key('menu.rename'),
-          value: 'rename',
-          label: l10n.taskDetailRename,
-          icon: Icons.title,
-        ),
-        TixSheetAction(
-          key: const Key('menu.move'),
-          value: 'move',
-          label: l10n.taskDetailMoveTitle,
-          icon: Icons.swap_horiz,
-        ),
+        if (rights.canWrite)
+          TixSheetAction(
+            key: const Key('menu.rename'),
+            value: 'rename',
+            label: l10n.taskDetailRename,
+            icon: Icons.title,
+          ),
+        if (rights.canTransition)
+          TixSheetAction(
+            key: const Key('menu.move'),
+            value: 'move',
+            label: l10n.taskDetailMoveTitle,
+            icon: Icons.swap_horiz,
+          ),
         TixSheetAction(
           key: const Key('menu.star'),
           value: 'star',
@@ -371,19 +378,21 @@ class _TaskHubState extends ConsumerState<_TaskHub> {
           label: snoozed ? l10n.taskDetailWake : l10n.taskDetailSnooze,
           icon: snoozed ? Icons.alarm_off : Icons.snooze,
         ),
-        TixSheetAction(
-          key: const Key('menu.comment'),
-          value: 'comment',
-          label: l10n.taskDetailCommentLabel,
-          icon: Icons.chat_bubble_outline,
-        ),
+        if (rights.canComment)
+          TixSheetAction(
+            key: const Key('menu.comment'),
+            value: 'comment',
+            label: l10n.taskDetailCommentLabel,
+            icon: Icons.chat_bubble_outline,
+          ),
         TixSheetAction(
           key: const Key('menu.copy'),
           value: 'copy',
           label: l10n.taskDetailCopyTo,
           icon: Icons.copy_all_outlined,
         ),
-        if (_canMoveProject(ref.read(taskMoveSupportProvider)))
+        if (rights.canWrite &&
+            _canMoveProject(ref.read(taskMoveSupportProvider)))
           TixSheetAction(
             key: const Key('menu.moveProject'),
             value: 'moveProject',
@@ -403,7 +412,7 @@ class _TaskHubState extends ConsumerState<_TaskHub> {
             label: l10n.taskHandoff,
             icon: Icons.smart_toy_outlined,
           ),
-        if (task.claimedByActorId.isNotEmpty)
+        if (task.claimedByActorId.isNotEmpty && rights.canReclaim)
           TixSheetAction(
             key: const Key('menu.reclaim'),
             value: 'reclaim',
@@ -411,20 +420,22 @@ class _TaskHubState extends ConsumerState<_TaskHub> {
             icon: Icons.lock_open,
             destructive: true,
           ),
-        TixSheetAction(
-          key: const Key('menu.delete'),
-          value: 'delete',
-          label: l10n.taskDetailDelete,
-          icon: Icons.delete_outline,
-          destructive: true,
-        ),
-        TixSheetAction(
-          key: const Key('menu.purge'),
-          value: 'purge',
-          label: l10n.taskDetailDeleteForGood,
-          icon: Icons.delete_forever_outlined,
-          destructive: true,
-        ),
+        if (rights.canDelete)
+          TixSheetAction(
+            key: const Key('menu.delete'),
+            value: 'delete',
+            label: l10n.taskDetailDelete,
+            icon: Icons.delete_outline,
+            destructive: true,
+          ),
+        if (rights.canDelete)
+          TixSheetAction(
+            key: const Key('menu.purge'),
+            value: 'purge',
+            label: l10n.taskDetailDeleteForGood,
+            icon: Icons.delete_forever_outlined,
+            destructive: true,
+          ),
       ],
     );
     if (!mounted || choice == null) return;
@@ -464,6 +475,7 @@ class _TaskHubState extends ConsumerState<_TaskHub> {
   List<TixCommand> _commands(
     AppLocalizations l10n, {
     required bool moveSupported,
+    required ProjectRights rights,
   }) {
     final group = l10n.taskDetailCommands;
     TixCommand cmd(
@@ -481,62 +493,70 @@ class _TaskHubState extends ConsumerState<_TaskHub> {
       run: run,
     );
     return [
-      cmd(
-        'done',
-        l10n.markDone,
-        Icons.check_circle_outline,
-        KeyActions.listDone,
-        () => ref.completeTask(context, task),
-      ),
-      cmd(
-        'rename',
-        l10n.taskDetailRename,
-        Icons.title,
-        KeyActions.taskRename,
-        () => _editTitle(true),
-      ),
-      cmd(
-        'describe',
-        l10n.taskDetailEditDescription,
-        Icons.notes,
-        KeyActions.taskDescribe,
-        () => editDescription(context, ref, task),
-      ),
-      cmd(
-        'move',
-        l10n.taskDetailMoveTitle,
-        Icons.swap_horiz,
-        KeyActions.taskMove,
-        () => ref.moveTask(context, task),
-      ),
-      cmd(
-        'priority',
-        l10n.taskDetailPriorityTitle,
-        Icons.flag_outlined,
-        KeyActions.taskPriority,
-        () => ref.setPriority(context, task),
-      ),
-      cmd(
-        'assign',
-        l10n.taskDetailAssigneeTitle,
-        Icons.person_outline,
-        KeyActions.taskAssign,
-        () => ref.setAssignee(context, task),
-      ),
-      cmd(
-        'due',
-        l10n.taskDetailDueTitle,
-        Icons.event_outlined,
-        KeyActions.taskDue,
-        () => ref.setDue(context, task),
-      ),
-      cmd(
-        'tag',
-        l10n.taskDetailAddTag,
-        Icons.sell_outlined,
-        KeyActions.taskTag,
-        () => ref.addTag(context, task),
-      ),
+      if (rights.canTransition)
+        cmd(
+          'done',
+          l10n.markDone,
+          Icons.check_circle_outline,
+          KeyActions.listDone,
+          () => ref.completeTask(context, task),
+        ),
+      if (rights.canWrite)
+        cmd(
+          'rename',
+          l10n.taskDetailRename,
+          Icons.title,
+          KeyActions.taskRename,
+          () => _editTitle(true),
+        ),
+      if (rights.canWrite)
+        cmd(
+          'describe',
+          l10n.taskDetailEditDescription,
+          Icons.notes,
+          KeyActions.taskDescribe,
+          () => editDescription(context, ref, task),
+        ),
+      if (rights.canTransition)
+        cmd(
+          'move',
+          l10n.taskDetailMoveTitle,
+          Icons.swap_horiz,
+          KeyActions.taskMove,
+          () => ref.moveTask(context, task),
+        ),
+      if (rights.canWrite)
+        cmd(
+          'priority',
+          l10n.taskDetailPriorityTitle,
+          Icons.flag_outlined,
+          KeyActions.taskPriority,
+          () => ref.setPriority(context, task),
+        ),
+      if (rights.canWrite)
+        cmd(
+          'assign',
+          l10n.taskDetailAssigneeTitle,
+          Icons.person_outline,
+          KeyActions.taskAssign,
+          () => ref.setAssignee(context, task),
+        ),
+      if (rights.canWrite)
+        cmd(
+          'due',
+          l10n.taskDetailDueTitle,
+          Icons.event_outlined,
+          KeyActions.taskDue,
+          () => ref.setDue(context, task),
+        ),
+      if (rights.canWrite)
+        cmd(
+          'tag',
+          l10n.taskDetailAddTag,
+          Icons.sell_outlined,
+          KeyActions.taskTag,
+          () => ref.addTag(context, task),
+        ),
       cmd(
         'star',
         task.starred ? l10n.taskDetailUnstar : l10n.taskDetailStar,
@@ -551,13 +571,14 @@ class _TaskHubState extends ConsumerState<_TaskHub> {
         KeyActions.taskSnooze,
         () => ref.snooze(context, task),
       ),
-      cmd(
-        'comment',
-        l10n.taskDetailCommentLabel,
-        Icons.chat_bubble_outline,
-        KeyActions.taskComment,
-        _comment,
-      ),
+      if (rights.canComment)
+        cmd(
+          'comment',
+          l10n.taskDetailCommentLabel,
+          Icons.chat_bubble_outline,
+          KeyActions.taskComment,
+          _comment,
+        ),
       cmd(
         'ref',
         l10n.taskDetailCopyRef,
@@ -572,7 +593,7 @@ class _TaskHubState extends ConsumerState<_TaskHub> {
         icon: Icons.copy_all_outlined,
         run: () => unawaited(_copy()),
       ),
-      if (_canMoveProject(moveSupported))
+      if (rights.canWrite && _canMoveProject(moveSupported))
         TixCommand(
           id: 'taskDetail.moveProject',
           label: l10n.taskMoveToProject,
@@ -599,13 +620,14 @@ class _TaskHubState extends ConsumerState<_TaskHub> {
           keywords: l10n.taskShareKeywords,
           run: () => unawaited(shareTask(context, ref, task)),
         ),
-      cmd(
-        'delete',
-        l10n.taskDetailDelete,
-        Icons.delete_outline,
-        KeyActions.taskDelete,
-        _delete,
-      ),
+      if (rights.canDelete)
+        cmd(
+          'delete',
+          l10n.taskDetailDelete,
+          Icons.delete_outline,
+          KeyActions.taskDelete,
+          _delete,
+        ),
     ];
   }
 
@@ -613,6 +635,7 @@ class _TaskHubState extends ConsumerState<_TaskHub> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final controller = taskDetailControllerProvider(task.ref);
+    final rights = ref.watch(projectRightsNowProvider(projectKeyOf(task.ref)));
     final header = _Header(
       task: task,
       showRef: widget.showRef,
@@ -643,6 +666,7 @@ class _TaskHubState extends ConsumerState<_TaskHub> {
       commands: _commands(
         l10n,
         moveSupported: ref.watch(taskMoveSupportProvider),
+        rights: rights,
       ),
       child: RefreshIndicator(
         onRefresh: () async {
@@ -668,6 +692,14 @@ class _TaskHubState extends ConsumerState<_TaskHub> {
               ),
               children: [
                 header,
+                if (rights.viewOnly)
+                  Padding(
+                    padding: const EdgeInsets.only(top: TixSpace.s3),
+                    child: TixNotice(
+                      l10n.projectViewOnly,
+                      key: const Key('task.viewOnly'),
+                    ),
+                  ),
                 _SyncStrip(task: task),
                 const SizedBox(height: TixSpace.s4),
                 if (wide)
@@ -776,6 +808,9 @@ class _Header extends ConsumerWidget {
     final t = context.tix;
     final theme = Theme.of(context);
     final until = task.snoozedUntil;
+    final canRename = ref
+        .watch(projectRightsNowProvider(projectKeyOf(task.ref)))
+        .canWrite;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -871,12 +906,12 @@ class _Header extends ConsumerWidget {
           )
         else
           Semantics(
-            button: true,
-            hint: l10n.taskDetailRename,
+            button: canRename,
+            hint: canRename ? l10n.taskDetailRename : null,
             child: InkWell(
               key: const Key('task.title'),
               borderRadius: BorderRadius.circular(TixRadius.md),
-              onTap: () => onEditTitle(true),
+              onTap: canRename ? () => onEditTitle(true) : null,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: TixSize.target),
                 child: Align(

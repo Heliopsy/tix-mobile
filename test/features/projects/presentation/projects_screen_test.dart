@@ -102,7 +102,10 @@ void main() {
     final server = FakeTix()
       ..override = FakeResponse(403, envelope('forbidden', 'no'));
     await pump(tester, server);
-    expect(find.text('This token is not allowed to do that.'), findsOneWidget);
+    expect(
+      find.text('Your role, or this token, does not allow that here.'),
+      findsOneWidget,
+    );
     server.override = null;
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();

@@ -221,7 +221,9 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(SnackBar),
-        matching: find.text('This token is not allowed to do that.'),
+        matching: find.text(
+          'Your role, or this token, does not allow that here.',
+        ),
       ),
       findsOneWidget,
     );

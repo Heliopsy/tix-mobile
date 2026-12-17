@@ -153,6 +153,81 @@ void main() {
     expect(find.byKey(const Key('project.import')), findsNothing);
   });
 
+  group('the role in the project', () {
+    FakeTix withRole(String role, {String tenantRole = 'member'}) {
+      final server = FakeTix()..identity = {'role': tenantRole};
+      server.projects.firstWhere((p) => p['key'] == 'infra')['your_role'] =
+          role;
+      return server;
+    }
+
+    for (final MapEntry(key: width, value: size) in widths.entries) {
+      testWidgets('$width: a manager reaches the access screen', (
+        tester,
+      ) async {
+        await pump(tester, withRole('manager'), size: size);
+        await tapVisible(tester, find.byKey(const Key('project.access')));
+        expect(find.text('route:/projects/infra/access'), findsOneWidget);
+      });
+    }
+
+    testWidgets('a tenant member who manages the project may change it', (
+      tester,
+    ) async {
+      await pump(tester, withRole('manager'));
+      expect(find.byKey(const Key('project.readOnly')), findsNothing);
+      final name = tester.widget<TextField>(
+        find.byKey(const Key('project.name')),
+      );
+      expect(name.enabled, isTrue);
+      await tester.ensureVisible(find.byKey(const Key('project.archive')));
+      expect(find.byKey(const Key('project.archive')), findsOneWidget);
+      expect(find.byKey(const Key('project.delete')), findsNothing);
+    });
+
+    testWidgets('deleting takes the tenant-wide project:write', (tester) async {
+      await pump(tester, withRole('member', tenantRole: 'admin'));
+      expect(find.byKey(const Key('project.archive')), findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('project.delete')));
+      expect(find.byKey(const Key('project.delete')), findsOneWidget);
+    });
+
+    testWidgets('a maintainer imports but has no access section', (
+      tester,
+    ) async {
+      await pump(tester, withRole('maintainer'));
+      expect(find.byKey(const Key('project.readOnly')), findsOneWidget);
+      expect(find.byKey(const Key('project.access')), findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('project.import')));
+      expect(find.byKey(const Key('project.import')), findsOneWidget);
+    });
+
+    testWidgets('a tenant admin narrowed to member changes nothing', (
+      tester,
+    ) async {
+      await pump(tester, withRole('member', tenantRole: 'admin'));
+      expect(find.byKey(const Key('project.readOnly')), findsOneWidget);
+      expect(find.byKey(const Key('project.access')), findsNothing);
+      expect(find.byKey(const Key('project.archive')), findsNothing);
+    });
+
+    testWidgets('a server older than project access offers no section', (
+      tester,
+    ) async {
+      await pump(tester, withRole('manager')..version = 'v0.74.0');
+      expect(find.byKey(const Key('project.access')), findsNothing);
+      expect(find.byKey(const Key('project.readOnly')), findsNothing);
+    });
+
+    testWidgets('a server without roles offers no access section', (
+      tester,
+    ) async {
+      await pump(tester, FakeTix());
+      expect(find.byKey(const Key('project.access')), findsNothing);
+      expect(find.byKey(const Key('project.readOnly')), findsNothing);
+    });
+  });
+
   testWidgets('the import opens on this project', (tester) async {
     await pump(tester, FakeTix());
     await tapVisible(tester, find.byKey(const Key('project.import')));
