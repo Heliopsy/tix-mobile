@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tix_mobile/src/core/design/design.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
+import 'package:tix_mobile/src/core/session/project_rights.dart';
 import 'package:tix_mobile/src/core/session/project_stars.dart';
 import 'package:tix_mobile/src/core/theme/layout.dart';
 import 'package:tix_mobile/src/data/models/bulk.dart';
@@ -134,7 +135,14 @@ class BulkBar extends ConsumerWidget {
     final t = context.tix;
     final selection = ref.watch(taskSelectionProvider(query.scope));
     final compact = context.isCompact;
-    final movable = ref.watch(taskMoveSupportProvider);
+    final scope = query.scope;
+    final rights = scope is ProjectScope
+        ? ref.watch(projectRightsNowProvider(scope.key))
+        : null;
+    final write = rights?.canWrite ?? true;
+    final transition = rights?.canTransition ?? true;
+    final delete = rights?.canDelete ?? true;
+    final movable = ref.watch(taskMoveSupportProvider) && write;
     Widget button(BulkChoice c, IconData icon, String label) => TixIconButton(
       key: Key('bulk.${c.name}'),
       icon: icon,
@@ -145,17 +153,20 @@ class BulkBar extends ConsumerWidget {
           : () => runBulkChoice(context, ref, query, c),
     );
     final primary = [
-      button(BulkChoice.move, Icons.arrow_forward, l10n.bulkMove),
+      if (transition)
+        button(BulkChoice.move, Icons.arrow_forward, l10n.bulkMove),
       button(BulkChoice.star, Icons.star, l10n.star),
-      button(BulkChoice.assign, Icons.person_add_alt, l10n.assign),
+      if (write) button(BulkChoice.assign, Icons.person_add_alt, l10n.assign),
       if (!compact) ...[
-        button(BulkChoice.priority, Icons.low_priority, l10n.fieldPriority),
-        button(BulkChoice.tagAdd, Icons.label_outline, l10n.bulkTagAdd),
-        button(
-          BulkChoice.tagRemove,
-          Icons.label_off_outlined,
-          l10n.bulkTagRemove,
-        ),
+        if (write) ...[
+          button(BulkChoice.priority, Icons.low_priority, l10n.fieldPriority),
+          button(BulkChoice.tagAdd, Icons.label_outline, l10n.bulkTagAdd),
+          button(
+            BulkChoice.tagRemove,
+            Icons.label_off_outlined,
+            l10n.bulkTagRemove,
+          ),
+        ],
         button(BulkChoice.unstar, Icons.star_outline, l10n.unstar),
         button(BulkChoice.copy, Icons.copy_all_outlined, l10n.bulkCopy),
         if (movable)
@@ -165,7 +176,8 @@ class BulkBar extends ConsumerWidget {
             l10n.taskMoveToProject,
           ),
       ],
-      button(BulkChoice.delete, Icons.delete_outline, l10n.bulkDelete),
+      if (delete)
+        button(BulkChoice.delete, Icons.delete_outline, l10n.bulkDelete),
     ];
     return Material(
       key: const Key('bulk.bar'),
@@ -210,9 +222,11 @@ class BulkBar extends ConsumerWidget {
                   onSelected: (c) => runBulkChoice(context, ref, query, c),
                   itemBuilder: (_) => [
                     for (final (c, label) in [
-                      (BulkChoice.priority, l10n.fieldPriority),
-                      (BulkChoice.tagAdd, l10n.bulkTagAdd),
-                      (BulkChoice.tagRemove, l10n.bulkTagRemove),
+                      if (write) ...[
+                        (BulkChoice.priority, l10n.fieldPriority),
+                        (BulkChoice.tagAdd, l10n.bulkTagAdd),
+                        (BulkChoice.tagRemove, l10n.bulkTagRemove),
+                      ],
                       (BulkChoice.unstar, l10n.unstar),
                       (BulkChoice.copy, l10n.bulkCopy),
                       if (movable)

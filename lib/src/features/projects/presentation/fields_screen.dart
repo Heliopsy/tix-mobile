@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tix_mobile/src/core/design/design.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
-import 'package:tix_mobile/src/core/session/access.dart';
+import 'package:tix_mobile/src/core/session/project_rights.dart';
 import 'package:tix_mobile/src/core/time/times.dart';
 import 'package:tix_mobile/src/core/widgets/async_body.dart';
 import 'package:tix_mobile/src/data/models/project_admin.dart';
@@ -87,8 +87,7 @@ class ProjectFieldsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final access = ref.watch(currentAccessProvider).value ?? Access.none;
-    final write = access.has(Scope.projectWrite);
+    final write = ref.watch(projectRightsNowProvider(projectKey)).canManage;
     final fields = ref.watch(projectFieldsProvider(projectKey));
     final project = ref.watch(projectSettingsProvider(projectKey)).value;
     void add() => showFieldSheet(context, projectKey, fields.value ?? const []);

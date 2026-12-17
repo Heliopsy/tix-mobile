@@ -231,7 +231,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le serveur n’a pas accepté cette connexion. Vérifiez le jeton ou reconnectez-vous.';
 
   @override
-  String get errorForbidden => 'Ce jeton n’a pas l’autorisation de faire cela.';
+  String get errorForbidden => 'Votre rôle, ou ce jeton, ne le permet pas ici.';
 
   @override
   String get errorNotFound => 'Introuvable.';
@@ -3169,7 +3169,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get projectReadOnly =>
-      'Vous pouvez voir ces paramètres mais pas les modifier : il faut project:write.';
+      'Vous pouvez voir ces paramètres mais pas les modifier : il faut le rôle de responsable dans ce projet.';
 
   @override
   String get projectSaved => 'Projet enregistré.';
@@ -10743,4 +10743,148 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorSignedUpNotSignedIn =>
       'L’inscription a été envoyée, mais la connexion avec elle n’a pas abouti.';
+
+  @override
+  String errorTaskGone(String ref) {
+    return '$ref n’existe plus ou n’est plus partagée avec vous.';
+  }
+
+  @override
+  String errorProjectGone(String project) {
+    return 'Le projet $project n’existe plus ou n’est plus partagé avec vous.';
+  }
+
+  @override
+  String get projectViewOnly =>
+      'Vous pouvez consulter ce projet. Demandez à l’un de ses responsables de changer votre rôle.';
+
+  @override
+  String get projectAccessTitle => 'Accès';
+
+  @override
+  String get projectAccessOpen => 'Qui peut utiliser ce projet';
+
+  @override
+  String get projectAccessOpenHelp =>
+      'Restreignez le projet et donnez un rôle à des personnes ou des groupes.';
+
+  @override
+  String get projectAccessRestricted => 'Restreint';
+
+  @override
+  String get projectAccessRestrictedHelp =>
+      'Seuls les administrateurs de l’espace et les personnes et groupes ci-dessous voient ce projet.';
+
+  @override
+  String projectAccessRestrictedOn(String project) {
+    return 'Seuls les administrateurs et les accès ci-dessous voient $project désormais.';
+  }
+
+  @override
+  String projectAccessRestrictedOff(String project) {
+    return 'Tout l’espace voit $project désormais.';
+  }
+
+  @override
+  String get projectAccessGrants => 'Accès accordés';
+
+  @override
+  String get projectAccessEmpty =>
+      'Personne n’a d’accès ici. Tout l’espace utilise le projet avec son rôle dans l’espace.';
+
+  @override
+  String get projectAccessGrant => 'Donner l’accès';
+
+  @override
+  String projectAccessGrantTitle(String project) {
+    return 'Donner l’accès à $project';
+  }
+
+  @override
+  String get projectAccessPerson => 'Personne';
+
+  @override
+  String get projectAccessGroup => 'Groupe';
+
+  @override
+  String get projectAccessFindPerson => 'Trouver une personne';
+
+  @override
+  String get projectAccessNoMatch => 'Personne ne correspond.';
+
+  @override
+  String get projectAccessGroupName => 'Nom du groupe';
+
+  @override
+  String get projectAccessGroupHelp =>
+      'Tel que votre fournisseur d’identité ou SCIM le nomme, par exemple Ops.';
+
+  @override
+  String get projectAccessGrantButton => 'Accorder';
+
+  @override
+  String get projectAccessChangeRole => 'Changer le rôle';
+
+  @override
+  String get projectAccessRemove => 'Retirer';
+
+  @override
+  String projectAccessRemoveTitle(String subject) {
+    return 'Retirer l’accès de $subject ?';
+  }
+
+  @override
+  String get projectAccessRemoveBody =>
+      'Ils retrouvent ce que leur rôle dans l’espace leur donne ici, ou perdent le projet s’il est restreint.';
+
+  @override
+  String projectAccessGranted(String subject, String role) {
+    return '$subject est désormais $role ici.';
+  }
+
+  @override
+  String projectAccessRemoved(String subject) {
+    return 'Accès de $subject retiré.';
+  }
+
+  @override
+  String projectAccessGroupRow(String role) {
+    return 'Groupe · $role';
+  }
+
+  @override
+  String get projectAccessRole => 'Rôle dans ce projet';
+
+  @override
+  String get projectRoleNone => 'aucun accès';
+
+  @override
+  String get projectRoleViewer => 'lecteur';
+
+  @override
+  String get projectRoleMember => 'membre';
+
+  @override
+  String get projectRoleMaintainer => 'mainteneur';
+
+  @override
+  String get projectRoleManager => 'responsable';
+
+  @override
+  String get projectRoleNoneHelp => 'Leur cache le projet.';
+
+  @override
+  String get projectRoleViewerHelp => 'Lit ses tâches et commentaires.';
+
+  @override
+  String get projectRoleMemberHelp =>
+      'Crée, modifie, déplace et prend aussi des tâches, commente et joint des fichiers.';
+
+  @override
+  String get projectRoleMaintainerHelp =>
+      'Supprime et importe aussi des tâches.';
+
+  @override
+  String get projectRoleManagerHelp =>
+      'Modifie aussi le projet, ses champs et qui peut l’utiliser.';
 }

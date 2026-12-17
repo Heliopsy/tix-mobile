@@ -49,6 +49,10 @@ abstract interface class CacheStore {
   /// [syncPrefix]: those are changes not yet sent, never a copy.
   Future<void> clearScope(CacheScope scope);
 
+  /// Forgets every entry of [scope] whose key passes [test], except entries
+  /// under [syncPrefix].
+  Future<void> removeWhere(CacheScope scope, bool Function(String key) test);
+
   /// Keys under this prefix hold work waiting to be sent (the outbox,
   /// conflicts, drafts), so [clearScope] keeps them.
   static const syncPrefix = 'sync/';
@@ -101,6 +105,14 @@ class MemoryCacheStore implements CacheStore {
   @override
   Future<void> clearScope(CacheScope scope) async => entries[_scope(scope)]
       ?.removeWhere((k, _) => !k.startsWith(CacheStore.syncPrefix));
+
+  @override
+  Future<void> removeWhere(
+    CacheScope scope,
+    bool Function(String key) test,
+  ) async => entries[_scope(scope)]?.removeWhere(
+    (k, _) => !k.startsWith(CacheStore.syncPrefix) && test(k),
+  );
 }
 
 /// A [CacheStore] of one file per entry under a directory: no database and
@@ -203,6 +215,22 @@ class FileCacheStore implements CacheStore {
       final name = e.path.split(Platform.pathSeparator).last;
       if (name.startsWith(keep)) continue;
       await e.delete(recursive: true);
+    }
+  }
+
+  @override
+  Future<void> removeWhere(
+    CacheScope scope,
+    bool Function(String key) test,
+  ) async {
+    final dir = await _dir(scope);
+    if (!dir.existsSync()) return;
+    await for (final e in dir.list()) {
+      final name = e.path.split(Platform.pathSeparator).last;
+      if (e is! File || !name.endsWith('.json')) continue;
+      final key = Uri.decodeComponent(name.substring(0, name.length - 5));
+      if (key.startsWith(CacheStore.syncPrefix) || !test(key)) continue;
+      await e.delete();
     }
   }
 }

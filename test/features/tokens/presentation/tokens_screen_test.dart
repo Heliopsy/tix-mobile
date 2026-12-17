@@ -130,7 +130,7 @@ void main() {
     expect(rig.server.requestsTo('/api/v1/tokens/t2/rotate'), hasLength(1));
     expect(
       tester.widget<Text>(find.byKey(const Key('tokens.rotate.error'))).data,
-      contains('not allowed'),
+      contains('does not allow'),
     );
     expect(find.text('Rotate raj-laptop?'), findsOneWidget);
     expect(find.byKey(const Key('secret.values')), findsNothing);

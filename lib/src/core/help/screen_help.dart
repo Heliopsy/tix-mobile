@@ -40,6 +40,7 @@ const Map<String, DocSection?> screenDocs = {
   ),
   '/projects/:key/settings': DocSection('web-ui.md', 'project-settings'),
   '/projects/:key/fields': DocSection('workflows.md', 'custom-fields'),
+  '/projects/:key/access': DocSection('tenancy.md', 'project-access'),
   '/projects/:key/transfer': DocSection(
     'import-export.md',
     'project-import-and-export',

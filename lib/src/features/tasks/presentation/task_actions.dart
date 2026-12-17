@@ -11,6 +11,7 @@ import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/offline/outbox.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
 import 'package:tix_mobile/src/core/session/access.dart';
+import 'package:tix_mobile/src/core/session/project_rights.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
 import 'package:tix_mobile/src/data/models/task_patch.dart';
 import 'package:tix_mobile/src/data/models/workflow.dart';
@@ -116,11 +117,27 @@ class TaskQuickActions {
       return TickPlan.locked(TickLock.noWorkflow, reopen: isDone(task));
     }
     final access = ref.read(currentAccessProvider).value;
+    final rights = rightsFor(task);
     return workflow.tickPlan(
       task.status,
-      (s) => access?.has(s) ?? true,
+      (s) => rights != null && ProjectRights.governs(s.value)
+          ? rights.has(s.value)
+          : access?.has(s) ?? true,
       blocked: task.blocked,
     );
+  }
+
+  /// What the reader may do in [task]'s project: the role the project list
+  /// gives, or the project's own read. Null before the reader's access is
+  /// known, when the server is left to decide.
+  ProjectRights? rightsFor(Task task) {
+    final access = ref.read(currentAccessProvider).value;
+    if (access == null) return null;
+    final key = projectKeyOf(task.ref);
+    final project = _context?.project(key);
+    return project != null
+        ? ProjectRights.of(project, access)
+        : ref.read(projectRightsNowProvider(key));
   }
 
   /// Completes [task], or reopens it when finished, along the route its
@@ -513,6 +530,9 @@ Future<void> showTaskMenu(
 }) async {
   final l10n = context.l10n;
   final done = actions.isDone(task);
+  final rights = actions.rightsFor(task);
+  final transition = rights?.canTransition ?? true;
+  final write = rights?.canWrite ?? true;
   final item = await showActionSheet<TaskMenuItem>(
     context,
     title: '${task.ref}  ${task.title}',
@@ -523,18 +543,20 @@ Future<void> showTaskMenu(
         label: l10n.boardOpen,
         icon: Icons.open_in_new,
       ),
-      TixSheetAction(
-        key: const Key('menu.done'),
-        value: TaskMenuItem.done,
-        label: done ? l10n.reopen : l10n.complete,
-        icon: done ? Icons.undo : Icons.check_circle_outline,
-      ),
-      TixSheetAction(
-        key: const Key('menu.move'),
-        value: TaskMenuItem.move,
-        label: l10n.boardMoveTo,
-        icon: Icons.arrow_forward,
-      ),
+      if (transition)
+        TixSheetAction(
+          key: const Key('menu.done'),
+          value: TaskMenuItem.done,
+          label: done ? l10n.reopen : l10n.complete,
+          icon: done ? Icons.undo : Icons.check_circle_outline,
+        ),
+      if (transition)
+        TixSheetAction(
+          key: const Key('menu.move'),
+          value: TaskMenuItem.move,
+          label: l10n.boardMoveTo,
+          icon: Icons.arrow_forward,
+        ),
       TixSheetAction(
         key: const Key('menu.star'),
         value: TaskMenuItem.star,
@@ -547,36 +569,41 @@ Future<void> showTaskMenu(
         label: l10n.snooze,
         icon: Icons.snooze,
       ),
-      TixSheetAction(
-        key: const Key('menu.assignMe'),
-        value: TaskMenuItem.assignMe,
-        label: l10n.boardAssignMe,
-        icon: Icons.person_add_alt,
-      ),
-      TixSheetAction(
-        key: const Key('menu.assign'),
-        value: TaskMenuItem.assign,
-        label: l10n.boardAssignTo,
-        icon: Icons.people_outline,
-      ),
-      TixSheetAction(
-        key: const Key('menu.priority'),
-        value: TaskMenuItem.priority,
-        label: l10n.boardPriorityTo,
-        icon: Icons.flag_outlined,
-      ),
-      TixSheetAction(
-        key: const Key('menu.due'),
-        value: TaskMenuItem.due,
-        label: l10n.boardDueTo,
-        icon: Icons.event_outlined,
-      ),
-      TixSheetAction(
-        key: const Key('menu.tag'),
-        value: TaskMenuItem.tag,
-        label: l10n.boardTagAdd,
-        icon: Icons.sell_outlined,
-      ),
+      if (write)
+        TixSheetAction(
+          key: const Key('menu.assignMe'),
+          value: TaskMenuItem.assignMe,
+          label: l10n.boardAssignMe,
+          icon: Icons.person_add_alt,
+        ),
+      if (write)
+        TixSheetAction(
+          key: const Key('menu.assign'),
+          value: TaskMenuItem.assign,
+          label: l10n.boardAssignTo,
+          icon: Icons.people_outline,
+        ),
+      if (write)
+        TixSheetAction(
+          key: const Key('menu.priority'),
+          value: TaskMenuItem.priority,
+          label: l10n.boardPriorityTo,
+          icon: Icons.flag_outlined,
+        ),
+      if (write)
+        TixSheetAction(
+          key: const Key('menu.due'),
+          value: TaskMenuItem.due,
+          label: l10n.boardDueTo,
+          icon: Icons.event_outlined,
+        ),
+      if (write)
+        TixSheetAction(
+          key: const Key('menu.tag'),
+          value: TaskMenuItem.tag,
+          label: l10n.boardTagAdd,
+          icon: Icons.sell_outlined,
+        ),
       if (!isDraftRef(task.ref))
         TixSheetAction(
           key: const Key('menu.share'),

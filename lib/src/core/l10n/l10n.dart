@@ -46,6 +46,12 @@ String errorMessage(AppLocalizations l10n, Object error) {
       message.isEmpty ? l10n.errorUnknown : l10n.errorInvalid(message),
     TixErrorKind.unauthenticated => l10n.errorUnauthenticated,
     TixErrorKind.forbidden => l10n.errorForbidden,
+    TixErrorKind.notFound when error.task != null => l10n.errorTaskGone(
+      error.task!,
+    ),
+    TixErrorKind.notFound when error.project != null => l10n.errorProjectGone(
+      error.project!,
+    ),
     TixErrorKind.notFound || TixErrorKind.noTaskAvailable =>
       message.isEmpty ? l10n.errorNotFound : '${l10n.errorNotFound} $message',
     TixErrorKind.conflict || TixErrorKind.leaseExpired => l10n.errorConflict,

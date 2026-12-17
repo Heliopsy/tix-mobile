@@ -62,12 +62,14 @@ final class QuickContextProvider
 
 String _$quickContextHash() => r'b9b3673b22cc38e225b8b4d0cc518ecd35827d52';
 
-/// Every project, for the picker and `+` completions.
+/// Every project the reader may add tasks to, for the picker and `+`
+/// completions: one whose role there allows writing tasks.
 
 @ProviderFor(quickProjects)
 final quickProjectsProvider = QuickProjectsProvider._();
 
-/// Every project, for the picker and `+` completions.
+/// Every project the reader may add tasks to, for the picker and `+`
+/// completions: one whose role there allows writing tasks.
 
 final class QuickProjectsProvider
     extends
@@ -77,7 +79,8 @@ final class QuickProjectsProvider
           FutureOr<List<Project>>
         >
     with $FutureModifier<List<Project>>, $FutureProvider<List<Project>> {
-  /// Every project, for the picker and `+` completions.
+  /// Every project the reader may add tasks to, for the picker and `+`
+  /// completions: one whose role there allows writing tasks.
   QuickProjectsProvider._()
     : super(
         from: null,
@@ -104,7 +107,7 @@ final class QuickProjectsProvider
   }
 }
 
-String _$quickProjectsHash() => r'12ee3a6676c47d62ce4f57c84b5cfdac05ffa9af';
+String _$quickProjectsHash() => r'e0b31c0ea9033946e321b99a2e427f13a2ecc7d1';
 
 /// Every tag, for `#` completions.
 

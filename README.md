@@ -109,6 +109,10 @@ App Store, F-Droid, Flathub) are on the [roadmap](ROADMAP.md), not available tod
   archive it, or delete it with its tasks moved or deleted. Archived projects show behind a filter, badged.
   Star the ones you use most: they get their own section at the top and come first in the switcher, quick add and
   the Project widget's picker. A star is yours alone and follows you to tix's web and terminal views.
+- **Project access**: a project's managers restrict it to its grants and give people or `group:NAME` a role in it
+  (viewer, member, maintainer or manager), change it or take it away. Every screen follows your role in the
+  project: a viewer reads and is told so, and a project no longer shared with you drops out of the lists, the
+  saved copies and the offline selection.
 - **Manage**: every management area the credential can use, grouped, nothing offered that the server would refuse.
   Server status, bundles of workflows, fields, tags and webhooks out and in after a preview, and snapshot imports
   after a dry run.

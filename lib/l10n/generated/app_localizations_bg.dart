@@ -232,7 +232,8 @@ class AppLocalizationsBg extends AppLocalizations {
       'Сървърът не прие тази връзка. Проверете токена или влезте отново.';
 
   @override
-  String get errorForbidden => 'Този токен няма право на това.';
+  String get errorForbidden =>
+      'Ролята ви или този токен не позволява това тук.';
 
   @override
   String get errorNotFound => 'Не е намерено.';
@@ -3154,7 +3155,7 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get projectReadOnly =>
-      'Можете да виждате тези настройки, но не и да ги променяте: нужно е project:write.';
+      'Можете да виждате тези настройки, но не и да ги променяте: нужна е ролята мениджър в този проект.';
 
   @override
   String get projectSaved => 'Проектът е запазен.';
@@ -10678,4 +10679,147 @@ class AppLocalizationsBg extends AppLocalizations {
   @override
   String get errorSignedUpNotSignedIn =>
       'Регистрацията беше изпратена, но входът с нея не успя.';
+
+  @override
+  String errorTaskGone(String ref) {
+    return '$ref вече го няма или вече не е споделена с вас.';
+  }
+
+  @override
+  String errorProjectGone(String project) {
+    return 'Проектът $project вече го няма или вече не е споделен с вас.';
+  }
+
+  @override
+  String get projectViewOnly =>
+      'Можете да разглеждате този проект. Помолете негов мениджър да промени ролята ви.';
+
+  @override
+  String get projectAccessTitle => 'Достъп';
+
+  @override
+  String get projectAccessOpen => 'Кой може да ползва този проект';
+
+  @override
+  String get projectAccessOpenHelp =>
+      'Ограничете проекта и дайте роля в него на хора или групи.';
+
+  @override
+  String get projectAccessRestricted => 'Ограничен';
+
+  @override
+  String get projectAccessRestrictedHelp =>
+      'Само администраторите на тенанта и хората и групите по-долу виждат този проект.';
+
+  @override
+  String projectAccessRestrictedOn(String project) {
+    return 'Сега само администраторите и достъпите по-долу виждат $project.';
+  }
+
+  @override
+  String projectAccessRestrictedOff(String project) {
+    return 'Сега всички в тенанта виждат $project.';
+  }
+
+  @override
+  String get projectAccessGrants => 'Достъпи';
+
+  @override
+  String get projectAccessEmpty =>
+      'Никой няма достъп тук. Всички в тенанта ползват проекта с ролята си в тенанта.';
+
+  @override
+  String get projectAccessGrant => 'Дай достъп';
+
+  @override
+  String projectAccessGrantTitle(String project) {
+    return 'Достъп до $project';
+  }
+
+  @override
+  String get projectAccessPerson => 'Човек';
+
+  @override
+  String get projectAccessGroup => 'Група';
+
+  @override
+  String get projectAccessFindPerson => 'Намерете човек';
+
+  @override
+  String get projectAccessNoMatch => 'Никой не съвпада.';
+
+  @override
+  String get projectAccessGroupName => 'Име на групата';
+
+  @override
+  String get projectAccessGroupHelp =>
+      'Както я нарича доставчикът на самоличност или SCIM, например Ops.';
+
+  @override
+  String get projectAccessGrantButton => 'Дай';
+
+  @override
+  String get projectAccessChangeRole => 'Смяна на ролята';
+
+  @override
+  String get projectAccessRemove => 'Премахни';
+
+  @override
+  String projectAccessRemoveTitle(String subject) {
+    return 'Да се премахне ли достъпът на $subject?';
+  }
+
+  @override
+  String get projectAccessRemoveBody =>
+      'Връщат се към това, което ролята им в тенанта дава тук, или губят проекта, ако е ограничен.';
+
+  @override
+  String projectAccessGranted(String subject, String role) {
+    return '$subject вече е $role тук.';
+  }
+
+  @override
+  String projectAccessRemoved(String subject) {
+    return 'Достъпът на $subject е премахнат.';
+  }
+
+  @override
+  String projectAccessGroupRow(String role) {
+    return 'Група · $role';
+  }
+
+  @override
+  String get projectAccessRole => 'Роля в този проект';
+
+  @override
+  String get projectRoleNone => 'без достъп';
+
+  @override
+  String get projectRoleViewer => 'наблюдател';
+
+  @override
+  String get projectRoleMember => 'член';
+
+  @override
+  String get projectRoleMaintainer => 'поддържащ';
+
+  @override
+  String get projectRoleManager => 'мениджър';
+
+  @override
+  String get projectRoleNoneHelp => 'Скрива проекта от тях.';
+
+  @override
+  String get projectRoleViewerHelp => 'Чете задачите и коментарите му.';
+
+  @override
+  String get projectRoleMemberHelp =>
+      'Освен това създава, редактира, мести и поема задачи, коментира и прикача.';
+
+  @override
+  String get projectRoleMaintainerHelp => 'Освен това трие и внася задачи.';
+
+  @override
+  String get projectRoleManagerHelp =>
+      'Освен това променя проекта, полетата му и кой може да го ползва.';
 }
