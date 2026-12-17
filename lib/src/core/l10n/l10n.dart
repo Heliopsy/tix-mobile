@@ -91,6 +91,17 @@ String errorMessage(AppLocalizations l10n, Object error) {
     TixErrorKind.ssoDenied => l10n.errorSsoDenied,
     TixErrorKind.ssoExpired => l10n.errorSsoExpired,
     TixErrorKind.ssoInterrupted => l10n.errorSsoInterrupted,
+    TixErrorKind.badPairingLink => l10n.errorBadPairingLink,
+    TixErrorKind.pairingVersion => l10n.errorPairingVersion,
+    TixErrorKind.pairingRefused =>
+      message.isEmpty
+          ? l10n.errorPairingRefused
+          : '${l10n.errorPairingRefused} $message',
+    TixErrorKind.pairingUnsupported => l10n.errorPairingUnsupported,
+    TixErrorKind.rateLimited =>
+      message.isEmpty
+          ? l10n.errorRateLimited
+          : '${l10n.errorRateLimited} $message',
     TixErrorKind.signUpFailed => _withCause(
       l10n,
       l10n.errorSignUpFailed,

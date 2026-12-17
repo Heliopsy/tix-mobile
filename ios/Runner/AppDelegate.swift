@@ -39,6 +39,9 @@ import UserNotifications
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "TixDav") {
       dav = DavChannel(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "TixLinks") {
+      TixLinks.shared.attach(to: registrar.messenger())
+    }
   }
 }
 

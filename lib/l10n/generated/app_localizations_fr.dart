@@ -7698,6 +7698,84 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce n’est pas un lien d’invitation. Il ressemble à https://votre-serveur/invite/tix_inv_…';
 
   @override
+  String get errorBadPairingLink =>
+      'Ce n’est pas un lien d’appairage. Scannez le code QR affiché par tix ou collez le lien qui se trouve dessous.';
+
+  @override
+  String get errorPairingVersion =>
+      'Ce lien d’appairage vient d’un tix plus récent. Mettez l’application à jour et scannez-le à nouveau.';
+
+  @override
+  String get errorPairingRefused =>
+      'Le serveur a refusé ce code d’appairage. Il a peut-être expiré ou déjà servi : créez un nouveau code QR et scannez-le à nouveau.';
+
+  @override
+  String get errorPairingUnsupported =>
+      'Le tix de ce serveur ne sait pas encore appairer d’appareils. Mettez tix à jour, ou connectez-vous avec un jeton ou un mot de passe.';
+
+  @override
+  String get errorRateLimited =>
+      'Trop de tentatives. Patientez un peu, puis réessayez.';
+
+  @override
+  String get connectScanQr => 'Scanner un code QR';
+
+  @override
+  String get connectScanQrHelp =>
+      'Connectez-vous sans rien taper : scannez le code QR que tix affiche pour une personne ou un compte de service sur le web, dans la CLI, la TUI ou en SSH.';
+
+  @override
+  String get pairTitle => 'Se connecter avec un code QR';
+
+  @override
+  String get pairScanIntro =>
+      'Pointez l’appareil photo vers le code QR affiché par tix.';
+
+  @override
+  String get pairPasteLabel => 'Lien d’appairage';
+
+  @override
+  String get pairPasteHint => 'tix://pair?v=1&server=…';
+
+  @override
+  String get pairPasteHelp =>
+      'Copiez le lien affiché sous le code QR et collez-le ici.';
+
+  @override
+  String get pairPaste => 'Coller le lien d’appairage';
+
+  @override
+  String get pairContinue => 'Continuer';
+
+  @override
+  String get pairCameraDenied =>
+      'tix n’a pas accès à l’appareil photo. Autorisez-le dans les réglages du système, ou collez le lien d’appairage ci-dessous.';
+
+  @override
+  String get pairCameraUnavailable =>
+      'Aucun appareil photo n’a pu être ouvert. Collez le lien d’appairage ci-dessous.';
+
+  @override
+  String get pairConfirmTitle => 'Se connecter à ce serveur ?';
+
+  @override
+  String get pairConfirmBody =>
+      'Ne vous connectez que si vous avez créé ce code QR vous-même ou si vous faites confiance à la personne qui vous l’a donné. Rien n’est envoyé avant d’appuyer sur Se connecter.';
+
+  @override
+  String get pairServer => 'Serveur';
+
+  @override
+  String get pairTenant => 'Espace';
+
+  @override
+  String get pairPlainHttp =>
+      'Ce serveur utilise http sans chiffrement : la connexion n’est pas chiffrée.';
+
+  @override
+  String get pairConnect => 'Se connecter';
+
+  @override
   String get methodInvite => 'Invitation';
 
   @override

@@ -20,6 +20,7 @@ import 'package:tix_mobile/src/data/models/auth.dart';
 import 'package:tix_mobile/src/data/models/instance.dart';
 import 'package:tix_mobile/src/data/models/invite_link.dart';
 import 'package:tix_mobile/src/data/models/membership.dart';
+import 'package:tix_mobile/src/data/models/pairing_link.dart';
 import 'package:tix_mobile/src/data/models/sso.dart';
 
 part 'connect_flow.g.dart';
@@ -97,6 +98,7 @@ class SignInDraft {
     this.replacing,
     this.pinned,
     this.remember = false,
+    this.tenant = '',
   });
 
   /// The server.
@@ -116,6 +118,10 @@ class SignInDraft {
 
   /// Whether the step that completes the sign-in asks to be remembered.
   final bool remember;
+
+  /// The tenant the sign-in is for, when it named one: no tenant is asked
+  /// for then.
+  final String tenant;
 }
 
 /// The server asked for a second factor code.
@@ -254,6 +260,10 @@ final class ConnectDone extends ConnectStep {
   /// Done.
   const ConnectDone();
 }
+
+/// The connect flow a pairing's sign-in goes on in, when it asks for a
+/// second factor or more.
+const pairingFlowKey = 'pairing';
 
 /// Adding an instance or a connection, one step at a time; one flow per
 /// connect screen, named by [key].
@@ -540,6 +550,29 @@ class ConnectFlow extends _$ConnectFlow {
     );
   }
 
+  /// Redeems the pairing [link], confirmed by the person, and saves what
+  /// it gives: an API token as the token form saves one, or a sign-in in
+  /// the link's tenant, through any second factor step it asks for.
+  Future<void> pair(PairingLink link) async {
+    final paired = await ref.read(authRepositoryProvider).redeemPairing(link);
+    if (paired.mintedToken.isNotEmpty) {
+      await ref
+          .read(sessionControllerProvider.notifier)
+          .connect(url: link.baseUrl, token: paired.mintedToken);
+      state = const ConnectDone();
+      return;
+    }
+    await _signedIn(
+      SignInDraft(
+        baseUrl: link.baseUrl,
+        email: '',
+        pinned: true,
+        tenant: paired.tenantKey.isEmpty ? link.tenant : paired.tenantKey,
+      ),
+      paired.signIn,
+    );
+  }
+
   /// Answers a required password change with [newPassword], typed again as
   /// [confirm], sending the [password] the sign-in began with once more.
   /// tix decides whether the new one will do; only the match is checked
@@ -660,7 +693,7 @@ class ConnectFlow extends _$ConnectFlow {
     final me = await ref
         .read(authRepositoryProvider)
         .whoami(draft.baseUrl, SessionCredential(session.token));
-    if (me.memberships.length > 1) {
+    if (me.memberships.length > 1 && draft.tenant.isEmpty) {
       state = ConnectTenants(draft, session: session.token, me: me);
       return;
     }

@@ -2,14 +2,16 @@
 
 import 'dart:math';
 
+import 'package:tix_mobile/src/core/capability/server_features.dart';
 import 'package:tix_mobile/src/core/config/server_url.dart';
 import 'package:tix_mobile/src/core/errors/tix_exception.dart';
 import 'package:tix_mobile/src/data/api/gen/models.gen.dart'
-    show IssuedToken, RotateTokenInput;
+    show IssuedToken, PairingResult, RedeemPairingInput, RotateTokenInput;
 import 'package:tix_mobile/src/data/api/tix_api.dart';
 import 'package:tix_mobile/src/data/models/actor.dart';
 import 'package:tix_mobile/src/data/models/auth.dart';
 import 'package:tix_mobile/src/data/models/invite_link.dart';
+import 'package:tix_mobile/src/data/models/pairing_link.dart';
 import 'package:tix_mobile/src/data/models/sso.dart';
 
 /// Checking servers, signing in and switching tenant.
@@ -207,6 +209,54 @@ class AuthRepository {
         ),
       ),
     );
+  }
+
+  /// Redeems the one-time code of [link] without a credential, in its
+  /// tenant (`pairing.redeem`). A refused code is
+  /// [TixErrorKind.pairingRefused], too many attempts
+  /// [TixErrorKind.rateLimited], and a tix without the route
+  /// [TixErrorKind.pairingUnsupported], each keeping the server's words. A
+  /// tix older than [pairingSince] is [TixErrorKind.pairingUnsupported]
+  /// before the code is sent. A sign-in pairing's challenge is checked as a
+  /// sign-in's is.
+  Future<PairingResult> redeemPairing(PairingLink link) async {
+    if (!supportsPairing(await serverVersion(link.baseUrl))) {
+      throw const TixException(TixErrorKind.pairingUnsupported);
+    }
+    final PairingResult result;
+    try {
+      result = await _build(
+        link.baseUrl,
+        null,
+        tenant: link.tenant,
+      ).pairing.redeem(RedeemPairingInput(code: link.code));
+    } on TixException catch (e) {
+      final kind = switch (e) {
+        TixException(details: {'reason': 'second_factor_required'}) =>
+          TixErrorKind.secondFactorSetup,
+        TixException(status: 429) => TixErrorKind.rateLimited,
+        TixException(missingRoute: true) => TixErrorKind.pairingUnsupported,
+        TixException(
+          kind: TixErrorKind.unauthenticated ||
+              TixErrorKind.notFound ||
+              TixErrorKind.forbidden ||
+              TixErrorKind.invalid,
+        ) =>
+          TixErrorKind.pairingRefused,
+        _ => null,
+      };
+      if (kind == null) rethrow;
+      throw TixException(
+        kind,
+        message: e.message,
+        status: e.status,
+        requestId: e.requestId,
+        details: e.details,
+      );
+    }
+    if (result.mintedToken.isNotEmpty) return result;
+    await _complete(Future.syncValue(result.signIn));
+    return result;
   }
 
   /// What the sign-in screen at [baseUrl] offers (`sso.options`), or

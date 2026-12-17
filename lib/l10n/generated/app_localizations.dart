@@ -12805,6 +12805,138 @@ abstract class AppLocalizations {
   /// **'That is not an invite link. It looks like https://your-server/invite/tix_inv_…'**
   String get errorBadInviteLink;
 
+  /// No description provided for @errorBadPairingLink.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a pairing link. Scan the QR code tix shows, or paste the link under it.'**
+  String get errorBadPairingLink;
+
+  /// No description provided for @errorPairingVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'This pairing link comes from a newer tix. Update the app and scan it again.'**
+  String get errorPairingVersion;
+
+  /// No description provided for @errorPairingRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused this pairing code. It may have expired or been used already: make a new QR code and scan it again.'**
+  String get errorPairingRefused;
+
+  /// No description provided for @errorPairingUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This server\'s tix cannot pair devices yet. Update tix, or connect with a token or a password.'**
+  String get errorPairingUnsupported;
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a little, then try again.'**
+  String get errorRateLimited;
+
+  /// No description provided for @connectScanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get connectScanQr;
+
+  /// No description provided for @connectScanQrHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect without typing: scan the QR code tix shows for a person or a service account on the web, in the CLI, the TUI or over SSH.'**
+  String get connectScanQrHelp;
+
+  /// No description provided for @pairTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with a QR code'**
+  String get pairTitle;
+
+  /// No description provided for @pairScanIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the QR code tix shows.'**
+  String get pairScanIntro;
+
+  /// No description provided for @pairPasteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing link'**
+  String get pairPasteLabel;
+
+  /// No description provided for @pairPasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'tix://pair?v=1&server=…'**
+  String get pairPasteHint;
+
+  /// No description provided for @pairPasteHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the link shown under the QR code and paste it here.'**
+  String get pairPasteHelp;
+
+  /// No description provided for @pairPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the pairing link'**
+  String get pairPaste;
+
+  /// No description provided for @pairContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get pairContinue;
+
+  /// No description provided for @pairCameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'tix may not use the camera. Allow it in the system settings, or paste the pairing link below.'**
+  String get pairCameraDenied;
+
+  /// No description provided for @pairCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera could be opened. Paste the pairing link below.'**
+  String get pairCameraUnavailable;
+
+  /// No description provided for @pairConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to this server?'**
+  String get pairConfirmTitle;
+
+  /// No description provided for @pairConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only connect if you made this QR code yourself or trust whoever gave it to you. Nothing is sent until you press Connect.'**
+  String get pairConfirmBody;
+
+  /// No description provided for @pairServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get pairServer;
+
+  /// No description provided for @pairTenant.
+  ///
+  /// In en, this message translates to:
+  /// **'Tenant'**
+  String get pairTenant;
+
+  /// No description provided for @pairPlainHttp.
+  ///
+  /// In en, this message translates to:
+  /// **'This server uses plain http, so the connection is not encrypted.'**
+  String get pairPlainHttp;
+
+  /// No description provided for @pairConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get pairConnect;
+
   /// No description provided for @methodInvite.
   ///
   /// In en, this message translates to:

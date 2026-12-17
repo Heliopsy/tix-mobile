@@ -123,8 +123,11 @@ links, share intake and launcher shortcuts are untouched.
 
 ### iOS
 
-Not yet. iOS would need the URL type in Info.plist and forwarding from the scene delegate, where `home_widget`
-already handles widget URLs.
+The same links work on iOS, from Safari, Shortcuts, another app or the Camera app pointed at a tix pairing QR code.
+Info.plist registers the `tix` URL scheme, and `SceneDelegate` hands each `tix://` URL the scene is opened with, at
+launch or while running, to `TixLinks`, which serves `tix/links` exactly as `MainActivity` does. It then calls
+`super`, so `home_widget` still sees the widgets' `tixwidget://` URLs. There is no adb on iOS; to try a link on a
+simulator, `xcrun simctl openurl booted "tix://inbox"`.
 
 ## Commands
 
@@ -216,4 +219,5 @@ brought up, open it first or add `--allow-background-activity-starts` to `am bro
   details, with the saved tokens and sessions on top: no token, password, cookie or URL query is printed. Contexts
   are listed by name and host; a local database by its file name only.
 - **Links only navigate.** Anyone can open a `tix://` link, from a browser too, so links never change data. Switching
-  context through one changes which context is shown, and asks when the name is ambiguous.
+  context through one changes which context is shown, and asks when the name is ambiguous. A `tix://pair` link
+  opens the pairing confirmation, which shows the server and tenant and redeems nothing until Connect is pressed.

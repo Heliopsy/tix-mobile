@@ -7654,6 +7654,83 @@ class AppLocalizationsBg extends AppLocalizations {
       'Това не е линк за покана. Изглежда така: https://вашият-сървър/invite/tix_inv_…';
 
   @override
+  String get errorBadPairingLink =>
+      'Това не е линк за сдвояване. Сканирайте QR кода, който показва tix, или поставете линка под него.';
+
+  @override
+  String get errorPairingVersion =>
+      'Този линк за сдвояване е от по-нова версия на tix. Обновете приложението и го сканирайте отново.';
+
+  @override
+  String get errorPairingRefused =>
+      'Сървърът отказа този код за сдвояване. Може да е изтекъл или вече използван: създайте нов QR код и го сканирайте отново.';
+
+  @override
+  String get errorPairingUnsupported =>
+      'tix на този сървър още не може да сдвоява устройства. Обновете tix или се свържете с токен или парола.';
+
+  @override
+  String get errorRateLimited =>
+      'Твърде много опити. Изчакайте малко и опитайте отново.';
+
+  @override
+  String get connectScanQr => 'Сканиране на QR код';
+
+  @override
+  String get connectScanQrHelp =>
+      'Свържете се без писане: сканирайте QR кода, който tix показва за човек или служебен акаунт в уеб, CLI, TUI или през SSH.';
+
+  @override
+  String get pairTitle => 'Свързване с QR код';
+
+  @override
+  String get pairScanIntro =>
+      'Насочете камерата към QR кода, който показва tix.';
+
+  @override
+  String get pairPasteLabel => 'Линк за сдвояване';
+
+  @override
+  String get pairPasteHint => 'tix://pair?v=1&server=…';
+
+  @override
+  String get pairPasteHelp => 'Копирайте линка под QR кода и го поставете тук.';
+
+  @override
+  String get pairPaste => 'Поставяне на линка за сдвояване';
+
+  @override
+  String get pairContinue => 'Напред';
+
+  @override
+  String get pairCameraDenied =>
+      'tix няма достъп до камерата. Разрешете го в системните настройки или поставете линка за сдвояване по-долу.';
+
+  @override
+  String get pairCameraUnavailable =>
+      'Не може да се отвори камера. Поставете линка за сдвояване по-долу.';
+
+  @override
+  String get pairConfirmTitle => 'Свързване с този сървър?';
+
+  @override
+  String get pairConfirmBody =>
+      'Свързвайте се само ако сами сте създали този QR код или вярвате на този, който ви го е дал. Нищо не се изпраща, докато не натиснете „Свързване“.';
+
+  @override
+  String get pairServer => 'Сървър';
+
+  @override
+  String get pairTenant => 'Тенант';
+
+  @override
+  String get pairPlainHttp =>
+      'Този сървър използва обикновен http, така че връзката не е криптирана.';
+
+  @override
+  String get pairConnect => 'Свързване';
+
+  @override
   String get methodInvite => 'Покана';
 
   @override

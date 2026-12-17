@@ -22,6 +22,10 @@ abstract final class Routes {
   /// Add the first instance.
   static const connect = '/connect';
 
+  /// Connect with a QR code, signed in or not; a pairing link to confirm
+  /// travels as the route's extra, never in the location.
+  static const pair = '/pair';
+
   /// Add one more instance while signed in to another.
   static const addServer = '/connect?add=1';
 
@@ -139,7 +143,13 @@ abstract final class Routes {
     'connection',
     'url',
     'invite',
+    'flow',
   };
+
+  /// The connect screen going on with the connect flow [flow] under way,
+  /// such as a pairing's sign-in asking for a second factor.
+  static String continueFlow(String flow) =>
+      Uri(path: connect, queryParameters: {'flow': flow}).toString();
 
   /// Add a connection to the saved instance [id].
   static String addConnection(String id) =>

@@ -88,6 +88,10 @@ App Store, F-Droid, Flathub) are on the [roadmap](ROADMAP.md), not available tod
   there, recovery codes included, without a detour through the browser.
 - **Invite links**: paste one, or share it to tix, see what it admits you to, accept it, and the server and the
   sign-in are added for you.
+- **Scan a QR code to connect**: tix shows one in its web, CLI, TUI and SSH interfaces, for you or a service account.
+  The app reads it with the camera on Android and iOS, or takes the pasted link anywhere, shows the server and
+  tenant, and connects only when you confirm. The phone's own camera app works too: it opens the code in tix, on the
+  same confirmation. No address, token or password to type.
 - **Create an account** where the server lets people sign up: the sign-in form offers it only then, says which role
   and address domains the server allows, shows each refusal under its field and signs you in once it is accepted.
 - **Token rotation** for a token connection: one tap swaps its API token for a new one and keeps only the new value.
