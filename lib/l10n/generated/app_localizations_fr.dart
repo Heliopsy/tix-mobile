@@ -10693,4 +10693,54 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dependencyGraphWaiting => 'en attente';
+
+  @override
+  String get signUpOffer => 'Créer un compte';
+
+  @override
+  String get signUpIntro =>
+      'Ce serveur vous permet de créer votre propre compte.';
+
+  @override
+  String signUpRole(String role) {
+    return 'Les nouveaux comptes commencent comme $role.';
+  }
+
+  @override
+  String signUpDomains(String domains) {
+    return 'Seules les adresses en $domains sont acceptées.';
+  }
+
+  @override
+  String get signUpHandleLabel => 'Identifiant (facultatif)';
+
+  @override
+  String get signUpHandleHelp =>
+      'Laissé vide, il vient de votre adresse. S’il est pris, un numéro y est ajouté.';
+
+  @override
+  String get helpHandleBody =>
+      'Votre nom court sur ce serveur, utilisé dans les mentions et les attributions. Lettres, chiffres, points, tirets et soulignés.';
+
+  @override
+  String get signUpDisplayNameLabel => 'Votre nom (facultatif)';
+
+  @override
+  String get signUpPasswordHelp => 'Le serveur vous dira s’il est trop court.';
+
+  @override
+  String get signUpPasswordAgain => 'Mot de passe, à nouveau';
+
+  @override
+  String get signUpSubmit => 'Créer le compte';
+
+  @override
+  String get signUpHaveAccount => 'J’ai déjà un compte';
+
+  @override
+  String get errorSignUpFailed => 'Impossible de créer le compte.';
+
+  @override
+  String get errorSignedUpNotSignedIn =>
+      'L’inscription a été envoyée, mais la connexion avec elle n’a pas abouti.';
 }

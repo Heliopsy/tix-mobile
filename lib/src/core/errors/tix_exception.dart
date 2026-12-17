@@ -39,6 +39,8 @@ enum TixErrorKind {
   ssoDenied,
   ssoExpired,
   ssoInterrupted,
+  signUpFailed,
+  signedUpNotSignedIn,
   unknown,
 }
 

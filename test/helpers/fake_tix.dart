@@ -397,6 +397,17 @@ class FakeTix {
     return code;
   }
 
+  /// Whether `POST /api/v1/auth/signup` creates accounts; off answers not
+  /// found, as tix does while `auth.signup.mode` is `off`.
+  bool signUpOpen = false;
+
+  /// Bodies `POST /api/v1/auth/signup` received.
+  final signUps = <Map<String, dynamic>>[];
+
+  /// The receipt message tix sends for every accepted sign-up.
+  static const signUpMessage =
+      'If this address was not registered yet, you can now sign in.';
+
   /// Extra routes asked before any credential is checked.
   final publicRoutes = <FakePublicRoute>[];
 
@@ -685,6 +696,39 @@ class FakeTix {
   static String? _bearer(RequestOptions o) =>
       (o.headers['Authorization'] as String?)?.replaceFirst('Bearer ', '');
 
+  /// Sign-up as tix answers it: not found while off, a refusal naming the
+  /// field, and the same receipt whether the address was free or taken.
+  FakeResponse _signUp(Map<String, dynamic> body) {
+    signUps.add(body);
+    if (!signUpOpen) {
+      return FakeResponse(
+        404,
+        envelope('not_found', 'self sign-up is not offered here'),
+      );
+    }
+    FakeResponse refuse(String field, String message) => FakeResponse(400, {
+      'error': {
+        'code': 'invalid',
+        'message': message,
+        'details': {'field': field},
+      },
+    });
+    final email = '${body['email'] ?? ''}'.trim().toLowerCase();
+    final password = '${body['password'] ?? ''}';
+    if (!email.contains('@')) return refuse('email', 'email is not valid');
+    if (password.length < 12) {
+      return refuse('password', 'password must be at least 12 characters');
+    }
+    accounts.putIfAbsent(
+      email,
+      () => FakeAccount(
+        password: password,
+        handle: '${body['handle'] ?? email.split('@').first}',
+      ),
+    );
+    return FakeResponse(200, {'email': email, 'message': signUpMessage});
+  }
+
   Future<FakeResponse> _handle(RequestOptions o) async {
     if (offline) {
       throw DioException.connectionError(requestOptions: o, reason: 'offline');
@@ -715,6 +759,9 @@ class FakeTix {
     for (final route in publicRoutes) {
       final answer = await route(o, path);
       if (answer != null) return answer;
+    }
+    if (o.method == 'POST' && path == '/api/v1/auth/signup') {
+      return _signUp(o.data as Map<String, dynamic>);
     }
     final caller = _caller(o);
     if (caller == null) {

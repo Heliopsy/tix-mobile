@@ -2906,5 +2906,19 @@
   "dependencyGraphTruncated": "Plus de tâches sont liées qu’il n’est possible d’en dessiner ; seules les plus proches sont affichées.",
   "dependencyGraphEdges": "Dépendances du graphe",
   "dependencyGraphEdge": "{task} attend {dependsOn}",
-  "dependencyGraphWaiting": "en attente"
+  "dependencyGraphWaiting": "en attente",
+  "signUpOffer": "Créer un compte",
+  "signUpIntro": "Ce serveur vous permet de créer votre propre compte.",
+  "signUpRole": "Les nouveaux comptes commencent comme {role}.",
+  "signUpDomains": "Seules les adresses en {domains} sont acceptées.",
+  "signUpHandleLabel": "Identifiant (facultatif)",
+  "signUpHandleHelp": "Laissé vide, il vient de votre adresse. S’il est pris, un numéro y est ajouté.",
+  "helpHandleBody": "Votre nom court sur ce serveur, utilisé dans les mentions et les attributions. Lettres, chiffres, points, tirets et soulignés.",
+  "signUpDisplayNameLabel": "Votre nom (facultatif)",
+  "signUpPasswordHelp": "Le serveur vous dira s’il est trop court.",
+  "signUpPasswordAgain": "Mot de passe, à nouveau",
+  "signUpSubmit": "Créer le compte",
+  "signUpHaveAccount": "J’ai déjà un compte",
+  "errorSignUpFailed": "Impossible de créer le compte.",
+  "errorSignedUpNotSignedIn": "L’inscription a été envoyée, mais la connexion avec elle n’a pas abouti."
 }

@@ -85,7 +85,24 @@ String errorMessage(AppLocalizations l10n, Object error) {
     TixErrorKind.ssoDenied => l10n.errorSsoDenied,
     TixErrorKind.ssoExpired => l10n.errorSsoExpired,
     TixErrorKind.ssoInterrupted => l10n.errorSsoInterrupted,
+    TixErrorKind.signUpFailed => _withCause(
+      l10n,
+      l10n.errorSignUpFailed,
+      error.cause,
+    ),
+    TixErrorKind.signedUpNotSignedIn => _withCause(
+      l10n,
+      [
+        l10n.errorSignedUpNotSignedIn,
+        if (message.isNotEmpty) message,
+      ].join(' '),
+      error.cause,
+    ),
     TixErrorKind.unknown =>
       message.isEmpty ? l10n.errorUnknown : '${l10n.errorUnknown} $message',
   };
 }
+
+/// [headline], then what [cause] says when it is a failure the app explains.
+String _withCause(AppLocalizations l10n, String headline, Object? cause) =>
+    cause is TixException ? '$headline ${errorDetail(l10n, cause)}' : headline;

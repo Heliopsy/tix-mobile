@@ -8,7 +8,14 @@ import 'package:meta/meta.dart';
 import 'package:tix_mobile/src/data/api/gen/models.gen.dart';
 
 export 'package:tix_mobile/src/data/api/gen/models.gen.dart'
-    show SSOExchangeInput, SSOProviderOption, SignInOptions;
+    show
+        Role,
+        SSOExchangeInput,
+        SSOProviderOption,
+        SignInOptions,
+        SignUpInput,
+        SignUpOffer,
+        SignUpReceipt;
 
 /// One provider a tenant's sign-in screen offers.
 typedef SsoProviderOption = SSOProviderOption;
@@ -32,7 +39,14 @@ extension SignInChoices on SignInOptions {
 
   /// The providers an app may sign in with.
   List<SSOProviderOption> get appProviders => appSignIn ? providers : const [];
+
+  /// What sign-up offers here, null unless the server offers it and takes
+  /// passwords.
+  SignUpOffer? get signUpOffered => passwordAllowed ? signUp : null;
 }
+
+/// The input fields of `POST /api/v1/auth/signup` a refusal may name.
+const signUpFields = {'email', 'password', 'handle', 'display_name'};
 
 /// The scheme the server redirects a native sign-in to.
 const ssoScheme = 'red.tix.mobile';
