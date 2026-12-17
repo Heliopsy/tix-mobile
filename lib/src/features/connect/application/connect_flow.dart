@@ -504,10 +504,10 @@ class ConnectFlow extends _$ConnectFlow {
   /// the link's tenant, through any second factor step it asks for.
   Future<void> pair(PairingLink link) async {
     final paired = await ref.read(authRepositoryProvider).redeemPairing(link);
-    if (paired.token.isNotEmpty) {
+    if (paired.mintedToken.isNotEmpty) {
       await ref
           .read(sessionControllerProvider.notifier)
-          .connect(url: link.baseUrl, token: paired.token);
+          .connect(url: link.baseUrl, token: paired.mintedToken);
       state = const ConnectDone();
       return;
     }

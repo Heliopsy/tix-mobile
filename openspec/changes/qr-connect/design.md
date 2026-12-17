@@ -69,8 +69,12 @@ still sees its `tixwidget://` launches. The native side only forwards; every che
 `mobile_scanner` decodes faster but uses ML Kit on Android (`com/google/mlkit`, refused by `fdroid-check.sh`).
 `flutter_zxing` builds zxing-cpp natively for every target, a second native build beside libtix.
 
-## Client until the release
+## Client and server version
 
-The pinned tix has no pairing in its OpenAPI document, so `PairingOps` in `tix_api.dart` and `PairingResult` in
-`pairing_link.dart` are written by hand, reusing the generated `IssuedToken` and `LoginResult`. Once a tix release
-carries `pairing.redeem`, `tix.lock` moves, `just openapi-sync gen` runs, and both give way to the generated client.
+tix v0.75.0 carries pairing in its OpenAPI document, so the redeem goes through the generated `PairingOps` and
+`PairingResult`. `pairing_link.dart` only adds a reading of the result: the minted token, and the sign-in part as a
+`LoginResult` for the password path. `pairing.create` is exempt: pairings are issued on the CLI, TUI or web UI.
+
+Before sending a code the app reads the server's version from `/healthz` and refuses one older than v0.75.0
+(`pairingSince`), so the code is never sent to a tix that cannot redeem it. A 404 without the route still maps to
+the same error, for a development build that reports no version.

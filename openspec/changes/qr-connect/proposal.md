@@ -33,12 +33,11 @@ be the quickest way to connect, and nothing long-lived should ever sit in the co
 
 ## Depends on
 
-tix's QR pairing (`mobile-pairing`, branch `feat/qr-pairing`, not released yet). The client call is written by hand until a tix
-release carries the endpoint in its OpenAPI document; then `tix.lock` moves and the generated client is used.
+tix v0.75.0, the first release with QR pairing (`pairing.redeem`). `tix.lock` pins it and the generated client is used.
 
 ## Impact
 
-- Code: `lib/src/data/models/pairing_link.dart`, `lib/src/data/api/tix_api.dart`, `AuthRepository`,
+- Code: `lib/src/data/models/pairing_link.dart`, `AuthRepository`, `core/capability/` (binding, exemption, version gate),
   `features/connect/application/pairing_flow.dart`, `features/connect/presentation/{pair_screen,qr_scan_view}.dart`,
   the connect screen, `core/platform/{qr_scanner,deep_links}.dart`, `core/router/`, `core/errors`, l10n.
 - Platforms: Android manifest (camera permission, camera not required, the plugin's audio and storage permissions

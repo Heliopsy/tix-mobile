@@ -155,6 +155,15 @@ void main() {
     expect(c.read(p), _failedWith(TixErrorKind.pairingUnsupported));
   });
 
+  test('a tix before pairing says so and sends no code', () async {
+    server.version = 'v0.74.2';
+    final (c, p) = open(_link);
+    await c.read(p.notifier).confirm();
+    expect(c.read(p), _failedWith(TixErrorKind.pairingUnsupported));
+    expect(pairing.tenants, isEmpty);
+    expect(pairing.codes['K7QX-93PD']!.used, isFalse);
+  });
+
   test('restart forgets the link and scans again', () {
     final (c, p) = open(_link);
     c.read(p.notifier).restart();

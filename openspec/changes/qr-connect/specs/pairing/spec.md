@@ -125,6 +125,16 @@ SHALL offer to try again, which scans again, and to go back.
 - **WHEN** the server answers 429
 - **THEN** the screen says there were too many attempts and to wait
 
+### Requirement: Pairing needs tix v0.75.0
+
+Before sending a code, connect SHALL read the server's version from `/healthz`. A server older than v0.75.0 SHALL be
+refused as a tix without pairing, and the code SHALL NOT be sent. A version the app cannot read SHALL be tried.
+
+#### Scenario: Older tix
+
+- **WHEN** the person confirms a link to a server reporting v0.74.2
+- **THEN** the screen says the server needs a newer tix, and the code is not sent
+
 ### Requirement: Pairing links open the confirmation
 
 A pairing link opened as a `tix://` link, or shared to the app, SHALL open the pairing screen on its confirmation,

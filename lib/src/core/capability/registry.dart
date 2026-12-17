@@ -476,6 +476,7 @@ const bindings = <String, Binding>{
     wave: 2,
   ),
   'sso.exchange': Binding(feature: 'connect', action: 'sign-in-sso', wave: 2),
+  'pairing.redeem': Binding(feature: 'connect', action: 'scan-qr', wave: 2),
   'dav.info': Binding(feature: 'dav', action: 'caldav-status', wave: 2),
   'dav.password.list': Binding(
     feature: 'dav',

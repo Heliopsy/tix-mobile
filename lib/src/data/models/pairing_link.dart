@@ -4,7 +4,7 @@ import 'package:meta/meta.dart';
 import 'package:tix_mobile/src/core/config/server_url.dart';
 import 'package:tix_mobile/src/core/errors/tix_exception.dart';
 import 'package:tix_mobile/src/data/api/gen/models.gen.dart'
-    show IssuedToken, LoginResult;
+    show LoginResult, PairingResult;
 
 /// The scheme of a pairing link.
 const pairingScheme = 'tix';
@@ -95,44 +95,19 @@ class PairingLink {
   String toString() => 'PairingLink($baseUrl, $tenant)';
 }
 
-/// What redeeming a pairing gave: an API token for a token pairing, or for
-/// a sign-in pairing what a sign-in answers (a session or a challenge).
-///
-/// Read by hand until the pinned tix's OpenAPI document carries it.
-@immutable
-class PairingResult {
-  /// A result of [kind] in [tenantKey].
-  const PairingResult({
-    required this.kind,
-    required this.tenantKey,
-    required this.token,
-    required this.signIn,
-  });
-
-  /// Reads tix's `PairingResult`.
-  factory PairingResult.fromJson(Map<String, dynamic> json) {
-    final token = json['token'];
-    return PairingResult(
-      kind: json['kind'] is String ? json['kind'] as String : '',
-      tenantKey: json['tenant_key'] is String
-          ? json['tenant_key'] as String
-          : '',
-      token: token is Map<String, dynamic>
-          ? IssuedToken.fromJson(token).token
-          : '',
-      signIn: LoginResult.fromJson(json),
-    );
-  }
-
-  /// What the pairing was: `token` or `sign_in`.
-  final String kind;
-
-  /// The tenant the credential works in.
-  final String tenantKey;
-
+/// What redeeming a pairing gave, read the way the connect flow saves it.
+extension PairingResultSaving on PairingResult {
   /// The API token a token pairing minted, empty for a sign-in pairing.
-  final String token;
+  String get mintedToken => token?.token ?? '';
 
-  /// The session or challenge a sign-in pairing answered.
-  final LoginResult signIn;
+  /// The session or challenge a sign-in pairing answered, as a sign-in
+  /// answers it.
+  LoginResult get signIn => LoginResult(
+    challenge: challenge,
+    next: next,
+    recoveryCodes: recoveryCodes,
+    remember: remember,
+    secondFactorDue: secondFactorDue,
+    session: session,
+  );
 }
