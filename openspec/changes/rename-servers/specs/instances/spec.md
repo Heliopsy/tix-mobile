@@ -25,7 +25,7 @@ Each connection SHALL offer Rename, editing its label in a sheet prefilled with 
 
 #### Scenario: Label a sign-in
 
-- **WHEN** a person labels the sign-in of ana@example.com "Personal"
+- **WHEN** a person labels the sign-in of `ana@example.com` "Personal"
 - **THEN** the connection reads "Personal"
 
 #### Scenario: Clear a label
