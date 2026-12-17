@@ -123,8 +123,11 @@ links, share intake and launcher shortcuts are untouched.
 
 ### iOS
 
-Not yet. iOS would need the URL type in Info.plist and forwarding from the scene delegate, where `home_widget`
-already handles widget URLs.
+The same links work on iOS, from Safari, Shortcuts, another app or the Camera app pointed at a tix pairing QR code.
+Info.plist registers the `tix` URL scheme, and `SceneDelegate` hands each `tix://` URL the scene is opened with, at
+launch or while running, to `TixLinks`, which serves `tix/links` exactly as `MainActivity` does. It then calls
+`super`, so `home_widget` still sees the widgets' `tixwidget://` URLs. There is no adb on iOS; to try a link on a
+simulator, `xcrun simctl openurl booted "tix://inbox"`.
 
 ## Commands
 

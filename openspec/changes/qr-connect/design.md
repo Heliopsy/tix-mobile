@@ -50,8 +50,14 @@ background and on leaving. Tests override `qrScannerProvider` with a fake, so no
 
 `DeepLinkIntake` routes pairing links to their own stream, held while nobody listens, as single sign-on redirects
 are. The router follows that stream whether or not there is a session, waiting until the saved session has loaded,
-and pushes the pairing screen. iOS has no `tix://` scheme yet, so there a pairing link is scanned or pasted in the
-app.
+and pushes the pairing screen.
+
+iOS registers the `tix` URL scheme. `SceneDelegate` passes the URL a scene connects with (a cold start) and the ones
+`scene(_:openURLContexts:)` gets (a warm one) to `TixLinks`, which serves `tix/links` exactly as Android's
+`MainActivity` does: it holds the latest link for `take` and says `opened` when one arrives while Dart listens. So the
+Camera app, which offers to open a `tix://` QR code in the app that owns the scheme, lands on the same confirmation
+as the in-app scanner, and the navigation links work on iOS too. Both delegate methods call `super`, so `home_widget`
+still sees its `tixwidget://` launches. The native side only forwards; every check stays in Dart, where it is tested.
 
 ## Dependencies
 

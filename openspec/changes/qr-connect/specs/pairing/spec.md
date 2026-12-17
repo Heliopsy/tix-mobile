@@ -139,3 +139,24 @@ whether or not a session exists, once the saved session has loaded. It SHALL nev
 
 - **WHEN** a pairing link arrives while a context is open
 - **THEN** the confirmation shows over it, and Cancel returns to where the person was
+
+### Requirement: iOS opens tix:// links like Android
+
+The iOS app SHALL register the `tix` URL scheme and hand each `tix://` link it is opened with, at launch or while
+running, to Dart over the `tix/links` channel as Android does. A pairing link opened from the iPhone Camera app
+SHALL open the same confirmation as a code scanned in the app and SHALL redeem nothing before Connect.
+
+#### Scenario: Camera app starts the app
+
+- **WHEN** the iPhone Camera app opens a pairing link while tix is not running
+- **THEN** tix starts on the confirmation for that link, showing its server and tenant, and has sent no request
+
+#### Scenario: Camera app while running
+
+- **WHEN** the Camera app opens a pairing link while a context is open in tix
+- **THEN** the confirmation shows over it and nothing is sent until Connect is pressed
+
+#### Scenario: Other links
+
+- **WHEN** `tix://inbox` is opened on iOS
+- **THEN** tix opens the inbox, as it does on Android

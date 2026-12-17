@@ -13,4 +13,5 @@
 - [x] README feature list, `docs/adb.md`
 - [x] Tests: parser, decoder, intake, router, flow, screen states, connect action, second factor
 - [ ] Pin the tix release with pairing, use the generated client, confirm the contract against it
-- [ ] iOS: register the `tix` scheme and a `tix/links` channel so pairing links open the app there too
+- [x] iOS: register the `tix` scheme and a `tix/links` channel so pairing links open the app there too
+- [x] Tests: a pairing link through `tix/links`, at launch and while signed in, confirms first and sends nothing

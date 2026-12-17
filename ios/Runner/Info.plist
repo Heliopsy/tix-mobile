@@ -91,6 +91,14 @@
 					<string>red.tix.mobile</string>
 				</array>
 			</dict>
+			<dict>
+				<key>CFBundleURLName</key>
+				<string>red.tix.tixMobile.links</string>
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>tix</string>
+				</array>
+			</dict>
 		</array>
 		<key>FlutterDeepLinkingEnabled</key>
 		<false/>

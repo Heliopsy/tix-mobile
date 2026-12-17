@@ -4,12 +4,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tix_mobile/src/app.dart';
+import 'package:tix_mobile/src/core/config/config.dart';
 import 'package:tix_mobile/src/core/platform/deep_links.dart';
+import 'package:tix_mobile/src/core/platform/qr_scanner.dart';
 import 'package:tix_mobile/src/core/platform/share_intake.dart';
 import 'package:tix_mobile/src/features/connect/presentation/connect_screen.dart';
 
 import '../../../helpers/app.dart';
+import '../../../helpers/fake_pairing.dart';
+import '../../../helpers/fake_qr.dart';
 import '../../../helpers/fake_tix.dart';
+import '../../../helpers/stores.dart';
 
 void main() {
   const shares = MethodChannel('tix/share-pair-test');
@@ -122,5 +128,91 @@ void main() {
     await tester.pumpAndSettle();
     expect(got, [Uri.parse(link)]);
     expect(server.requests, isEmpty);
+  });
+
+  group('a tix:// pairing link from outside the app', () {
+    const camera =
+        'tix://pair?v=1&server=https%3A%2F%2Ftix.example&tenant=default'
+        '&code=K7QX-93PD';
+    late FakePairing pairing;
+
+    setUp(() {
+      pairing = FakePairing.on(server);
+      pairing.codes['K7QX-93PD'] = FakePairingCode(tenant: 'default');
+    });
+
+    Finder inConfirm(Finder f) =>
+        find.descendant(of: find.byKey(const Key('pair.confirm')), matching: f);
+
+    Future<void> pumpApp(
+      WidgetTester tester, {
+      ({MemoryKeyValueStore settings, MemorySecretStore secrets})? stores,
+    }) async {
+      await setSize(tester, phone);
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: noRetry,
+          overrides: [
+            ...fakeOverrides(
+              server,
+              settings: stores?.settings,
+              secrets: stores?.secrets,
+            ),
+            shareIntakeProvider.overrideWithValue(ShareIntake(shares)),
+            deepLinkIntakeProvider.overrideWithValue(intake),
+            qrScannerProvider.overrideWithValue(FakeQrScanner()),
+          ],
+          child: const App(),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> opened(WidgetTester tester) async {
+      await messenger().handlePlatformMessage(
+        links.name,
+        links.codec.encodeMethodCall(const MethodCall('opened')),
+        (_) {},
+      );
+      await tester.pumpAndSettle();
+    }
+
+    void expectConfirmOnly(WidgetTester tester) {
+      expect(server.requestsTo('/api/v1/auth/pair'), isEmpty);
+      expect(pairing.codes['K7QX-93PD']!.used, isFalse);
+      expect(
+        tester.widget<Text>(inConfirm(find.byKey(const Key('pair.server')))),
+        isA<Text>().having((t) => t.data, 'data', 'https://tix.example'),
+      );
+      expect(
+        tester.widget<Text>(inConfirm(find.byKey(const Key('pair.tenant')))),
+        isA<Text>().having((t) => t.data, 'data', 'default'),
+      );
+    }
+
+    testWidgets('that launched the app asks to confirm and sends nothing', (
+      tester,
+    ) async {
+      launched = camera;
+      await pumpApp(tester);
+      expectConfirmOnly(tester);
+      await tester.tap(inConfirm(find.byKey(const Key('pair.connect'))));
+      await tester.pumpAndSettle();
+      expect(pairing.minted, ['paired-1']);
+    });
+
+    testWidgets('opened while signed in asks to confirm and sends nothing', (
+      tester,
+    ) async {
+      await pumpApp(tester, stores: signedInStores());
+      expect(find.byKey(const Key('pair.confirm')), findsNothing);
+      launched = camera;
+      await opened(tester);
+      expectConfirmOnly(tester);
+      await tester.tap(inConfirm(find.byKey(const Key('pair.cancel'))));
+      await tester.pumpAndSettle();
+      expect(server.requestsTo('/api/v1/auth/pair'), isEmpty);
+      expect(pairing.minted, isEmpty);
+    });
   });
 }

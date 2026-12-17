@@ -134,7 +134,8 @@ Uri tixLinkTo(
 }
 
 /// `tix://` links the platform opened the app with. Android's
-/// `MainActivity`, and the Linux, Windows and macOS runners, hold the latest
+/// `MainActivity`, iOS's `SceneDelegate`, and the Linux, Windows and macOS
+/// runners, hold the latest
 /// one until it is taken over the `tix/links` channel, and say `opened` when
 /// one arrives while running.
 class DeepLinkIntake {
