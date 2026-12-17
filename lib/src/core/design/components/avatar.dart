@@ -28,11 +28,13 @@ ProjectColour hueOf(String seed) {
   return ProjectColour.values[h % ProjectColour.values.length];
 }
 
-/// A person or agent as a circle of initials.
+/// A person or agent as a circle of initials, or their picture.
 ///
 /// tix draws avatars in the accent on its tint. [hued] picks a palette
 /// colour from [seed] (the handle) instead, for lists where telling people
-/// apart at a glance matters, such as assignees on a board.
+/// apart at a glance matters, such as assignees on a board. An [image]
+/// covers the circle; until it decodes, or when it cannot, the initials
+/// show.
 class TixAvatar extends StatelessWidget {
   /// An avatar for [label], [size] across.
   const TixAvatar({
@@ -41,6 +43,7 @@ class TixAvatar extends StatelessWidget {
     this.hued = false,
     this.size = 34,
     this.icon,
+    this.image,
     super.key,
   });
 
@@ -59,6 +62,9 @@ class TixAvatar extends StatelessWidget {
   /// An icon drawn in place of initials, such as an instance's kind.
   final IconData? icon;
 
+  /// The actor's picture, drawn over the initials and labelled [label].
+  final ImageProvider? image;
+
   @override
   Widget build(BuildContext context) {
     final t = context.tix;
@@ -70,7 +76,7 @@ class TixAvatar extends StatelessWidget {
             t.projects[hueOf(seed.isEmpty ? label : seed)]!,
           )
         : (t.accentSoft, t.accent);
-    return ExcludeSemantics(
+    final monogram = ExcludeSemantics(
       child: Container(
         width: size,
         height: size,
@@ -90,6 +96,32 @@ class TixAvatar extends StatelessWidget {
                   height: 1,
                 ),
               ),
+      ),
+    );
+    final picture = image;
+    if (picture == null) return monogram;
+    return Semantics(
+      image: true,
+      label: label,
+      child: SizedBox.square(
+        dimension: size,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            monogram,
+            ClipOval(
+              child: Image(
+                image: picture,
+                width: size,
+                height: size,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                excludeFromSemantics: true,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

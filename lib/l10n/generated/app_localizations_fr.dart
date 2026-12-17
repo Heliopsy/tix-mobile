@@ -5867,6 +5867,39 @@ class AppLocalizationsFr extends AppLocalizations {
       'Affichée à côté du nom de l’espace dans le sélecteur, pour distinguer les espaces d’un coup d’œil. Sans icône, le sélecteur montre les premières lettres du nom.';
 
   @override
+  String get avatarTitle => 'Photo';
+
+  @override
+  String get avatarHelp =>
+      'Affichée à côté du nom partout dans ce locataire. PNG, JPEG ou WebP ; tix la recadre en carré et ne garde rien d’autre du fichier.';
+
+  @override
+  String get avatarChoose => 'Choisir une photo';
+
+  @override
+  String get avatarReplace => 'Remplacer la photo';
+
+  @override
+  String get avatarTakePhoto => 'Prendre une photo';
+
+  @override
+  String get avatarRemove => 'Retirer la photo';
+
+  @override
+  String get avatarRemoveTitle => 'Retirer la photo ?';
+
+  @override
+  String avatarRemoveBody(String name) {
+    return '$name est de nouveau affiché avec ses initiales.';
+  }
+
+  @override
+  String get avatarSaved => 'Photo enregistrée';
+
+  @override
+  String get avatarRemoved => 'Photo retirée';
+
+  @override
   String get tenantName => 'Nom';
 
   @override

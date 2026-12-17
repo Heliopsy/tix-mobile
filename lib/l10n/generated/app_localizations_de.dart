@@ -5873,6 +5873,39 @@ class AppLocalizationsDe extends AppLocalizations {
       'Erscheint neben dem Namen des Mandanten im Umschalter, damit sich Mandanten leicht auseinanderhalten lassen. Ohne Symbol zeigt der Umschalter die ersten Buchstaben des Namens.';
 
   @override
+  String get avatarTitle => 'Bild';
+
+  @override
+  String get avatarHelp =>
+      'Erscheint überall in diesem Mandanten neben dem Namen. PNG, JPEG oder WebP; tix schneidet es quadratisch zu und behält sonst nichts aus der Datei.';
+
+  @override
+  String get avatarChoose => 'Bild auswählen';
+
+  @override
+  String get avatarReplace => 'Bild ersetzen';
+
+  @override
+  String get avatarTakePhoto => 'Foto aufnehmen';
+
+  @override
+  String get avatarRemove => 'Bild entfernen';
+
+  @override
+  String get avatarRemoveTitle => 'Bild entfernen?';
+
+  @override
+  String avatarRemoveBody(String name) {
+    return '$name wird wieder mit Initialen angezeigt.';
+  }
+
+  @override
+  String get avatarSaved => 'Bild gespeichert';
+
+  @override
+  String get avatarRemoved => 'Bild entfernt';
+
+  @override
   String get tenantName => 'Name';
 
   @override

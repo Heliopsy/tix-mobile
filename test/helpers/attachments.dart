@@ -8,10 +8,15 @@ import 'package:tix_mobile/src/core/platform/attachments.dart';
 
 /// Attachments that answer from fields and record what they were asked.
 class FakeAttachments implements Attachments {
-  FakeAttachments({this.hasCamera = false, this.picked, this.photo});
+  FakeAttachments({
+    this.hasCamera = false,
+    this.picked,
+    this.photo,
+    this.image,
+  });
 
   @override
-  final bool hasCamera;
+  bool hasCamera;
 
   /// What [pickFile] answers; null is a cancelled picker.
   PickedFile? picked;
@@ -19,9 +24,13 @@ class FakeAttachments implements Attachments {
   /// What [takePhoto] answers.
   PickedFile? photo;
 
+  /// What [pickImage] answers; null is a cancelled picker.
+  PickedFile? image;
+
   /// How many times each picker opened.
   int picks = 0;
   int photos = 0;
+  int images = 0;
 
   /// Files handed out by [saveBytes].
   final saved = <({String name, Uint8List bytes, String mimeType})>[];
@@ -39,6 +48,12 @@ class FakeAttachments implements Attachments {
   Future<PickedFile?> takePhoto() async {
     photos++;
     return photo;
+  }
+
+  @override
+  Future<PickedFile?> pickImage() async {
+    images++;
+    return image;
   }
 
   @override

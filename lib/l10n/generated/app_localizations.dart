@@ -9823,6 +9823,66 @@ abstract class AppLocalizations {
   /// **'Shown beside the tenant\'s name in the switcher, so tenants are easy to tell apart. With none, the switcher shows the first letters of the name.'**
   String get tenantIconInfo;
 
+  /// No description provided for @avatarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get avatarTitle;
+
+  /// No description provided for @avatarHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown beside the name wherever it appears in this tenant. PNG, JPEG or WebP; tix crops it to a square and keeps nothing else from the file.'**
+  String get avatarHelp;
+
+  /// No description provided for @avatarChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose picture'**
+  String get avatarChoose;
+
+  /// No description provided for @avatarReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace picture'**
+  String get avatarReplace;
+
+  /// No description provided for @avatarTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get avatarTakePhoto;
+
+  /// No description provided for @avatarRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove picture'**
+  String get avatarRemove;
+
+  /// No description provided for @avatarRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the picture?'**
+  String get avatarRemoveTitle;
+
+  /// No description provided for @avatarRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is shown with initials again.'**
+  String avatarRemoveBody(String name);
+
+  /// No description provided for @avatarSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture saved'**
+  String get avatarSaved;
+
+  /// No description provided for @avatarRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture removed'**
+  String get avatarRemoved;
+
   /// No description provided for @tenantName.
   ///
   /// In en, this message translates to:

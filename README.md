@@ -196,7 +196,8 @@ App Store, F-Droid, Flathub) are on the [roadmap](ROADMAP.md), not available tod
 - **People and access**: the tenant's users with their roles, invite links, role changes, disabling and deleting; API
   tokens issued with scopes and an expiry, shown once, listed with their last use, rotated with a grace window for
   the old value (retiring until it ends) and revoked; your account, tenants and history; the private calendar feed
-  for Google, Apple or Outlook. Each shows only when your role or token allows it.
+  for Google, Apple or Outlook; profile pictures for people and agents, drawn beside their names, set from your
+  account or, by an admin, from an agent's page. Each shows only when your role or token allows it.
 - **Tasks in other apps**: your tix tasks as to-do lists in Apple Reminders, tasks.org or jtx Board through DAVx5,
   Thunderbird and Evolution, over tix's CalDAV server (tix 0.69.0 and later). Set up mints an app password for that
   app alone, with the lists it shows (Assigned to me, one per project, or both), and hands it over: a configuration

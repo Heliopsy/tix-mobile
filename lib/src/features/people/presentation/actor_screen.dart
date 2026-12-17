@@ -11,8 +11,11 @@ import 'package:tix_mobile/src/core/l10n/dates.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/l10n/via_label.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
+import 'package:tix_mobile/src/core/session/avatars.dart';
 import 'package:tix_mobile/src/core/session/people.dart';
+import 'package:tix_mobile/src/core/widgets/actor_avatar.dart';
 import 'package:tix_mobile/src/core/widgets/async_body.dart';
+import 'package:tix_mobile/src/core/widgets/avatar_editor.dart';
 import 'package:tix_mobile/src/features/people/application/actor.dart';
 
 /// One person or agent of the tenant, as tix's web actor screen: who it is,
@@ -59,6 +62,11 @@ class _ActorBody extends ConsumerWidget {
     final canCredentials =
         (access?.can(Scopes.tokenAdmin) ?? false) &&
         actor.kind != ActorKind.system;
+    final canPicture =
+        actor.kind != ActorKind.system &&
+        (ref.watch(avatarsSupportedProvider).value ?? false) &&
+        ((self && access.me.projectId.isEmpty) ||
+            (access?.can(Scopes.userAdmin) ?? false));
     return RefreshIndicator(
       onRefresh: () async {
         ref
@@ -73,6 +81,14 @@ class _ActorBody extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: TixSpace.s7),
         children: [
           _About(actor: actor, self: self),
+          if (canPicture)
+            AvatarEditor(
+              actor: actor,
+              actorRef: self ? '~' : actor.id,
+              onChanged: () => ref
+                ..invalidate(actorProfileProvider)
+                ..invalidate(currentAccessProvider),
+            ),
           _AssignedTasks(actor: actor),
           if (canCredentials) ...[
             _Tokens(actorId: actor.id),
@@ -107,10 +123,12 @@ class _About extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  TixAvatar(
+                  ActorAvatar(
+                    key: const Key('actor.avatar'),
+                    actorId: actor.id,
+                    digest: actor.avatarImage,
                     label: actor.label,
                     seed: actor.handle.isEmpty ? actor.id : actor.handle,
-                    hued: true,
                     icon: actor.kind == ActorKind.agent
                         ? Icons.smart_toy_outlined
                         : actor.kind == ActorKind.system

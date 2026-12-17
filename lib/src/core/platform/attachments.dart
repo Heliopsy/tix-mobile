@@ -61,6 +61,10 @@ abstract interface class Attachments {
   /// Takes a photo, scaled to keep it small; null when cancelled.
   Future<PickedFile?> takePhoto();
 
+  /// Asks for a PNG, JPEG or WebP picture, scaled down on phones; null when
+  /// cancelled.
+  Future<PickedFile?> pickImage();
+
   /// Hands [bytes] to the person as a file called [name]: the share sheet
   /// on phones, a save dialog on desktops. Whether it went anywhere.
   Future<bool> saveBytes(
@@ -108,6 +112,46 @@ class SystemAttachments implements Attachments {
       name: photo.name,
       bytes: await photo.readAsBytes(),
       mimeType: photo.mimeType ?? 'image/jpeg',
+    );
+  }
+
+  // Platform service, not layout: image_picker scales only on phones, so a
+  // desktop picks the file as it is.
+  @override
+  Future<PickedFile?> pickImage() async {
+    if (Platform.isAndroid || Platform.isIOS) {
+      final image = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+      if (image == null) return null;
+      return PickedFile(
+        name: image.name,
+        bytes: await image.readAsBytes(),
+        mimeType: image.mimeType ?? mimeTypeOf(image.name),
+      );
+    }
+    final file = await openFile(
+      acceptedTypeGroups: const [
+        XTypeGroup(
+          label: 'images',
+          extensions: ['png', 'jpg', 'jpeg', 'webp'],
+          mimeTypes: ['image/png', 'image/jpeg', 'image/webp'],
+          uniformTypeIdentifiers: [
+            'public.png',
+            'public.jpeg',
+            'org.webmproject.webp',
+          ],
+        ),
+      ],
+    );
+    if (file == null) return null;
+    return PickedFile(
+      name: file.name,
+      bytes: await file.readAsBytes(),
+      mimeType: file.mimeType ?? mimeTypeOf(file.name),
     );
   }
 

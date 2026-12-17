@@ -14,9 +14,20 @@ void main() {
     expect(supportsTenantIcons('v0.9.9'), isFalse);
   });
 
+  test('actor pictures start at tix v0.75.0', () {
+    expect(supportsAvatars('v0.75.0'), isTrue);
+    expect(supportsAvatars('0.75.1'), isTrue);
+    expect(supportsAvatars('v0.76.0-rc.1'), isTrue);
+    expect(supportsAvatars('v1.0.0'), isTrue);
+    expect(supportsAvatars('v0.74.9'), isFalse);
+    expect(supportsAvatars('v0.9.9'), isFalse);
+  });
+
   test('a version the app cannot read is taken to have them', () {
     expect(supportsTenantIcons('dev'), isTrue);
     expect(supportsTenantIcons(''), isTrue);
+    expect(supportsAvatars('dev'), isTrue);
+    expect(supportsAvatars(''), isTrue);
   });
 
   test('project access starts at its release', () {

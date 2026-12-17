@@ -13,6 +13,7 @@ import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/l10n/via_label.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
 import 'package:tix_mobile/src/core/time/times.dart';
+import 'package:tix_mobile/src/core/widgets/actor_avatar.dart';
 import 'package:tix_mobile/src/core/widgets/actor_link.dart';
 import 'package:tix_mobile/src/core/widgets/copy_json.dart';
 import 'package:tix_mobile/src/core/widgets/live_status.dart';
@@ -576,11 +577,12 @@ class WatchRow extends StatelessWidget {
           : () => unawaited(copyJson(context, json)),
       leading: ActorLink(
         actor: event.actorId,
-        child: TixAvatar(
+        child: ActorAvatar(
           key: Key('watch.$seq.avatar'),
+          actorId: event.actorId,
+          digest: actor?.avatarImage ?? '',
           label: who.name,
           seed: who.handle ?? who.name,
-          hued: true,
           icon: event.actorId.isEmpty ? Icons.settings_outlined : null,
         ),
       ),
