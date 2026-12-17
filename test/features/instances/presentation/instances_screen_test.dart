@@ -463,7 +463,7 @@ void main() {
       });
     }
 
-    testWidgets('a local server may take a remote one\'s name', (tester) async {
+    testWidgets("a local server may take a remote one's name", (tester) async {
       await pump(tester);
       await menu(tester, 'instances.instance.i2.menu', 'Rename');
       expect(field(tester), 'Laptop');

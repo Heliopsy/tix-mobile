@@ -95,6 +95,8 @@ App Store, F-Droid, Flathub) are on the [roadmap](ROADMAP.md), not available tod
 - **Create an account** where the server lets people sign up: the sign-in form offers it only then, says which role
   and address domains the server allows, shows each refusal under its field and signs you in once it is accepted.
 - **Token rotation** for a token connection: one tap swaps its API token for a new one and keeps only the new value.
+- **Names of your own** for saved instances and their connections, kept on this device; renamed from Instances
+  or the command palette.
 - **A switcher on every screen** showing Instance › Tenant, recent ones first, each tenant with its icon.
 - **Connection details** behind the live status: why updates are live, polling or offline, the last error with
   what it may mean (a proxy timing out idle connections, one that drops WebSocket upgrades, a certificate), the
