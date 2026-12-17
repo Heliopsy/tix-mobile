@@ -376,6 +376,20 @@ real device, serve tix over TLS, in tix itself or behind a reverse proxy, and gi
 reaches the host's loopback at `http://10.0.2.2:8080`, and a desktop build on the same machine uses
 `http://127.0.0.1:8080` directly.
 
+### Several tenants on one server
+
+One tix server can hold several tenants. Add the server once, then add one connection per tenant under it:
+
+- **Token**: a token belongs to the tenant it was created in, and tix reads the tenant from the token. Paste a
+  token made in each tenant (Settings, API tokens, while signed in to that tenant) and each lands in its own.
+- **QR code**: Settings, Mobile app in a tenant's web UI, or `tix pair`, shows a code that carries the server,
+  the tenant and a one-time credential. Scan it and the app opens that tenant.
+- **Sign-in** (password or single sign-on): if your account is in several tenants, the app asks which one to open
+  after you sign in, and you can add the others later.
+
+A domain an administrator bound to a single tenant serves only that tenant. There, a token from another tenant is
+refused; use the server's shared address or that tenant's own one.
+
 ## Development
 
 ```sh
