@@ -344,6 +344,57 @@ class ConnectFlow extends _$ConnectFlow {
     );
   }
 
+  /// Creates an account at [url], or at the instance of [instanceId], and
+  /// signs in with it as [signIn] would. tix signs no one in on sign-up and
+  /// answers alike whether the address was free, so a failure of that
+  /// sign-in becomes [TixErrorKind.signedUpNotSignedIn], carrying the
+  /// server's message and the address in its `email` detail.
+  Future<void> signUp({
+    required String url,
+    required String email,
+    required String password,
+    required String confirm,
+    String handle = '',
+    String displayName = '',
+    String name = '',
+    String? instanceId,
+    bool remember = false,
+  }) async {
+    if (password.isNotEmpty && password != confirm) {
+      throw const TixException(TixErrorKind.passwordMismatch);
+    }
+    final auth = ref.read(authRepositoryProvider);
+    final instance = ref
+        .read(instancesRepositoryProvider)
+        .instance(instanceId ?? '');
+    final baseUrl = await auth.checkServer(instance?.baseUrl ?? url);
+    final receipt = await auth.signUp(
+      baseUrl,
+      email: email,
+      password: password,
+      handle: handle,
+      displayName: displayName,
+    );
+    final address = receipt.email.isEmpty ? email.trim() : receipt.email;
+    try {
+      await signIn(
+        url: baseUrl,
+        email: address,
+        password: password,
+        name: name,
+        instanceId: instanceId,
+        remember: remember,
+      );
+    } on TixException catch (e) {
+      throw TixException(
+        TixErrorKind.signedUpNotSignedIn,
+        message: receipt.message,
+        details: {'email': address},
+        cause: e,
+      );
+    }
+  }
+
   /// Signs in through [provider] in the system browser, at [url] or at the
   /// instance of [instanceId] or of the connection [replacing], and saves it
   /// as a password sign-in would. Returns quietly when the person cancels

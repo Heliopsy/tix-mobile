@@ -7417,5 +7417,73 @@
       }
     }
   },
-  "dependencyGraphWaiting": "waiting"
+  "dependencyGraphWaiting": "waiting",
+  "signUpOffer": "Create an account",
+  "@signUpOffer": {
+    "description": "Button on the sign-in form that opens the sign-up form, shown only when the server offers sign-up"
+  },
+  "signUpIntro": "This server lets you create your own account.",
+  "@signUpIntro": {
+    "description": "First line of the sign-up form"
+  },
+  "signUpRole": "New accounts start as {role}.",
+  "@signUpRole": {
+    "description": "Says which role the server gives new accounts",
+    "placeholders": {
+      "role": {
+        "type": "String",
+        "example": "viewer"
+      }
+    }
+  },
+  "signUpDomains": "Only addresses at {domains} are accepted.",
+  "@signUpDomains": {
+    "description": "Says which email domains the server accepts for sign-up",
+    "placeholders": {
+      "domains": {
+        "type": "String",
+        "example": "example.org, example.com"
+      }
+    }
+  },
+  "signUpHandleLabel": "Handle (optional)",
+  "@signUpHandleLabel": {
+    "description": "Label of the optional handle field on the sign-up form"
+  },
+  "signUpHandleHelp": "Left empty, it comes from your address. A taken one gets a number added.",
+  "@signUpHandleHelp": {
+    "description": "Helper under the handle field on the sign-up form"
+  },
+  "helpHandleBody": "Your short name on this server, used in mentions and assignments. Letters, digits, dots, dashes and underscores.",
+  "@helpHandleBody": {
+    "description": "Body of the (i) next to the handle field on the sign-up form"
+  },
+  "signUpDisplayNameLabel": "Your name (optional)",
+  "@signUpDisplayNameLabel": {
+    "description": "Label of the optional display name field on the sign-up form"
+  },
+  "signUpPasswordHelp": "The server says if it is too short.",
+  "@signUpPasswordHelp": {
+    "description": "Helper under the password field on the sign-up form"
+  },
+  "signUpPasswordAgain": "Password again",
+  "@signUpPasswordAgain": {
+    "description": "Label of the password confirmation field on the sign-up form"
+  },
+  "signUpSubmit": "Create account",
+  "@signUpSubmit": {
+    "description": "Button that sends the sign-up form"
+  },
+  "signUpHaveAccount": "I already have an account",
+  "@signUpHaveAccount": {
+    "description": "Button on the sign-up form that goes back to signing in"
+  },
+  "errorSignUpFailed": "Could not create the account.",
+  "@errorSignUpFailed": {
+    "description": "Error when a sign-up failed for a reason that names no form field; the reason follows"
+  },
+  "errorSignedUpNotSignedIn": "The sign-up was sent, but signing in with it did not work.",
+  "@errorSignedUpNotSignedIn": {
+    "description": "Error when the server accepted a sign-up but the sign-in that follows failed; the server's message and the reason follow"
+  }
 }

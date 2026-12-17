@@ -155,7 +155,7 @@ final class ConnectFlowProvider
   }
 }
 
-String _$connectFlowHash() => r'1b1d1a3e53917ee9fdaa6fabe3aef430a5045658';
+String _$connectFlowHash() => r'26c5183774dc593755a45954a079cd4e8e87bfe3';
 
 /// Adding an instance or a connection, one step at a time; one flow per
 /// connect screen, named by [key].

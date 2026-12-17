@@ -95,6 +95,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
   final _tenantName = TextEditingController();
   late final _inviteLink = TextEditingController(text: widget.invite);
   final _displayName = TextEditingController();
+  final _handle = TextEditingController();
   ({InviteLink link, InvitePreview preview})? _invite;
   StreamSubscription<SharedText>? _shares;
   InstanceKind _kind = InstanceKind.remote;
@@ -110,6 +111,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
   bool _pinned = false;
   bool _remember = true;
   bool _accessRefused = false;
+  bool _signingUp = false;
   String? _tenant;
   Object? _error;
   String? _optionsUrl;
@@ -285,6 +287,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
       _tenantName,
       _inviteLink,
       _displayName,
+      _handle,
     ]) {
       c.dispose();
     }
@@ -312,6 +315,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
   }
 
   Future<void> _submitRemote() {
+    if (_signingUp && _method == ConnectMethod.signIn) return _signUp();
     final url = normalizeServerUrl(_url.text);
     if (url != null && url != _url.text) _url.text = url;
     _urlSettled();
@@ -334,6 +338,71 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
               remember: _remember,
             ),
     );
+  }
+
+  Future<void> _signUp() async {
+    final url = normalizeServerUrl(_url.text);
+    if (url != null && url != _url.text) _url.text = url;
+    _urlSettled();
+    await _run(
+      () => _flow.signUp(
+        url: _url.text,
+        email: _email.text,
+        password: _password.text,
+        confirm: _confirm.text,
+        handle: _handle.text,
+        displayName: _displayName.text,
+        name: _name.text,
+        instanceId: widget.instanceId,
+        remember: _remember,
+      ),
+    );
+    final error = _error;
+    if (!mounted || error is! TixException) return;
+    if (error.kind == TixErrorKind.signedUpNotSignedIn) {
+      setState(() {
+        _signingUp = false;
+        _email.text = '${error.details['email'] ?? _email.text}';
+        _confirm.clear();
+      });
+    } else if (error.kind == TixErrorKind.signUpFailed &&
+        error.cause is TixException &&
+        (error.cause! as TixException).kind == TixErrorKind.notFound &&
+        _optionsUrl != null) {
+      setState(() => _signingUp = false);
+      ref.invalidate(signInOptionsProvider(_optionsUrl!));
+    }
+  }
+
+  void _toggleSignUp() => setState(() {
+    _signingUp = !_signingUp;
+    _error = null;
+    _confirm.clear();
+  });
+
+  /// The field of the sign-up form [error] is about, null when it names
+  /// none the form draws.
+  String? _signUpField(Object? error) {
+    if (!_signingUp || error is! TixException) return null;
+    return switch (error.kind) {
+      TixErrorKind.invalid => switch (error.details['field']) {
+        final String f when signUpFields.contains(f) => f,
+        _ => null,
+      },
+      TixErrorKind.emailRequired => 'email',
+      TixErrorKind.passwordRequired => 'password',
+      TixErrorKind.passwordMismatch => 'confirm',
+      _ => null,
+    };
+  }
+
+  /// What to show under the sign-up field [field], null when nothing.
+  String? _fieldError(BuildContext context, String field) {
+    final error = _error;
+    if (_signUpField(error) != field || error is! TixException) return null;
+    return error.kind == TixErrorKind.invalid && error.message.isNotEmpty
+        ? error.message
+        : errorMessage(context.l10n, error);
   }
 
   Future<void> _signInWith(SsoProviderOption provider) async {
@@ -551,7 +620,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
                       ConnectTenants() => _tenantStep(context, step),
                       LocalTenants() => _localStep(context, step),
                     },
-                    if (error != null) ...[
+                    if (error != null && _signUpField(error) == null) ...[
                       const SizedBox(height: 16),
                       Text(
                         step is ConnectEnrol &&
@@ -718,6 +787,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     final options = _options;
     final providers = options.appProviders;
     final passwords = options.passwordAllowed;
+    final offer = reauth ? null : options.signUpOffered;
+    final signingUp = _signingUp && offer != null;
     return [
       if (saved == null && _method != ConnectMethod.invite)
         _Helped(
@@ -830,7 +901,9 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
           ],
         ] else if (!passwords)
           Text(l10n.ssoPasswordDisabled, key: const Key('connect.noPassword')),
-        if (passwords) ...[
+        if (signingUp)
+          ..._signUpForm(context, offer)
+        else if (passwords) ...[
           _Helped(
             help: HelpButton(
               key: const Key('connect.help.email'),
@@ -902,10 +975,132 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
           child: _spinnerOr(
             _method == ConnectMethod.token
                 ? l10n.connectButton
+                : signingUp
+                ? l10n.signUpSubmit
                 : l10n.signInButton,
           ),
         ),
       ],
+      if (_method == ConnectMethod.signIn && offer != null) ...[
+        const SizedBox(height: TixSpace.s2),
+        TextButton(
+          key: Key(signingUp ? 'connect.signUpCancel' : 'connect.signUp'),
+          onPressed: _busy ? null : _toggleSignUp,
+          child: Text(signingUp ? l10n.signUpHaveAccount : l10n.signUpOffer),
+        ),
+      ],
+    ];
+  }
+
+  List<Widget> _signUpForm(BuildContext context, SignUpOffer offer) {
+    final l10n = context.l10n;
+    final role = switch (offer.role) {
+      Role.viewer => l10n.roleViewer,
+      Role.member => l10n.roleMember,
+      _ => null,
+    };
+    return [
+      Text(l10n.signUpIntro, key: const Key('connect.signUpIntro')),
+      if (role != null) ...[
+        const SizedBox(height: TixSpace.s2),
+        Text(
+          l10n.signUpRole(role),
+          key: const Key('connect.signUpRole'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+      if (offer.domains.isNotEmpty) ...[
+        const SizedBox(height: TixSpace.s2),
+        Text(
+          l10n.signUpDomains(offer.domains.join(', ')),
+          key: const Key('connect.signUpDomains'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+      const SizedBox(height: 16),
+      _Helped(
+        help: HelpButton(
+          key: const Key('connect.help.email'),
+          title: l10n.emailLabel,
+          body: l10n.helpEmailBody,
+        ),
+        child: TextField(
+          key: const Key('connect.email'),
+          controller: _email,
+          enabled: !_busy,
+          keyboardType: TextInputType.emailAddress,
+          autofillHints: const [AutofillHints.email],
+          autocorrect: false,
+          textInputAction: TextInputAction.next,
+          decoration: InputDecoration(
+            labelText: l10n.emailLabel,
+            errorText: _fieldError(context, 'email'),
+            errorMaxLines: 3,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
+      _Helped(
+        help: HelpButton(
+          key: const Key('connect.help.handle'),
+          title: l10n.signUpHandleLabel,
+          body: l10n.helpHandleBody,
+        ),
+        child: TextField(
+          key: const Key('connect.signUpHandle'),
+          controller: _handle,
+          enabled: !_busy,
+          autofillHints: const [AutofillHints.newUsername],
+          autocorrect: false,
+          textInputAction: TextInputAction.next,
+          decoration: InputDecoration(
+            labelText: l10n.signUpHandleLabel,
+            helperText: l10n.signUpHandleHelp,
+            helperMaxLines: 3,
+            errorText: _fieldError(context, 'handle'),
+            errorMaxLines: 3,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
+      TextField(
+        key: const Key('connect.signUpDisplayName'),
+        controller: _displayName,
+        enabled: !_busy,
+        autofillHints: const [AutofillHints.name],
+        textInputAction: TextInputAction.next,
+        decoration: InputDecoration(
+          labelText: l10n.signUpDisplayNameLabel,
+          errorText: _fieldError(context, 'display_name'),
+          errorMaxLines: 3,
+          border: const OutlineInputBorder(),
+        ),
+      ),
+      const SizedBox(height: 16),
+      _SecretField(
+        fieldKey: const Key('connect.password'),
+        controller: _password,
+        enabled: !_busy,
+        label: l10n.passwordLabel,
+        helper: l10n.signUpPasswordHelp,
+        error: _fieldError(context, 'password'),
+        visible: _showSecret,
+        onToggle: () => setState(() => _showSecret = !_showSecret),
+        newPassword: true,
+      ),
+      const SizedBox(height: 16),
+      _SecretField(
+        fieldKey: const Key('connect.signUpConfirm'),
+        controller: _confirm,
+        enabled: !_busy,
+        label: l10n.signUpPasswordAgain,
+        error: _fieldError(context, 'confirm'),
+        visible: _showSecret,
+        onToggle: () => setState(() => _showSecret = !_showSecret),
+        newPassword: true,
+      ),
     ];
   }
 
@@ -1481,6 +1676,7 @@ class _SecretField extends StatelessWidget {
     required this.visible,
     required this.onToggle,
     this.helper,
+    this.error,
     this.newPassword = false,
     this.onSubmitted,
   });
@@ -1490,6 +1686,7 @@ class _SecretField extends StatelessWidget {
   final bool enabled;
   final String label;
   final String? helper;
+  final String? error;
   final bool visible;
   final VoidCallback onToggle;
   final bool newPassword;
@@ -1514,6 +1711,8 @@ class _SecretField extends StatelessWidget {
       labelText: label,
       helperText: helper,
       helperMaxLines: 3,
+      errorText: error,
+      errorMaxLines: 3,
       border: const OutlineInputBorder(),
       suffixIcon: IconButton(
         icon: Icon(visible ? Icons.visibility_off : Icons.visibility),
