@@ -20,10 +20,18 @@ typedef ProcessRunner = Future<ProcessResult> Function(
   List<String> arguments,
 );
 
+/// Whether a file exists at a path.
+typedef FileExists = Future<bool> Function(String path);
+
+/// Writes a file, creating its directory; throws [FileSystemException] when
+/// it cannot.
+typedef FileWriter = Future<void> Function(String path, String contents);
+
 /// The external user agent a provider sign-in runs in: never a WebView
 /// inside the app.
 abstract interface class SsoBrowser {
-  /// Whether this platform has one that hands the redirect back.
+  /// Whether this platform can hand the redirect back to the app, now or
+  /// once [authenticate] registers a handler for it.
   Future<bool> supported();
 
   /// Opens [attempt]'s address and answers the `red.tix.mobile:` redirect
@@ -44,12 +52,16 @@ abstract interface class SsoBrowser {
 /// through the scheme handler and [DeepLinkIntake].
 class PlatformSsoBrowser implements SsoBrowser {
   /// Hears redirects through [intake], opens the browser with [launch] and
-  /// runs `xdg-mime` and `reg` with [run]. A desktop sign-in fails after
-  /// [desktopWait].
+  /// runs `xdg-mime` and `reg` with [run]. On Linux it registers a handler
+  /// for [executable] with [exists] and [write]. A desktop sign-in fails
+  /// after [desktopWait].
   PlatformSsoBrowser(
     this.intake, {
     this.launch = _launch,
     this.run = Process.run,
+    this.exists = _exists,
+    this.write = _write,
+    this.executable = _executable,
     Map<String, String>? environment,
     this.desktopWait = const Duration(minutes: 5),
   }) : environment = environment ?? Platform.environment;
@@ -63,7 +75,17 @@ class PlatformSsoBrowser implements SsoBrowser {
   /// Runs a desktop command.
   final ProcessRunner run;
 
-  /// The process environment, read for a Flatpak sandbox.
+  /// Whether a file exists, for the Linux desktop entry.
+  final FileExists exists;
+
+  /// Writes the Linux desktop entry.
+  final FileWriter write;
+
+  /// The path of the running executable.
+  final Future<String> Function() executable;
+
+  /// The process environment, read for a Flatpak sandbox and the home and
+  /// data directories.
   final Map<String, String> environment;
 
   /// How long Linux and Windows wait for the browser to hand back.
@@ -82,11 +104,13 @@ class PlatformSsoBrowser implements SsoBrowser {
 
   bool get _desktop => Platform.isLinux || Platform.isWindows;
 
+  /// The desktop entry id the Linux packages install, and the one a handler
+  /// registered on first use is written under.
+  static const linuxEntry = 'red.tix.tix_mobile.desktop';
+
   @override
-  Future<bool> supported() async {
-    if (_session || Platform.isAndroid || Platform.isWindows) return true;
-    return Platform.isLinux && await linuxHandlerRegistered();
-  }
+  Future<bool> supported() async =>
+      _session || Platform.isAndroid || Platform.isWindows || Platform.isLinux;
 
   /// Whether the desktop hands `red.tix.mobile:` links to an app: a Flatpak
   /// exports its desktop entry with the handler, and elsewhere `xdg-mime`
@@ -110,6 +134,7 @@ class PlatformSsoBrowser implements SsoBrowser {
   @override
   Future<Uri?> authenticate(SsoAttempt attempt) async {
     if (_session) return await _viaSession(attempt.url);
+    if (Platform.isLinux) await ensureLinuxHandler();
     await cancel();
     final waiting = _waiting = Completer<Uri?>();
     final redirects = intake.ssoRedirects
@@ -149,6 +174,22 @@ class PlatformSsoBrowser implements SsoBrowser {
 
   /// Custom Tabs where a browser offers them, never url_launcher's WebView
   /// fallback; the browser itself otherwise.
+  static Future<bool> _exists(String path) async => File(path).existsSync();
+
+  static Future<void> _write(String path, String contents) async {
+    final file = File(path);
+    await file.parent.create(recursive: true);
+    await file.writeAsString(contents, flush: true);
+  }
+
+  static Future<String> _executable() async {
+    try {
+      return await File('/proc/self/exe').resolveSymbolicLinks();
+    } on FileSystemException {
+      return Platform.resolvedExecutable;
+    }
+  }
+
   static Future<bool> _launch(Uri url) async => await launchUrl(
     url,
     mode:
@@ -214,6 +255,94 @@ class PlatformSsoBrowser implements SsoBrowser {
         throw const TixException(TixErrorKind.ssoFailed);
       }
     }
+  }
+
+  /// Makes sure `red.tix.mobile:` links reach this app on Linux: a handler
+  /// already registered is kept, whichever app it names, and otherwise
+  /// [registerLinuxScheme] registers one. Throws
+  /// [TixErrorKind.ssoNoHandler] when that fails.
+  @visibleForTesting
+  Future<void> ensureLinuxHandler() async {
+    if (await linuxHandlerRegistered()) return;
+    await registerLinuxScheme();
+  }
+
+  /// Writes a desktop entry for this executable to the user's applications
+  /// directory, unless one of that name is there, and makes it the default
+  /// `red.tix.mobile` handler. A binary or tarball run has no entry of its
+  /// own, and the user's data directory needs no elevation. Nothing is
+  /// written outside the home directory.
+  @visibleForTesting
+  Future<void> registerLinuxScheme() async {
+    const failed = TixException(TixErrorKind.ssoNoHandler);
+    final dir = linuxApplicationsDir();
+    if (dir == null) throw failed;
+    final path = '$dir/$linuxEntry';
+    try {
+      if (!await exists(path)) {
+        await write(path, linuxDesktopEntry(await executable()));
+      }
+    } on FileSystemException {
+      throw failed;
+    }
+    try {
+      await run('update-desktop-database', [dir]);
+    } on ProcessException {
+      // Optional: xdg-mime reads the entry without the cache.
+    }
+    final ProcessResult answer;
+    try {
+      answer = await run('xdg-mime', [
+        'default',
+        linuxEntry,
+        'x-scheme-handler/$ssoScheme',
+      ]);
+    } on ProcessException {
+      throw failed;
+    }
+    if (answer.exitCode != 0) throw failed;
+  }
+
+  /// `$XDG_DATA_HOME/applications`, or `~/.local/share/applications` when
+  /// it is unset, relative or outside the home directory; null without a
+  /// home.
+  @visibleForTesting
+  String? linuxApplicationsDir() {
+    final home = _trimSlash(environment['HOME'] ?? '');
+    if (home.isEmpty) return null;
+    final data = _trimSlash(environment['XDG_DATA_HOME'] ?? '');
+    final inHome = data.startsWith('$home/') && !data.contains('/../');
+    return '${inHome ? data : '$home/.local/share'}/applications';
+  }
+
+  static String _trimSlash(String path) => path.length > 1 && path.endsWith('/')
+      ? path.substring(0, path.length - 1)
+      : path;
+
+  /// The desktop entry that hands `red.tix.mobile:` links to [executable],
+  /// named as the packaged one is. The path is quoted and escaped twice, as
+  /// the desktop entry spec reads `Exec` first as a string, then as an
+  /// argument list.
+  @visibleForTesting
+  static String linuxDesktopEntry(String executable) {
+    final quoted = executable
+        .replaceAllMapped(RegExp(r'["`$\\]'), (m) => '\\${m[0]}')
+        .replaceAll(r'\', r'\\')
+        .replaceAll('%', '%%');
+    return [
+      '[Desktop Entry]',
+      'Type=Application',
+      'Name=tix',
+      'GenericName=Task tracker',
+      'Comment=Mobile and desktop client for tix',
+      'Exec="$quoted" %u',
+      'Icon=red.tix.tix_mobile',
+      'Terminal=false',
+      'Categories=Office;ProjectManagement;',
+      'StartupWMClass=red.tix.tix_mobile',
+      'MimeType=x-scheme-handler/$ssoScheme;',
+      '',
+    ].join('\n');
   }
 }
 

@@ -91,6 +91,7 @@ String errorMessage(AppLocalizations l10n, Object error) {
     TixErrorKind.ssoDenied => l10n.errorSsoDenied,
     TixErrorKind.ssoExpired => l10n.errorSsoExpired,
     TixErrorKind.ssoInterrupted => l10n.errorSsoInterrupted,
+    TixErrorKind.ssoNoHandler => l10n.errorSsoNoHandler,
     TixErrorKind.badPairingLink => l10n.errorBadPairingLink,
     TixErrorKind.pairingVersion => l10n.errorPairingVersion,
     TixErrorKind.pairingRefused =>

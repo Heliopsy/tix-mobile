@@ -558,6 +558,46 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    for (final MapEntry(key: width, value: size) in widths.entries) {
+      testWidgets('$width: a token for another tenant on a saved instance', (
+        tester,
+      ) async {
+        server
+          ..tenants['toc-bizdev'] = (name: 'TOC BizDev', host: '')
+          ..tokens['tok2'] = 'toc-bizdev';
+        final stores = signInStores(server);
+        final c = await pumpScreen(
+          tester,
+          const ConnectScreen(adding: true, instanceId: 'i1'),
+          size: size,
+          overrides: fakeOverrides(
+            server,
+            settings: stores.settings,
+            secrets: stores.secrets,
+          ),
+        );
+        expect(
+          tester
+              .widget<Text>(find.byKey(const Key('connect.tokenTenant')))
+              .data,
+          contains('opens the tenant it was made in'),
+        );
+        await tester.enterText(find.byKey(const Key('connect.token')), 'tok2');
+        await tap(tester, find.byKey(const Key('connect.submit')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('connect.error')), findsNothing);
+        final group = c.read(contextDirectoryProvider).groups.single;
+        expect(group.connections.map((x) => x.tenantKey), [
+          'default',
+          'toc-bizdev',
+        ]);
+        expect(
+          c.read(sessionControllerProvider).value!.connection.tenantKey,
+          'toc-bizdev',
+        );
+      });
+    }
+
     testWidgets('back from a saved instance leads to instances', (
       tester,
     ) async {

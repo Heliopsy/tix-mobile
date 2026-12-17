@@ -8,6 +8,10 @@
   "serverUrlHint": "https://tix.example.com",
   "tokenLabel": "API token",
   "tokenHelp": "Create one with tix token create, or under Tokens in the web app.",
+  "tokenTenantNote": "A token opens the tenant it was made in. To add another tenant on this server, make a token there and paste it here.",
+  "@tokenTenantNote": {
+    "description": "Visible note under the API token field: a token decides its tenant, and another tenant on the same server needs its own token"
+  },
   "contextNameLabel": "Name (optional)",
   "contextNameHelp": "Shown in the switcher.",
   "helpAbout": "Help: {topic}",
@@ -7192,6 +7196,10 @@
   "errorSsoInterrupted": "The sign-in was interrupted before it finished. Try again.",
   "@errorSsoInterrupted": {
     "description": "Error when a single sign-on could not be finished because the app was closed or restarted while the browser was open"
+  },
+  "errorSsoNoHandler": "Sign-in links can't reach this app yet: it could not register itself as their handler. Install the tix package or Flatpak, or pair instead: in tix on the web, open Settings > Mobile app and scan the QR code or paste its link here with Scan QR code.",
+  "@errorSsoNoHandler": {
+    "description": "Error on Linux when a provider sign-in cannot start because the app could not register itself as the handler for its sign-in links; names the fallbacks (package, Flatpak, QR pairing from the web app's Settings > Mobile app)"
   },
   "davTitle": "Tasks in other apps",
   "davSubtitle": "Reminders, DAVx5 and Thunderbird over CalDAV",

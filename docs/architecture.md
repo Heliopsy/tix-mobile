@@ -306,9 +306,11 @@ destinations, the rest open from More, which ends with About. The rail ends with
   Custom Tabs on Android, the default browser on Linux and Windows. The `red.tix.mobile:/sso` redirect comes
   back through the scheme handler and `tix/links` (Android's `SsoCallbackActivity`, the Linux desktop entry, a
   per-user `HKCU` class on Windows), where `DeepLinkIntake.ssoRedirects` keeps it away from `DeepLinkHost`.
-  The browser waits only for the redirect carrying its attempt's state, so an older tab cannot end it; Linux
-  offers providers only when `xdg-mime` names a `red.tix.mobile` handler (or in a Flatpak), and the desktop
-  gives up after 5 minutes. `finishSso` checks the state and posts the code with the verifier to
+  The browser waits only for the redirect carrying its attempt's state, so an older tab cannot end it. Linux
+  always offers providers: outside a Flatpak, when `xdg-mime` names no `red.tix.mobile` handler, the first
+  provider sign-in writes `red.tix.tix_mobile.desktop` for the running executable under
+  `$XDG_DATA_HOME/applications` and makes it the default with `xdg-mime`, never replacing a handler already
+  there, and a failure says how else to connect. The desktop gives up after 5 minutes. `finishSso` checks the state and posts the code with the verifier to
   `POST /api/v1/auth/sso/exchange`, whose answer goes through the same path as a password login, so reconnecting
   this way also clears `refused_at`. `access_denied` (a decline at the provider, but also a disabled account or a
   disallowed domain), `not_linked` and `expired` have their own messages; the first two offer no Retry.

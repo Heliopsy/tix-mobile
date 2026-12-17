@@ -38,6 +38,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Mit tix token create erstellen oder in der Web-App unter „Tokens“.';
 
   @override
+  String get tokenTenantNote =>
+      'Ein Token öffnet den Mandanten, in dem es erstellt wurde. Um einen weiteren Mandanten auf diesem Server hinzuzufügen, erstellen Sie dort ein Token und fügen Sie es hier ein.';
+
+  @override
   String get contextNameLabel => 'Name (optional)';
 
   @override
@@ -10315,6 +10319,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get errorSsoInterrupted =>
       'Die Anmeldung wurde unterbrochen, bevor sie abgeschlossen war. Versuchen Sie es erneut.';
+
+  @override
+  String get errorSsoNoHandler =>
+      'Anmeldelinks erreichen diese App noch nicht: Sie konnte sich nicht als Handler dafür registrieren. Installieren Sie das tix-Paket oder Flatpak, oder koppeln Sie stattdessen: Öffnen Sie in tix im Web Einstellungen > Mobile App und scannen Sie den QR-Code oder fügen Sie den Link hier über QR-Code scannen ein.';
 
   @override
   String get davTitle => 'Aufgaben in anderen Apps';

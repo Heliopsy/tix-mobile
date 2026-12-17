@@ -3,6 +3,7 @@
 @TestOn('linux')
 library;
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -24,19 +25,22 @@ void main() {
   late DeepLinkIntake intake;
   late List<Uri> launched;
   late List<List<String>> ran;
+  late Map<String, String> files;
 
   setUp(() {
     intake = DeepLinkIntake(channel);
     addTearDown(intake.dispose);
     launched = [];
     ran = [];
+    files = {};
   });
 
   PlatformSsoBrowser browser({
     bool opens = true,
     ProcessResult Function(String exe, List<String> args)? answer,
-    Map<String, String> environment = const {},
+    Map<String, String> environment = const {'HOME': '/home/ana'},
     Duration desktopWait = const Duration(minutes: 5),
+    bool readOnly = false,
   }) => PlatformSsoBrowser(
     intake,
     launch: (u) async {
@@ -50,9 +54,24 @@ void main() {
         args,
       );
     },
+    exists: (path) async => files.containsKey(path),
+    write: (path, contents) async {
+      if (readOnly) throw FileSystemException('read-only', path);
+      files[path] = contents;
+    },
+    executable: () async => '/opt/tix bundle/tix_mobile',
     environment: environment,
     desktopWait: desktopWait,
   );
+
+  ProcessResult unregistered(String exe, List<String> args) =>
+      args.first == 'query'
+      ? ProcessResult(1, 0, '\n', '')
+      : ProcessResult(1, 0, '', '');
+
+  const entry =
+      '/home/ana/.local/share/applications/red.tix.tix_mobile.desktop';
+  final redirect = Uri.parse('red.tix.mobile:/sso?code=c&state=s');
 
   Matcher kind(TixErrorKind k) =>
       throwsA(isA<TixException>().having((e) => e.kind, 'kind', k));
@@ -116,37 +135,147 @@ void main() {
   });
 
   group('Linux', () {
-    test('is supported when xdg-mime names a handler', () async {
+    test('offers provider sign-in without asking xdg-mime', () async {
+      expect(await browser(answer: unregistered).supported(), isTrue);
+      expect(ran, isEmpty);
+    });
+
+    test('a registered handler is used as it is', () async {
       final b = browser();
-      expect(await b.supported(), isTrue);
-      expect(ran.single, [
-        'xdg-mime',
-        'query',
-        'default',
-        'x-scheme-handler/red.tix.mobile',
+      final answer = b.authenticate(attempt);
+      await pumpEventQueue();
+      intake.deliver(redirect);
+      expect(await answer, redirect);
+      expect(ran, [
+        ['xdg-mime', 'query', 'default', 'x-scheme-handler/red.tix.mobile'],
       ]);
+      expect(files, isEmpty);
+      expect(launched, [attempt.url]);
     });
 
-    test('is not supported when no handler is registered', () async {
-      final b = browser(answer: (_, _) => ProcessResult(1, 0, '\n', ''));
-      expect(await b.supported(), isFalse);
-      final failing = browser(answer: (_, _) => ProcessResult(1, 4, '', 'x'));
-      expect(await failing.supported(), isFalse);
-    });
-
-    test('is not supported without xdg-mime', () async {
-      final b = browser(
-        answer: (exe, _) => throw ProcessException(exe, const []),
+    test('registers a handler on first use, then signs in', () async {
+      final b = browser(answer: unregistered);
+      final answer = b.authenticate(attempt);
+      await pumpEventQueue();
+      expect(ran, [
+        ['xdg-mime', 'query', 'default', 'x-scheme-handler/red.tix.mobile'],
+        ['update-desktop-database', '/home/ana/.local/share/applications'],
+        [
+          'xdg-mime',
+          'default',
+          'red.tix.tix_mobile.desktop',
+          'x-scheme-handler/red.tix.mobile',
+        ],
+      ]);
+      expect(files.keys, [entry]);
+      expect(
+        files[entry],
+        allOf(
+          contains('Exec="/opt/tix bundle/tix_mobile" %u\n'),
+          contains('MimeType=x-scheme-handler/red.tix.mobile;\n'),
+          contains('Name=tix\n'),
+        ),
       );
-      expect(await b.supported(), isFalse);
+      expect(launched, [attempt.url]);
+      intake.deliver(redirect);
+      expect(await answer, redirect);
+    });
+
+    test('keeps a desktop entry already there', () async {
+      files[entry] = 'mine';
+      final b = browser(answer: unregistered);
+      unawaited(b.authenticate(attempt));
+      await pumpEventQueue();
+      expect(files[entry], 'mine');
+      expect(ran.last[1], 'default');
+      await b.cancel();
+    });
+
+    test('goes on without update-desktop-database', () async {
+      final b = browser(
+        answer: (exe, args) => exe == 'update-desktop-database'
+            ? throw ProcessException(exe, args)
+            : unregistered(exe, args),
+      );
+      unawaited(b.authenticate(attempt));
+      await pumpEventQueue();
+      expect(launched, [attempt.url]);
+      await b.cancel();
+    });
+
+    test('writes under XDG_DATA_HOME only inside home', () {
+      expect(
+        browser(
+          environment: const {
+            'HOME': '/home/ana/',
+            'XDG_DATA_HOME': '/home/ana/.data/',
+          },
+        ).linuxApplicationsDir(),
+        '/home/ana/.data/applications',
+      );
+      for (final data in ['/usr/share', 'relative', '/home/ana/../bob']) {
+        expect(
+          browser(environment: {'HOME': '/home/ana', 'XDG_DATA_HOME': data})
+              .linuxApplicationsDir(),
+          '/home/ana/.local/share/applications',
+        );
+      }
+      expect(browser(environment: const {}).linuxApplicationsDir(), isNull);
+    });
+
+    test('without xdg-mime, fails before the browser opens', () async {
+      final b = browser(
+        answer: (exe, args) => throw ProcessException(exe, args),
+      );
+      await expectLater(
+        b.authenticate(attempt),
+        kind(TixErrorKind.ssoNoHandler),
+      );
+      expect(launched, isEmpty);
+    });
+
+    test('a refused xdg-mime default fails the sign-in', () async {
+      final b = browser(
+        answer: (exe, args) => args.first == 'default'
+            ? ProcessResult(1, 2, '', 'no')
+            : unregistered(exe, args),
+      );
+      await expectLater(
+        b.authenticate(attempt),
+        kind(TixErrorKind.ssoNoHandler),
+      );
+      expect(launched, isEmpty);
+    });
+
+    test('a read-only home fails the sign-in and changes nothing', () async {
+      final b = browser(answer: unregistered, readOnly: true);
+      await expectLater(
+        b.authenticate(attempt),
+        kind(TixErrorKind.ssoNoHandler),
+      );
+      expect(ran.where((c) => c[1] == 'default'), isEmpty);
+      expect(launched, isEmpty);
     });
 
     test('a Flatpak exports its handler and asks no one', () async {
       final b = browser(
         environment: const {'FLATPAK_ID': 'red.tix.tix_mobile'},
+        answer: unregistered,
       );
       expect(await b.supported(), isTrue);
+      unawaited(b.authenticate(attempt));
+      await pumpEventQueue();
       expect(ran, isEmpty);
+      expect(files, isEmpty);
+      expect(launched, [attempt.url]);
+      await b.cancel();
+    });
+
+    test('the entry escapes the path as the desktop entry spec reads it', () {
+      expect(
+        PlatformSsoBrowser.linuxDesktopEntry(r'/a "b"/c$d\e%f'),
+        contains(r'Exec="/a \\"b\\"/c\\$d\\\\e%%f" %u'),
+      );
     });
   });
 

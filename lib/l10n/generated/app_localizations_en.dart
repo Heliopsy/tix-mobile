@@ -38,6 +38,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Create one with tix token create, or under Tokens in the web app.';
 
   @override
+  String get tokenTenantNote =>
+      'A token opens the tenant it was made in. To add another tenant on this server, make a token there and paste it here.';
+
+  @override
   String get contextNameLabel => 'Name (optional)';
 
   @override
@@ -10227,6 +10231,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorSsoInterrupted =>
       'The sign-in was interrupted before it finished. Try again.';
+
+  @override
+  String get errorSsoNoHandler =>
+      'Sign-in links can\'t reach this app yet: it could not register itself as their handler. Install the tix package or Flatpak, or pair instead: in tix on the web, open Settings > Mobile app and scan the QR code or paste its link here with Scan QR code.';
 
   @override
   String get davTitle => 'Tasks in other apps';

@@ -162,6 +162,23 @@ void main() {
     },
   );
 
+  test('a tenant not known matches no other connection', () async {
+    final i = remote('i', 'https://a');
+    await repo.save(
+      instance: i,
+      connection: token('c1', 'i', tenant: ''),
+      secret: 's1',
+    );
+    final second = await repo.save(
+      instance: i,
+      connection: token('c2', 'i', tenant: ''),
+      secret: 's2',
+    );
+    expect(second.id, 'c2');
+    expect(repo.connectionsOf('i').map((c) => c.id), ['c1', 'c2']);
+    expect(secrets.values, {'token.c1': 's1', 'token.c2': 's2'});
+  });
+
   test('sign-in secrets live under their own key', () async {
     final c = await repo.save(
       instance: remote('i', 'https://a'),
