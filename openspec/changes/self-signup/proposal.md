@@ -32,4 +32,5 @@ up in the app" has to go to the browser first.
 
 `lib/src/data/repositories/auth_repository.dart`, `lib/src/data/models/sso.dart`, the connect flow and screen,
 `lib/src/core/errors`, `lib/src/core/l10n/l10n.dart`, the ARB files, the capability registry and the generated
-client. Needs a tix release with `session.signup`; until then `api/tix-openapi.yaml` is ahead of `tix.lock`.
+client. `session.signup` shipped in tix v0.74.0; `tix.lock` pins v0.75.0. A server without sign-up never sends
+`sign_up`, so the action stays hidden there without a version check.

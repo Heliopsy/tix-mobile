@@ -127,7 +127,12 @@ void main() {
       );
     await expectLater(
       auth.signUp(base, email: 'bo@example.com', password: strong),
-      kind(TixErrorKind.signUpFailed),
+      throwsA(
+        isA<TixException>()
+            .having((e) => e.kind, 'kind', TixErrorKind.signUpFailed)
+            .having((e) => e.status, 'status', 429)
+            .having((e) => e.message, 'message', 'too many sign-ups'),
+      ),
     );
     server
       ..override = null
