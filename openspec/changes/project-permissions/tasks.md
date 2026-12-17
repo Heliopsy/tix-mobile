@@ -14,5 +14,5 @@
 - [x] README feature list
 - [x] Tests: rights table, provider fallback, hidden actions per role, refusals, revoked access, access screen
 - [x] Vendor tix's API document from its branch, use the generated client, bind the grant operations
-- [ ] Pin the tix release with per-project permissions (waits on the tix release)
-- [ ] Point the access screen's help at tenancy.md#project-access once the pinned docs have it
+- [x] Pin tix v0.75.0 and gate the Access section on it
+- [x] Point the access screen's help at tenancy.md#project-access

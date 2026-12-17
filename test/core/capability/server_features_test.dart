@@ -18,4 +18,14 @@ void main() {
     expect(supportsTenantIcons('dev'), isTrue);
     expect(supportsTenantIcons(''), isTrue);
   });
+
+  test('project access starts at its release', () {
+    final (major, minor, patch) = projectAccessSince;
+    expect(supportsProjectAccess('v$major.$minor.$patch'), isTrue);
+    expect(supportsProjectAccess('v$major.${minor + 1}.0-rc.1'), isTrue);
+    expect(supportsProjectAccess('v1.0.0'), isTrue);
+    expect(supportsProjectAccess('v0.74.9'), isFalse);
+    expect(supportsProjectAccess('v0.9.9'), isFalse);
+    expect(supportsProjectAccess('dev'), isTrue);
+  });
 }

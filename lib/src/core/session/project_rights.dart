@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:tix_mobile/src/core/capability/server_features.dart';
 import 'package:tix_mobile/src/core/errors/tix_exception.dart';
 import 'package:tix_mobile/src/core/events/invalidation.dart';
 import 'package:tix_mobile/src/core/session/access.dart';
@@ -39,4 +40,18 @@ ProjectRights projectRightsNow(Ref ref, String key) {
   return access == null
       ? ProjectRights.unknown
       : ProjectRights.ofAccess(access);
+}
+
+/// Whether the active server has per-project roles and grants, judged by its
+/// version.
+@riverpod
+Future<bool> projectAccessSupported(Ref ref) async {
+  final baseUrl = await ref.watch(
+    sessionControllerProvider.selectAsync((s) => s?.baseUrl),
+  );
+  if (baseUrl == null) return false;
+  final version = await ref
+      .watch(authRepositoryProvider)
+      .serverVersion(baseUrl);
+  return supportsProjectAccess(version);
 }

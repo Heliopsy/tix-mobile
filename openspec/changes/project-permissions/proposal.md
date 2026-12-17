@@ -34,5 +34,5 @@ access to it was taken away, and give a project's manager no way to see or chang
 
 ## Depends on
 
-The tix release that ships per-project permissions (after v0.73.0). Until `tix.lock` pins it, the generated client
-lacks `your_role` and the grant operations, so this change stays a draft; the last task pins it.
+tix v0.75.0, the release that ships per-project permissions, pinned in `tix.lock`. Against an older server the app
+offers no Access section.

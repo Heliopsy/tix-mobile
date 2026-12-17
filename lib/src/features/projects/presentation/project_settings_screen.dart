@@ -30,6 +30,7 @@ class ProjectSettingsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final project = ref.watch(projectSettingsProvider(projectKey));
     final rights = ref.watch(projectRightsNowProvider(projectKey));
+    final grants = ref.watch(projectAccessSupportedProvider).value == true;
     final access = ref.watch(currentAccessProvider).value ?? Access.none;
     return AsyncBody(
       value: project,
@@ -43,7 +44,7 @@ class ProjectSettingsScreen extends ConsumerWidget {
         project: p,
         canWrite: rights.canManage,
         canImport: rights.canImport,
-        canGrant: rights.role == ProjectRole.manager,
+        canGrant: grants && rights.role == ProjectRole.manager,
         canDelete: access.hasValue('project:write'),
       ),
     );

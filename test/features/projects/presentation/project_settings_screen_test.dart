@@ -211,6 +211,14 @@ void main() {
       expect(find.byKey(const Key('project.archive')), findsNothing);
     });
 
+    testWidgets('a server older than project access offers no section', (
+      tester,
+    ) async {
+      await pump(tester, withRole('manager')..version = 'v0.74.0');
+      expect(find.byKey(const Key('project.access')), findsNothing);
+      expect(find.byKey(const Key('project.readOnly')), findsNothing);
+    });
+
     testWidgets('a server without roles offers no access section', (
       tester,
     ) async {

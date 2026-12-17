@@ -199,3 +199,45 @@ final class ProjectRightsNowFamily extends $Family
   @override
   String toString() => r'projectRightsNowProvider';
 }
+
+/// Whether the active server has per-project roles and grants, judged by its
+/// version.
+
+@ProviderFor(projectAccessSupported)
+final projectAccessSupportedProvider = ProjectAccessSupportedProvider._();
+
+/// Whether the active server has per-project roles and grants, judged by its
+/// version.
+
+final class ProjectAccessSupportedProvider
+    extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
+    with $FutureModifier<bool>, $FutureProvider<bool> {
+  /// Whether the active server has per-project roles and grants, judged by its
+  /// version.
+  ProjectAccessSupportedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'projectAccessSupportedProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$projectAccessSupportedHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<bool> create(Ref ref) {
+    return projectAccessSupported(ref);
+  }
+}
+
+String _$projectAccessSupportedHash() =>
+    r'581c43e55d34734b902d74fe29b7dbeece39741a';

@@ -103,8 +103,9 @@ task, so a change made elsewhere shows without a manual refresh.
 
 ### Requirement: Managers manage who may use a project
 
-A project's settings SHALL carry an Access section only when the reader's role in it is `manager`, opening the
-project access screen. It SHALL show whether the project is restricted, with a switch, and every grant with its
+A project's settings SHALL carry an Access section only when the reader's role in it is `manager` and the server
+reports tix v0.75.0 or later, opening the project access screen, whose help links to tix's
+`tenancy.md#project-access`. It SHALL show whether the project is restricted, with a switch, and every grant with its
 subject and role, people first and then groups.
 
 #### Scenario: Manager
@@ -115,6 +116,11 @@ subject and role, people first and then groups.
 #### Scenario: Member
 
 - **WHEN** a member of infra opens its settings
+- **THEN** there is no Access section
+
+#### Scenario: Server older than v0.75.0
+
+- **WHEN** a manager of infra opens its settings on a server reporting v0.74.0
 - **THEN** there is no Access section
 
 #### Scenario: Restrict

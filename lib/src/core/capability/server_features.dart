@@ -16,6 +16,18 @@ bool supportsTenantIcons(String version) {
   return _compare(parsed, tenantIconsSince) >= 0;
 }
 
+/// The first tix release with per-project roles and grants (`your_role`,
+/// `project.access`, `project.grant`, `project.ungrant`, `project.restrict`).
+const projectAccessSince = (0, 75, 0);
+
+/// Whether a server reporting [version] has per-project access. A version
+/// the app cannot read, such as a development build, is taken to have it.
+bool supportsProjectAccess(String version) {
+  final parsed = _parse(version);
+  if (parsed == null) return true;
+  return _compare(parsed, projectAccessSince) >= 0;
+}
+
 (int, int, int)? _parse(String version) {
   final m = RegExp(r'^v?(\d+)\.(\d+)\.(\d+)').firstMatch(version.trim());
   if (m == null) return null;
