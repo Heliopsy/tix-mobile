@@ -27,7 +27,8 @@ part 'task_detail.g.dart';
 bool _about(TixEvent e, Task task) =>
     e.subjectId == task.id ||
     e.subjectId == task.ref ||
-    e.payload['task_id'] == task.id;
+    e.payload['task_id'] == task.id ||
+    (e.type == EventTopics.accessChanged && e.projectId == task.projectId);
 
 /// One change to a task: how it looks locally at once, and how it is sent.
 class TaskChange {

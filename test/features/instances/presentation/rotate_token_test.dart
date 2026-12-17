@@ -93,7 +93,7 @@ void main() {
     );
     await rotate(tester, phone);
     expect(stores.secrets.values['token.t1'], 'tok-phone');
-    expect(find.textContaining('not allowed'), findsWidgets);
+    expect(find.textContaining('does not allow'), findsWidgets);
   });
 
   Future<_LockedSecrets> locked(bool Function(String key) refuses) async {

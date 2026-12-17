@@ -207,4 +207,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('route:/manage/fields/web'), findsOneWidget);
   });
+
+  testWidgets('a manager of the project edits its fields', (tester) async {
+    final server = FakeTix()..identity = {'role': 'viewer'};
+    server.projects.firstWhere((p) => p['key'] == 'infra')['your_role'] =
+        'manager';
+    await pump(tester, server);
+    expect(find.byKey(const Key('field.new')), findsOneWidget);
+  });
+
+  testWidgets('a maintainer of the project reads them only', (tester) async {
+    final server = FakeTix();
+    server.projects.firstWhere((p) => p['key'] == 'infra')['your_role'] =
+        'maintainer';
+    await pump(tester, server);
+    expect(find.byKey(const Key('field.new')), findsNothing);
+  });
 }

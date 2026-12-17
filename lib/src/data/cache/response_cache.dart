@@ -55,6 +55,10 @@ class ResponseCache {
       ? null
       : _stale.values.reduce((a, b) => a.isBefore(b) ? a : b);
 
+  /// Whether the last read of [key] answered with the stored copy because
+  /// the server could not be reached.
+  bool isStale(String key) => _stale.containsKey(key);
+
   /// [staleSince], each time it changes.
   Stream<DateTime?> get staleChanges => _staleChanges.stream;
 
@@ -154,6 +158,42 @@ class ResponseCache {
       // ignore: avoid_catches_without_on_clauses
     } catch (e, s) {
       log('cache write failed on $key', error: e, stackTrace: s);
+    }
+  }
+
+  /// Forgets every kept entry whose key passes [test]. Changes waiting to
+  /// be sent are never touched. A failure is logged and dropped.
+  Future<void> removeWhere(bool Function(String key) test) async {
+    _stale.removeWhere((k, _) => test(k));
+    try {
+      await _store.removeWhere(scope, test);
+      // Same reason as in peek: forgetting a copy must never fail a read.
+      // ignore: avoid_catches_without_on_clauses
+    } catch (e, s) {
+      log('cache remove failed', error: e, stackTrace: s);
+    }
+  }
+
+  /// Replaces the value kept under [key] with [change] of it, keeping when
+  /// it was kept. Nothing kept, or a value [change] cannot read, is left
+  /// alone.
+  Future<void> rewrite(
+    String key,
+    Object? Function(Object? json) change,
+  ) async {
+    try {
+      final text = await _store.read(scope, key);
+      if (text == null) return;
+      final entry = jsonDecode(text) as Map<String, Object?>;
+      await _store.write(
+        scope,
+        key,
+        jsonEncode({'at': entry['at'], 'data': change(entry['data'])}),
+      );
+      // Same reason as in peek.
+      // ignore: avoid_catches_without_on_clauses
+    } catch (e, s) {
+      log('cache rewrite failed on $key', error: e, stackTrace: s);
     }
   }
 

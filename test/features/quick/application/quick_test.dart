@@ -218,6 +218,17 @@ void main() {
       expect(top.map((t) => t.name), ['t7', 't6', 't5', 't4', 't3', 't2']);
     });
 
+    test('quick add offers only projects the reader may add tasks to', () {
+      server.projects.firstWhere((p) => p['key'] == 'infra')['your_role'] =
+          'viewer';
+      server.projects.firstWhere((p) => p['key'] == 'web')['your_role'] =
+          'member';
+      expect(
+        c.read(quickProjectsProvider.future).then((l) => l.map((p) => p.key)),
+        completion(['web']),
+      );
+    });
+
     test('lookups read projects, tags and actors', () async {
       expect((await c.read(quickProjectsProvider.future)).map((p) => p.key), [
         'infra',

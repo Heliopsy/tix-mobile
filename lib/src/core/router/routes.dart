@@ -222,6 +222,9 @@ abstract final class Routes {
   /// The custom fields of the project [key].
   static String projectFields(String key) => '${project(key)}/fields';
 
+  /// Who may use the project [key].
+  static String projectAccess(String key) => '${project(key)}/access';
+
   /// The workflow [key], in its editor.
   static String workflow(String key) =>
       '$workflows/${Uri.encodeComponent(key)}';

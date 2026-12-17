@@ -103,7 +103,7 @@
     }
   },
   "errorUnauthenticated": "The server did not accept this connection. Check the token, or sign in again.",
-  "errorForbidden": "This token is not allowed to do that.",
+  "errorForbidden": "Your role, or this token, does not allow that here.",
   "errorNotFound": "Not found.",
   "errorConflict": "Someone changed this at the same time. Reload and try again.",
   "errorPrecondition": "That can't be done right now: {message}",
@@ -2004,7 +2004,7 @@
   "projectLeaseMaxHelp": "A duration such as 24h, below the tenant's ceiling. Empty inherits.",
   "projectManageFields": "Custom fields",
   "projectManageFieldsHelp": "Define the fields this project's tasks carry.",
-  "projectReadOnly": "You can see these settings but not change them: that needs project:write.",
+  "projectReadOnly": "You can see these settings but not change them: that needs the manager role in this project.",
   "projectSaved": "Project saved.",
   "projectRekeyTitle": "Change the project key?",
   "projectRekeyBody": "Every task reference changes with the key:",
@@ -7507,5 +7507,110 @@
   "errorSignedUpNotSignedIn": "The sign-up was sent, but signing in with it did not work.",
   "@errorSignedUpNotSignedIn": {
     "description": "Error when the server accepted a sign-up but the sign-in that follows failed; the server's message and the reason follow"
-  }
+  },
+  "errorTaskGone": "{ref} is gone, or no longer shared with you.",
+  "@errorTaskGone": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "errorProjectGone": "The project {project} is gone, or no longer shared with you.",
+  "@errorProjectGone": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "projectViewOnly": "You can view this project. Ask a manager of it to change your role.",
+  "projectAccessTitle": "Access",
+  "projectAccessOpen": "Who may use this project",
+  "projectAccessOpenHelp": "Restrict the project and give people or groups a role in it.",
+  "projectAccessRestricted": "Restricted",
+  "projectAccessRestrictedHelp": "Only tenant admins and the people and groups below see this project.",
+  "projectAccessRestrictedOn": "Only admins and the grants below see {project} now.",
+  "@projectAccessRestrictedOn": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "projectAccessRestrictedOff": "Everyone in the tenant sees {project} now.",
+  "@projectAccessRestrictedOff": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "projectAccessGrants": "Grants",
+  "projectAccessEmpty": "Nobody has a grant here. Everyone in the tenant uses the project with their tenant role.",
+  "projectAccessGrant": "Grant access",
+  "projectAccessGrantTitle": "Grant access to {project}",
+  "@projectAccessGrantTitle": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "projectAccessPerson": "Person",
+  "projectAccessGroup": "Group",
+  "projectAccessFindPerson": "Find a person",
+  "projectAccessNoMatch": "Nobody matches.",
+  "projectAccessGroupName": "Group name",
+  "projectAccessGroupHelp": "As your identity provider or SCIM names it, such as Ops.",
+  "projectAccessGrantButton": "Grant",
+  "projectAccessChangeRole": "Change role",
+  "projectAccessRemove": "Remove",
+  "projectAccessRemoveTitle": "Remove the grant of {subject}?",
+  "@projectAccessRemoveTitle": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "projectAccessRemoveBody": "They go back to what their tenant role gives them here, or lose the project when it is restricted.",
+  "projectAccessGranted": "{subject} is now {role} here.",
+  "@projectAccessGranted": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "projectAccessRemoved": "Removed the grant of {subject}.",
+  "@projectAccessRemoved": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "projectAccessGroupRow": "Group · {role}",
+  "@projectAccessGroupRow": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "projectAccessRole": "Role in this project",
+  "projectRoleNone": "no access",
+  "projectRoleViewer": "viewer",
+  "projectRoleMember": "member",
+  "projectRoleMaintainer": "maintainer",
+  "projectRoleManager": "manager",
+  "projectRoleNoneHelp": "Keeps the project out of their sight.",
+  "projectRoleViewerHelp": "Reads its tasks and comments.",
+  "projectRoleMemberHelp": "Also creates, edits, moves and claims tasks, comments and attaches.",
+  "projectRoleMaintainerHelp": "Also deletes and imports tasks.",
+  "projectRoleManagerHelp": "Also changes the project, its fields and who may use it."
 }

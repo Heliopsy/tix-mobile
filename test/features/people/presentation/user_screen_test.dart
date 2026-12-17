@@ -120,7 +120,10 @@ void main() {
         matching: find.byType(Switch),
       ),
     );
-    expect(find.text('This token is not allowed to do that.'), findsOneWidget);
+    expect(
+      find.text('Your role, or this token, does not allow that here.'),
+      findsOneWidget,
+    );
     expect(rig.people.users[1]['disabled_at'], isNull);
   });
 

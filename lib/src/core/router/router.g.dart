@@ -57,4 +57,4 @@ final class RouterProvider
   }
 }
 
-String _$routerHash() => r'2f3865460c1fba311d4b2c165993d640fc678869';
+String _$routerHash() => r'f48a6ba76e39663ac8f42c8a1f7ffc84db2fca8c';

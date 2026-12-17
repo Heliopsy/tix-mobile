@@ -94,7 +94,10 @@ void main() {
     expect(server.projectStars, isEmpty);
     expect(find.byKey(const Key('projects.starred')), findsNothing);
     expect(star(tester, 'infra').isSelected, isFalse);
-    expect(find.text('This token is not allowed to do that.'), findsOneWidget);
+    expect(
+      find.text('Your role, or this token, does not allow that here.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a server without project stars shows no star', (tester) async {
