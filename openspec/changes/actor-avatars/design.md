@@ -55,5 +55,5 @@ reader holds `user:admin`; never for the system actor. The server decides; a ref
 
 ## Server version
 
-`supportsAvatars(version)` is true from the tix release that adds pictures, and for a version the app cannot read.
+`supportsAvatars(version)` is true from tix v0.75.0, the release that adds pictures, and for a version the app cannot read.
 Drawing needs no gate: an older server never sends a digest.
