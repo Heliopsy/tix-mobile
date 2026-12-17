@@ -196,7 +196,7 @@ final class SessionControllerProvider
   SessionController create() => SessionController();
 }
 
-String _$sessionControllerHash() => r'67ffc5f22b400fb99051416aa812315f9830b93c';
+String _$sessionControllerHash() => r'4c95f7fc705639d9aebc0b5d18e8e786986830c1';
 
 /// The active session: null until someone connects, and again once the
 /// server refuses a sign-in's session.
@@ -265,12 +265,77 @@ final class ContextMovesProvider
 
 String _$contextMovesHash() => r'9678d5d09fc240daf4eeba7258ffc814abca1c53';
 
-/// The saved contexts, refreshed whenever the session changes.
+/// Ticks when a saved instance or connection changed without the session
+/// changing, such as a rename, so the directory is read again.
+
+@ProviderFor(SavedContextsEdited)
+final savedContextsEditedProvider = SavedContextsEditedProvider._();
+
+/// Ticks when a saved instance or connection changed without the session
+/// changing, such as a rename, so the directory is read again.
+final class SavedContextsEditedProvider
+    extends $NotifierProvider<SavedContextsEdited, int> {
+  /// Ticks when a saved instance or connection changed without the session
+  /// changing, such as a rename, so the directory is read again.
+  SavedContextsEditedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'savedContextsEditedProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$savedContextsEditedHash();
+
+  @$internal
+  @override
+  SavedContextsEdited create() => SavedContextsEdited();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$savedContextsEditedHash() =>
+    r'a731e6c36c8b77f257b323f87ea40704cf98b681';
+
+/// Ticks when a saved instance or connection changed without the session
+/// changing, such as a rename, so the directory is read again.
+
+abstract class _$SavedContextsEdited extends $Notifier<int> {
+  int build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<int, int>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// The saved contexts, refreshed whenever the session changes or one is
+/// edited.
 
 @ProviderFor(contextDirectory)
 final contextDirectoryProvider = ContextDirectoryProvider._();
 
-/// The saved contexts, refreshed whenever the session changes.
+/// The saved contexts, refreshed whenever the session changes or one is
+/// edited.
 
 final class ContextDirectoryProvider
     extends
@@ -280,7 +345,8 @@ final class ContextDirectoryProvider
           ContextDirectory
         >
     with $Provider<ContextDirectory> {
-  /// The saved contexts, refreshed whenever the session changes.
+  /// The saved contexts, refreshed whenever the session changes or one is
+  /// edited.
   ContextDirectoryProvider._()
     : super(
         from: null,
@@ -314,7 +380,7 @@ final class ContextDirectoryProvider
   }
 }
 
-String _$contextDirectoryHash() => r'575aa0c3d9005ff43775aa1e31481c62660a75f0';
+String _$contextDirectoryHash() => r'77e30d34d87ddd39cf331adb5753af043b3dff70';
 
 /// The API client for the active session.
 ///

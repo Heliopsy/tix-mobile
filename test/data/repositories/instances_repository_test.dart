@@ -395,4 +395,73 @@ void main() {
       expect(repo.remoteAt('http://tix.example.com'), isNull);
     });
   });
+
+  group('renaming', () {
+    setUp(() async {
+      await repo.save(
+        instance: remote('i1', 'https://w.example'),
+        connection: token('c1', 'i1').copyWith(label: 'Bot'),
+        secret: 'tw',
+      );
+      await repo.save(
+        instance: remote('i2', 'https://h.example'),
+        connection: token('c2', 'i2'),
+        secret: 'th',
+      );
+    });
+
+    test('an instance takes a trimmed name and keeps the rest', () async {
+      final renamed = await repo.renameInstance('i1', '  Office  ');
+      expect(renamed?.name, 'Office');
+      expect(repo.instance('i1')?.name, 'Office');
+      expect(repo.instance('i1')?.baseUrl, 'https://w.example');
+      expect(repo.instance('i2')?.name, 'i2');
+      expect(repo.connectionsOf('i1').map((c) => c.id), ['c1']);
+      expect(await repo.secret(repo.connection('c1')!), 'tw');
+    });
+
+    test('two instances may share a name', () async {
+      await repo.renameInstance('i1', 'Work');
+      await repo.renameInstance('i2', 'Work');
+      expect(repo.instances().map((i) => i.name), ['Work', 'Work']);
+    });
+
+    test('an empty or too long name is refused and nothing changes', () {
+      expect(() => repo.renameInstance('i1', '   '), throwsArgumentError);
+      expect(
+        () => repo.renameInstance('i1', 'x' * (InstanceNames.maxLength + 1)),
+        throwsArgumentError,
+      );
+      expect(repo.instance('i1')?.name, 'i1');
+    });
+
+    test('a name at the limit is kept', () async {
+      final name = 'x' * InstanceNames.maxLength;
+      await repo.renameInstance('i1', name);
+      expect(repo.instance('i1')?.name, name);
+    });
+
+    test('an instance no longer saved answers null', () async {
+      expect(await repo.renameInstance('gone', 'Office'), isNull);
+      expect(repo.instances().map((i) => i.id), ['i1', 'i2']);
+    });
+
+    test('a label is trimmed, may be cleared, and keeps the rest', () async {
+      final relabelled = await repo.relabelConnection('c2', ' Home bot ');
+      expect(relabelled?.label, 'Home bot');
+      expect(repo.connection('c2')?.label, 'Home bot');
+      await repo.relabelConnection('c1', '');
+      expect(repo.connection('c1')?.label, '');
+      expect(repo.connection('c1')?.handle, 'ana');
+      expect(await repo.secret(repo.connection('c1')!), 'tw');
+    });
+
+    test('a too long label is refused', () {
+      expect(
+        () => repo.relabelConnection('c1', 'x' * (InstanceNames.maxLength + 1)),
+        throwsArgumentError,
+      );
+      expect(repo.connection('c1')?.label, 'Bot');
+    });
+  });
 }

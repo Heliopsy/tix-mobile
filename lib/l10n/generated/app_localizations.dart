@@ -18005,6 +18005,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Also changes the project, its fields and who may use it.'**
   String get projectRoleManagerHelp;
+
+  /// No description provided for @rename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get rename;
+
+  /// No description provided for @renameInstanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename instance'**
+  String get renameInstanceTitle;
+
+  /// No description provided for @renameInstanceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get renameInstanceName;
+
+  /// No description provided for @renameInstanceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this device uses this name. Nothing on the server changes.'**
+  String get renameInstanceHelp;
+
+  /// No description provided for @renameInstanceEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get renameInstanceEmpty;
+
+  /// No description provided for @renameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most {max} characters.'**
+  String renameTooLong(int max);
+
+  /// No description provided for @renameConnectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename connection'**
+  String get renameConnectionTitle;
+
+  /// No description provided for @renameConnectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get renameConnectionLabel;
+
+  /// No description provided for @renameConnectionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it empty to show {fallback}.'**
+  String renameConnectionHelp(String fallback);
+
+  /// No description provided for @renameInstanceCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {name}'**
+  String renameInstanceCommand(String name);
 }
 
 class _AppLocalizationsDelegate

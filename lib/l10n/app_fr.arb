@@ -2981,5 +2981,15 @@
   "projectRoleViewerHelp": "Lit ses tâches et commentaires.",
   "projectRoleMemberHelp": "Crée, modifie, déplace et prend aussi des tâches, commente et joint des fichiers.",
   "projectRoleMaintainerHelp": "Supprime et importe aussi des tâches.",
-  "projectRoleManagerHelp": "Modifie aussi le projet, ses champs et qui peut l’utiliser."
+  "projectRoleManagerHelp": "Modifie aussi le projet, ses champs et qui peut l’utiliser.",
+  "rename": "Renommer",
+  "renameInstanceTitle": "Renommer l’instance",
+  "renameInstanceName": "Nom",
+  "renameInstanceHelp": "Seul cet appareil utilise ce nom. Rien ne change sur le serveur.",
+  "renameInstanceEmpty": "Saisissez un nom.",
+  "renameTooLong": "{max} caractères au maximum.",
+  "renameConnectionTitle": "Renommer la connexion",
+  "renameConnectionLabel": "Libellé",
+  "renameConnectionHelp": "Laissez vide pour afficher {fallback}.",
+  "renameInstanceCommand": "Renommer {name}"
 }

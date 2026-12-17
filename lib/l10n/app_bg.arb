@@ -2981,5 +2981,15 @@
   "projectRoleViewerHelp": "Чете задачите и коментарите му.",
   "projectRoleMemberHelp": "Освен това създава, редактира, мести и поема задачи, коментира и прикача.",
   "projectRoleMaintainerHelp": "Освен това трие и внася задачи.",
-  "projectRoleManagerHelp": "Освен това променя проекта, полетата му и кой може да го ползва."
+  "projectRoleManagerHelp": "Освен това променя проекта, полетата му и кой може да го ползва.",
+  "rename": "Преименуване",
+  "renameInstanceTitle": "Преименуване на инстанцията",
+  "renameInstanceName": "Име",
+  "renameInstanceHelp": "Само това устройство ползва това име. На сървъра нищо не се променя.",
+  "renameInstanceEmpty": "Въведете име.",
+  "renameTooLong": "Използвайте най-много {max} знака.",
+  "renameConnectionTitle": "Преименуване на връзката",
+  "renameConnectionLabel": "Етикет",
+  "renameConnectionHelp": "Оставете го празно, за да се показва {fallback}.",
+  "renameInstanceCommand": "Преименуване на {name}"
 }

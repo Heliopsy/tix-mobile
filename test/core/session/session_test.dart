@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tix_mobile/src/core/errors/tix_exception.dart';
 import 'package:tix_mobile/src/core/events/events.dart';
 import 'package:tix_mobile/src/core/platform/local_access.dart';
+import 'package:tix_mobile/src/core/platform/widget_bridge.dart';
 import 'package:tix_mobile/src/core/session/local.dart';
 import 'package:tix_mobile/src/core/session/session.dart';
 import 'package:tix_mobile/src/data/api/credential.dart';
@@ -218,6 +219,74 @@ void main() {
     expect(c.read(contextDirectoryProvider).groups, isEmpty);
     await notifier.signOut();
     await notifier.activate(const ContextRef(connectionId: 'gone'));
+  });
+
+  group('renaming', () {
+    test('the active instance takes its new name in place', () async {
+      final stores = signedInStores();
+      final c = makeContainer(
+        fakeOverrides(
+          server,
+          settings: stores.settings,
+          secrets: stores.secrets,
+        ),
+      );
+      final before = (await c.read(sessionControllerProvider.future))!;
+      expect(
+        c.read(contextDirectoryProvider).groups.single.instance.name,
+        'Work',
+      );
+      final stale = c.read(widgetsStaleProvider);
+      final whoami = server.requestsTo('/api/v1/whoami').length;
+      await c
+          .read(sessionControllerProvider.notifier)
+          .renameInstance(before.instance.id, ' Office ');
+      final after = c.read(sessionControllerProvider).value!;
+      expect(after.instance.name, 'Office');
+      expect(after.credential, before.credential);
+      expect(after.connection, before.connection);
+      expect(
+        c.read(contextDirectoryProvider).groups.single.instance.name,
+        'Office',
+      );
+      expect(c.read(widgetsStaleProvider), stale + 1);
+      expect(server.requestsTo('/api/v1/whoami'), hasLength(whoami));
+    });
+
+    test(
+      'a connection that is not active is relabelled in the lists',
+      () async {
+        final stores = signedInStores();
+        final c = makeContainer(
+          fakeOverrides(
+            server,
+            settings: stores.settings,
+            secrets: stores.secrets,
+          ),
+        );
+        final notifier = c.read(sessionControllerProvider.notifier);
+        await c.read(sessionControllerProvider.future);
+        await notifier.connect(url: 'https://other.example', token: 'tok');
+        await notifier.activate(const ContextRef(connectionId: 'c1'));
+        final other = c
+            .read(contextDirectoryProvider)
+            .groups
+            .last
+            .connections
+            .single;
+        await notifier.relabelConnection(other.id, 'Home');
+        expect(
+          c.read(sessionControllerProvider).value!.connection.label,
+          'Work',
+        );
+        expect(
+          c.read(contextDirectoryProvider).groups.last.connections.single.label,
+          'Home',
+        );
+        await notifier.relabelConnection('c1', '');
+        expect(c.read(sessionControllerProvider).value!.connection.label, '');
+      },
+    );
   });
 
   test('sessionApi needs a session and talks to its server', () async {

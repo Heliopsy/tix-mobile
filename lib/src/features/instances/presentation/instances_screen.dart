@@ -15,6 +15,7 @@ import 'package:tix_mobile/src/core/widgets/refused_mark.dart';
 import 'package:tix_mobile/src/core/widgets/sync_findings_note.dart';
 import 'package:tix_mobile/src/data/models/connection.dart';
 import 'package:tix_mobile/src/data/models/instance.dart';
+import 'package:tix_mobile/src/features/instances/presentation/rename_sheet.dart';
 
 /// Every saved instance with its connections.
 class InstancesScreen extends ConsumerWidget {
@@ -27,47 +28,76 @@ class InstancesScreen extends ConsumerWidget {
     final directory = ref.watch(contextDirectoryProvider);
     final active = ref.watch(sessionControllerProvider).value?.connection.id;
     void add() => context.go(Routes.addServer);
-    return TixPage(
-      title: l10n.instancesTitle,
-      primaryAction: TixAction(
-        key: const Key('instances.add'),
-        label: l10n.addInstance,
-        icon: Icons.add,
-        onPressed: add,
-      ),
-      body: directory.groups.isEmpty
-          ? EmptyState(
-              icon: Icons.dns_outlined,
-              title: l10n.instancesEmpty,
-              body: l10n.instancesEmptyBody,
-            )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(
-                TixSpace.s4,
-                TixSpace.s2,
-                TixSpace.s4,
-                96,
-              ),
-              children: [
-                for (final g in directory.groups)
-                  Align(
-                    alignment: AlignmentDirectional.topStart,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: TixMeasure.form,
+    return CommandScope(
+      commands: [
+        for (final g in directory.groups)
+          TixCommand(
+            id: 'instances.rename.${g.instance.id}',
+            label: l10n.renameInstanceCommand(g.instance.name),
+            keywords: '${l10n.rename} ${g.instance.location}',
+            group: l10n.instancesTitle,
+            icon: Icons.edit_outlined,
+            run: () => renameInstance(context, ref, g.instance),
+          ),
+      ],
+      child: TixPage(
+        title: l10n.instancesTitle,
+        primaryAction: TixAction(
+          key: const Key('instances.add'),
+          label: l10n.addInstance,
+          icon: Icons.add,
+          onPressed: add,
+        ),
+        body: directory.groups.isEmpty
+            ? EmptyState(
+                icon: Icons.dns_outlined,
+                title: l10n.instancesEmpty,
+                body: l10n.instancesEmptyBody,
+              )
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  TixSpace.s4,
+                  TixSpace.s2,
+                  TixSpace.s4,
+                  96,
+                ),
+                children: [
+                  for (final g in directory.groups)
+                    Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: TixMeasure.form,
+                        ),
+                        child: InstanceCard(
+                          group: g,
+                          activeConnectionId: active,
+                        ),
                       ),
-                      child: InstanceCard(group: g, activeConnectionId: active),
                     ),
-                  ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 }
 
-enum _InstanceAction { addConnection, export, remove }
+/// Asks for a new name for [instance] and saves it on this device.
+Future<void> renameInstance(
+  BuildContext context,
+  WidgetRef ref,
+  Instance instance,
+) async {
+  final name = await showRenameInstanceSheet(context, current: instance.name);
+  if (name == null || name == instance.name) return;
+  await ref
+      .read(sessionControllerProvider.notifier)
+      .renameInstance(instance.id, name);
+}
 
-enum _ConnectionAction { use, pin, unpin, reconnect, rotate, remove }
+enum _InstanceAction { rename, addConnection, export, remove }
+
+enum _ConnectionAction { use, rename, pin, unpin, reconnect, rotate, remove }
 
 /// One instance and its connections, with what can be done to them.
 class InstanceCard extends ConsumerWidget {
@@ -92,6 +122,8 @@ class InstanceCard extends ConsumerWidget {
     final l10n = context.l10n;
     final instance = group.instance;
     switch (action) {
+      case _InstanceAction.rename:
+        await renameInstance(context, ref, instance);
       case _InstanceAction.addConnection:
         context.go(Routes.addConnection(instance.id));
       case _InstanceAction.export:
@@ -139,6 +171,14 @@ class InstanceCard extends ConsumerWidget {
     switch (action) {
       case _ConnectionAction.use:
         await session.activate(c.ref);
+      case _ConnectionAction.rename:
+        final label = await showRelabelConnectionSheet(
+          context,
+          current: c.label,
+          fallback: connectionTitle(c.copyWith(label: '')),
+        );
+        if (label == null || label == c.label) return;
+        await session.relabelConnection(c.id, label);
       case _ConnectionAction.pin:
         await session.setPinned(c.id, pinned: true);
       case _ConnectionAction.unpin:
@@ -224,6 +264,10 @@ class InstanceCard extends ConsumerWidget {
               onSelected: (a) => _onInstance(context, ref, a),
               itemBuilder: (_) => [
                 PopupMenuItem(
+                  value: _InstanceAction.rename,
+                  child: Text(l10n.rename),
+                ),
+                PopupMenuItem(
                   value: _InstanceAction.addConnection,
                   child: Text(local ? l10n.openTenant : l10n.addConnection),
                 ),
@@ -284,6 +328,10 @@ class InstanceCard extends ConsumerWidget {
                       value: _ConnectionAction.use,
                       child: Text(l10n.useConnection),
                     ),
+                  PopupMenuItem(
+                    value: _ConnectionAction.rename,
+                    child: Text(l10n.rename),
+                  ),
                   if (c.kind == ConnectionKind.signIn)
                     PopupMenuItem(
                       value: c.pinned
