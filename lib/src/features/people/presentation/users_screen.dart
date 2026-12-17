@@ -9,6 +9,7 @@ import 'package:tix_mobile/src/core/l10n/dates.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
 import 'package:tix_mobile/src/core/session/people.dart';
+import 'package:tix_mobile/src/core/widgets/actor_avatar.dart';
 import 'package:tix_mobile/src/core/widgets/async_body.dart';
 import 'package:tix_mobile/src/core/widgets/paged_list_view.dart';
 import 'package:tix_mobile/src/data/repositories/people_repository.dart';
@@ -129,10 +130,12 @@ class PersonTile extends StatelessWidget {
           opacity: person.disabled ? 0.6 : 1,
           child: Row(
             children: [
-              TixAvatar(
+              ActorAvatar(
+                key: Key('person.${person.user.id}.avatar'),
+                actorId: person.user.id,
                 label: person.label,
+                digest: person.user.avatarImage,
                 seed: person.user.email,
-                hued: true,
               ),
               const SizedBox(width: TixSpace.s3),
               Expanded(

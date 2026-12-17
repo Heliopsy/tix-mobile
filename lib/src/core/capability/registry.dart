@@ -214,6 +214,21 @@ const bindings = <String, Binding>{
   'member.add': Binding(feature: 'people', action: 'add-member', wave: 2),
   'member.remove': Binding(feature: 'people', action: 'remove-member', wave: 2),
   'invite.create': Binding(feature: 'people', action: 'invite', wave: 2),
+  'actor.avatar': Binding(
+    feature: 'core/widgets',
+    action: 'actor-picture',
+    wave: 2,
+  ),
+  'actor.avatar.set': Binding(
+    feature: 'account',
+    action: 'set-picture',
+    wave: 2,
+  ),
+  'actor.avatar.remove': Binding(
+    feature: 'account',
+    action: 'remove-picture',
+    wave: 2,
+  ),
   'invite.list': Binding(feature: 'people', action: 'invites', wave: 2),
   'invite.reissue': Binding(
     feature: 'people',
@@ -477,6 +492,7 @@ const bindings = <String, Binding>{
   ),
   'sso.exchange': Binding(feature: 'connect', action: 'sign-in-sso', wave: 2),
   'pairing.redeem': Binding(feature: 'connect', action: 'scan-qr', wave: 2),
+  'session.signup': Binding(feature: 'connect', action: 'sign-up', wave: 2),
   'dav.info': Binding(feature: 'dav', action: 'caldav-status', wave: 2),
   'dav.password.list': Binding(
     feature: 'dav',

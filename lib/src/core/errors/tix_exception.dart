@@ -44,6 +44,8 @@ enum TixErrorKind {
   pairingRefused,
   pairingUnsupported,
   rateLimited,
+  signUpFailed,
+  signedUpNotSignedIn,
   unknown,
 }
 

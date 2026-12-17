@@ -5824,6 +5824,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shown beside the tenant\'s name in the switcher, so tenants are easy to tell apart. With none, the switcher shows the first letters of the name.';
 
   @override
+  String get avatarTitle => 'Picture';
+
+  @override
+  String get avatarHelp =>
+      'Shown beside the name wherever it appears in this tenant. PNG, JPEG or WebP; tix crops it to a square and keeps nothing else from the file.';
+
+  @override
+  String get avatarChoose => 'Choose picture';
+
+  @override
+  String get avatarReplace => 'Replace picture';
+
+  @override
+  String get avatarTakePhoto => 'Take photo';
+
+  @override
+  String get avatarRemove => 'Remove picture';
+
+  @override
+  String get avatarRemoveTitle => 'Remove the picture?';
+
+  @override
+  String avatarRemoveBody(String name) {
+    return '$name is shown with initials again.';
+  }
+
+  @override
+  String get avatarSaved => 'Picture saved';
+
+  @override
+  String get avatarRemoved => 'Picture removed';
+
+  @override
   String get tenantName => 'Name';
 
   @override
@@ -10655,4 +10688,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dependencyGraphWaiting => 'waiting';
+
+  @override
+  String get signUpOffer => 'Create an account';
+
+  @override
+  String get signUpIntro => 'This server lets you create your own account.';
+
+  @override
+  String signUpRole(String role) {
+    return 'New accounts start as $role.';
+  }
+
+  @override
+  String signUpDomains(String domains) {
+    return 'Only addresses at $domains are accepted.';
+  }
+
+  @override
+  String get signUpHandleLabel => 'Handle (optional)';
+
+  @override
+  String get signUpHandleHelp =>
+      'Left empty, it comes from your address. A taken one gets a number added.';
+
+  @override
+  String get helpHandleBody =>
+      'Your short name on this server, used in mentions and assignments. Letters, digits, dots, dashes and underscores.';
+
+  @override
+  String get signUpDisplayNameLabel => 'Your name (optional)';
+
+  @override
+  String get signUpPasswordHelp => 'The server says if it is too short.';
+
+  @override
+  String get signUpPasswordAgain => 'Password again';
+
+  @override
+  String get signUpSubmit => 'Create account';
+
+  @override
+  String get signUpHaveAccount => 'I already have an account';
+
+  @override
+  String get errorSignUpFailed => 'Could not create the account.';
+
+  @override
+  String get errorSignedUpNotSignedIn =>
+      'The sign-up was sent, but signing in with it did not work.';
 }

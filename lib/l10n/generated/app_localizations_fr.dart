@@ -5867,6 +5867,39 @@ class AppLocalizationsFr extends AppLocalizations {
       'Affichée à côté du nom de l’espace dans le sélecteur, pour distinguer les espaces d’un coup d’œil. Sans icône, le sélecteur montre les premières lettres du nom.';
 
   @override
+  String get avatarTitle => 'Photo';
+
+  @override
+  String get avatarHelp =>
+      'Affichée à côté du nom partout dans ce locataire. PNG, JPEG ou WebP ; tix la recadre en carré et ne garde rien d’autre du fichier.';
+
+  @override
+  String get avatarChoose => 'Choisir une photo';
+
+  @override
+  String get avatarReplace => 'Remplacer la photo';
+
+  @override
+  String get avatarTakePhoto => 'Prendre une photo';
+
+  @override
+  String get avatarRemove => 'Retirer la photo';
+
+  @override
+  String get avatarRemoveTitle => 'Retirer la photo ?';
+
+  @override
+  String avatarRemoveBody(String name) {
+    return '$name est de nouveau affiché avec ses initiales.';
+  }
+
+  @override
+  String get avatarSaved => 'Photo enregistrée';
+
+  @override
+  String get avatarRemoved => 'Photo retirée';
+
+  @override
   String get tenantName => 'Nom';
 
   @override
@@ -10738,4 +10771,54 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dependencyGraphWaiting => 'en attente';
+
+  @override
+  String get signUpOffer => 'Créer un compte';
+
+  @override
+  String get signUpIntro =>
+      'Ce serveur vous permet de créer votre propre compte.';
+
+  @override
+  String signUpRole(String role) {
+    return 'Les nouveaux comptes commencent comme $role.';
+  }
+
+  @override
+  String signUpDomains(String domains) {
+    return 'Seules les adresses en $domains sont acceptées.';
+  }
+
+  @override
+  String get signUpHandleLabel => 'Identifiant (facultatif)';
+
+  @override
+  String get signUpHandleHelp =>
+      'Laissé vide, il vient de votre adresse. S’il est pris, un numéro y est ajouté.';
+
+  @override
+  String get helpHandleBody =>
+      'Votre nom court sur ce serveur, utilisé dans les mentions et les attributions. Lettres, chiffres, points, tirets et soulignés.';
+
+  @override
+  String get signUpDisplayNameLabel => 'Votre nom (facultatif)';
+
+  @override
+  String get signUpPasswordHelp => 'Le serveur vous dira s’il est trop court.';
+
+  @override
+  String get signUpPasswordAgain => 'Mot de passe, à nouveau';
+
+  @override
+  String get signUpSubmit => 'Créer le compte';
+
+  @override
+  String get signUpHaveAccount => 'J’ai déjà un compte';
+
+  @override
+  String get errorSignUpFailed => 'Impossible de créer le compte.';
+
+  @override
+  String get errorSignedUpNotSignedIn =>
+      'L’inscription a été envoyée, mais la connexion avec elle n’a pas abouti.';
 }

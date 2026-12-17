@@ -14,6 +14,7 @@ import 'package:tix_mobile/src/core/platform/attachments.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
 import 'package:tix_mobile/src/core/session/access.dart';
 import 'package:tix_mobile/src/core/time/times.dart';
+import 'package:tix_mobile/src/core/widgets/actor_avatar.dart';
 import 'package:tix_mobile/src/core/widgets/actor_link.dart';
 import 'package:tix_mobile/src/core/widgets/audit_entry_detail.dart';
 import 'package:tix_mobile/src/core/widgets/copy_json.dart';
@@ -307,11 +308,12 @@ class _CommentTile extends ConsumerWidget {
             padding: const EdgeInsets.only(top: TixSpace.s2),
             child: ActorLink(
               actor: comment.authorActorId,
-              child: TixAvatar(
+              child: ActorAvatar(
+                actorId: comment.authorActorId,
                 label: name,
+                digest: author?.avatarImage ?? '',
                 seed: author?.handle ?? comment.authorActorId,
                 size: 28,
-                hued: true,
               ),
             ),
           ),
@@ -605,11 +607,12 @@ class _Reactor extends ConsumerWidget {
         constraints: const BoxConstraints(minHeight: TixSize.target),
         child: Row(
           children: [
-            TixAvatar(
+            ActorAvatar(
+              actorId: actorId,
               label: name,
+              digest: actor?.avatarImage ?? '',
               seed: actor?.handle ?? actorId,
               size: 24,
-              hued: true,
             ),
             const SizedBox(width: TixSpace.s3),
             Expanded(child: Text(name, overflow: TextOverflow.ellipsis)),

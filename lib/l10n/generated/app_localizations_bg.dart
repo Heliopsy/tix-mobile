@@ -5830,6 +5830,39 @@ class AppLocalizationsBg extends AppLocalizations {
       'Показва се до името на наемателя в превключвателя, за да се различават наемателите лесно. Без икона превключвателят показва първите букви от името.';
 
   @override
+  String get avatarTitle => 'Снимка';
+
+  @override
+  String get avatarHelp =>
+      'Показва се до името навсякъде в този наемател. PNG, JPEG или WebP; tix я изрязва като квадрат и не пази нищо друго от файла.';
+
+  @override
+  String get avatarChoose => 'Избор на снимка';
+
+  @override
+  String get avatarReplace => 'Смяна на снимката';
+
+  @override
+  String get avatarTakePhoto => 'Снимай';
+
+  @override
+  String get avatarRemove => 'Премахване на снимката';
+
+  @override
+  String get avatarRemoveTitle => 'Да се премахне ли снимката?';
+
+  @override
+  String avatarRemoveBody(String name) {
+    return '$name отново се показва с инициали.';
+  }
+
+  @override
+  String get avatarSaved => 'Снимката е запазена';
+
+  @override
+  String get avatarRemoved => 'Снимката е премахната';
+
+  @override
   String get tenantName => 'Име';
 
   @override
@@ -10672,4 +10705,54 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get dependencyGraphWaiting => 'чака';
+
+  @override
+  String get signUpOffer => 'Създайте профил';
+
+  @override
+  String get signUpIntro =>
+      'Този сървър ви позволява сами да си създадете профил.';
+
+  @override
+  String signUpRole(String role) {
+    return 'Новите профили започват с роля $role.';
+  }
+
+  @override
+  String signUpDomains(String domains) {
+    return 'Приемат се само адреси в $domains.';
+  }
+
+  @override
+  String get signUpHandleLabel => 'Кратко име (по избор)';
+
+  @override
+  String get signUpHandleHelp =>
+      'Ако е празно, се взима от адреса ви. Към заето се добавя число.';
+
+  @override
+  String get helpHandleBody =>
+      'Краткото ви име на този сървър, използвано в споменавания и възлагания. Букви, цифри, точки, тирета и долни черти.';
+
+  @override
+  String get signUpDisplayNameLabel => 'Вашето име (по избор)';
+
+  @override
+  String get signUpPasswordHelp => 'Сървърът ще каже, ако е твърде кратка.';
+
+  @override
+  String get signUpPasswordAgain => 'Паролата отново';
+
+  @override
+  String get signUpSubmit => 'Създаване на профил';
+
+  @override
+  String get signUpHaveAccount => 'Вече имам профил';
+
+  @override
+  String get errorSignUpFailed => 'Профилът не можа да бъде създаден.';
+
+  @override
+  String get errorSignedUpNotSignedIn =>
+      'Регистрацията беше изпратена, но входът с нея не успя.';
 }

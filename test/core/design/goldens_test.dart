@@ -177,6 +177,26 @@ void main() {
     }, skip: !onLinux);
   }
 
+  for (final brightness in Brightness.values) {
+    testWidgets('avatars, ${brightness.name}', (tester) async {
+      await pumpGolden(
+        tester,
+        const GalleryBlock(title: 'Avatars', child: GalleryAvatars()),
+        size: const Size(400, 0),
+        brightness: brightness,
+      );
+      await tester.runAsync(() async {
+        final element = tester.element(find.byKey(const Key('golden')));
+        await precacheImage(galleryAvatarPicture, element);
+      });
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byKey(const Key('golden')),
+        matchesGoldenFile('goldens/avatars-${brightness.name}-phone.png'),
+      );
+    }, skip: !onLinux);
+  }
+
   testWidgets('a tenant accent, oled', (tester) async {
     await pumpGolden(
       tester,

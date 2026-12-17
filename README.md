@@ -92,6 +92,8 @@ App Store, F-Droid, Flathub) are on the [roadmap](ROADMAP.md), not available tod
   The app reads it with the camera on Android and iOS, or takes the pasted link anywhere, shows the server and
   tenant, and connects only when you confirm. The phone's own camera app works too: it opens the code in tix, on the
   same confirmation. No address, token or password to type.
+- **Create an account** where the server lets people sign up: the sign-in form offers it only then, says which role
+  and address domains the server allows, shows each refusal under its field and signs you in once it is accepted.
 - **Token rotation** for a token connection: one tap swaps its API token for a new one and keeps only the new value.
 - **A switcher on every screen** showing Instance › Tenant, recent ones first, each tenant with its icon.
 - **Connection details** behind the live status: why updates are live, polling or offline, the last error with
@@ -196,7 +198,8 @@ App Store, F-Droid, Flathub) are on the [roadmap](ROADMAP.md), not available tod
 - **People and access**: the tenant's users with their roles, invite links, role changes, disabling and deleting; API
   tokens issued with scopes and an expiry, shown once, listed with their last use, rotated with a grace window for
   the old value (retiring until it ends) and revoked; your account, tenants and history; the private calendar feed
-  for Google, Apple or Outlook. Each shows only when your role or token allows it.
+  for Google, Apple or Outlook; profile pictures for people and agents, drawn beside their names, set from your
+  account or, by an admin, from an agent's page. Each shows only when your role or token allows it.
 - **Tasks in other apps**: your tix tasks as to-do lists in Apple Reminders, tasks.org or jtx Board through DAVx5,
   Thunderbird and Evolution, over tix's CalDAV server (tix 0.69.0 and later). Set up mints an app password for that
   app alone, with the lists it shows (Assigned to me, one per project, or both), and hands it over: a configuration

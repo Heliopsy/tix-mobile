@@ -274,6 +274,49 @@ class AuthRepository {
     }
   }
 
+  /// Creates an account at [baseUrl] (`session.signup`). tix signs no one
+  /// in and answers the same whether the address was free.
+  ///
+  /// A refusal naming a field is left as it is, for the form to show under
+  /// that field; any other failure becomes [TixErrorKind.signUpFailed]
+  /// carrying it.
+  Future<SignUpReceipt> signUp(
+    String baseUrl, {
+    required String email,
+    required String password,
+    String handle = '',
+    String displayName = '',
+  }) async {
+    final address = email.trim();
+    if (address.isEmpty) throw const TixException(TixErrorKind.emailRequired);
+    if (password.isEmpty) {
+      throw const TixException(TixErrorKind.passwordRequired);
+    }
+    try {
+      return await _build(baseUrl, null).session.signup(
+        SignUpInput(
+          email: address,
+          password: password,
+          handle: handle.trim().isEmpty ? null : handle.trim(),
+          displayName: displayName.trim().isEmpty ? null : displayName.trim(),
+        ),
+      );
+    } on TixException catch (e) {
+      final field = e.details['field'];
+      if (e.kind == TixErrorKind.invalid && field is String && field != '') {
+        rethrow;
+      }
+      throw TixException(
+        TixErrorKind.signUpFailed,
+        message: e.message,
+        status: e.status,
+        requestId: e.requestId,
+        details: e.details,
+        cause: e,
+      );
+    }
+  }
+
   /// A new sign-in at [baseUrl] through the provider [provider], with its
   /// own PKCE verifier and state.
   SsoAttempt startSso(String baseUrl, String provider) =>

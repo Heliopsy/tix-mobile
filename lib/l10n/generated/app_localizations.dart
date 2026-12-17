@@ -9823,6 +9823,66 @@ abstract class AppLocalizations {
   /// **'Shown beside the tenant\'s name in the switcher, so tenants are easy to tell apart. With none, the switcher shows the first letters of the name.'**
   String get tenantIconInfo;
 
+  /// No description provided for @avatarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get avatarTitle;
+
+  /// No description provided for @avatarHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown beside the name wherever it appears in this tenant. PNG, JPEG or WebP; tix crops it to a square and keeps nothing else from the file.'**
+  String get avatarHelp;
+
+  /// No description provided for @avatarChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose picture'**
+  String get avatarChoose;
+
+  /// No description provided for @avatarReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace picture'**
+  String get avatarReplace;
+
+  /// No description provided for @avatarTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get avatarTakePhoto;
+
+  /// No description provided for @avatarRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove picture'**
+  String get avatarRemove;
+
+  /// No description provided for @avatarRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the picture?'**
+  String get avatarRemoveTitle;
+
+  /// No description provided for @avatarRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is shown with initials again.'**
+  String avatarRemoveBody(String name);
+
+  /// No description provided for @avatarSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture saved'**
+  String get avatarSaved;
+
+  /// No description provided for @avatarRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture removed'**
+  String get avatarRemoved;
+
   /// No description provided for @tenantName.
   ///
   /// In en, this message translates to:
@@ -17627,6 +17687,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'waiting'**
   String get dependencyGraphWaiting;
+
+  /// Button on the sign-in form that opens the sign-up form, shown only when the server offers sign-up
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get signUpOffer;
+
+  /// First line of the sign-up form
+  ///
+  /// In en, this message translates to:
+  /// **'This server lets you create your own account.'**
+  String get signUpIntro;
+
+  /// Says which role the server gives new accounts
+  ///
+  /// In en, this message translates to:
+  /// **'New accounts start as {role}.'**
+  String signUpRole(String role);
+
+  /// Says which email domains the server accepts for sign-up
+  ///
+  /// In en, this message translates to:
+  /// **'Only addresses at {domains} are accepted.'**
+  String signUpDomains(String domains);
+
+  /// Label of the optional handle field on the sign-up form
+  ///
+  /// In en, this message translates to:
+  /// **'Handle (optional)'**
+  String get signUpHandleLabel;
+
+  /// Helper under the handle field on the sign-up form
+  ///
+  /// In en, this message translates to:
+  /// **'Left empty, it comes from your address. A taken one gets a number added.'**
+  String get signUpHandleHelp;
+
+  /// Body of the (i) next to the handle field on the sign-up form
+  ///
+  /// In en, this message translates to:
+  /// **'Your short name on this server, used in mentions and assignments. Letters, digits, dots, dashes and underscores.'**
+  String get helpHandleBody;
+
+  /// Label of the optional display name field on the sign-up form
+  ///
+  /// In en, this message translates to:
+  /// **'Your name (optional)'**
+  String get signUpDisplayNameLabel;
+
+  /// Helper under the password field on the sign-up form
+  ///
+  /// In en, this message translates to:
+  /// **'The server says if it is too short.'**
+  String get signUpPasswordHelp;
+
+  /// Label of the password confirmation field on the sign-up form
+  ///
+  /// In en, this message translates to:
+  /// **'Password again'**
+  String get signUpPasswordAgain;
+
+  /// Button that sends the sign-up form
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get signUpSubmit;
+
+  /// Button on the sign-up form that goes back to signing in
+  ///
+  /// In en, this message translates to:
+  /// **'I already have an account'**
+  String get signUpHaveAccount;
+
+  /// Error when a sign-up failed for a reason that names no form field; the reason follows
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the account.'**
+  String get errorSignUpFailed;
+
+  /// Error when the server accepted a sign-up but the sign-in that follows failed; the server's message and the reason follow
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-up was sent, but signing in with it did not work.'**
+  String get errorSignedUpNotSignedIn;
 }
 
 class _AppLocalizationsDelegate

@@ -23,11 +23,15 @@ class FakeResponse {
     this.status, [
     this.body,
     this.contentType = 'application/json',
+    this.headers = const {},
   ]);
 
   final int status;
   final Object? body;
   final String contentType;
+
+  /// Response headers beyond the content type.
+  final Map<String, String> headers;
 }
 
 /// A Dio adapter that answers from [handler] and records every request.
@@ -53,6 +57,7 @@ class FakeAdapter implements HttpClientAdapter {
         headers: {
           Headers.contentTypeHeader: [r.contentType],
           'x-request-id': ['req-1'],
+          for (final MapEntry(:key, :value) in r.headers.entries) key: [value],
         },
       );
     }
@@ -62,6 +67,7 @@ class FakeAdapter implements HttpClientAdapter {
       headers: {
         Headers.contentTypeHeader: [r.contentType],
         'x-request-id': ['req-1'],
+        for (final MapEntry(:key, :value) in r.headers.entries) key: [value],
       },
     );
   }
@@ -391,6 +397,17 @@ class FakeTix {
     return code;
   }
 
+  /// Whether `POST /api/v1/auth/signup` creates accounts; off answers not
+  /// found, as tix does while `auth.signup.mode` is `off`.
+  bool signUpOpen = false;
+
+  /// Bodies `POST /api/v1/auth/signup` received.
+  final signUps = <Map<String, dynamic>>[];
+
+  /// The receipt message tix sends for every accepted sign-up.
+  static const signUpMessage =
+      'If this address was not registered yet, you can now sign in.';
+
   /// Extra routes asked before any credential is checked.
   final publicRoutes = <FakePublicRoute>[];
 
@@ -692,6 +709,39 @@ class FakeTix {
   static String? _bearer(RequestOptions o) =>
       (o.headers['Authorization'] as String?)?.replaceFirst('Bearer ', '');
 
+  /// Sign-up as tix answers it: not found while off, a refusal naming the
+  /// field, and the same receipt whether the address was free or taken.
+  FakeResponse _signUp(Map<String, dynamic> body) {
+    signUps.add(body);
+    if (!signUpOpen) {
+      return FakeResponse(
+        404,
+        envelope('not_found', 'self sign-up is not offered here'),
+      );
+    }
+    FakeResponse refuse(String field, String message) => FakeResponse(400, {
+      'error': {
+        'code': 'invalid',
+        'message': message,
+        'details': {'field': field},
+      },
+    });
+    final email = '${body['email'] ?? ''}'.trim().toLowerCase();
+    final password = '${body['password'] ?? ''}';
+    if (!email.contains('@')) return refuse('email', 'email is not valid');
+    if (password.length < 12) {
+      return refuse('password', 'password must be at least 12 characters');
+    }
+    accounts.putIfAbsent(
+      email,
+      () => FakeAccount(
+        password: password,
+        handle: '${body['handle'] ?? email.split('@').first}',
+      ),
+    );
+    return FakeResponse(200, {'email': email, 'message': signUpMessage});
+  }
+
   Future<FakeResponse> _handle(RequestOptions o) async {
     if (offline) {
       throw DioException.connectionError(requestOptions: o, reason: 'offline');
@@ -722,6 +772,9 @@ class FakeTix {
     for (final route in publicRoutes) {
       final answer = await route(o, path);
       if (answer != null) return answer;
+    }
+    if (o.method == 'POST' && path == '/api/v1/auth/signup') {
+      return _signUp(o.data as Map<String, dynamic>);
     }
     final caller = _caller(o);
     if (caller == null) {
@@ -855,6 +908,11 @@ class FakeTix {
     final detail = _detail(o, path);
     if (detail != null) return detail;
     final segments = path.substring(1).split('/');
+    if (segments.length == 5 &&
+        segments[2] == 'actors' &&
+        segments[4] == 'avatar') {
+      return _avatar(o, segments[3] == '~' ? 'me' : segments[3]);
+    }
     if (o.method == 'GET' &&
         segments.length == 5 &&
         segments[2] == 'tenants' &&
@@ -1969,6 +2027,49 @@ class FakeTix {
       }
     }
     return null;
+  }
+
+  /// Each actor's picture by actor id; its digest is the actor's
+  /// `avatar_image`.
+  final avatars = <String, Uint8List>{};
+
+  /// When set, every picture upload is refused as invalid with this.
+  String? avatarRefusal;
+
+  /// The picture uploads received, as sent.
+  final avatarUploads = <Map<String, dynamic>>[];
+
+  FakeResponse _avatar(RequestOptions o, String id) {
+    final actor = actors[id];
+    if (actor == null) return FakeResponse(404, envelope('not_found', 'actor'));
+    switch (o.method) {
+      case 'GET':
+        final bytes = avatars[id];
+        final digest = actor['avatar_image'] as String? ?? '';
+        if (bytes == null || digest.isEmpty) {
+          return FakeResponse(404, envelope('not_found', 'picture'));
+        }
+        final etag = '"$digest"';
+        if (o.headers['If-None-Match'] == etag) {
+          return FakeResponse(304, '', 'image/png', {'etag': etag});
+        }
+        return FakeResponse(200, bytes, 'image/png', {'etag': etag});
+      case 'PUT':
+        final body = o.data as Map<String, dynamic>;
+        avatarUploads.add(body);
+        final refusal = avatarRefusal;
+        if (refusal != null) {
+          return FakeResponse(400, envelope('invalid', refusal));
+        }
+        avatars[id] = base64Decode(body['data'] as String);
+        actor['avatar_image'] = 'pic-${++_ids}';
+        return FakeResponse(200, actor);
+      case 'DELETE':
+        avatars.remove(id);
+        actor.remove('avatar_image');
+        return const FakeResponse(204);
+    }
+    return FakeResponse(405, envelope('invalid', o.method));
   }
 
   /// What `whoami` adds to the actor: its role and scopes. Everything by

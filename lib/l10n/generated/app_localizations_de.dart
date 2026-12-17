@@ -5872,6 +5872,39 @@ class AppLocalizationsDe extends AppLocalizations {
       'Erscheint neben dem Namen des Mandanten im Umschalter, damit sich Mandanten leicht auseinanderhalten lassen. Ohne Symbol zeigt der Umschalter die ersten Buchstaben des Namens.';
 
   @override
+  String get avatarTitle => 'Bild';
+
+  @override
+  String get avatarHelp =>
+      'Erscheint überall in diesem Mandanten neben dem Namen. PNG, JPEG oder WebP; tix schneidet es quadratisch zu und behält sonst nichts aus der Datei.';
+
+  @override
+  String get avatarChoose => 'Bild auswählen';
+
+  @override
+  String get avatarReplace => 'Bild ersetzen';
+
+  @override
+  String get avatarTakePhoto => 'Foto aufnehmen';
+
+  @override
+  String get avatarRemove => 'Bild entfernen';
+
+  @override
+  String get avatarRemoveTitle => 'Bild entfernen?';
+
+  @override
+  String avatarRemoveBody(String name) {
+    return '$name wird wieder mit Initialen angezeigt.';
+  }
+
+  @override
+  String get avatarSaved => 'Bild gespeichert';
+
+  @override
+  String get avatarRemoved => 'Bild entfernt';
+
+  @override
   String get tenantName => 'Name';
 
   @override
@@ -10747,4 +10780,55 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dependencyGraphWaiting => 'wartet';
+
+  @override
+  String get signUpOffer => 'Konto erstellen';
+
+  @override
+  String get signUpIntro =>
+      'Auf diesem Server können Sie selbst ein Konto erstellen.';
+
+  @override
+  String signUpRole(String role) {
+    return 'Neue Konten beginnen als $role.';
+  }
+
+  @override
+  String signUpDomains(String domains) {
+    return 'Nur Adressen unter $domains werden angenommen.';
+  }
+
+  @override
+  String get signUpHandleLabel => 'Kurzname (optional)';
+
+  @override
+  String get signUpHandleHelp =>
+      'Leer gelassen, wird er aus Ihrer Adresse gebildet. Ist er vergeben, kommt eine Zahl dazu.';
+
+  @override
+  String get helpHandleBody =>
+      'Ihr Kurzname auf diesem Server, für Erwähnungen und Zuweisungen. Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche.';
+
+  @override
+  String get signUpDisplayNameLabel => 'Ihr Name (optional)';
+
+  @override
+  String get signUpPasswordHelp =>
+      'Der Server sagt Bescheid, wenn es zu kurz ist.';
+
+  @override
+  String get signUpPasswordAgain => 'Passwort wiederholen';
+
+  @override
+  String get signUpSubmit => 'Konto erstellen';
+
+  @override
+  String get signUpHaveAccount => 'Ich habe schon ein Konto';
+
+  @override
+  String get errorSignUpFailed => 'Das Konto konnte nicht erstellt werden.';
+
+  @override
+  String get errorSignedUpNotSignedIn =>
+      'Die Registrierung wurde gesendet, aber die Anmeldung damit hat nicht geklappt.';
 }

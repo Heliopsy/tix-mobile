@@ -16,6 +16,18 @@ bool supportsTenantIcons(String version) {
   return _compare(parsed, tenantIconsSince) >= 0;
 }
 
+/// The first tix release with actor pictures (`actor.avatar`,
+/// `actor.avatar.set` and `actor.avatar.remove`).
+const avatarsSince = (0, 75, 0);
+
+/// Whether a server reporting [version] has actor pictures. A version the
+/// app cannot read is taken to have them.
+bool supportsAvatars(String version) {
+  final parsed = _parse(version);
+  if (parsed == null) return true;
+  return _compare(parsed, avatarsSince) >= 0;
+}
+
 /// The first tix release with QR pairing (`pairing.redeem`).
 const pairingSince = (0, 75, 0);
 
