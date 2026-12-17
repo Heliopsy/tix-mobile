@@ -4,10 +4,14 @@ import 'dart:typed_data';
 
 import 'package:tix_mobile/src/core/config/config.dart';
 import 'package:tix_mobile/src/core/errors/tix_exception.dart';
+import 'package:tix_mobile/src/data/api/gen/models.gen.dart'
+    show ProjectGrantInput, ProjectRestrictionInput;
 import 'package:tix_mobile/src/data/api/tix_api.dart';
+import 'package:tix_mobile/src/data/cache/project_eviction.dart';
 import 'package:tix_mobile/src/data/cache/response_cache.dart';
 import 'package:tix_mobile/src/data/models/page.dart';
 import 'package:tix_mobile/src/data/models/project_admin.dart';
+import 'package:tix_mobile/src/data/models/project_rights.dart';
 import 'package:tix_mobile/src/data/offline/outbox.dart';
 
 /// Creating, changing, archiving, deleting and starring projects, and their
@@ -15,11 +19,17 @@ import 'package:tix_mobile/src/data/offline/outbox.dart';
 class ProjectsRepository {
   /// Sends through [_api], keeping reads in [_cache] and queueing stars in
   /// [_outbox] while the server is out of reach.
-  ProjectsRepository(this._api, this._cache, {this._outbox});
+  ProjectsRepository(
+    this._api,
+    this._cache, {
+    this._outbox,
+    ProjectEviction? eviction,
+  }) : _eviction = eviction ?? ProjectEviction(_cache);
 
   final TixApi _api;
   final ResponseCache _cache;
   final Outbox? _outbox;
+  final ProjectEviction _eviction;
 
   static const _starredKey = 'projects/starred';
 
@@ -103,18 +113,51 @@ class ProjectsRepository {
     );
   }
 
-  /// The project [ref] (`project.show`).
-  Future<Project> project(String ref) => _cache.remember(
-    'project/$ref',
-    _api.project.show(ref),
-    (p) => p.toJson(),
-  );
+  /// The project [ref] (`project.show`), the saved copy while the server
+  /// cannot be reached. Not found forgets what was saved about it.
+  Future<Project> project(String ref) async {
+    try {
+      return await _cache.remember(
+        'project/$ref',
+        _api.project.show(ref),
+        (p) => p.toJson(),
+        decode: _project,
+      );
+    } on TixException catch (e) {
+      if (e.kind != TixErrorKind.notFound) rethrow;
+      await _eviction.forget({ref});
+      throw e.about(project: ref);
+    }
+  }
+
+  static Project _project(Object? j) =>
+      Project.fromJson(j! as Map<String, dynamic>);
 
   /// The project [ref] as last read.
-  Future<Project?> cachedProject(String ref) => _cache.peek(
-    'project/$ref',
-    (j) => Project.fromJson(j! as Map<String, dynamic>),
-  );
+  Future<Project?> cachedProject(String ref) =>
+      _cache.peek('project/$ref', _project);
+
+  /// Whether [ref] is restricted and who holds a grant on it
+  /// (`project.access`).
+  Future<ProjectAccess> access(String ref) => _api.project.access(ref);
+
+  /// Gives [subject], a handle or `group:NAME`, the [role] in [ref]
+  /// (`project.grant`); granting again changes the role.
+  Future<ProjectGrant> grant(String ref, String subject, ProjectRole role) =>
+      _api.project.grant(
+        ref,
+        ProjectGrantInput(subject: subject, role: role.value),
+      );
+
+  /// Removes the grant [subject] holds on [ref] (`project.ungrant`).
+  Future<void> ungrant(String ref, String subject) =>
+      _api.project.ungrant(ref, subject);
+
+  /// Restricts [ref] to tenant admins and its grants, or opens it to the
+  /// tenant (`project.restrict`).
+  Future<Project> restrict(String ref, {required bool restricted}) => _api
+      .project
+      .restrict(ref, ProjectRestrictionInput(restricted: restricted));
 
   /// Creates a project (`project.create`).
   Future<Project> create(CreateProjectInput input) =>

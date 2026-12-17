@@ -9,6 +9,7 @@ import 'package:tix_mobile/src/core/clock/clock.dart';
 import 'package:tix_mobile/src/core/design/design.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
+import 'package:tix_mobile/src/core/session/project_rights.dart';
 import 'package:tix_mobile/src/core/theme/layout.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
 import 'package:tix_mobile/src/features/tasks/application/task_detail.dart';
@@ -44,6 +45,9 @@ class DescriptionSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final checklist = task.checklist;
+    final write = ref
+        .watch(projectRightsNowProvider(projectKeyOf(task.ref)))
+        .canWrite;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -53,16 +57,18 @@ class DescriptionSection extends ConsumerWidget {
               ? null
               : l10n.taskDetailChecklist(checklist.done, checklist.total),
           padding: const EdgeInsets.only(top: TixSpace.s5, bottom: TixSpace.s2),
-          trailing: _SectionAction(
-            key: const Key('description.edit'),
-            label: l10n.taskDetailEdit,
-            icon: Icons.edit_outlined,
-            onPressed: () => editDescription(context, ref, task),
-          ),
+          trailing: write
+              ? _SectionAction(
+                  key: const Key('description.edit'),
+                  label: l10n.taskDetailEdit,
+                  icon: Icons.edit_outlined,
+                  onPressed: () => editDescription(context, ref, task),
+                )
+              : null,
         ),
         if (task.body.trim().isEmpty)
           InkWell(
-            onTap: () => editDescription(context, ref, task),
+            onTap: write ? () => editDescription(context, ref, task) : null,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: TixSpace.s3),
               child: Text(
@@ -78,12 +84,14 @@ class DescriptionSection extends ConsumerWidget {
             onLink: (uri) => openLink(ref, uri),
             onMention: (handle) =>
                 unawaited(context.push(Routes.actor(handle))),
-            onToggle: (item, {required done}) => changeTask(
-              context,
-              ref,
-              task,
-              TaskChange.check(item, done: done),
-            ),
+            onToggle: write
+                ? (item, {required done}) => changeTask(
+                    context,
+                    ref,
+                    task,
+                    TaskChange.check(item, done: done),
+                  )
+                : null,
           ),
       ],
     );
@@ -232,7 +240,7 @@ class _DependencyList extends StatelessWidget {
   const _DependencyList({required this.deps, required this.onRemove});
 
   final List<Dependency> deps;
-  final void Function(Dependency dep) onRemove;
+  final void Function(Dependency dep)? onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -304,12 +312,13 @@ class _DependencyList extends StatelessWidget {
                     ),
                   ),
                 ),
-                TixIconButton(
-                  key: Key('related.remove.${_refOf(d)}'),
-                  icon: Icons.link_off,
-                  tooltip: l10n.taskDetailRemoveDependency(_refOf(d)),
-                  onPressed: () => onRemove(d),
-                ),
+                if (onRemove case final remove?)
+                  TixIconButton(
+                    key: Key('related.remove.${_refOf(d)}'),
+                    icon: Icons.link_off,
+                    tooltip: l10n.taskDetailRemoveDependency(_refOf(d)),
+                    onPressed: () => remove(d),
+                  ),
               ],
             ),
         ],
@@ -382,6 +391,9 @@ class _SubtasksSectionState extends ConsumerState<SubtasksSection> {
     }
 
     final direct = subtasks.value?.nodes.length ?? 0;
+    final write = ref
+        .watch(projectRightsNowProvider(projectKeyOf(task.ref)))
+        .canWrite;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -390,12 +402,14 @@ class _SubtasksSectionState extends ConsumerState<SubtasksSection> {
           info: l10n.taskDetailSubtasksInfo,
           subtitle: direct > 0 ? l10n.taskDetailCount(direct) : null,
           padding: const EdgeInsets.only(top: TixSpace.s5, bottom: TixSpace.s2),
-          trailing: _SectionAction(
-            key: const Key('subtask.add'),
-            label: l10n.taskDetailAddSubtask,
-            icon: Icons.add,
-            onPressed: add,
-          ),
+          trailing: write
+              ? _SectionAction(
+                  key: const Key('subtask.add'),
+                  label: l10n.taskDetailAddSubtask,
+                  icon: Icons.add,
+                  onPressed: add,
+                )
+              : null,
         ),
         switch (subtasks) {
           AsyncData(:final value) when value.isEmpty => Text(
@@ -650,6 +664,9 @@ class DependenciesSection extends ConsumerWidget {
       );
     }
 
+    final write = ref
+        .watch(projectRightsNowProvider(projectKeyOf(task.ref)))
+        .canWrite;
     void openGraph() => unawaited(
       context.push(Routes.taskGraph(projectKeyOf(task.ref), task.ref)),
     );
@@ -687,12 +704,13 @@ class DependenciesSection extends ConsumerWidget {
                   ),
                   const SizedBox(width: TixSpace.s2),
                 ],
-                _SectionAction(
-                  key: const Key('dependency.add'),
-                  label: l10n.taskDetailAddDependency,
-                  icon: Icons.add,
-                  onPressed: add,
-                ),
+                if (write)
+                  _SectionAction(
+                    key: const Key('dependency.add'),
+                    label: l10n.taskDetailAddDependency,
+                    icon: Icons.add,
+                    onPressed: add,
+                  ),
               ],
             ),
           ),
@@ -704,11 +722,13 @@ class DependenciesSection extends ConsumerWidget {
           ),
           AsyncData(:final value) => _DependencyList(
             deps: value,
-            onRemove: (d) => tryAction(
-              context,
-              () => ref.read(provider.notifier).remove(d),
-              success: l10n.taskDetailDependencyRemoved(_refOf(d)),
-            ),
+            onRemove: write
+                ? (d) => tryAction(
+                    context,
+                    () => ref.read(provider.notifier).remove(d),
+                    success: l10n.taskDetailDependencyRemoved(_refOf(d)),
+                  )
+                : null,
           ),
           AsyncError(:final error) => ErrorState(
             error: error,

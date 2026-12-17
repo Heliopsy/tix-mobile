@@ -230,7 +230,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'The server did not accept this connection. Check the token, or sign in again.';
 
   @override
-  String get errorForbidden => 'This token is not allowed to do that.';
+  String get errorForbidden =>
+      'Your role, or this token, does not allow that here.';
 
   @override
   String get errorNotFound => 'Not found.';
@@ -3148,7 +3149,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get projectReadOnly =>
-      'You can see these settings but not change them: that needs project:write.';
+      'You can see these settings but not change them: that needs the manager role in this project.';
 
   @override
   String get projectSaved => 'Project saved.';
@@ -10611,4 +10612,147 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dependencyGraphWaiting => 'waiting';
+
+  @override
+  String errorTaskGone(String ref) {
+    return '$ref is gone, or no longer shared with you.';
+  }
+
+  @override
+  String errorProjectGone(String project) {
+    return 'The project $project is gone, or no longer shared with you.';
+  }
+
+  @override
+  String get projectViewOnly =>
+      'You can view this project. Ask a manager of it to change your role.';
+
+  @override
+  String get projectAccessTitle => 'Access';
+
+  @override
+  String get projectAccessOpen => 'Who may use this project';
+
+  @override
+  String get projectAccessOpenHelp =>
+      'Restrict the project and give people or groups a role in it.';
+
+  @override
+  String get projectAccessRestricted => 'Restricted';
+
+  @override
+  String get projectAccessRestrictedHelp =>
+      'Only tenant admins and the people and groups below see this project.';
+
+  @override
+  String projectAccessRestrictedOn(String project) {
+    return 'Only admins and the grants below see $project now.';
+  }
+
+  @override
+  String projectAccessRestrictedOff(String project) {
+    return 'Everyone in the tenant sees $project now.';
+  }
+
+  @override
+  String get projectAccessGrants => 'Grants';
+
+  @override
+  String get projectAccessEmpty =>
+      'Nobody has a grant here. Everyone in the tenant uses the project with their tenant role.';
+
+  @override
+  String get projectAccessGrant => 'Grant access';
+
+  @override
+  String projectAccessGrantTitle(String project) {
+    return 'Grant access to $project';
+  }
+
+  @override
+  String get projectAccessPerson => 'Person';
+
+  @override
+  String get projectAccessGroup => 'Group';
+
+  @override
+  String get projectAccessFindPerson => 'Find a person';
+
+  @override
+  String get projectAccessNoMatch => 'Nobody matches.';
+
+  @override
+  String get projectAccessGroupName => 'Group name';
+
+  @override
+  String get projectAccessGroupHelp =>
+      'As your identity provider or SCIM names it, such as Ops.';
+
+  @override
+  String get projectAccessGrantButton => 'Grant';
+
+  @override
+  String get projectAccessChangeRole => 'Change role';
+
+  @override
+  String get projectAccessRemove => 'Remove';
+
+  @override
+  String projectAccessRemoveTitle(String subject) {
+    return 'Remove the grant of $subject?';
+  }
+
+  @override
+  String get projectAccessRemoveBody =>
+      'They go back to what their tenant role gives them here, or lose the project when it is restricted.';
+
+  @override
+  String projectAccessGranted(String subject, String role) {
+    return '$subject is now $role here.';
+  }
+
+  @override
+  String projectAccessRemoved(String subject) {
+    return 'Removed the grant of $subject.';
+  }
+
+  @override
+  String projectAccessGroupRow(String role) {
+    return 'Group · $role';
+  }
+
+  @override
+  String get projectAccessRole => 'Role in this project';
+
+  @override
+  String get projectRoleNone => 'no access';
+
+  @override
+  String get projectRoleViewer => 'viewer';
+
+  @override
+  String get projectRoleMember => 'member';
+
+  @override
+  String get projectRoleMaintainer => 'maintainer';
+
+  @override
+  String get projectRoleManager => 'manager';
+
+  @override
+  String get projectRoleNoneHelp => 'Keeps the project out of their sight.';
+
+  @override
+  String get projectRoleViewerHelp => 'Reads its tasks and comments.';
+
+  @override
+  String get projectRoleMemberHelp =>
+      'Also creates, edits, moves and claims tasks, comments and attaches.';
+
+  @override
+  String get projectRoleMaintainerHelp => 'Also deletes and imports tasks.';
+
+  @override
+  String get projectRoleManagerHelp =>
+      'Also changes the project, its fields and who may use it.';
 }

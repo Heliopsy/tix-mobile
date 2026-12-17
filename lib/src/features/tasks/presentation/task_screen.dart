@@ -10,7 +10,7 @@ import 'package:tix_mobile/src/core/design/design.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/platform/pinned_shortcuts.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
-import 'package:tix_mobile/src/core/session/access.dart';
+import 'package:tix_mobile/src/core/session/project_rights.dart';
 import 'package:tix_mobile/src/core/session/project_stars.dart';
 import 'package:tix_mobile/src/core/session/session.dart';
 import 'package:tix_mobile/src/core/theme/layout.dart';
@@ -230,6 +230,10 @@ class _TaskScreenViewState extends ConsumerState<TaskScreenView> {
     final listing = ref.watch(taskListingProvider(query));
     final taskContext = ref.watch(taskContextProvider).value;
     final selection = ref.watch(taskSelectionProvider(scope));
+    final rights = scope is ProjectScope
+        ? ref.watch(projectRightsNowProvider(scope.key))
+        : null;
+    final canCreate = rights?.canWrite ?? false;
     final arrangement = _listGroups(state, taskContext, l10n);
     final prefs = arrangement.view.isEmpty
         ? const <String, GroupPref>{}
@@ -288,7 +292,11 @@ class _TaskScreenViewState extends ConsumerState<TaskScreenView> {
           onOpen: _openTask,
           selectedRef: context.isTwoPane ? selectedRef : null,
           focusedRef: _focused,
-          empty: _Empty(scope: scope, filtered: state.expression.isNotEmpty),
+          empty: _Empty(
+            scope: scope,
+            filtered: state.expression.isNotEmpty,
+            canCreate: canCreate,
+          ),
         ),
       },
     );
@@ -330,7 +338,9 @@ class _TaskScreenViewState extends ConsumerState<TaskScreenView> {
 
     final projectKey = scope is ProjectScope ? scope.key : null;
     void add() {
-      if (projectKey != null) unawaited(showQuickAdd(context, projectKey));
+      if (projectKey != null && canCreate) {
+        unawaited(showQuickAdd(context, projectKey));
+      }
     }
 
     _order = order;
@@ -339,7 +349,7 @@ class _TaskScreenViewState extends ConsumerState<TaskScreenView> {
     return OwnListKeys(
       child: CommandScope(
         commands: [
-          if (projectKey != null)
+          if (projectKey != null && canCreate)
             TixCommand(
               id: 'tasks.new',
               label: l10n.newTask,
@@ -571,7 +581,7 @@ class _TaskScreenViewState extends ConsumerState<TaskScreenView> {
               if (projectKey != null && !selection.active)
                 ProjectTransferButton(projectKey: projectKey),
             ],
-            primaryAction: projectKey == null || selection.active
+            primaryAction: projectKey == null || !canCreate || selection.active
                 ? null
                 : TixAction(
                     key: const Key('tasks.quickAdd'),
@@ -582,6 +592,19 @@ class _TaskScreenViewState extends ConsumerState<TaskScreenView> {
             body: Column(
               children: [
                 const SavedCopyMark(),
+                if (rights != null && rights.viewOnly)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      TixSpace.s4,
+                      TixSpace.s2,
+                      TixSpace.s4,
+                      0,
+                    ),
+                    child: TixNotice(
+                      l10n.projectViewOnly,
+                      key: const Key('tasks.viewOnly'),
+                    ),
+                  ),
                 Expanded(child: framed),
               ],
             ),
@@ -638,10 +661,15 @@ class _TaskScreenViewState extends ConsumerState<TaskScreenView> {
 }
 
 class _Empty extends StatelessWidget {
-  const _Empty({required this.scope, required this.filtered});
+  const _Empty({
+    required this.scope,
+    required this.filtered,
+    required this.canCreate,
+  });
 
   final TaskScope scope;
   final bool filtered;
+  final bool canCreate;
 
   @override
   Widget build(BuildContext context) {
@@ -664,12 +692,14 @@ class _Empty extends StatelessWidget {
         icon: Icons.task_alt,
         title: l10n.tasksEmpty,
         body: l10n.tasksEmptyBody,
-        action: TixAction(
-          key: const Key('tasks.empty.add'),
-          label: l10n.newTask,
-          icon: Icons.add,
-          onPressed: () => showQuickAdd(context, key),
-        ),
+        action: canCreate
+            ? TixAction(
+                key: const Key('tasks.empty.add'),
+                label: l10n.newTask,
+                icon: Icons.add,
+                onPressed: () => showQuickAdd(context, key),
+              )
+            : null,
       ),
       AllScope() => EmptyState(
         icon: Icons.task_alt,
@@ -764,9 +794,8 @@ class ProjectTransferButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final access = ref.watch(currentAccessProvider).value;
-    if (access == null ||
-        !(access.hasValue('export') || access.hasValue('import'))) {
+    final rights = ref.watch(projectRightsNowProvider(projectKey));
+    if (!(rights.has('export') || rights.canImport)) {
       return const SizedBox.shrink();
     }
     return TixIconButton(

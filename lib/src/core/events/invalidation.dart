@@ -10,7 +10,7 @@ import 'package:tix_mobile/src/core/events/events.dart';
 abstract final class EventTopics {
   /// A task's own fields, state, star, snooze or claim changed, or it was
   /// created or deleted.
-  static const tasks = {'task.*'};
+  static const Set<String> tasks = {'task.*', accessChanged};
 
   /// A task's claim began or ended, which changes the lease a new claim
   /// would get.
@@ -22,8 +22,9 @@ abstract final class EventTopics {
   };
 
   /// Anything shown on a task's page: the task and what hangs off it.
-  static const taskDetail = {
+  static const Set<String> taskDetail = {
     'task.*',
+    accessChanged,
     'comment.added',
     'comment.reacted',
     'comment.unreacted',
@@ -50,6 +51,10 @@ abstract final class EventTopics {
 
   /// Projects.
   static const projects = {'project.*'};
+
+  /// Who may use a project changed: a grant or its restriction. What the
+  /// reader sees of it may have changed with it.
+  static const accessChanged = 'project.access_changed';
 
   /// Workflows and the states tasks move through.
   static const workflows = {'workflow.updated'};

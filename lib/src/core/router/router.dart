@@ -45,6 +45,7 @@ import 'package:tix_mobile/src/features/people/presentation/actor_screen.dart';
 import 'package:tix_mobile/src/features/people/presentation/user_screen.dart';
 import 'package:tix_mobile/src/features/people/presentation/users_screen.dart';
 import 'package:tix_mobile/src/features/projects/presentation/fields_screen.dart';
+import 'package:tix_mobile/src/features/projects/presentation/project_access_screen.dart';
 import 'package:tix_mobile/src/features/projects/presentation/project_settings_screen.dart';
 import 'package:tix_mobile/src/features/projects/presentation/projects_screen.dart';
 import 'package:tix_mobile/src/features/quick/presentation/quick_actions_host.dart';
@@ -329,6 +330,12 @@ GoRouter router(Ref ref) {
                           GoRoute(
                             path: 'fields',
                             builder: (_, state) => ProjectFieldsScreen(
+                              projectKey: state.pathParameters['key']!,
+                            ),
+                          ),
+                          GoRoute(
+                            path: 'access',
+                            builder: (_, state) => ProjectAccessScreen(
                               projectKey: state.pathParameters['key']!,
                             ),
                           ),

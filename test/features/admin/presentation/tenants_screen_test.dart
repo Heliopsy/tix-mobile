@@ -421,7 +421,7 @@ void main() {
       admin.globalAdmin = false;
       await pumpAdmin(tester, server, const GlobalAdminsScreen());
       expect(
-        find.text('This token is not allowed to do that.'),
+        find.text('Your role, or this token, does not allow that here.'),
         findsOneWidget,
       );
     });

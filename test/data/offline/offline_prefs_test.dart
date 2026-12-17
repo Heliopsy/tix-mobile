@@ -50,4 +50,23 @@ void main() {
     expect(prefs.choice(work).projects, isEmpty);
     expect(const OfflineChoice(myWork: false, starred: false).isEmpty, isTrue);
   });
+
+  test('dropping projects takes only them out, in this context', () async {
+    const choice = OfflineChoice(projects: {'infra', 'web'}, starred: false);
+    await prefs.setChoice(work, choice);
+    await prefs.setChoice(home, choice);
+    await prefs.dropProjects(work, {'INFRA', 'gone'});
+    expect(
+      prefs.choice(work),
+      const OfflineChoice(projects: {'web'}, starred: false),
+    );
+    expect(prefs.choice(home), choice);
+  });
+
+  test('dropping a project not kept offline writes nothing', () async {
+    await prefs.setChoice(work, const OfflineChoice(projects: {'web'}));
+    store.values.remove('offline.c1.acme.projects');
+    await prefs.dropProjects(work, {'infra'});
+    expect(store.values.containsKey('offline.c1.acme.projects'), isFalse);
+  });
 }

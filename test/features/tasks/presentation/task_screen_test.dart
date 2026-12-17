@@ -164,7 +164,7 @@ void main() {
         server.override = FakeResponse(403, envelope('forbidden', 'no'));
         await pump(tester, const TasksScreen(), size: size);
         expect(
-          find.text('This token is not allowed to do that.'),
+          find.text('Your role, or this token, does not allow that here.'),
           findsOneWidget,
         );
         server.override = null;
@@ -267,7 +267,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.textContaining('not allowed'), findsOneWidget);
+    expect(find.textContaining('does not allow'), findsOneWidget);
   });
 
   testWidgets('picked rows star in one request with one Undo', (tester) async {

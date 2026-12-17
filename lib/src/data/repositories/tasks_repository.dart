@@ -5,6 +5,7 @@ import 'package:tix_mobile/src/core/errors/tix_exception.dart';
 import 'package:tix_mobile/src/data/api/gen/models.gen.dart'
     show TaskImportInput;
 import 'package:tix_mobile/src/data/api/tix_api.dart';
+import 'package:tix_mobile/src/data/cache/project_eviction.dart';
 import 'package:tix_mobile/src/data/cache/response_cache.dart';
 import 'package:tix_mobile/src/data/models/actor.dart';
 import 'package:tix_mobile/src/data/models/bulk.dart';
@@ -24,11 +25,17 @@ import 'package:tix_mobile/src/data/repositories/task_detail_repository.dart'
 /// to draw before the server answers.
 class TasksRepository {
   /// Reads through [_api], keeping copies in [_cache].
-  TasksRepository(this._api, this._cache, {this._outbox});
+  TasksRepository(
+    this._api,
+    this._cache, {
+    this._outbox,
+    ProjectEviction? eviction,
+  }) : _eviction = eviction ?? ProjectEviction(_cache);
 
   final TixApi _api;
   final ResponseCache _cache;
   final Outbox? _outbox;
+  final ProjectEviction _eviction;
   final _actors = <String, Future<Actor>>{};
 
   static Page<Project> _projects(Object? json) => Page.fromJson(
@@ -43,24 +50,68 @@ class TasksRepository {
 
   /// One page of projects, archived ones too when [archived]
   /// (`project.list`, `include_archived`).
-  Future<Page<Project>> projects({String? cursor, bool archived = false}) {
+  ///
+  /// A first page that is the whole list drops the projects the saved list
+  /// named and the server no longer shows ([forgetHidden]).
+  Future<Page<Project>> projects({
+    String? cursor,
+    bool archived = false,
+  }) async {
     final fresh = _api.project.list(
       cursor: cursor,
       limit: pageSize,
       includeArchived: archived ? true : null,
     );
-    if (cursor != null) return fresh;
-    return _cache.remember(
-      archived ? 'projects/archived' : 'projects',
+    if (cursor != null) return await fresh;
+    final key = archived ? 'projects/archived' : 'projects';
+    final before = await _cache.stored(key, _projects);
+    final page = await _cache.remember(
+      key,
       fresh,
       (p) => p.toJson((e) => e.toJson()),
       decode: _projects,
     );
+    if (page.nextCursor == null && before != null && !_cache.isStale(key)) {
+      await forgetHidden(before.value.items, page.items, archived: archived);
+    }
+    return page;
+  }
+
+  /// Forgets the projects of [before] missing from the whole list [now].
+  ///
+  /// A list without archived projects also leaves out a project archived
+  /// since, so there each missing project is read once: only one the
+  /// server answers as not found is forgotten.
+  Future<void> forgetHidden(
+    Iterable<Project> before,
+    Iterable<Project> now, {
+    bool archived = false,
+  }) async {
+    final listed = {for (final p in now) p.key.toLowerCase()};
+    final missing = {
+      for (final p in before)
+        if (!listed.contains(p.key.toLowerCase())) p.key,
+    };
+    if (missing.isEmpty) return;
+    final gone = <String>{};
+    for (final key in missing) {
+      if (archived) {
+        gone.add(key);
+        continue;
+      }
+      try {
+        await _api.project.show(key);
+      } on TixException catch (e) {
+        if (e.kind == TixErrorKind.notFound) gone.add(key);
+      }
+    }
+    await _eviction.forget(gone);
   }
 
   /// Every project, kept under the first page's key as one page with no
   /// cursor, so the project list opened offline holds all of them.
   Future<List<Project>> allProjects() async {
+    final before = await _cache.stored('projects', _projects);
     final all = <Project>[];
     String? cursor;
     do {
@@ -73,6 +124,7 @@ class TasksRepository {
       Page(items: all),
       (p) => p.toJson((e) => e.toJson()),
     );
+    if (before != null) await forgetHidden(before.value.items, all);
     return all;
   }
 
@@ -88,12 +140,31 @@ class TasksRepository {
       limit: pageSize,
     );
     if (cursor != null) return fresh;
-    return _cache.remember(
-      'tasks/$project',
-      fresh,
-      (p) => p.toJson((e) => e.toJson()),
-      decode: _tasks,
+    return _goneOnNotFound(
+      _cache.remember(
+        'tasks/$project',
+        fresh,
+        (p) => p.toJson((e) => e.toJson()),
+        decode: _tasks,
+      ),
+      () => _eviction.forget({project}),
+      project: project,
     );
+  }
+
+  static Future<T> _goneOnNotFound<T>(
+    Future<T> read,
+    Future<void> Function() forget, {
+    String? project,
+    String? task,
+  }) async {
+    try {
+      return await read;
+    } on TixException catch (e) {
+      if (e.kind != TixErrorKind.notFound) rethrow;
+      await forget();
+      throw e.about(project: project, task: task);
+    }
   }
 
   /// The first page of [project]'s tasks as last read, null when never read.
@@ -114,11 +185,15 @@ class TasksRepository {
       return outbox.draft(real) ??
           (throw const TixException(TixErrorKind.notFound));
     }
-    final task = await _cache.remember(
-      'task/$real',
-      _api.task.show(real),
-      (t) => t.toJson(),
-      decode: _task,
+    final task = await _goneOnNotFound(
+      _cache.remember(
+        'task/$real',
+        _api.task.show(real),
+        (t) => t.toJson(),
+        decode: _task,
+      ),
+      () => _eviction.forgetTask(real),
+      task: real,
     );
     return outbox?.overlay(task) ?? task;
   }

@@ -787,7 +787,57 @@ final class TasksRepositoryProvider
   }
 }
 
-String _$tasksRepositoryHash() => r'1c12db88d3bd82b80915e80f7f69da644bdf02bc';
+String _$tasksRepositoryHash() => r'c1e5c343f453120460af334fbab512368e05ef42';
+
+/// Drops what the active context saved about projects the reader may no
+/// longer see, with them the offline selection.
+
+@ProviderFor(projectEviction)
+final projectEvictionProvider = ProjectEvictionProvider._();
+
+/// Drops what the active context saved about projects the reader may no
+/// longer see, with them the offline selection.
+
+final class ProjectEvictionProvider
+    extends
+        $FunctionalProvider<ProjectEviction, ProjectEviction, ProjectEviction>
+    with $Provider<ProjectEviction> {
+  /// Drops what the active context saved about projects the reader may no
+  /// longer see, with them the offline selection.
+  ProjectEvictionProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'projectEvictionProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$projectEvictionHash();
+
+  @$internal
+  @override
+  $ProviderElement<ProjectEviction> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ProjectEviction create(Ref ref) {
+    return projectEviction(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ProjectEviction value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ProjectEviction>(value),
+    );
+  }
+}
+
+String _$projectEvictionHash() => r'e3b05f8a6cd14c67568b9d2cdef2966620718f50';
 
 /// What the task screen reads and changes, for the active session.
 
@@ -893,7 +943,7 @@ final class TaskListRepositoryProvider
 }
 
 String _$taskListRepositoryHash() =>
-    r'dafd267ebc6ac291d11b85acc0290fd9600012a3';
+    r'3b8ecea31db4dafca9237ddb4ec0be3b78db6774';
 
 /// View arrangements and saved filters for the active session.
 
@@ -1168,7 +1218,7 @@ final class ProjectsRepositoryProvider
 }
 
 String _$projectsRepositoryHash() =>
-    r'9cd7c0ce237b3c92400fb3739d8cda61f5a5bfd7';
+    r'875edada776623e888cb7a2ca8661e0b2aef6c66';
 
 /// The tenant's workflows, for the active session.
 

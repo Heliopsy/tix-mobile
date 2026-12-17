@@ -94,6 +94,22 @@ class OfflinePrefsRepository {
     await _store.write(keyOf(scope, 'starred'), '${choice.starred}');
   }
 
+  /// Takes the projects [keys] out of what [scope] keeps offline, ignoring
+  /// case, for projects the reader may no longer see.
+  Future<void> dropProjects(CacheScope scope, Set<String> keys) async {
+    final now = choice(scope);
+    final gone = {for (final k in keys) k.toLowerCase()};
+    final kept = {
+      for (final p in now.projects)
+        if (!gone.contains(p.toLowerCase())) p,
+    };
+    if (kept.length == now.projects.length) return;
+    await _store.write(
+      keyOf(scope, 'projects'),
+      jsonEncode(kept.toList()..sort()),
+    );
+  }
+
   /// When [scope] last finished a sync, null when never.
   DateTime? syncedAt(CacheScope scope) {
     final text = _store.read(keyOf(scope, 'synced'));

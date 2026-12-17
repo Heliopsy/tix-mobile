@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tix_mobile/src/core/errors/tix_exception.dart';
 import 'package:tix_mobile/src/core/quick/quick_add.dart';
+import 'package:tix_mobile/src/core/session/access.dart';
+import 'package:tix_mobile/src/core/session/project_rights.dart';
 import 'package:tix_mobile/src/core/session/session.dart';
 import 'package:tix_mobile/src/core/session/templates.dart';
 import 'package:tix_mobile/src/core/storage/providers.dart';
@@ -35,10 +37,12 @@ String? quickContext(Ref ref) => ref.watch(
   }),
 );
 
-/// Every project, for the picker and `+` completions.
+/// Every project the reader may add tasks to, for the picker and `+`
+/// completions: one whose role there allows writing tasks.
 @riverpod
 Future<List<Project>> quickProjects(Ref ref) async {
   final repo = ref.watch(tasksRepositoryProvider);
+  final access = await ref.watch(currentAccessProvider.future);
   final all = <Project>[];
   String? cursor;
   do {
@@ -46,7 +50,10 @@ Future<List<Project>> quickProjects(Ref ref) async {
     all.addAll(page.items);
     cursor = page.nextCursor;
   } while (cursor != null && all.length < quickListCap);
-  return all;
+  return [
+    for (final p in all)
+      if (ProjectRights.of(p, access).canWrite) p,
+  ];
 }
 
 /// Every tag, for `#` completions.

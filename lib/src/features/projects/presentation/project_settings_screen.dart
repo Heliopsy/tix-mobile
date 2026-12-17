@@ -9,6 +9,7 @@ import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/platform/attachments.dart' show PickedIcon;
 import 'package:tix_mobile/src/core/router/routes.dart';
 import 'package:tix_mobile/src/core/session/access.dart';
+import 'package:tix_mobile/src/core/session/project_rights.dart';
 import 'package:tix_mobile/src/core/widgets/async_body.dart';
 import 'package:tix_mobile/src/data/models/project_admin.dart';
 import 'package:tix_mobile/src/features/projects/application/project_admin.dart';
@@ -28,6 +29,8 @@ class ProjectSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final project = ref.watch(projectSettingsProvider(projectKey));
+    final rights = ref.watch(projectRightsNowProvider(projectKey));
+    final grants = ref.watch(projectAccessSupportedProvider).value == true;
     final access = ref.watch(currentAccessProvider).value ?? Access.none;
     return AsyncBody(
       value: project,
@@ -39,8 +42,10 @@ class ProjectSettingsScreen extends ConsumerWidget {
       data: (p) => _Editor(
         key: ValueKey(p.updatedAt ?? p.key),
         project: p,
-        canWrite: access.has(Scope.projectWrite),
-        canImport: access.has(Scope.import),
+        canWrite: rights.canManage,
+        canImport: rights.canImport,
+        canGrant: grants && rights.role == ProjectRole.manager,
+        canDelete: access.hasValue('project:write'),
       ),
     );
   }
@@ -51,12 +56,22 @@ class _Editor extends ConsumerStatefulWidget {
     required this.project,
     required this.canWrite,
     required this.canImport,
+    required this.canGrant,
+    required this.canDelete,
     super.key,
   });
 
   final Project project;
   final bool canWrite;
   final bool canImport;
+
+  /// Whether the server said the reader manages this project, so it has
+  /// grants and the reader may change them.
+  final bool canGrant;
+
+  /// Deleting a project takes the tenant-wide project:write; a manager
+  /// grant does not carry it.
+  final bool canDelete;
 
   @override
   ConsumerState<_Editor> createState() => _EditorState();
@@ -412,6 +427,21 @@ class _EditorState extends ConsumerState<_Editor> {
                       ),
                     ],
                   ),
+                  if (widget.canGrant)
+                    TixSection(
+                      title: l10n.projectAccessTitle,
+                      children: [
+                        ListTile(
+                          key: const Key('project.access'),
+                          leading: const Icon(Icons.lock_person_outlined),
+                          title: Text(l10n.projectAccessOpen),
+                          subtitle: Text(l10n.projectAccessOpenHelp),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () =>
+                              context.push(Routes.projectAccess(_p.key)),
+                        ),
+                      ],
+                    ),
                   if (widget.canImport)
                     TixSection(
                       title: l10n.transferImportTitle,
@@ -426,12 +456,12 @@ class _EditorState extends ConsumerState<_Editor> {
                         ),
                       ],
                     ),
-                  if (write)
+                  if ((write && _p.archivedAt == null) || widget.canDelete)
                     TixSection(
                       title: l10n.manageDangerZone,
                       danger: true,
                       children: [
-                        if (_p.archivedAt == null)
+                        if (write && _p.archivedAt == null)
                           _DangerRow(
                             title: l10n.projectArchive,
                             body: l10n.projectArchiveHelp,
@@ -441,15 +471,16 @@ class _EditorState extends ConsumerState<_Editor> {
                               onPressed: _archive,
                             ),
                           ),
-                        _DangerRow(
-                          title: l10n.projectDelete,
-                          body: l10n.projectDeleteHelp,
-                          button: TixButton.danger(
-                            key: const Key('project.delete'),
-                            label: l10n.projectDelete,
-                            onPressed: _delete,
+                        if (widget.canDelete)
+                          _DangerRow(
+                            title: l10n.projectDelete,
+                            body: l10n.projectDeleteHelp,
+                            button: TixButton.danger(
+                              key: const Key('project.delete'),
+                              label: l10n.projectDelete,
+                              onPressed: _delete,
+                            ),
                           ),
-                        ),
                       ],
                     ),
                 ],

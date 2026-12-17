@@ -472,7 +472,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorForbidden.
   ///
   /// In en, this message translates to:
-  /// **'This token is not allowed to do that.'**
+  /// **'Your role, or this token, does not allow that here.'**
   String get errorForbidden;
 
   /// No description provided for @errorNotFound.
@@ -5332,7 +5332,7 @@ abstract class AppLocalizations {
   /// No description provided for @projectReadOnly.
   ///
   /// In en, this message translates to:
-  /// **'You can see these settings but not change them: that needs project:write.'**
+  /// **'You can see these settings but not change them: that needs the manager role in this project.'**
   String get projectReadOnly;
 
   /// No description provided for @projectSaved.
@@ -17555,6 +17555,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'waiting'**
   String get dependencyGraphWaiting;
+
+  /// No description provided for @errorTaskGone.
+  ///
+  /// In en, this message translates to:
+  /// **'{ref} is gone, or no longer shared with you.'**
+  String errorTaskGone(String ref);
+
+  /// No description provided for @errorProjectGone.
+  ///
+  /// In en, this message translates to:
+  /// **'The project {project} is gone, or no longer shared with you.'**
+  String errorProjectGone(String project);
+
+  /// No description provided for @projectViewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You can view this project. Ask a manager of it to change your role.'**
+  String get projectViewOnly;
+
+  /// No description provided for @projectAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Access'**
+  String get projectAccessTitle;
+
+  /// No description provided for @projectAccessOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Who may use this project'**
+  String get projectAccessOpen;
+
+  /// No description provided for @projectAccessOpenHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Restrict the project and give people or groups a role in it.'**
+  String get projectAccessOpenHelp;
+
+  /// No description provided for @projectAccessRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'Restricted'**
+  String get projectAccessRestricted;
+
+  /// No description provided for @projectAccessRestrictedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only tenant admins and the people and groups below see this project.'**
+  String get projectAccessRestrictedHelp;
+
+  /// No description provided for @projectAccessRestrictedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Only admins and the grants below see {project} now.'**
+  String projectAccessRestrictedOn(String project);
+
+  /// No description provided for @projectAccessRestrictedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the tenant sees {project} now.'**
+  String projectAccessRestrictedOff(String project);
+
+  /// No description provided for @projectAccessGrants.
+  ///
+  /// In en, this message translates to:
+  /// **'Grants'**
+  String get projectAccessGrants;
+
+  /// No description provided for @projectAccessEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has a grant here. Everyone in the tenant uses the project with their tenant role.'**
+  String get projectAccessEmpty;
+
+  /// No description provided for @projectAccessGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant access'**
+  String get projectAccessGrant;
+
+  /// No description provided for @projectAccessGrantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant access to {project}'**
+  String projectAccessGrantTitle(String project);
+
+  /// No description provided for @projectAccessPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get projectAccessPerson;
+
+  /// No description provided for @projectAccessGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get projectAccessGroup;
+
+  /// No description provided for @projectAccessFindPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a person'**
+  String get projectAccessFindPerson;
+
+  /// No description provided for @projectAccessNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody matches.'**
+  String get projectAccessNoMatch;
+
+  /// No description provided for @projectAccessGroupName.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get projectAccessGroupName;
+
+  /// No description provided for @projectAccessGroupHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'As your identity provider or SCIM names it, such as Ops.'**
+  String get projectAccessGroupHelp;
+
+  /// No description provided for @projectAccessGrantButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant'**
+  String get projectAccessGrantButton;
+
+  /// No description provided for @projectAccessChangeRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Change role'**
+  String get projectAccessChangeRole;
+
+  /// No description provided for @projectAccessRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get projectAccessRemove;
+
+  /// No description provided for @projectAccessRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the grant of {subject}?'**
+  String projectAccessRemoveTitle(String subject);
+
+  /// No description provided for @projectAccessRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They go back to what their tenant role gives them here, or lose the project when it is restricted.'**
+  String get projectAccessRemoveBody;
+
+  /// No description provided for @projectAccessGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'{subject} is now {role} here.'**
+  String projectAccessGranted(String subject, String role);
+
+  /// No description provided for @projectAccessRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed the grant of {subject}.'**
+  String projectAccessRemoved(String subject);
+
+  /// No description provided for @projectAccessGroupRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Group · {role}'**
+  String projectAccessGroupRow(String role);
+
+  /// No description provided for @projectAccessRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role in this project'**
+  String get projectAccessRole;
+
+  /// No description provided for @projectRoleNone.
+  ///
+  /// In en, this message translates to:
+  /// **'no access'**
+  String get projectRoleNone;
+
+  /// No description provided for @projectRoleViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'viewer'**
+  String get projectRoleViewer;
+
+  /// No description provided for @projectRoleMember.
+  ///
+  /// In en, this message translates to:
+  /// **'member'**
+  String get projectRoleMember;
+
+  /// No description provided for @projectRoleMaintainer.
+  ///
+  /// In en, this message translates to:
+  /// **'maintainer'**
+  String get projectRoleMaintainer;
+
+  /// No description provided for @projectRoleManager.
+  ///
+  /// In en, this message translates to:
+  /// **'manager'**
+  String get projectRoleManager;
+
+  /// No description provided for @projectRoleNoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the project out of their sight.'**
+  String get projectRoleNoneHelp;
+
+  /// No description provided for @projectRoleViewerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads its tasks and comments.'**
+  String get projectRoleViewerHelp;
+
+  /// No description provided for @projectRoleMemberHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Also creates, edits, moves and claims tasks, comments and attaches.'**
+  String get projectRoleMemberHelp;
+
+  /// No description provided for @projectRoleMaintainerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Also deletes and imports tasks.'**
+  String get projectRoleMaintainerHelp;
+
+  /// No description provided for @projectRoleManagerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Also changes the project, its fields and who may use it.'**
+  String get projectRoleManagerHelp;
 }
 
 class _AppLocalizationsDelegate
