@@ -384,6 +384,11 @@ const bindings = <String, Binding>{
     wave: 3,
   ),
   'audit.list': Binding(feature: 'audit', action: 'browse', wave: 3),
+  'audit.facets': Binding(
+    feature: 'audit',
+    action: 'filter-vocabulary',
+    wave: 3,
+  ),
   'webhook.list': Binding(feature: 'integrations', action: 'webhooks', wave: 3),
   'webhook.put': Binding(
     feature: 'integrations',

@@ -1336,7 +1336,10 @@ mixin _$Actor {
 @JsonKey(name: 'id') String get id;/// Kind says whether the actor is a user, an agent or the system.
 @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) ActorKind? get kind;/// Memberships are every tenant the account is a member of, on the answer to
 /// WhoAmI for a session or a token carrying account:read.
-@JsonKey(name: 'memberships') List<AccountMembership> get memberships;/// ProjectID restricts the actor to one project when set, as a project-scoped
+@JsonKey(name: 'memberships') List<AccountMembership> get memberships;/// OwnerID is the person who owns an agent, who manages its tokens and to whose
+/// rights its tokens are held. Empty for a person, and for an agent only admins
+/// manage.
+@JsonKey(name: 'owner_id') String get ownerId;/// ProjectID restricts the actor to one project when set, as a project-scoped
 /// token does.
 @JsonKey(name: 'project_id') String get projectId;/// Role is the human's role in the tenant, whose scopes add to Scopes.
 @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? get role;/// Scopes are the scopes granted directly, as an API token's are; empty when
@@ -1373,20 +1376,20 @@ $ActorCopyWith<Actor> get copyWith => _$ActorCopyWithImpl<Actor>(this as Actor, 
 @override
 bool operator ==(Object other) {
   final _this = this as Actor;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Actor&&(identical(other.accountId, _this.accountId) || other.accountId == _this.accountId)&&(identical(other.avatarImage, _this.avatarImage) || other.avatarImage == _this.avatarImage)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.globalAdmin, _this.globalAdmin) || other.globalAdmin == _this.globalAdmin)&&(identical(other.handle, _this.handle) || other.handle == _this.handle)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&const DeepCollectionEquality().equals(other.memberships, _this.memberships)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.role, _this.role) || other.role == _this.role)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.secondFactorDue, _this.secondFactorDue) || other.secondFactorDue == _this.secondFactorDue)&&(identical(other.secondFactorEnrollmentRequired, _this.secondFactorEnrollmentRequired) || other.secondFactorEnrollmentRequired == _this.secondFactorEnrollmentRequired)&&(identical(other.sessionExpiresAt, _this.sessionExpiresAt) || other.sessionExpiresAt == _this.sessionExpiresAt)&&(identical(other.tenantIcon, _this.tenantIcon) || other.tenantIcon == _this.tenantIcon)&&(identical(other.tenantIconImage, _this.tenantIconImage) || other.tenantIconImage == _this.tenantIconImage)&&(identical(other.tenantIconName, _this.tenantIconName) || other.tenantIconName == _this.tenantIconName)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId)&&(identical(other.tenantKey, _this.tenantKey) || other.tenantKey == _this.tenantKey)&&(identical(other.tenantName, _this.tenantName) || other.tenantName == _this.tenantName)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.tokenId, _this.tokenId) || other.tokenId == _this.tokenId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Actor&&(identical(other.accountId, _this.accountId) || other.accountId == _this.accountId)&&(identical(other.avatarImage, _this.avatarImage) || other.avatarImage == _this.avatarImage)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.globalAdmin, _this.globalAdmin) || other.globalAdmin == _this.globalAdmin)&&(identical(other.handle, _this.handle) || other.handle == _this.handle)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&const DeepCollectionEquality().equals(other.memberships, _this.memberships)&&(identical(other.ownerId, _this.ownerId) || other.ownerId == _this.ownerId)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.role, _this.role) || other.role == _this.role)&&const DeepCollectionEquality().equals(other.scopes, _this.scopes)&&(identical(other.secondFactorDue, _this.secondFactorDue) || other.secondFactorDue == _this.secondFactorDue)&&(identical(other.secondFactorEnrollmentRequired, _this.secondFactorEnrollmentRequired) || other.secondFactorEnrollmentRequired == _this.secondFactorEnrollmentRequired)&&(identical(other.sessionExpiresAt, _this.sessionExpiresAt) || other.sessionExpiresAt == _this.sessionExpiresAt)&&(identical(other.tenantIcon, _this.tenantIcon) || other.tenantIcon == _this.tenantIcon)&&(identical(other.tenantIconImage, _this.tenantIconImage) || other.tenantIconImage == _this.tenantIconImage)&&(identical(other.tenantIconName, _this.tenantIconName) || other.tenantIconName == _this.tenantIconName)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId)&&(identical(other.tenantKey, _this.tenantKey) || other.tenantKey == _this.tenantKey)&&(identical(other.tenantName, _this.tenantName) || other.tenantName == _this.tenantName)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.tokenId, _this.tokenId) || other.tokenId == _this.tokenId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Actor;
-  return Object.hashAll([runtimeType,_this.accountId,_this.avatarImage,_this.displayName,_this.email,_this.globalAdmin,_this.handle,_this.id,_this.kind,const DeepCollectionEquality().hash(_this.memberships),_this.projectId,_this.role,const DeepCollectionEquality().hash(_this.scopes),_this.secondFactorDue,_this.secondFactorEnrollmentRequired,_this.sessionExpiresAt,_this.tenantIcon,_this.tenantIconImage,_this.tenantIconName,_this.tenantId,_this.tenantKey,_this.tenantName,_this.theme,_this.tokenId]);
+  return Object.hashAll([runtimeType,_this.accountId,_this.avatarImage,_this.displayName,_this.email,_this.globalAdmin,_this.handle,_this.id,_this.kind,const DeepCollectionEquality().hash(_this.memberships),_this.ownerId,_this.projectId,_this.role,const DeepCollectionEquality().hash(_this.scopes),_this.secondFactorDue,_this.secondFactorEnrollmentRequired,_this.sessionExpiresAt,_this.tenantIcon,_this.tenantIconImage,_this.tenantIconName,_this.tenantId,_this.tenantKey,_this.tenantName,_this.theme,_this.tokenId]);
 }
 
 @override
 String toString() {
   final _this = this as Actor;
-  return 'Actor(accountId: ${_this.accountId}, avatarImage: ${_this.avatarImage}, displayName: ${_this.displayName}, email: ${_this.email}, globalAdmin: ${_this.globalAdmin}, handle: ${_this.handle}, id: ${_this.id}, kind: ${_this.kind}, memberships: ${_this.memberships}, projectId: ${_this.projectId}, role: ${_this.role}, scopes: ${_this.scopes}, secondFactorDue: ${_this.secondFactorDue}, secondFactorEnrollmentRequired: ${_this.secondFactorEnrollmentRequired}, sessionExpiresAt: ${_this.sessionExpiresAt}, tenantIcon: ${_this.tenantIcon}, tenantIconImage: ${_this.tenantIconImage}, tenantIconName: ${_this.tenantIconName}, tenantId: ${_this.tenantId}, tenantKey: ${_this.tenantKey}, tenantName: ${_this.tenantName}, theme: ${_this.theme}, tokenId: ${_this.tokenId})';
+  return 'Actor(accountId: ${_this.accountId}, avatarImage: ${_this.avatarImage}, displayName: ${_this.displayName}, email: ${_this.email}, globalAdmin: ${_this.globalAdmin}, handle: ${_this.handle}, id: ${_this.id}, kind: ${_this.kind}, memberships: ${_this.memberships}, ownerId: ${_this.ownerId}, projectId: ${_this.projectId}, role: ${_this.role}, scopes: ${_this.scopes}, secondFactorDue: ${_this.secondFactorDue}, secondFactorEnrollmentRequired: ${_this.secondFactorEnrollmentRequired}, sessionExpiresAt: ${_this.sessionExpiresAt}, tenantIcon: ${_this.tenantIcon}, tenantIconImage: ${_this.tenantIconImage}, tenantIconName: ${_this.tenantIconName}, tenantId: ${_this.tenantId}, tenantKey: ${_this.tenantKey}, tenantName: ${_this.tenantName}, theme: ${_this.theme}, tokenId: ${_this.tokenId})';
 }
 
 
@@ -1397,7 +1400,7 @@ abstract mixin class $ActorCopyWith<$Res>  {
   factory $ActorCopyWith(Actor value, $Res Function(Actor) _then) = _$ActorCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'account_id') String accountId,@JsonKey(name: 'avatar_image') String avatarImage,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'handle') String handle,@JsonKey(name: 'id') String id,@JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) ActorKind? kind,@JsonKey(name: 'memberships') List<AccountMembership> memberships,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'second_factor_due')@TixDateTime() DateTime? secondFactorDue,@JsonKey(name: 'second_factor_enrollment_required') bool secondFactorEnrollmentRequired,@JsonKey(name: 'session_expires_at')@TixDateTime() DateTime? sessionExpiresAt,@JsonKey(name: 'tenant_icon') String tenantIcon,@JsonKey(name: 'tenant_icon_image') String tenantIconImage,@JsonKey(name: 'tenant_icon_name') String tenantIconName,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'tenant_key') String tenantKey,@JsonKey(name: 'tenant_name') String tenantName,@JsonKey(name: 'theme') Theme? theme,@JsonKey(name: 'token_id') String tokenId
+@JsonKey(name: 'account_id') String accountId,@JsonKey(name: 'avatar_image') String avatarImage,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'handle') String handle,@JsonKey(name: 'id') String id,@JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) ActorKind? kind,@JsonKey(name: 'memberships') List<AccountMembership> memberships,@JsonKey(name: 'owner_id') String ownerId,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'second_factor_due')@TixDateTime() DateTime? secondFactorDue,@JsonKey(name: 'second_factor_enrollment_required') bool secondFactorEnrollmentRequired,@JsonKey(name: 'session_expires_at')@TixDateTime() DateTime? sessionExpiresAt,@JsonKey(name: 'tenant_icon') String tenantIcon,@JsonKey(name: 'tenant_icon_image') String tenantIconImage,@JsonKey(name: 'tenant_icon_name') String tenantIconName,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'tenant_key') String tenantKey,@JsonKey(name: 'tenant_name') String tenantName,@JsonKey(name: 'theme') Theme? theme,@JsonKey(name: 'token_id') String tokenId
 });
 
 
@@ -1414,7 +1417,7 @@ class _$ActorCopyWithImpl<$Res>
 
 /// Create a copy of Actor
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? accountId = null,Object? avatarImage = null,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? handle = null,Object? id = null,Object? kind = freezed,Object? memberships = null,Object? projectId = null,Object? role = freezed,Object? scopes = null,Object? secondFactorDue = freezed,Object? secondFactorEnrollmentRequired = null,Object? sessionExpiresAt = freezed,Object? tenantIcon = null,Object? tenantIconImage = null,Object? tenantIconName = null,Object? tenantId = null,Object? tenantKey = null,Object? tenantName = null,Object? theme = freezed,Object? tokenId = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? accountId = null,Object? avatarImage = null,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? handle = null,Object? id = null,Object? kind = freezed,Object? memberships = null,Object? ownerId = null,Object? projectId = null,Object? role = freezed,Object? scopes = null,Object? secondFactorDue = freezed,Object? secondFactorEnrollmentRequired = null,Object? sessionExpiresAt = freezed,Object? tenantIcon = null,Object? tenantIconImage = null,Object? tenantIconName = null,Object? tenantId = null,Object? tenantKey = null,Object? tenantName = null,Object? theme = freezed,Object? tokenId = null,}) {
   return _then(Actor(
 accountId: null == accountId ? _self.accountId : accountId // ignore: cast_nullable_to_non_nullable
 as String,avatarImage: null == avatarImage ? _self.avatarImage : avatarImage // ignore: cast_nullable_to_non_nullable
@@ -1425,7 +1428,8 @@ as bool,handle: null == handle ? _self.handle : handle // ignore: cast_nullable_
 as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: freezed == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as ActorKind?,memberships: null == memberships ? _self.memberships : memberships // ignore: cast_nullable_to_non_nullable
-as List<AccountMembership>,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
+as List<AccountMembership>,ownerId: null == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
+as String,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
 as String,role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as Role?,scopes: null == scopes ? _self.scopes : scopes // ignore: cast_nullable_to_non_nullable
 as List<String>,secondFactorDue: freezed == secondFactorDue ? _self.secondFactorDue : secondFactorDue // ignore: cast_nullable_to_non_nullable
@@ -1536,10 +1540,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'account_id')  String accountId, @JsonKey(name: 'avatar_image')  String avatarImage, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'id')  String id, @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  ActorKind? kind, @JsonKey(name: 'memberships')  List<AccountMembership> memberships, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'second_factor_enrollment_required')  bool secondFactorEnrollmentRequired, @JsonKey(name: 'session_expires_at')@TixDateTime()  DateTime? sessionExpiresAt, @JsonKey(name: 'tenant_icon')  String tenantIcon, @JsonKey(name: 'tenant_icon_image')  String tenantIconImage, @JsonKey(name: 'tenant_icon_name')  String tenantIconName, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'tenant_key')  String tenantKey, @JsonKey(name: 'tenant_name')  String tenantName, @JsonKey(name: 'theme')  Theme? theme, @JsonKey(name: 'token_id')  String tokenId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'account_id')  String accountId, @JsonKey(name: 'avatar_image')  String avatarImage, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'id')  String id, @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  ActorKind? kind, @JsonKey(name: 'memberships')  List<AccountMembership> memberships, @JsonKey(name: 'owner_id')  String ownerId, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'second_factor_enrollment_required')  bool secondFactorEnrollmentRequired, @JsonKey(name: 'session_expires_at')@TixDateTime()  DateTime? sessionExpiresAt, @JsonKey(name: 'tenant_icon')  String tenantIcon, @JsonKey(name: 'tenant_icon_image')  String tenantIconImage, @JsonKey(name: 'tenant_icon_name')  String tenantIconName, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'tenant_key')  String tenantKey, @JsonKey(name: 'tenant_name')  String tenantName, @JsonKey(name: 'theme')  Theme? theme, @JsonKey(name: 'token_id')  String tokenId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Actor() when $default != null:
-return $default(_that.accountId,_that.avatarImage,_that.displayName,_that.email,_that.globalAdmin,_that.handle,_that.id,_that.kind,_that.memberships,_that.projectId,_that.role,_that.scopes,_that.secondFactorDue,_that.secondFactorEnrollmentRequired,_that.sessionExpiresAt,_that.tenantIcon,_that.tenantIconImage,_that.tenantIconName,_that.tenantId,_that.tenantKey,_that.tenantName,_that.theme,_that.tokenId);case _:
+return $default(_that.accountId,_that.avatarImage,_that.displayName,_that.email,_that.globalAdmin,_that.handle,_that.id,_that.kind,_that.memberships,_that.ownerId,_that.projectId,_that.role,_that.scopes,_that.secondFactorDue,_that.secondFactorEnrollmentRequired,_that.sessionExpiresAt,_that.tenantIcon,_that.tenantIconImage,_that.tenantIconName,_that.tenantId,_that.tenantKey,_that.tenantName,_that.theme,_that.tokenId);case _:
   return orElse();
 
 }
@@ -1557,10 +1561,10 @@ return $default(_that.accountId,_that.avatarImage,_that.displayName,_that.email,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'account_id')  String accountId, @JsonKey(name: 'avatar_image')  String avatarImage, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'id')  String id, @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  ActorKind? kind, @JsonKey(name: 'memberships')  List<AccountMembership> memberships, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'second_factor_enrollment_required')  bool secondFactorEnrollmentRequired, @JsonKey(name: 'session_expires_at')@TixDateTime()  DateTime? sessionExpiresAt, @JsonKey(name: 'tenant_icon')  String tenantIcon, @JsonKey(name: 'tenant_icon_image')  String tenantIconImage, @JsonKey(name: 'tenant_icon_name')  String tenantIconName, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'tenant_key')  String tenantKey, @JsonKey(name: 'tenant_name')  String tenantName, @JsonKey(name: 'theme')  Theme? theme, @JsonKey(name: 'token_id')  String tokenId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'account_id')  String accountId, @JsonKey(name: 'avatar_image')  String avatarImage, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'id')  String id, @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  ActorKind? kind, @JsonKey(name: 'memberships')  List<AccountMembership> memberships, @JsonKey(name: 'owner_id')  String ownerId, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'second_factor_enrollment_required')  bool secondFactorEnrollmentRequired, @JsonKey(name: 'session_expires_at')@TixDateTime()  DateTime? sessionExpiresAt, @JsonKey(name: 'tenant_icon')  String tenantIcon, @JsonKey(name: 'tenant_icon_image')  String tenantIconImage, @JsonKey(name: 'tenant_icon_name')  String tenantIconName, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'tenant_key')  String tenantKey, @JsonKey(name: 'tenant_name')  String tenantName, @JsonKey(name: 'theme')  Theme? theme, @JsonKey(name: 'token_id')  String tokenId)  $default,) {final _that = this;
 switch (_that) {
 case _Actor():
-return $default(_that.accountId,_that.avatarImage,_that.displayName,_that.email,_that.globalAdmin,_that.handle,_that.id,_that.kind,_that.memberships,_that.projectId,_that.role,_that.scopes,_that.secondFactorDue,_that.secondFactorEnrollmentRequired,_that.sessionExpiresAt,_that.tenantIcon,_that.tenantIconImage,_that.tenantIconName,_that.tenantId,_that.tenantKey,_that.tenantName,_that.theme,_that.tokenId);case _:
+return $default(_that.accountId,_that.avatarImage,_that.displayName,_that.email,_that.globalAdmin,_that.handle,_that.id,_that.kind,_that.memberships,_that.ownerId,_that.projectId,_that.role,_that.scopes,_that.secondFactorDue,_that.secondFactorEnrollmentRequired,_that.sessionExpiresAt,_that.tenantIcon,_that.tenantIconImage,_that.tenantIconName,_that.tenantId,_that.tenantKey,_that.tenantName,_that.theme,_that.tokenId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1577,10 +1581,10 @@ return $default(_that.accountId,_that.avatarImage,_that.displayName,_that.email,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'account_id')  String accountId, @JsonKey(name: 'avatar_image')  String avatarImage, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'id')  String id, @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  ActorKind? kind, @JsonKey(name: 'memberships')  List<AccountMembership> memberships, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'second_factor_enrollment_required')  bool secondFactorEnrollmentRequired, @JsonKey(name: 'session_expires_at')@TixDateTime()  DateTime? sessionExpiresAt, @JsonKey(name: 'tenant_icon')  String tenantIcon, @JsonKey(name: 'tenant_icon_image')  String tenantIconImage, @JsonKey(name: 'tenant_icon_name')  String tenantIconName, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'tenant_key')  String tenantKey, @JsonKey(name: 'tenant_name')  String tenantName, @JsonKey(name: 'theme')  Theme? theme, @JsonKey(name: 'token_id')  String tokenId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'account_id')  String accountId, @JsonKey(name: 'avatar_image')  String avatarImage, @JsonKey(name: 'display_name')  String displayName, @JsonKey(name: 'email')  String email, @JsonKey(name: 'global_admin')  bool globalAdmin, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'id')  String id, @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  ActorKind? kind, @JsonKey(name: 'memberships')  List<AccountMembership> memberships, @JsonKey(name: 'owner_id')  String ownerId, @JsonKey(name: 'project_id')  String projectId, @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Role? role, @JsonKey(name: 'scopes')  List<String> scopes, @JsonKey(name: 'second_factor_due')@TixDateTime()  DateTime? secondFactorDue, @JsonKey(name: 'second_factor_enrollment_required')  bool secondFactorEnrollmentRequired, @JsonKey(name: 'session_expires_at')@TixDateTime()  DateTime? sessionExpiresAt, @JsonKey(name: 'tenant_icon')  String tenantIcon, @JsonKey(name: 'tenant_icon_image')  String tenantIconImage, @JsonKey(name: 'tenant_icon_name')  String tenantIconName, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'tenant_key')  String tenantKey, @JsonKey(name: 'tenant_name')  String tenantName, @JsonKey(name: 'theme')  Theme? theme, @JsonKey(name: 'token_id')  String tokenId)?  $default,) {final _that = this;
 switch (_that) {
 case _Actor() when $default != null:
-return $default(_that.accountId,_that.avatarImage,_that.displayName,_that.email,_that.globalAdmin,_that.handle,_that.id,_that.kind,_that.memberships,_that.projectId,_that.role,_that.scopes,_that.secondFactorDue,_that.secondFactorEnrollmentRequired,_that.sessionExpiresAt,_that.tenantIcon,_that.tenantIconImage,_that.tenantIconName,_that.tenantId,_that.tenantKey,_that.tenantName,_that.theme,_that.tokenId);case _:
+return $default(_that.accountId,_that.avatarImage,_that.displayName,_that.email,_that.globalAdmin,_that.handle,_that.id,_that.kind,_that.memberships,_that.ownerId,_that.projectId,_that.role,_that.scopes,_that.secondFactorDue,_that.secondFactorEnrollmentRequired,_that.sessionExpiresAt,_that.tenantIcon,_that.tenantIconImage,_that.tenantIconName,_that.tenantId,_that.tenantKey,_that.tenantName,_that.theme,_that.tokenId);case _:
   return null;
 
 }
@@ -1592,7 +1596,7 @@ return $default(_that.accountId,_that.avatarImage,_that.displayName,_that.email,
 @JsonSerializable()
 
 class _Actor implements Actor {
-  const _Actor({@JsonKey(name: 'account_id') this.accountId = '', @JsonKey(name: 'avatar_image') this.avatarImage = '', @JsonKey(name: 'display_name') this.displayName = '', @JsonKey(name: 'email') this.email = '', @JsonKey(name: 'global_admin') this.globalAdmin = false, @JsonKey(name: 'handle') this.handle = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.kind, @JsonKey(name: 'memberships')  List<AccountMembership> memberships = const <AccountMembership>[], @JsonKey(name: 'project_id') this.projectId = '', @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.role, @JsonKey(name: 'scopes')  List<String> scopes = const <String>[], @JsonKey(name: 'second_factor_due')@TixDateTime() this.secondFactorDue, @JsonKey(name: 'second_factor_enrollment_required') this.secondFactorEnrollmentRequired = false, @JsonKey(name: 'session_expires_at')@TixDateTime() this.sessionExpiresAt, @JsonKey(name: 'tenant_icon') this.tenantIcon = '', @JsonKey(name: 'tenant_icon_image') this.tenantIconImage = '', @JsonKey(name: 'tenant_icon_name') this.tenantIconName = '', @JsonKey(name: 'tenant_id') this.tenantId = '', @JsonKey(name: 'tenant_key') this.tenantKey = '', @JsonKey(name: 'tenant_name') this.tenantName = '', @JsonKey(name: 'theme') this.theme, @JsonKey(name: 'token_id') this.tokenId = ''}): _memberships = memberships,_scopes = scopes;
+  const _Actor({@JsonKey(name: 'account_id') this.accountId = '', @JsonKey(name: 'avatar_image') this.avatarImage = '', @JsonKey(name: 'display_name') this.displayName = '', @JsonKey(name: 'email') this.email = '', @JsonKey(name: 'global_admin') this.globalAdmin = false, @JsonKey(name: 'handle') this.handle = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.kind, @JsonKey(name: 'memberships')  List<AccountMembership> memberships = const <AccountMembership>[], @JsonKey(name: 'owner_id') this.ownerId = '', @JsonKey(name: 'project_id') this.projectId = '', @JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.role, @JsonKey(name: 'scopes')  List<String> scopes = const <String>[], @JsonKey(name: 'second_factor_due')@TixDateTime() this.secondFactorDue, @JsonKey(name: 'second_factor_enrollment_required') this.secondFactorEnrollmentRequired = false, @JsonKey(name: 'session_expires_at')@TixDateTime() this.sessionExpiresAt, @JsonKey(name: 'tenant_icon') this.tenantIcon = '', @JsonKey(name: 'tenant_icon_image') this.tenantIconImage = '', @JsonKey(name: 'tenant_icon_name') this.tenantIconName = '', @JsonKey(name: 'tenant_id') this.tenantId = '', @JsonKey(name: 'tenant_key') this.tenantKey = '', @JsonKey(name: 'tenant_name') this.tenantName = '', @JsonKey(name: 'theme') this.theme, @JsonKey(name: 'token_id') this.tokenId = ''}): _memberships = memberships,_scopes = scopes;
   factory _Actor.fromJson(Map<String, dynamic> json) => _$ActorFromJson(json);
 
 /// AccountID is the account behind a user actor, on the answer to WhoAmI.
@@ -1625,6 +1629,10 @@ class _Actor implements Actor {
   return EqualUnmodifiableListView(_memberships);
 }
 
+/// OwnerID is the person who owns an agent, who manages its tokens and to whose
+/// rights its tokens are held. Empty for a person, and for an agent only admins
+/// manage.
+@override@JsonKey(name: 'owner_id') final  String ownerId;
 /// ProjectID restricts the actor to one project when set, as a project-scoped
 /// token does.
 @override@JsonKey(name: 'project_id') final  String projectId;
@@ -1684,18 +1692,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Actor&&(identical(other.accountId, accountId) || other.accountId == accountId)&&(identical(other.avatarImage, avatarImage) || other.avatarImage == avatarImage)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.email, email) || other.email == email)&&(identical(other.globalAdmin, globalAdmin) || other.globalAdmin == globalAdmin)&&(identical(other.handle, handle) || other.handle == handle)&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&const DeepCollectionEquality().equals(other.memberships, _memberships)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.role, role) || other.role == role)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.secondFactorDue, secondFactorDue) || other.secondFactorDue == secondFactorDue)&&(identical(other.secondFactorEnrollmentRequired, secondFactorEnrollmentRequired) || other.secondFactorEnrollmentRequired == secondFactorEnrollmentRequired)&&(identical(other.sessionExpiresAt, sessionExpiresAt) || other.sessionExpiresAt == sessionExpiresAt)&&(identical(other.tenantIcon, tenantIcon) || other.tenantIcon == tenantIcon)&&(identical(other.tenantIconImage, tenantIconImage) || other.tenantIconImage == tenantIconImage)&&(identical(other.tenantIconName, tenantIconName) || other.tenantIconName == tenantIconName)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.tenantKey, tenantKey) || other.tenantKey == tenantKey)&&(identical(other.tenantName, tenantName) || other.tenantName == tenantName)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.tokenId, tokenId) || other.tokenId == tokenId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Actor&&(identical(other.accountId, accountId) || other.accountId == accountId)&&(identical(other.avatarImage, avatarImage) || other.avatarImage == avatarImage)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.email, email) || other.email == email)&&(identical(other.globalAdmin, globalAdmin) || other.globalAdmin == globalAdmin)&&(identical(other.handle, handle) || other.handle == handle)&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&const DeepCollectionEquality().equals(other.memberships, _memberships)&&(identical(other.ownerId, ownerId) || other.ownerId == ownerId)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.role, role) || other.role == role)&&const DeepCollectionEquality().equals(other.scopes, _scopes)&&(identical(other.secondFactorDue, secondFactorDue) || other.secondFactorDue == secondFactorDue)&&(identical(other.secondFactorEnrollmentRequired, secondFactorEnrollmentRequired) || other.secondFactorEnrollmentRequired == secondFactorEnrollmentRequired)&&(identical(other.sessionExpiresAt, sessionExpiresAt) || other.sessionExpiresAt == sessionExpiresAt)&&(identical(other.tenantIcon, tenantIcon) || other.tenantIcon == tenantIcon)&&(identical(other.tenantIconImage, tenantIconImage) || other.tenantIconImage == tenantIconImage)&&(identical(other.tenantIconName, tenantIconName) || other.tenantIconName == tenantIconName)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.tenantKey, tenantKey) || other.tenantKey == tenantKey)&&(identical(other.tenantName, tenantName) || other.tenantName == tenantName)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.tokenId, tokenId) || other.tokenId == tokenId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,accountId,avatarImage,displayName,email,globalAdmin,handle,id,kind,const DeepCollectionEquality().hash(_memberships),projectId,role,const DeepCollectionEquality().hash(_scopes),secondFactorDue,secondFactorEnrollmentRequired,sessionExpiresAt,tenantIcon,tenantIconImage,tenantIconName,tenantId,tenantKey,tenantName,theme,tokenId]);
+    return Object.hashAll([runtimeType,accountId,avatarImage,displayName,email,globalAdmin,handle,id,kind,const DeepCollectionEquality().hash(_memberships),ownerId,projectId,role,const DeepCollectionEquality().hash(_scopes),secondFactorDue,secondFactorEnrollmentRequired,sessionExpiresAt,tenantIcon,tenantIconImage,tenantIconName,tenantId,tenantKey,tenantName,theme,tokenId]);
 }
 
 @override
 String toString() {
-    return 'Actor(accountId: $accountId, avatarImage: $avatarImage, displayName: $displayName, email: $email, globalAdmin: $globalAdmin, handle: $handle, id: $id, kind: $kind, memberships: $memberships, projectId: $projectId, role: $role, scopes: $scopes, secondFactorDue: $secondFactorDue, secondFactorEnrollmentRequired: $secondFactorEnrollmentRequired, sessionExpiresAt: $sessionExpiresAt, tenantIcon: $tenantIcon, tenantIconImage: $tenantIconImage, tenantIconName: $tenantIconName, tenantId: $tenantId, tenantKey: $tenantKey, tenantName: $tenantName, theme: $theme, tokenId: $tokenId)';
+    return 'Actor(accountId: $accountId, avatarImage: $avatarImage, displayName: $displayName, email: $email, globalAdmin: $globalAdmin, handle: $handle, id: $id, kind: $kind, memberships: $memberships, ownerId: $ownerId, projectId: $projectId, role: $role, scopes: $scopes, secondFactorDue: $secondFactorDue, secondFactorEnrollmentRequired: $secondFactorEnrollmentRequired, sessionExpiresAt: $sessionExpiresAt, tenantIcon: $tenantIcon, tenantIconImage: $tenantIconImage, tenantIconName: $tenantIconName, tenantId: $tenantId, tenantKey: $tenantKey, tenantName: $tenantName, theme: $theme, tokenId: $tokenId)';
 }
 
 
@@ -1706,7 +1714,7 @@ abstract mixin class _$ActorCopyWith<$Res> implements $ActorCopyWith<$Res> {
   factory _$ActorCopyWith(_Actor value, $Res Function(_Actor) _then) = __$ActorCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'account_id') String accountId,@JsonKey(name: 'avatar_image') String avatarImage,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'handle') String handle,@JsonKey(name: 'id') String id,@JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) ActorKind? kind,@JsonKey(name: 'memberships') List<AccountMembership> memberships,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'second_factor_due')@TixDateTime() DateTime? secondFactorDue,@JsonKey(name: 'second_factor_enrollment_required') bool secondFactorEnrollmentRequired,@JsonKey(name: 'session_expires_at')@TixDateTime() DateTime? sessionExpiresAt,@JsonKey(name: 'tenant_icon') String tenantIcon,@JsonKey(name: 'tenant_icon_image') String tenantIconImage,@JsonKey(name: 'tenant_icon_name') String tenantIconName,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'tenant_key') String tenantKey,@JsonKey(name: 'tenant_name') String tenantName,@JsonKey(name: 'theme') Theme? theme,@JsonKey(name: 'token_id') String tokenId
+@JsonKey(name: 'account_id') String accountId,@JsonKey(name: 'avatar_image') String avatarImage,@JsonKey(name: 'display_name') String displayName,@JsonKey(name: 'email') String email,@JsonKey(name: 'global_admin') bool globalAdmin,@JsonKey(name: 'handle') String handle,@JsonKey(name: 'id') String id,@JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) ActorKind? kind,@JsonKey(name: 'memberships') List<AccountMembership> memberships,@JsonKey(name: 'owner_id') String ownerId,@JsonKey(name: 'project_id') String projectId,@JsonKey(name: 'role', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Role? role,@JsonKey(name: 'scopes') List<String> scopes,@JsonKey(name: 'second_factor_due')@TixDateTime() DateTime? secondFactorDue,@JsonKey(name: 'second_factor_enrollment_required') bool secondFactorEnrollmentRequired,@JsonKey(name: 'session_expires_at')@TixDateTime() DateTime? sessionExpiresAt,@JsonKey(name: 'tenant_icon') String tenantIcon,@JsonKey(name: 'tenant_icon_image') String tenantIconImage,@JsonKey(name: 'tenant_icon_name') String tenantIconName,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'tenant_key') String tenantKey,@JsonKey(name: 'tenant_name') String tenantName,@JsonKey(name: 'theme') Theme? theme,@JsonKey(name: 'token_id') String tokenId
 });
 
 
@@ -1723,7 +1731,7 @@ class __$ActorCopyWithImpl<$Res>
 
 /// Create a copy of Actor
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? accountId = null,Object? avatarImage = null,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? handle = null,Object? id = null,Object? kind = freezed,Object? memberships = null,Object? projectId = null,Object? role = freezed,Object? scopes = null,Object? secondFactorDue = freezed,Object? secondFactorEnrollmentRequired = null,Object? sessionExpiresAt = freezed,Object? tenantIcon = null,Object? tenantIconImage = null,Object? tenantIconName = null,Object? tenantId = null,Object? tenantKey = null,Object? tenantName = null,Object? theme = freezed,Object? tokenId = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? accountId = null,Object? avatarImage = null,Object? displayName = null,Object? email = null,Object? globalAdmin = null,Object? handle = null,Object? id = null,Object? kind = freezed,Object? memberships = null,Object? ownerId = null,Object? projectId = null,Object? role = freezed,Object? scopes = null,Object? secondFactorDue = freezed,Object? secondFactorEnrollmentRequired = null,Object? sessionExpiresAt = freezed,Object? tenantIcon = null,Object? tenantIconImage = null,Object? tenantIconName = null,Object? tenantId = null,Object? tenantKey = null,Object? tenantName = null,Object? theme = freezed,Object? tokenId = null,}) {
   return _then(_Actor(
 accountId: null == accountId ? _self.accountId : accountId // ignore: cast_nullable_to_non_nullable
 as String,avatarImage: null == avatarImage ? _self.avatarImage : avatarImage // ignore: cast_nullable_to_non_nullable
@@ -1734,7 +1742,8 @@ as bool,handle: null == handle ? _self.handle : handle // ignore: cast_nullable_
 as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,kind: freezed == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as ActorKind?,memberships: null == memberships ? _self._memberships : memberships // ignore: cast_nullable_to_non_nullable
-as List<AccountMembership>,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
+as List<AccountMembership>,ownerId: null == ownerId ? _self.ownerId : ownerId // ignore: cast_nullable_to_non_nullable
+as String,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
 as String,role: freezed == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as Role?,scopes: null == scopes ? _self._scopes : scopes // ignore: cast_nullable_to_non_nullable
 as List<String>,secondFactorDue: freezed == secondFactorDue ? _self.secondFactorDue : secondFactorDue // ignore: cast_nullable_to_non_nullable
@@ -3848,18 +3857,1259 @@ as int,
 
 
 /// @nodoc
+mixin _$AuditAction {
+
+@JsonKey(name: 'kinds') List<String> get kinds;@JsonKey(name: 'label') String get label;@JsonKey(name: 'value') String get value;
+/// Create a copy of AuditAction
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuditActionCopyWith<AuditAction> get copyWith => _$AuditActionCopyWithImpl<AuditAction>(this as AuditAction, _$identity);
+
+  /// Serializes this AuditAction to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AuditAction;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuditAction&&const DeepCollectionEquality().equals(other.kinds, _this.kinds)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.value, _this.value) || other.value == _this.value));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AuditAction;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.kinds),_this.label,_this.value);
+}
+
+@override
+String toString() {
+  final _this = this as AuditAction;
+  return 'AuditAction(kinds: ${_this.kinds}, label: ${_this.label}, value: ${_this.value})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuditActionCopyWith<$Res>  {
+  factory $AuditActionCopyWith(AuditAction value, $Res Function(AuditAction) _then) = _$AuditActionCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'kinds') List<String> kinds,@JsonKey(name: 'label') String label,@JsonKey(name: 'value') String value
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuditActionCopyWithImpl<$Res>
+    implements $AuditActionCopyWith<$Res> {
+  _$AuditActionCopyWithImpl(this._self, this._then);
+
+  final AuditAction _self;
+  final $Res Function(AuditAction) _then;
+
+/// Create a copy of AuditAction
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? kinds = null,Object? label = null,Object? value = null,}) {
+  return _then(AuditAction(
+kinds: null == kinds ? _self.kinds : kinds // ignore: cast_nullable_to_non_nullable
+as List<String>,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AuditAction].
+extension AuditActionPatterns on AuditAction {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AuditAction value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AuditAction() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AuditAction value)  $default,){
+final _that = this;
+switch (_that) {
+case _AuditAction():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AuditAction value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AuditAction() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'kinds')  List<String> kinds, @JsonKey(name: 'label')  String label, @JsonKey(name: 'value')  String value)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AuditAction() when $default != null:
+return $default(_that.kinds,_that.label,_that.value);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'kinds')  List<String> kinds, @JsonKey(name: 'label')  String label, @JsonKey(name: 'value')  String value)  $default,) {final _that = this;
+switch (_that) {
+case _AuditAction():
+return $default(_that.kinds,_that.label,_that.value);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'kinds')  List<String> kinds, @JsonKey(name: 'label')  String label, @JsonKey(name: 'value')  String value)?  $default,) {final _that = this;
+switch (_that) {
+case _AuditAction() when $default != null:
+return $default(_that.kinds,_that.label,_that.value);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _AuditAction implements AuditAction {
+  const _AuditAction({@JsonKey(name: 'kinds')  List<String> kinds = const <String>[], @JsonKey(name: 'label') this.label = '', @JsonKey(name: 'value') this.value = ''}): _kinds = kinds;
+  factory _AuditAction.fromJson(Map<String, dynamic> json) => _$AuditActionFromJson(json);
+
+ final  List<String> _kinds;
+@override@JsonKey(name: 'kinds') List<String> get kinds {
+  if (_kinds is EqualUnmodifiableListView) return _kinds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_kinds);
+}
+
+@override@JsonKey(name: 'label') final  String label;
+@override@JsonKey(name: 'value') final  String value;
+
+/// Create a copy of AuditAction
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AuditActionCopyWith<_AuditAction> get copyWith => __$AuditActionCopyWithImpl<_AuditAction>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AuditActionToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuditAction&&const DeepCollectionEquality().equals(other.kinds, _kinds)&&(identical(other.label, label) || other.label == label)&&(identical(other.value, value) || other.value == value));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_kinds),label,value);
+}
+
+@override
+String toString() {
+    return 'AuditAction(kinds: $kinds, label: $label, value: $value)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AuditActionCopyWith<$Res> implements $AuditActionCopyWith<$Res> {
+  factory _$AuditActionCopyWith(_AuditAction value, $Res Function(_AuditAction) _then) = __$AuditActionCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'kinds') List<String> kinds,@JsonKey(name: 'label') String label,@JsonKey(name: 'value') String value
+});
+
+
+
+
+}
+/// @nodoc
+class __$AuditActionCopyWithImpl<$Res>
+    implements _$AuditActionCopyWith<$Res> {
+  __$AuditActionCopyWithImpl(this._self, this._then);
+
+  final _AuditAction _self;
+  final $Res Function(_AuditAction) _then;
+
+/// Create a copy of AuditAction
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? kinds = null,Object? label = null,Object? value = null,}) {
+  return _then(_AuditAction(
+kinds: null == kinds ? _self._kinds : kinds // ignore: cast_nullable_to_non_nullable
+as List<String>,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$AuditActor {
+
+/// AvatarURL is the API path of the actor's picture, absent when they have
+/// none.
+@JsonKey(name: 'avatar_url') String get avatarUrl;/// Handle is the actor's handle, empty when it could not be read.
+@JsonKey(name: 'handle') String get handle;/// ID is the actor's identifier, which actor_id and actor: select by.
+@JsonKey(name: 'id') String get id;/// Kind is user, agent or system, empty when it could not be read.
+@JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) ActorKind? get kind;/// Name is what to call them: the handle, or a generated name for an actor the
+/// reader cannot look up.
+@JsonKey(name: 'name') String get name;
+/// Create a copy of AuditActor
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuditActorCopyWith<AuditActor> get copyWith => _$AuditActorCopyWithImpl<AuditActor>(this as AuditActor, _$identity);
+
+  /// Serializes this AuditActor to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AuditActor;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuditActor&&(identical(other.avatarUrl, _this.avatarUrl) || other.avatarUrl == _this.avatarUrl)&&(identical(other.handle, _this.handle) || other.handle == _this.handle)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.name, _this.name) || other.name == _this.name));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AuditActor;
+  return Object.hash(runtimeType,_this.avatarUrl,_this.handle,_this.id,_this.kind,_this.name);
+}
+
+@override
+String toString() {
+  final _this = this as AuditActor;
+  return 'AuditActor(avatarUrl: ${_this.avatarUrl}, handle: ${_this.handle}, id: ${_this.id}, kind: ${_this.kind}, name: ${_this.name})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuditActorCopyWith<$Res>  {
+  factory $AuditActorCopyWith(AuditActor value, $Res Function(AuditActor) _then) = _$AuditActorCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'avatar_url') String avatarUrl,@JsonKey(name: 'handle') String handle,@JsonKey(name: 'id') String id,@JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) ActorKind? kind,@JsonKey(name: 'name') String name
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuditActorCopyWithImpl<$Res>
+    implements $AuditActorCopyWith<$Res> {
+  _$AuditActorCopyWithImpl(this._self, this._then);
+
+  final AuditActor _self;
+  final $Res Function(AuditActor) _then;
+
+/// Create a copy of AuditActor
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? avatarUrl = null,Object? handle = null,Object? id = null,Object? kind = freezed,Object? name = null,}) {
+  return _then(AuditActor(
+avatarUrl: null == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
+as String,handle: null == handle ? _self.handle : handle // ignore: cast_nullable_to_non_nullable
+as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,kind: freezed == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as ActorKind?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AuditActor].
+extension AuditActorPatterns on AuditActor {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AuditActor value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AuditActor() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AuditActor value)  $default,){
+final _that = this;
+switch (_that) {
+case _AuditActor():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AuditActor value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AuditActor() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'avatar_url')  String avatarUrl, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'id')  String id, @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  ActorKind? kind, @JsonKey(name: 'name')  String name)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AuditActor() when $default != null:
+return $default(_that.avatarUrl,_that.handle,_that.id,_that.kind,_that.name);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'avatar_url')  String avatarUrl, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'id')  String id, @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  ActorKind? kind, @JsonKey(name: 'name')  String name)  $default,) {final _that = this;
+switch (_that) {
+case _AuditActor():
+return $default(_that.avatarUrl,_that.handle,_that.id,_that.kind,_that.name);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'avatar_url')  String avatarUrl, @JsonKey(name: 'handle')  String handle, @JsonKey(name: 'id')  String id, @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  ActorKind? kind, @JsonKey(name: 'name')  String name)?  $default,) {final _that = this;
+switch (_that) {
+case _AuditActor() when $default != null:
+return $default(_that.avatarUrl,_that.handle,_that.id,_that.kind,_that.name);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _AuditActor implements AuditActor {
+  const _AuditActor({@JsonKey(name: 'avatar_url') this.avatarUrl = '', @JsonKey(name: 'handle') this.handle = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.kind, @JsonKey(name: 'name') this.name = ''});
+  factory _AuditActor.fromJson(Map<String, dynamic> json) => _$AuditActorFromJson(json);
+
+/// AvatarURL is the API path of the actor's picture, absent when they have
+/// none.
+@override@JsonKey(name: 'avatar_url') final  String avatarUrl;
+/// Handle is the actor's handle, empty when it could not be read.
+@override@JsonKey(name: 'handle') final  String handle;
+/// ID is the actor's identifier, which actor_id and actor: select by.
+@override@JsonKey(name: 'id') final  String id;
+/// Kind is user, agent or system, empty when it could not be read.
+@override@JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) final  ActorKind? kind;
+/// Name is what to call them: the handle, or a generated name for an actor the
+/// reader cannot look up.
+@override@JsonKey(name: 'name') final  String name;
+
+/// Create a copy of AuditActor
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AuditActorCopyWith<_AuditActor> get copyWith => __$AuditActorCopyWithImpl<_AuditActor>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AuditActorToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuditActor&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.handle, handle) || other.handle == handle)&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.name, name) || other.name == name));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,avatarUrl,handle,id,kind,name);
+}
+
+@override
+String toString() {
+    return 'AuditActor(avatarUrl: $avatarUrl, handle: $handle, id: $id, kind: $kind, name: $name)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AuditActorCopyWith<$Res> implements $AuditActorCopyWith<$Res> {
+  factory _$AuditActorCopyWith(_AuditActor value, $Res Function(_AuditActor) _then) = __$AuditActorCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'avatar_url') String avatarUrl,@JsonKey(name: 'handle') String handle,@JsonKey(name: 'id') String id,@JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) ActorKind? kind,@JsonKey(name: 'name') String name
+});
+
+
+
+
+}
+/// @nodoc
+class __$AuditActorCopyWithImpl<$Res>
+    implements _$AuditActorCopyWith<$Res> {
+  __$AuditActorCopyWithImpl(this._self, this._then);
+
+  final _AuditActor _self;
+  final $Res Function(_AuditActor) _then;
+
+/// Create a copy of AuditActor
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? avatarUrl = null,Object? handle = null,Object? id = null,Object? kind = freezed,Object? name = null,}) {
+  return _then(_AuditActor(
+avatarUrl: null == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
+as String,handle: null == handle ? _self.handle : handle // ignore: cast_nullable_to_non_nullable
+as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,kind: freezed == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as ActorKind?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$AuditChoice {
+
+@JsonKey(name: 'label') String get label;@JsonKey(name: 'value') String get value;
+/// Create a copy of AuditChoice
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuditChoiceCopyWith<AuditChoice> get copyWith => _$AuditChoiceCopyWithImpl<AuditChoice>(this as AuditChoice, _$identity);
+
+  /// Serializes this AuditChoice to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AuditChoice;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuditChoice&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.value, _this.value) || other.value == _this.value));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AuditChoice;
+  return Object.hash(runtimeType,_this.label,_this.value);
+}
+
+@override
+String toString() {
+  final _this = this as AuditChoice;
+  return 'AuditChoice(label: ${_this.label}, value: ${_this.value})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuditChoiceCopyWith<$Res>  {
+  factory $AuditChoiceCopyWith(AuditChoice value, $Res Function(AuditChoice) _then) = _$AuditChoiceCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'label') String label,@JsonKey(name: 'value') String value
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuditChoiceCopyWithImpl<$Res>
+    implements $AuditChoiceCopyWith<$Res> {
+  _$AuditChoiceCopyWithImpl(this._self, this._then);
+
+  final AuditChoice _self;
+  final $Res Function(AuditChoice) _then;
+
+/// Create a copy of AuditChoice
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? label = null,Object? value = null,}) {
+  return _then(AuditChoice(
+label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AuditChoice].
+extension AuditChoicePatterns on AuditChoice {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AuditChoice value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AuditChoice() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AuditChoice value)  $default,){
+final _that = this;
+switch (_that) {
+case _AuditChoice():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AuditChoice value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AuditChoice() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'label')  String label, @JsonKey(name: 'value')  String value)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AuditChoice() when $default != null:
+return $default(_that.label,_that.value);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'label')  String label, @JsonKey(name: 'value')  String value)  $default,) {final _that = this;
+switch (_that) {
+case _AuditChoice():
+return $default(_that.label,_that.value);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'label')  String label, @JsonKey(name: 'value')  String value)?  $default,) {final _that = this;
+switch (_that) {
+case _AuditChoice() when $default != null:
+return $default(_that.label,_that.value);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _AuditChoice implements AuditChoice {
+  const _AuditChoice({@JsonKey(name: 'label') this.label = '', @JsonKey(name: 'value') this.value = ''});
+  factory _AuditChoice.fromJson(Map<String, dynamic> json) => _$AuditChoiceFromJson(json);
+
+@override@JsonKey(name: 'label') final  String label;
+@override@JsonKey(name: 'value') final  String value;
+
+/// Create a copy of AuditChoice
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AuditChoiceCopyWith<_AuditChoice> get copyWith => __$AuditChoiceCopyWithImpl<_AuditChoice>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AuditChoiceToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuditChoice&&(identical(other.label, label) || other.label == label)&&(identical(other.value, value) || other.value == value));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,label,value);
+}
+
+@override
+String toString() {
+    return 'AuditChoice(label: $label, value: $value)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AuditChoiceCopyWith<$Res> implements $AuditChoiceCopyWith<$Res> {
+  factory _$AuditChoiceCopyWith(_AuditChoice value, $Res Function(_AuditChoice) _then) = __$AuditChoiceCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'label') String label,@JsonKey(name: 'value') String value
+});
+
+
+
+
+}
+/// @nodoc
+class __$AuditChoiceCopyWithImpl<$Res>
+    implements _$AuditChoiceCopyWith<$Res> {
+  __$AuditChoiceCopyWithImpl(this._self, this._then);
+
+  final _AuditChoice _self;
+  final $Res Function(_AuditChoice) _then;
+
+/// Create a copy of AuditChoice
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? label = null,Object? value = null,}) {
+  return _then(_AuditChoice(
+label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$AuditDisplay {
+
+/// Actor is who made the change, absent for a system change.
+@JsonKey(name: 'actor') AuditActor? get actor;/// KindLabel is the plural label of the entry's subject kind.
+@JsonKey(name: 'kind_label') String get kindLabel;/// Project is the project the record belongs to, when the reader can see it.
+@JsonKey(name: 'project') AuditProject? get project;/// SubjectLabel names the record, such as INFRA-5 or "a comment on INFRA-5".
+@JsonKey(name: 'subject_label') String get subjectLabel;/// SubjectLink is the web path of the record, relative to the server.
+@JsonKey(name: 'subject_link') String get subjectLink;/// SubjectRef is the reference of the task the entry is about, for a task, a
+/// comment or an artifact the reader can see.
+@JsonKey(name: 'subject_ref') String get subjectRef;/// Summary is one sentence saying who did what to what.
+@JsonKey(name: 'summary') String get summary;/// Task is the task the record is or hangs off, when the reader can see it.
+@JsonKey(name: 'task') AuditTask? get task;/// Verb is create, update, delete, expire or other.
+@JsonKey(name: 'verb') String get verb;
+/// Create a copy of AuditDisplay
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuditDisplayCopyWith<AuditDisplay> get copyWith => _$AuditDisplayCopyWithImpl<AuditDisplay>(this as AuditDisplay, _$identity);
+
+  /// Serializes this AuditDisplay to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AuditDisplay;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuditDisplay&&(identical(other.actor, _this.actor) || other.actor == _this.actor)&&(identical(other.kindLabel, _this.kindLabel) || other.kindLabel == _this.kindLabel)&&(identical(other.project, _this.project) || other.project == _this.project)&&(identical(other.subjectLabel, _this.subjectLabel) || other.subjectLabel == _this.subjectLabel)&&(identical(other.subjectLink, _this.subjectLink) || other.subjectLink == _this.subjectLink)&&(identical(other.subjectRef, _this.subjectRef) || other.subjectRef == _this.subjectRef)&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.task, _this.task) || other.task == _this.task)&&(identical(other.verb, _this.verb) || other.verb == _this.verb));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AuditDisplay;
+  return Object.hash(runtimeType,_this.actor,_this.kindLabel,_this.project,_this.subjectLabel,_this.subjectLink,_this.subjectRef,_this.summary,_this.task,_this.verb);
+}
+
+@override
+String toString() {
+  final _this = this as AuditDisplay;
+  return 'AuditDisplay(actor: ${_this.actor}, kindLabel: ${_this.kindLabel}, project: ${_this.project}, subjectLabel: ${_this.subjectLabel}, subjectLink: ${_this.subjectLink}, subjectRef: ${_this.subjectRef}, summary: ${_this.summary}, task: ${_this.task}, verb: ${_this.verb})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuditDisplayCopyWith<$Res>  {
+  factory $AuditDisplayCopyWith(AuditDisplay value, $Res Function(AuditDisplay) _then) = _$AuditDisplayCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'actor') AuditActor? actor,@JsonKey(name: 'kind_label') String kindLabel,@JsonKey(name: 'project') AuditProject? project,@JsonKey(name: 'subject_label') String subjectLabel,@JsonKey(name: 'subject_link') String subjectLink,@JsonKey(name: 'subject_ref') String subjectRef,@JsonKey(name: 'summary') String summary,@JsonKey(name: 'task') AuditTask? task,@JsonKey(name: 'verb') String verb
+});
+
+
+$AuditActorCopyWith<$Res>? get actor;$AuditProjectCopyWith<$Res>? get project;$AuditTaskCopyWith<$Res>? get task;
+
+}
+/// @nodoc
+class _$AuditDisplayCopyWithImpl<$Res>
+    implements $AuditDisplayCopyWith<$Res> {
+  _$AuditDisplayCopyWithImpl(this._self, this._then);
+
+  final AuditDisplay _self;
+  final $Res Function(AuditDisplay) _then;
+
+/// Create a copy of AuditDisplay
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? actor = freezed,Object? kindLabel = null,Object? project = freezed,Object? subjectLabel = null,Object? subjectLink = null,Object? subjectRef = null,Object? summary = null,Object? task = freezed,Object? verb = null,}) {
+  return _then(AuditDisplay(
+actor: freezed == actor ? _self.actor : actor // ignore: cast_nullable_to_non_nullable
+as AuditActor?,kindLabel: null == kindLabel ? _self.kindLabel : kindLabel // ignore: cast_nullable_to_non_nullable
+as String,project: freezed == project ? _self.project : project // ignore: cast_nullable_to_non_nullable
+as AuditProject?,subjectLabel: null == subjectLabel ? _self.subjectLabel : subjectLabel // ignore: cast_nullable_to_non_nullable
+as String,subjectLink: null == subjectLink ? _self.subjectLink : subjectLink // ignore: cast_nullable_to_non_nullable
+as String,subjectRef: null == subjectRef ? _self.subjectRef : subjectRef // ignore: cast_nullable_to_non_nullable
+as String,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as String,task: freezed == task ? _self.task : task // ignore: cast_nullable_to_non_nullable
+as AuditTask?,verb: null == verb ? _self.verb : verb // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+/// Create a copy of AuditDisplay
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuditActorCopyWith<$Res>? get actor {
+    if (_self.actor == null) {
+    return null;
+  }
+
+  return $AuditActorCopyWith<$Res>(_self.actor!, (value) {
+    return _then(_self.copyWith(actor: value));
+  });
+}/// Create a copy of AuditDisplay
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuditProjectCopyWith<$Res>? get project {
+    if (_self.project == null) {
+    return null;
+  }
+
+  return $AuditProjectCopyWith<$Res>(_self.project!, (value) {
+    return _then(_self.copyWith(project: value));
+  });
+}/// Create a copy of AuditDisplay
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuditTaskCopyWith<$Res>? get task {
+    if (_self.task == null) {
+    return null;
+  }
+
+  return $AuditTaskCopyWith<$Res>(_self.task!, (value) {
+    return _then(_self.copyWith(task: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [AuditDisplay].
+extension AuditDisplayPatterns on AuditDisplay {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AuditDisplay value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AuditDisplay() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AuditDisplay value)  $default,){
+final _that = this;
+switch (_that) {
+case _AuditDisplay():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AuditDisplay value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AuditDisplay() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor')  AuditActor? actor, @JsonKey(name: 'kind_label')  String kindLabel, @JsonKey(name: 'project')  AuditProject? project, @JsonKey(name: 'subject_label')  String subjectLabel, @JsonKey(name: 'subject_link')  String subjectLink, @JsonKey(name: 'subject_ref')  String subjectRef, @JsonKey(name: 'summary')  String summary, @JsonKey(name: 'task')  AuditTask? task, @JsonKey(name: 'verb')  String verb)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AuditDisplay() when $default != null:
+return $default(_that.actor,_that.kindLabel,_that.project,_that.subjectLabel,_that.subjectLink,_that.subjectRef,_that.summary,_that.task,_that.verb);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor')  AuditActor? actor, @JsonKey(name: 'kind_label')  String kindLabel, @JsonKey(name: 'project')  AuditProject? project, @JsonKey(name: 'subject_label')  String subjectLabel, @JsonKey(name: 'subject_link')  String subjectLink, @JsonKey(name: 'subject_ref')  String subjectRef, @JsonKey(name: 'summary')  String summary, @JsonKey(name: 'task')  AuditTask? task, @JsonKey(name: 'verb')  String verb)  $default,) {final _that = this;
+switch (_that) {
+case _AuditDisplay():
+return $default(_that.actor,_that.kindLabel,_that.project,_that.subjectLabel,_that.subjectLink,_that.subjectRef,_that.summary,_that.task,_that.verb);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor')  AuditActor? actor, @JsonKey(name: 'kind_label')  String kindLabel, @JsonKey(name: 'project')  AuditProject? project, @JsonKey(name: 'subject_label')  String subjectLabel, @JsonKey(name: 'subject_link')  String subjectLink, @JsonKey(name: 'subject_ref')  String subjectRef, @JsonKey(name: 'summary')  String summary, @JsonKey(name: 'task')  AuditTask? task, @JsonKey(name: 'verb')  String verb)?  $default,) {final _that = this;
+switch (_that) {
+case _AuditDisplay() when $default != null:
+return $default(_that.actor,_that.kindLabel,_that.project,_that.subjectLabel,_that.subjectLink,_that.subjectRef,_that.summary,_that.task,_that.verb);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _AuditDisplay implements AuditDisplay {
+  const _AuditDisplay({@JsonKey(name: 'actor') this.actor, @JsonKey(name: 'kind_label') this.kindLabel = '', @JsonKey(name: 'project') this.project, @JsonKey(name: 'subject_label') this.subjectLabel = '', @JsonKey(name: 'subject_link') this.subjectLink = '', @JsonKey(name: 'subject_ref') this.subjectRef = '', @JsonKey(name: 'summary') this.summary = '', @JsonKey(name: 'task') this.task, @JsonKey(name: 'verb') this.verb = ''});
+  factory _AuditDisplay.fromJson(Map<String, dynamic> json) => _$AuditDisplayFromJson(json);
+
+/// Actor is who made the change, absent for a system change.
+@override@JsonKey(name: 'actor') final  AuditActor? actor;
+/// KindLabel is the plural label of the entry's subject kind.
+@override@JsonKey(name: 'kind_label') final  String kindLabel;
+/// Project is the project the record belongs to, when the reader can see it.
+@override@JsonKey(name: 'project') final  AuditProject? project;
+/// SubjectLabel names the record, such as INFRA-5 or "a comment on INFRA-5".
+@override@JsonKey(name: 'subject_label') final  String subjectLabel;
+/// SubjectLink is the web path of the record, relative to the server.
+@override@JsonKey(name: 'subject_link') final  String subjectLink;
+/// SubjectRef is the reference of the task the entry is about, for a task, a
+/// comment or an artifact the reader can see.
+@override@JsonKey(name: 'subject_ref') final  String subjectRef;
+/// Summary is one sentence saying who did what to what.
+@override@JsonKey(name: 'summary') final  String summary;
+/// Task is the task the record is or hangs off, when the reader can see it.
+@override@JsonKey(name: 'task') final  AuditTask? task;
+/// Verb is create, update, delete, expire or other.
+@override@JsonKey(name: 'verb') final  String verb;
+
+/// Create a copy of AuditDisplay
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AuditDisplayCopyWith<_AuditDisplay> get copyWith => __$AuditDisplayCopyWithImpl<_AuditDisplay>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AuditDisplayToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuditDisplay&&(identical(other.actor, actor) || other.actor == actor)&&(identical(other.kindLabel, kindLabel) || other.kindLabel == kindLabel)&&(identical(other.project, project) || other.project == project)&&(identical(other.subjectLabel, subjectLabel) || other.subjectLabel == subjectLabel)&&(identical(other.subjectLink, subjectLink) || other.subjectLink == subjectLink)&&(identical(other.subjectRef, subjectRef) || other.subjectRef == subjectRef)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.task, task) || other.task == task)&&(identical(other.verb, verb) || other.verb == verb));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,actor,kindLabel,project,subjectLabel,subjectLink,subjectRef,summary,task,verb);
+}
+
+@override
+String toString() {
+    return 'AuditDisplay(actor: $actor, kindLabel: $kindLabel, project: $project, subjectLabel: $subjectLabel, subjectLink: $subjectLink, subjectRef: $subjectRef, summary: $summary, task: $task, verb: $verb)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AuditDisplayCopyWith<$Res> implements $AuditDisplayCopyWith<$Res> {
+  factory _$AuditDisplayCopyWith(_AuditDisplay value, $Res Function(_AuditDisplay) _then) = __$AuditDisplayCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'actor') AuditActor? actor,@JsonKey(name: 'kind_label') String kindLabel,@JsonKey(name: 'project') AuditProject? project,@JsonKey(name: 'subject_label') String subjectLabel,@JsonKey(name: 'subject_link') String subjectLink,@JsonKey(name: 'subject_ref') String subjectRef,@JsonKey(name: 'summary') String summary,@JsonKey(name: 'task') AuditTask? task,@JsonKey(name: 'verb') String verb
+});
+
+
+@override $AuditActorCopyWith<$Res>? get actor;@override $AuditProjectCopyWith<$Res>? get project;@override $AuditTaskCopyWith<$Res>? get task;
+
+}
+/// @nodoc
+class __$AuditDisplayCopyWithImpl<$Res>
+    implements _$AuditDisplayCopyWith<$Res> {
+  __$AuditDisplayCopyWithImpl(this._self, this._then);
+
+  final _AuditDisplay _self;
+  final $Res Function(_AuditDisplay) _then;
+
+/// Create a copy of AuditDisplay
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? actor = freezed,Object? kindLabel = null,Object? project = freezed,Object? subjectLabel = null,Object? subjectLink = null,Object? subjectRef = null,Object? summary = null,Object? task = freezed,Object? verb = null,}) {
+  return _then(_AuditDisplay(
+actor: freezed == actor ? _self.actor : actor // ignore: cast_nullable_to_non_nullable
+as AuditActor?,kindLabel: null == kindLabel ? _self.kindLabel : kindLabel // ignore: cast_nullable_to_non_nullable
+as String,project: freezed == project ? _self.project : project // ignore: cast_nullable_to_non_nullable
+as AuditProject?,subjectLabel: null == subjectLabel ? _self.subjectLabel : subjectLabel // ignore: cast_nullable_to_non_nullable
+as String,subjectLink: null == subjectLink ? _self.subjectLink : subjectLink // ignore: cast_nullable_to_non_nullable
+as String,subjectRef: null == subjectRef ? _self.subjectRef : subjectRef // ignore: cast_nullable_to_non_nullable
+as String,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as String,task: freezed == task ? _self.task : task // ignore: cast_nullable_to_non_nullable
+as AuditTask?,verb: null == verb ? _self.verb : verb // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+/// Create a copy of AuditDisplay
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuditActorCopyWith<$Res>? get actor {
+    if (_self.actor == null) {
+    return null;
+  }
+
+  return $AuditActorCopyWith<$Res>(_self.actor!, (value) {
+    return _then(_self.copyWith(actor: value));
+  });
+}/// Create a copy of AuditDisplay
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuditProjectCopyWith<$Res>? get project {
+    if (_self.project == null) {
+    return null;
+  }
+
+  return $AuditProjectCopyWith<$Res>(_self.project!, (value) {
+    return _then(_self.copyWith(project: value));
+  });
+}/// Create a copy of AuditDisplay
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuditTaskCopyWith<$Res>? get task {
+    if (_self.task == null) {
+    return null;
+  }
+
+  return $AuditTaskCopyWith<$Res>(_self.task!, (value) {
+    return _then(_self.copyWith(task: value));
+  });
+}
+}
+
+
+/// @nodoc
 mixin _$AuditEntry {
 
 /// Action names the change, such as "task.create".
 @JsonKey(name: 'action') String get action;/// ActorID is the actor who made the change. Empty for a system change.
 @JsonKey(name: 'actor_id') String get actorId;/// After is the record as JSON after the change. Absent for a removal.
 @JsonKey(name: 'after') Object? get after;/// Before is the record as JSON before the change. Absent for a creation.
-@JsonKey(name: 'before') Object? get before;/// OccurredAt is when the change was made, RFC 3339.
+@JsonKey(name: 'before') Object? get before;/// Display is the entry as a person reads it, present when the listing asked
+/// for it.
+@JsonKey(name: 'display') AuditDisplay? get display;/// OccurredAt is when the change was made, RFC 3339.
 @JsonKey(name: 'occurred_at')@TixDateTime() DateTime? get occurredAt;/// Seq is the entry's position in the tenant's audit log, increasing.
 @JsonKey(name: 'seq') int get seq;/// Source is the surface the change came through.
 @JsonKey(name: 'source', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Source? get source;/// SubjectID is the ID of the record changed.
 @JsonKey(name: 'subject_id') String get subjectId;/// SubjectType is the kind of record changed, such as "task".
-@JsonKey(name: 'subject_type') String get subjectType;/// TenantID is the tenant the entry belongs to.
+@JsonKey(name: 'subject_type') String get subjectType;/// TaskID is the task the entry is about: the task itself, or the task a
+/// comment or artifact hangs off. Absent for any other record.
+@JsonKey(name: 'task_id') String get taskId;/// TenantID is the tenant the entry belongs to.
 @JsonKey(name: 'tenant_id') String get tenantId;/// Via is the access channel the change arrived through and what identified the
 /// caller on it. Kind is unknown on an entry recorded before channels were.
 @JsonKey(name: 'via') Via? get via;
@@ -3876,20 +5126,20 @@ $AuditEntryCopyWith<AuditEntry> get copyWith => _$AuditEntryCopyWithImpl<AuditEn
 @override
 bool operator ==(Object other) {
   final _this = this as AuditEntry;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuditEntry&&(identical(other.action, _this.action) || other.action == _this.action)&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&const DeepCollectionEquality().equals(other.after, _this.after)&&const DeepCollectionEquality().equals(other.before, _this.before)&&(identical(other.occurredAt, _this.occurredAt) || other.occurredAt == _this.occurredAt)&&(identical(other.seq, _this.seq) || other.seq == _this.seq)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.subjectId, _this.subjectId) || other.subjectId == _this.subjectId)&&(identical(other.subjectType, _this.subjectType) || other.subjectType == _this.subjectType)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId)&&(identical(other.via, _this.via) || other.via == _this.via));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuditEntry&&(identical(other.action, _this.action) || other.action == _this.action)&&(identical(other.actorId, _this.actorId) || other.actorId == _this.actorId)&&const DeepCollectionEquality().equals(other.after, _this.after)&&const DeepCollectionEquality().equals(other.before, _this.before)&&(identical(other.display, _this.display) || other.display == _this.display)&&(identical(other.occurredAt, _this.occurredAt) || other.occurredAt == _this.occurredAt)&&(identical(other.seq, _this.seq) || other.seq == _this.seq)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.subjectId, _this.subjectId) || other.subjectId == _this.subjectId)&&(identical(other.subjectType, _this.subjectType) || other.subjectType == _this.subjectType)&&(identical(other.taskId, _this.taskId) || other.taskId == _this.taskId)&&(identical(other.tenantId, _this.tenantId) || other.tenantId == _this.tenantId)&&(identical(other.via, _this.via) || other.via == _this.via));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AuditEntry;
-  return Object.hash(runtimeType,_this.action,_this.actorId,const DeepCollectionEquality().hash(_this.after),const DeepCollectionEquality().hash(_this.before),_this.occurredAt,_this.seq,_this.source,_this.subjectId,_this.subjectType,_this.tenantId,_this.via);
+  return Object.hash(runtimeType,_this.action,_this.actorId,const DeepCollectionEquality().hash(_this.after),const DeepCollectionEquality().hash(_this.before),_this.display,_this.occurredAt,_this.seq,_this.source,_this.subjectId,_this.subjectType,_this.taskId,_this.tenantId,_this.via);
 }
 
 @override
 String toString() {
   final _this = this as AuditEntry;
-  return 'AuditEntry(action: ${_this.action}, actorId: ${_this.actorId}, after: ${_this.after}, before: ${_this.before}, occurredAt: ${_this.occurredAt}, seq: ${_this.seq}, source: ${_this.source}, subjectId: ${_this.subjectId}, subjectType: ${_this.subjectType}, tenantId: ${_this.tenantId}, via: ${_this.via})';
+  return 'AuditEntry(action: ${_this.action}, actorId: ${_this.actorId}, after: ${_this.after}, before: ${_this.before}, display: ${_this.display}, occurredAt: ${_this.occurredAt}, seq: ${_this.seq}, source: ${_this.source}, subjectId: ${_this.subjectId}, subjectType: ${_this.subjectType}, taskId: ${_this.taskId}, tenantId: ${_this.tenantId}, via: ${_this.via})';
 }
 
 
@@ -3900,11 +5150,11 @@ abstract mixin class $AuditEntryCopyWith<$Res>  {
   factory $AuditEntryCopyWith(AuditEntry value, $Res Function(AuditEntry) _then) = _$AuditEntryCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'action') String action,@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'after') Object? after,@JsonKey(name: 'before') Object? before,@JsonKey(name: 'occurred_at')@TixDateTime() DateTime? occurredAt,@JsonKey(name: 'seq') int seq,@JsonKey(name: 'source', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Source? source,@JsonKey(name: 'subject_id') String subjectId,@JsonKey(name: 'subject_type') String subjectType,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'via') Via? via
+@JsonKey(name: 'action') String action,@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'after') Object? after,@JsonKey(name: 'before') Object? before,@JsonKey(name: 'display') AuditDisplay? display,@JsonKey(name: 'occurred_at')@TixDateTime() DateTime? occurredAt,@JsonKey(name: 'seq') int seq,@JsonKey(name: 'source', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Source? source,@JsonKey(name: 'subject_id') String subjectId,@JsonKey(name: 'subject_type') String subjectType,@JsonKey(name: 'task_id') String taskId,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'via') Via? via
 });
 
 
-$ViaCopyWith<$Res>? get via;
+$AuditDisplayCopyWith<$Res>? get display;$ViaCopyWith<$Res>? get via;
 
 }
 /// @nodoc
@@ -3917,21 +5167,35 @@ class _$AuditEntryCopyWithImpl<$Res>
 
 /// Create a copy of AuditEntry
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? action = null,Object? actorId = null,Object? after = freezed,Object? before = freezed,Object? occurredAt = freezed,Object? seq = null,Object? source = freezed,Object? subjectId = null,Object? subjectType = null,Object? tenantId = null,Object? via = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? action = null,Object? actorId = null,Object? after = freezed,Object? before = freezed,Object? display = freezed,Object? occurredAt = freezed,Object? seq = null,Object? source = freezed,Object? subjectId = null,Object? subjectType = null,Object? taskId = null,Object? tenantId = null,Object? via = freezed,}) {
   return _then(AuditEntry(
 action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
 as String,actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
-as String,after: freezed == after ? _self.after : after ,before: freezed == before ? _self.before : before ,occurredAt: freezed == occurredAt ? _self.occurredAt : occurredAt // ignore: cast_nullable_to_non_nullable
+as String,after: freezed == after ? _self.after : after ,before: freezed == before ? _self.before : before ,display: freezed == display ? _self.display : display // ignore: cast_nullable_to_non_nullable
+as AuditDisplay?,occurredAt: freezed == occurredAt ? _self.occurredAt : occurredAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,seq: null == seq ? _self.seq : seq // ignore: cast_nullable_to_non_nullable
 as int,source: freezed == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
 as Source?,subjectId: null == subjectId ? _self.subjectId : subjectId // ignore: cast_nullable_to_non_nullable
 as String,subjectType: null == subjectType ? _self.subjectType : subjectType // ignore: cast_nullable_to_non_nullable
+as String,taskId: null == taskId ? _self.taskId : taskId // ignore: cast_nullable_to_non_nullable
 as String,tenantId: null == tenantId ? _self.tenantId : tenantId // ignore: cast_nullable_to_non_nullable
 as String,via: freezed == via ? _self.via : via // ignore: cast_nullable_to_non_nullable
 as Via?,
   ));
 }
 /// Create a copy of AuditEntry
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuditDisplayCopyWith<$Res>? get display {
+    if (_self.display == null) {
+    return null;
+  }
+
+  return $AuditDisplayCopyWith<$Res>(_self.display!, (value) {
+    return _then(_self.copyWith(display: value));
+  });
+}/// Create a copy of AuditEntry
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -4025,10 +5289,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'action')  String action, @JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'after')  Object? after, @JsonKey(name: 'before')  Object? before, @JsonKey(name: 'occurred_at')@TixDateTime()  DateTime? occurredAt, @JsonKey(name: 'seq')  int seq, @JsonKey(name: 'source', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Source? source, @JsonKey(name: 'subject_id')  String subjectId, @JsonKey(name: 'subject_type')  String subjectType, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'via')  Via? via)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'action')  String action, @JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'after')  Object? after, @JsonKey(name: 'before')  Object? before, @JsonKey(name: 'display')  AuditDisplay? display, @JsonKey(name: 'occurred_at')@TixDateTime()  DateTime? occurredAt, @JsonKey(name: 'seq')  int seq, @JsonKey(name: 'source', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Source? source, @JsonKey(name: 'subject_id')  String subjectId, @JsonKey(name: 'subject_type')  String subjectType, @JsonKey(name: 'task_id')  String taskId, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'via')  Via? via)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuditEntry() when $default != null:
-return $default(_that.action,_that.actorId,_that.after,_that.before,_that.occurredAt,_that.seq,_that.source,_that.subjectId,_that.subjectType,_that.tenantId,_that.via);case _:
+return $default(_that.action,_that.actorId,_that.after,_that.before,_that.display,_that.occurredAt,_that.seq,_that.source,_that.subjectId,_that.subjectType,_that.taskId,_that.tenantId,_that.via);case _:
   return orElse();
 
 }
@@ -4046,10 +5310,10 @@ return $default(_that.action,_that.actorId,_that.after,_that.before,_that.occurr
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'action')  String action, @JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'after')  Object? after, @JsonKey(name: 'before')  Object? before, @JsonKey(name: 'occurred_at')@TixDateTime()  DateTime? occurredAt, @JsonKey(name: 'seq')  int seq, @JsonKey(name: 'source', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Source? source, @JsonKey(name: 'subject_id')  String subjectId, @JsonKey(name: 'subject_type')  String subjectType, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'via')  Via? via)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'action')  String action, @JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'after')  Object? after, @JsonKey(name: 'before')  Object? before, @JsonKey(name: 'display')  AuditDisplay? display, @JsonKey(name: 'occurred_at')@TixDateTime()  DateTime? occurredAt, @JsonKey(name: 'seq')  int seq, @JsonKey(name: 'source', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Source? source, @JsonKey(name: 'subject_id')  String subjectId, @JsonKey(name: 'subject_type')  String subjectType, @JsonKey(name: 'task_id')  String taskId, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'via')  Via? via)  $default,) {final _that = this;
 switch (_that) {
 case _AuditEntry():
-return $default(_that.action,_that.actorId,_that.after,_that.before,_that.occurredAt,_that.seq,_that.source,_that.subjectId,_that.subjectType,_that.tenantId,_that.via);case _:
+return $default(_that.action,_that.actorId,_that.after,_that.before,_that.display,_that.occurredAt,_that.seq,_that.source,_that.subjectId,_that.subjectType,_that.taskId,_that.tenantId,_that.via);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -4066,10 +5330,10 @@ return $default(_that.action,_that.actorId,_that.after,_that.before,_that.occurr
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'action')  String action, @JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'after')  Object? after, @JsonKey(name: 'before')  Object? before, @JsonKey(name: 'occurred_at')@TixDateTime()  DateTime? occurredAt, @JsonKey(name: 'seq')  int seq, @JsonKey(name: 'source', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Source? source, @JsonKey(name: 'subject_id')  String subjectId, @JsonKey(name: 'subject_type')  String subjectType, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'via')  Via? via)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'action')  String action, @JsonKey(name: 'actor_id')  String actorId, @JsonKey(name: 'after')  Object? after, @JsonKey(name: 'before')  Object? before, @JsonKey(name: 'display')  AuditDisplay? display, @JsonKey(name: 'occurred_at')@TixDateTime()  DateTime? occurredAt, @JsonKey(name: 'seq')  int seq, @JsonKey(name: 'source', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)  Source? source, @JsonKey(name: 'subject_id')  String subjectId, @JsonKey(name: 'subject_type')  String subjectType, @JsonKey(name: 'task_id')  String taskId, @JsonKey(name: 'tenant_id')  String tenantId, @JsonKey(name: 'via')  Via? via)?  $default,) {final _that = this;
 switch (_that) {
 case _AuditEntry() when $default != null:
-return $default(_that.action,_that.actorId,_that.after,_that.before,_that.occurredAt,_that.seq,_that.source,_that.subjectId,_that.subjectType,_that.tenantId,_that.via);case _:
+return $default(_that.action,_that.actorId,_that.after,_that.before,_that.display,_that.occurredAt,_that.seq,_that.source,_that.subjectId,_that.subjectType,_that.taskId,_that.tenantId,_that.via);case _:
   return null;
 
 }
@@ -4081,7 +5345,7 @@ return $default(_that.action,_that.actorId,_that.after,_that.before,_that.occurr
 @JsonSerializable()
 
 class _AuditEntry implements AuditEntry {
-  const _AuditEntry({@JsonKey(name: 'action') this.action = '', @JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'after') this.after, @JsonKey(name: 'before') this.before, @JsonKey(name: 'occurred_at')@TixDateTime() this.occurredAt, @JsonKey(name: 'seq') this.seq = 0, @JsonKey(name: 'source', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.source, @JsonKey(name: 'subject_id') this.subjectId = '', @JsonKey(name: 'subject_type') this.subjectType = '', @JsonKey(name: 'tenant_id') this.tenantId = '', @JsonKey(name: 'via') this.via});
+  const _AuditEntry({@JsonKey(name: 'action') this.action = '', @JsonKey(name: 'actor_id') this.actorId = '', @JsonKey(name: 'after') this.after, @JsonKey(name: 'before') this.before, @JsonKey(name: 'display') this.display, @JsonKey(name: 'occurred_at')@TixDateTime() this.occurredAt, @JsonKey(name: 'seq') this.seq = 0, @JsonKey(name: 'source', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.source, @JsonKey(name: 'subject_id') this.subjectId = '', @JsonKey(name: 'subject_type') this.subjectType = '', @JsonKey(name: 'task_id') this.taskId = '', @JsonKey(name: 'tenant_id') this.tenantId = '', @JsonKey(name: 'via') this.via});
   factory _AuditEntry.fromJson(Map<String, dynamic> json) => _$AuditEntryFromJson(json);
 
 /// Action names the change, such as "task.create".
@@ -4092,6 +5356,9 @@ class _AuditEntry implements AuditEntry {
 @override@JsonKey(name: 'after') final  Object? after;
 /// Before is the record as JSON before the change. Absent for a creation.
 @override@JsonKey(name: 'before') final  Object? before;
+/// Display is the entry as a person reads it, present when the listing asked
+/// for it.
+@override@JsonKey(name: 'display') final  AuditDisplay? display;
 /// OccurredAt is when the change was made, RFC 3339.
 @override@JsonKey(name: 'occurred_at')@TixDateTime() final  DateTime? occurredAt;
 /// Seq is the entry's position in the tenant's audit log, increasing.
@@ -4102,6 +5369,9 @@ class _AuditEntry implements AuditEntry {
 @override@JsonKey(name: 'subject_id') final  String subjectId;
 /// SubjectType is the kind of record changed, such as "task".
 @override@JsonKey(name: 'subject_type') final  String subjectType;
+/// TaskID is the task the entry is about: the task itself, or the task a
+/// comment or artifact hangs off. Absent for any other record.
+@override@JsonKey(name: 'task_id') final  String taskId;
 /// TenantID is the tenant the entry belongs to.
 @override@JsonKey(name: 'tenant_id') final  String tenantId;
 /// Via is the access channel the change arrived through and what identified the
@@ -4121,18 +5391,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuditEntry&&(identical(other.action, action) || other.action == action)&&(identical(other.actorId, actorId) || other.actorId == actorId)&&const DeepCollectionEquality().equals(other.after, after)&&const DeepCollectionEquality().equals(other.before, before)&&(identical(other.occurredAt, occurredAt) || other.occurredAt == occurredAt)&&(identical(other.seq, seq) || other.seq == seq)&&(identical(other.source, source) || other.source == source)&&(identical(other.subjectId, subjectId) || other.subjectId == subjectId)&&(identical(other.subjectType, subjectType) || other.subjectType == subjectType)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.via, via) || other.via == via));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuditEntry&&(identical(other.action, action) || other.action == action)&&(identical(other.actorId, actorId) || other.actorId == actorId)&&const DeepCollectionEquality().equals(other.after, after)&&const DeepCollectionEquality().equals(other.before, before)&&(identical(other.display, display) || other.display == display)&&(identical(other.occurredAt, occurredAt) || other.occurredAt == occurredAt)&&(identical(other.seq, seq) || other.seq == seq)&&(identical(other.source, source) || other.source == source)&&(identical(other.subjectId, subjectId) || other.subjectId == subjectId)&&(identical(other.subjectType, subjectType) || other.subjectType == subjectType)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.tenantId, tenantId) || other.tenantId == tenantId)&&(identical(other.via, via) || other.via == via));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,action,actorId,const DeepCollectionEquality().hash(after),const DeepCollectionEquality().hash(before),occurredAt,seq,source,subjectId,subjectType,tenantId,via);
+    return Object.hash(runtimeType,action,actorId,const DeepCollectionEquality().hash(after),const DeepCollectionEquality().hash(before),display,occurredAt,seq,source,subjectId,subjectType,taskId,tenantId,via);
 }
 
 @override
 String toString() {
-    return 'AuditEntry(action: $action, actorId: $actorId, after: $after, before: $before, occurredAt: $occurredAt, seq: $seq, source: $source, subjectId: $subjectId, subjectType: $subjectType, tenantId: $tenantId, via: $via)';
+    return 'AuditEntry(action: $action, actorId: $actorId, after: $after, before: $before, display: $display, occurredAt: $occurredAt, seq: $seq, source: $source, subjectId: $subjectId, subjectType: $subjectType, taskId: $taskId, tenantId: $tenantId, via: $via)';
 }
 
 
@@ -4143,11 +5413,11 @@ abstract mixin class _$AuditEntryCopyWith<$Res> implements $AuditEntryCopyWith<$
   factory _$AuditEntryCopyWith(_AuditEntry value, $Res Function(_AuditEntry) _then) = __$AuditEntryCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'action') String action,@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'after') Object? after,@JsonKey(name: 'before') Object? before,@JsonKey(name: 'occurred_at')@TixDateTime() DateTime? occurredAt,@JsonKey(name: 'seq') int seq,@JsonKey(name: 'source', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Source? source,@JsonKey(name: 'subject_id') String subjectId,@JsonKey(name: 'subject_type') String subjectType,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'via') Via? via
+@JsonKey(name: 'action') String action,@JsonKey(name: 'actor_id') String actorId,@JsonKey(name: 'after') Object? after,@JsonKey(name: 'before') Object? before,@JsonKey(name: 'display') AuditDisplay? display,@JsonKey(name: 'occurred_at')@TixDateTime() DateTime? occurredAt,@JsonKey(name: 'seq') int seq,@JsonKey(name: 'source', unknownEnumValue: JsonKey.nullForUndefinedEnumValue) Source? source,@JsonKey(name: 'subject_id') String subjectId,@JsonKey(name: 'subject_type') String subjectType,@JsonKey(name: 'task_id') String taskId,@JsonKey(name: 'tenant_id') String tenantId,@JsonKey(name: 'via') Via? via
 });
 
 
-@override $ViaCopyWith<$Res>? get via;
+@override $AuditDisplayCopyWith<$Res>? get display;@override $ViaCopyWith<$Res>? get via;
 
 }
 /// @nodoc
@@ -4160,15 +5430,17 @@ class __$AuditEntryCopyWithImpl<$Res>
 
 /// Create a copy of AuditEntry
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? action = null,Object? actorId = null,Object? after = freezed,Object? before = freezed,Object? occurredAt = freezed,Object? seq = null,Object? source = freezed,Object? subjectId = null,Object? subjectType = null,Object? tenantId = null,Object? via = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? action = null,Object? actorId = null,Object? after = freezed,Object? before = freezed,Object? display = freezed,Object? occurredAt = freezed,Object? seq = null,Object? source = freezed,Object? subjectId = null,Object? subjectType = null,Object? taskId = null,Object? tenantId = null,Object? via = freezed,}) {
   return _then(_AuditEntry(
 action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
 as String,actorId: null == actorId ? _self.actorId : actorId // ignore: cast_nullable_to_non_nullable
-as String,after: freezed == after ? _self.after : after ,before: freezed == before ? _self.before : before ,occurredAt: freezed == occurredAt ? _self.occurredAt : occurredAt // ignore: cast_nullable_to_non_nullable
+as String,after: freezed == after ? _self.after : after ,before: freezed == before ? _self.before : before ,display: freezed == display ? _self.display : display // ignore: cast_nullable_to_non_nullable
+as AuditDisplay?,occurredAt: freezed == occurredAt ? _self.occurredAt : occurredAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,seq: null == seq ? _self.seq : seq // ignore: cast_nullable_to_non_nullable
 as int,source: freezed == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
 as Source?,subjectId: null == subjectId ? _self.subjectId : subjectId // ignore: cast_nullable_to_non_nullable
 as String,subjectType: null == subjectType ? _self.subjectType : subjectType // ignore: cast_nullable_to_non_nullable
+as String,taskId: null == taskId ? _self.taskId : taskId // ignore: cast_nullable_to_non_nullable
 as String,tenantId: null == tenantId ? _self.tenantId : tenantId // ignore: cast_nullable_to_non_nullable
 as String,via: freezed == via ? _self.via : via // ignore: cast_nullable_to_non_nullable
 as Via?,
@@ -4176,6 +5448,18 @@ as Via?,
 }
 
 /// Create a copy of AuditEntry
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuditDisplayCopyWith<$Res>? get display {
+    if (_self.display == null) {
+    return null;
+  }
+
+  return $AuditDisplayCopyWith<$Res>(_self.display!, (value) {
+    return _then(_self.copyWith(display: value));
+  });
+}/// Create a copy of AuditEntry
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -4188,6 +5472,1203 @@ $ViaCopyWith<$Res>? get via {
     return _then(_self.copyWith(via: value));
   });
 }
+}
+
+
+/// @nodoc
+mixin _$AuditFacets {
+
+/// Actions are every action the service records, with labels, in kind order.
+@JsonKey(name: 'actions') List<AuditAction> get actions;/// Actors are the actors who made entries the reader can see, by name.
+@JsonKey(name: 'actors') List<AuditActor> get actors;/// Kinds are every subject kind with its label and actions.
+@JsonKey(name: 'kinds') List<AuditKind> get kinds;/// Sources are the surfaces, with labels.
+@JsonKey(name: 'sources') List<AuditChoice> get sources;/// Tokens are the API token names entries the reader can see were made with,
+/// sorted.
+@JsonKey(name: 'tokens') List<String> get tokens;/// Vias are the access channels, with labels.
+@JsonKey(name: 'vias') List<AuditChoice> get vias;
+/// Create a copy of AuditFacets
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuditFacetsCopyWith<AuditFacets> get copyWith => _$AuditFacetsCopyWithImpl<AuditFacets>(this as AuditFacets, _$identity);
+
+  /// Serializes this AuditFacets to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AuditFacets;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuditFacets&&const DeepCollectionEquality().equals(other.actions, _this.actions)&&const DeepCollectionEquality().equals(other.actors, _this.actors)&&const DeepCollectionEquality().equals(other.kinds, _this.kinds)&&const DeepCollectionEquality().equals(other.sources, _this.sources)&&const DeepCollectionEquality().equals(other.tokens, _this.tokens)&&const DeepCollectionEquality().equals(other.vias, _this.vias));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AuditFacets;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.actions),const DeepCollectionEquality().hash(_this.actors),const DeepCollectionEquality().hash(_this.kinds),const DeepCollectionEquality().hash(_this.sources),const DeepCollectionEquality().hash(_this.tokens),const DeepCollectionEquality().hash(_this.vias));
+}
+
+@override
+String toString() {
+  final _this = this as AuditFacets;
+  return 'AuditFacets(actions: ${_this.actions}, actors: ${_this.actors}, kinds: ${_this.kinds}, sources: ${_this.sources}, tokens: ${_this.tokens}, vias: ${_this.vias})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuditFacetsCopyWith<$Res>  {
+  factory $AuditFacetsCopyWith(AuditFacets value, $Res Function(AuditFacets) _then) = _$AuditFacetsCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'actions') List<AuditAction> actions,@JsonKey(name: 'actors') List<AuditActor> actors,@JsonKey(name: 'kinds') List<AuditKind> kinds,@JsonKey(name: 'sources') List<AuditChoice> sources,@JsonKey(name: 'tokens') List<String> tokens,@JsonKey(name: 'vias') List<AuditChoice> vias
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuditFacetsCopyWithImpl<$Res>
+    implements $AuditFacetsCopyWith<$Res> {
+  _$AuditFacetsCopyWithImpl(this._self, this._then);
+
+  final AuditFacets _self;
+  final $Res Function(AuditFacets) _then;
+
+/// Create a copy of AuditFacets
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? actions = null,Object? actors = null,Object? kinds = null,Object? sources = null,Object? tokens = null,Object? vias = null,}) {
+  return _then(AuditFacets(
+actions: null == actions ? _self.actions : actions // ignore: cast_nullable_to_non_nullable
+as List<AuditAction>,actors: null == actors ? _self.actors : actors // ignore: cast_nullable_to_non_nullable
+as List<AuditActor>,kinds: null == kinds ? _self.kinds : kinds // ignore: cast_nullable_to_non_nullable
+as List<AuditKind>,sources: null == sources ? _self.sources : sources // ignore: cast_nullable_to_non_nullable
+as List<AuditChoice>,tokens: null == tokens ? _self.tokens : tokens // ignore: cast_nullable_to_non_nullable
+as List<String>,vias: null == vias ? _self.vias : vias // ignore: cast_nullable_to_non_nullable
+as List<AuditChoice>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AuditFacets].
+extension AuditFacetsPatterns on AuditFacets {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AuditFacets value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AuditFacets() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AuditFacets value)  $default,){
+final _that = this;
+switch (_that) {
+case _AuditFacets():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AuditFacets value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AuditFacets() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actions')  List<AuditAction> actions, @JsonKey(name: 'actors')  List<AuditActor> actors, @JsonKey(name: 'kinds')  List<AuditKind> kinds, @JsonKey(name: 'sources')  List<AuditChoice> sources, @JsonKey(name: 'tokens')  List<String> tokens, @JsonKey(name: 'vias')  List<AuditChoice> vias)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AuditFacets() when $default != null:
+return $default(_that.actions,_that.actors,_that.kinds,_that.sources,_that.tokens,_that.vias);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actions')  List<AuditAction> actions, @JsonKey(name: 'actors')  List<AuditActor> actors, @JsonKey(name: 'kinds')  List<AuditKind> kinds, @JsonKey(name: 'sources')  List<AuditChoice> sources, @JsonKey(name: 'tokens')  List<String> tokens, @JsonKey(name: 'vias')  List<AuditChoice> vias)  $default,) {final _that = this;
+switch (_that) {
+case _AuditFacets():
+return $default(_that.actions,_that.actors,_that.kinds,_that.sources,_that.tokens,_that.vias);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actions')  List<AuditAction> actions, @JsonKey(name: 'actors')  List<AuditActor> actors, @JsonKey(name: 'kinds')  List<AuditKind> kinds, @JsonKey(name: 'sources')  List<AuditChoice> sources, @JsonKey(name: 'tokens')  List<String> tokens, @JsonKey(name: 'vias')  List<AuditChoice> vias)?  $default,) {final _that = this;
+switch (_that) {
+case _AuditFacets() when $default != null:
+return $default(_that.actions,_that.actors,_that.kinds,_that.sources,_that.tokens,_that.vias);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _AuditFacets implements AuditFacets {
+  const _AuditFacets({@JsonKey(name: 'actions')  List<AuditAction> actions = const <AuditAction>[], @JsonKey(name: 'actors')  List<AuditActor> actors = const <AuditActor>[], @JsonKey(name: 'kinds')  List<AuditKind> kinds = const <AuditKind>[], @JsonKey(name: 'sources')  List<AuditChoice> sources = const <AuditChoice>[], @JsonKey(name: 'tokens')  List<String> tokens = const <String>[], @JsonKey(name: 'vias')  List<AuditChoice> vias = const <AuditChoice>[]}): _actions = actions,_actors = actors,_kinds = kinds,_sources = sources,_tokens = tokens,_vias = vias;
+  factory _AuditFacets.fromJson(Map<String, dynamic> json) => _$AuditFacetsFromJson(json);
+
+/// Actions are every action the service records, with labels, in kind order.
+ final  List<AuditAction> _actions;
+/// Actions are every action the service records, with labels, in kind order.
+@override@JsonKey(name: 'actions') List<AuditAction> get actions {
+  if (_actions is EqualUnmodifiableListView) return _actions;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_actions);
+}
+
+/// Actors are the actors who made entries the reader can see, by name.
+ final  List<AuditActor> _actors;
+/// Actors are the actors who made entries the reader can see, by name.
+@override@JsonKey(name: 'actors') List<AuditActor> get actors {
+  if (_actors is EqualUnmodifiableListView) return _actors;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_actors);
+}
+
+/// Kinds are every subject kind with its label and actions.
+ final  List<AuditKind> _kinds;
+/// Kinds are every subject kind with its label and actions.
+@override@JsonKey(name: 'kinds') List<AuditKind> get kinds {
+  if (_kinds is EqualUnmodifiableListView) return _kinds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_kinds);
+}
+
+/// Sources are the surfaces, with labels.
+ final  List<AuditChoice> _sources;
+/// Sources are the surfaces, with labels.
+@override@JsonKey(name: 'sources') List<AuditChoice> get sources {
+  if (_sources is EqualUnmodifiableListView) return _sources;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_sources);
+}
+
+/// Tokens are the API token names entries the reader can see were made with,
+/// sorted.
+ final  List<String> _tokens;
+/// Tokens are the API token names entries the reader can see were made with,
+/// sorted.
+@override@JsonKey(name: 'tokens') List<String> get tokens {
+  if (_tokens is EqualUnmodifiableListView) return _tokens;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_tokens);
+}
+
+/// Vias are the access channels, with labels.
+ final  List<AuditChoice> _vias;
+/// Vias are the access channels, with labels.
+@override@JsonKey(name: 'vias') List<AuditChoice> get vias {
+  if (_vias is EqualUnmodifiableListView) return _vias;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_vias);
+}
+
+
+/// Create a copy of AuditFacets
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AuditFacetsCopyWith<_AuditFacets> get copyWith => __$AuditFacetsCopyWithImpl<_AuditFacets>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AuditFacetsToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuditFacets&&const DeepCollectionEquality().equals(other.actions, _actions)&&const DeepCollectionEquality().equals(other.actors, _actors)&&const DeepCollectionEquality().equals(other.kinds, _kinds)&&const DeepCollectionEquality().equals(other.sources, _sources)&&const DeepCollectionEquality().equals(other.tokens, _tokens)&&const DeepCollectionEquality().equals(other.vias, _vias));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_actions),const DeepCollectionEquality().hash(_actors),const DeepCollectionEquality().hash(_kinds),const DeepCollectionEquality().hash(_sources),const DeepCollectionEquality().hash(_tokens),const DeepCollectionEquality().hash(_vias));
+}
+
+@override
+String toString() {
+    return 'AuditFacets(actions: $actions, actors: $actors, kinds: $kinds, sources: $sources, tokens: $tokens, vias: $vias)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AuditFacetsCopyWith<$Res> implements $AuditFacetsCopyWith<$Res> {
+  factory _$AuditFacetsCopyWith(_AuditFacets value, $Res Function(_AuditFacets) _then) = __$AuditFacetsCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'actions') List<AuditAction> actions,@JsonKey(name: 'actors') List<AuditActor> actors,@JsonKey(name: 'kinds') List<AuditKind> kinds,@JsonKey(name: 'sources') List<AuditChoice> sources,@JsonKey(name: 'tokens') List<String> tokens,@JsonKey(name: 'vias') List<AuditChoice> vias
+});
+
+
+
+
+}
+/// @nodoc
+class __$AuditFacetsCopyWithImpl<$Res>
+    implements _$AuditFacetsCopyWith<$Res> {
+  __$AuditFacetsCopyWithImpl(this._self, this._then);
+
+  final _AuditFacets _self;
+  final $Res Function(_AuditFacets) _then;
+
+/// Create a copy of AuditFacets
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? actions = null,Object? actors = null,Object? kinds = null,Object? sources = null,Object? tokens = null,Object? vias = null,}) {
+  return _then(_AuditFacets(
+actions: null == actions ? _self._actions : actions // ignore: cast_nullable_to_non_nullable
+as List<AuditAction>,actors: null == actors ? _self._actors : actors // ignore: cast_nullable_to_non_nullable
+as List<AuditActor>,kinds: null == kinds ? _self._kinds : kinds // ignore: cast_nullable_to_non_nullable
+as List<AuditKind>,sources: null == sources ? _self._sources : sources // ignore: cast_nullable_to_non_nullable
+as List<AuditChoice>,tokens: null == tokens ? _self._tokens : tokens // ignore: cast_nullable_to_non_nullable
+as List<String>,vias: null == vias ? _self._vias : vias // ignore: cast_nullable_to_non_nullable
+as List<AuditChoice>,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$AuditKind {
+
+/// Actions are the actions recorded against the kind, in reading order.
+@JsonKey(name: 'actions') List<String> get actions;/// Label names the kind in a picker, plural: Tasks.
+@JsonKey(name: 'label') String get label;/// Noun names one record of the kind in a sentence: a task.
+@JsonKey(name: 'noun') String get noun;/// Type is the subject_type entries of this kind carry, such as task.
+@JsonKey(name: 'type') String get type;
+/// Create a copy of AuditKind
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuditKindCopyWith<AuditKind> get copyWith => _$AuditKindCopyWithImpl<AuditKind>(this as AuditKind, _$identity);
+
+  /// Serializes this AuditKind to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AuditKind;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuditKind&&const DeepCollectionEquality().equals(other.actions, _this.actions)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.noun, _this.noun) || other.noun == _this.noun)&&(identical(other.type, _this.type) || other.type == _this.type));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AuditKind;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.actions),_this.label,_this.noun,_this.type);
+}
+
+@override
+String toString() {
+  final _this = this as AuditKind;
+  return 'AuditKind(actions: ${_this.actions}, label: ${_this.label}, noun: ${_this.noun}, type: ${_this.type})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuditKindCopyWith<$Res>  {
+  factory $AuditKindCopyWith(AuditKind value, $Res Function(AuditKind) _then) = _$AuditKindCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'actions') List<String> actions,@JsonKey(name: 'label') String label,@JsonKey(name: 'noun') String noun,@JsonKey(name: 'type') String type
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuditKindCopyWithImpl<$Res>
+    implements $AuditKindCopyWith<$Res> {
+  _$AuditKindCopyWithImpl(this._self, this._then);
+
+  final AuditKind _self;
+  final $Res Function(AuditKind) _then;
+
+/// Create a copy of AuditKind
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? actions = null,Object? label = null,Object? noun = null,Object? type = null,}) {
+  return _then(AuditKind(
+actions: null == actions ? _self.actions : actions // ignore: cast_nullable_to_non_nullable
+as List<String>,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,noun: null == noun ? _self.noun : noun // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AuditKind].
+extension AuditKindPatterns on AuditKind {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AuditKind value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AuditKind() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AuditKind value)  $default,){
+final _that = this;
+switch (_that) {
+case _AuditKind():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AuditKind value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AuditKind() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actions')  List<String> actions, @JsonKey(name: 'label')  String label, @JsonKey(name: 'noun')  String noun, @JsonKey(name: 'type')  String type)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AuditKind() when $default != null:
+return $default(_that.actions,_that.label,_that.noun,_that.type);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actions')  List<String> actions, @JsonKey(name: 'label')  String label, @JsonKey(name: 'noun')  String noun, @JsonKey(name: 'type')  String type)  $default,) {final _that = this;
+switch (_that) {
+case _AuditKind():
+return $default(_that.actions,_that.label,_that.noun,_that.type);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actions')  List<String> actions, @JsonKey(name: 'label')  String label, @JsonKey(name: 'noun')  String noun, @JsonKey(name: 'type')  String type)?  $default,) {final _that = this;
+switch (_that) {
+case _AuditKind() when $default != null:
+return $default(_that.actions,_that.label,_that.noun,_that.type);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _AuditKind implements AuditKind {
+  const _AuditKind({@JsonKey(name: 'actions')  List<String> actions = const <String>[], @JsonKey(name: 'label') this.label = '', @JsonKey(name: 'noun') this.noun = '', @JsonKey(name: 'type') this.type = ''}): _actions = actions;
+  factory _AuditKind.fromJson(Map<String, dynamic> json) => _$AuditKindFromJson(json);
+
+/// Actions are the actions recorded against the kind, in reading order.
+ final  List<String> _actions;
+/// Actions are the actions recorded against the kind, in reading order.
+@override@JsonKey(name: 'actions') List<String> get actions {
+  if (_actions is EqualUnmodifiableListView) return _actions;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_actions);
+}
+
+/// Label names the kind in a picker, plural: Tasks.
+@override@JsonKey(name: 'label') final  String label;
+/// Noun names one record of the kind in a sentence: a task.
+@override@JsonKey(name: 'noun') final  String noun;
+/// Type is the subject_type entries of this kind carry, such as task.
+@override@JsonKey(name: 'type') final  String type;
+
+/// Create a copy of AuditKind
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AuditKindCopyWith<_AuditKind> get copyWith => __$AuditKindCopyWithImpl<_AuditKind>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AuditKindToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuditKind&&const DeepCollectionEquality().equals(other.actions, _actions)&&(identical(other.label, label) || other.label == label)&&(identical(other.noun, noun) || other.noun == noun)&&(identical(other.type, type) || other.type == type));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_actions),label,noun,type);
+}
+
+@override
+String toString() {
+    return 'AuditKind(actions: $actions, label: $label, noun: $noun, type: $type)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AuditKindCopyWith<$Res> implements $AuditKindCopyWith<$Res> {
+  factory _$AuditKindCopyWith(_AuditKind value, $Res Function(_AuditKind) _then) = __$AuditKindCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'actions') List<String> actions,@JsonKey(name: 'label') String label,@JsonKey(name: 'noun') String noun,@JsonKey(name: 'type') String type
+});
+
+
+
+
+}
+/// @nodoc
+class __$AuditKindCopyWithImpl<$Res>
+    implements _$AuditKindCopyWith<$Res> {
+  __$AuditKindCopyWithImpl(this._self, this._then);
+
+  final _AuditKind _self;
+  final $Res Function(_AuditKind) _then;
+
+/// Create a copy of AuditKind
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? actions = null,Object? label = null,Object? noun = null,Object? type = null,}) {
+  return _then(_AuditKind(
+actions: null == actions ? _self._actions : actions // ignore: cast_nullable_to_non_nullable
+as List<String>,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
+as String,noun: null == noun ? _self.noun : noun // ignore: cast_nullable_to_non_nullable
+as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$AuditProject {
+
+/// ProjectColor is a project's colour: one swatch of the fixed palette, which
+/// every scheme renders with its own tuned shade, or a custom #rrggbb value,
+/// which every scheme renders as near to itself as stays legible.
+@JsonKey(name: 'color') String get color;@JsonKey(name: 'id') String get id;@JsonKey(name: 'key') String get key;@JsonKey(name: 'name') String get name;
+/// Create a copy of AuditProject
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuditProjectCopyWith<AuditProject> get copyWith => _$AuditProjectCopyWithImpl<AuditProject>(this as AuditProject, _$identity);
+
+  /// Serializes this AuditProject to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AuditProject;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuditProject&&(identical(other.color, _this.color) || other.color == _this.color)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.name, _this.name) || other.name == _this.name));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AuditProject;
+  return Object.hash(runtimeType,_this.color,_this.id,_this.key,_this.name);
+}
+
+@override
+String toString() {
+  final _this = this as AuditProject;
+  return 'AuditProject(color: ${_this.color}, id: ${_this.id}, key: ${_this.key}, name: ${_this.name})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuditProjectCopyWith<$Res>  {
+  factory $AuditProjectCopyWith(AuditProject value, $Res Function(AuditProject) _then) = _$AuditProjectCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'color') String color,@JsonKey(name: 'id') String id,@JsonKey(name: 'key') String key,@JsonKey(name: 'name') String name
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuditProjectCopyWithImpl<$Res>
+    implements $AuditProjectCopyWith<$Res> {
+  _$AuditProjectCopyWithImpl(this._self, this._then);
+
+  final AuditProject _self;
+  final $Res Function(AuditProject) _then;
+
+/// Create a copy of AuditProject
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? color = null,Object? id = null,Object? key = null,Object? name = null,}) {
+  return _then(AuditProject(
+color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
+as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AuditProject].
+extension AuditProjectPatterns on AuditProject {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AuditProject value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AuditProject() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AuditProject value)  $default,){
+final _that = this;
+switch (_that) {
+case _AuditProject():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AuditProject value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AuditProject() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'color')  String color, @JsonKey(name: 'id')  String id, @JsonKey(name: 'key')  String key, @JsonKey(name: 'name')  String name)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AuditProject() when $default != null:
+return $default(_that.color,_that.id,_that.key,_that.name);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'color')  String color, @JsonKey(name: 'id')  String id, @JsonKey(name: 'key')  String key, @JsonKey(name: 'name')  String name)  $default,) {final _that = this;
+switch (_that) {
+case _AuditProject():
+return $default(_that.color,_that.id,_that.key,_that.name);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'color')  String color, @JsonKey(name: 'id')  String id, @JsonKey(name: 'key')  String key, @JsonKey(name: 'name')  String name)?  $default,) {final _that = this;
+switch (_that) {
+case _AuditProject() when $default != null:
+return $default(_that.color,_that.id,_that.key,_that.name);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _AuditProject implements AuditProject {
+  const _AuditProject({@JsonKey(name: 'color') this.color = '', @JsonKey(name: 'id') this.id = '', @JsonKey(name: 'key') this.key = '', @JsonKey(name: 'name') this.name = ''});
+  factory _AuditProject.fromJson(Map<String, dynamic> json) => _$AuditProjectFromJson(json);
+
+/// ProjectColor is a project's colour: one swatch of the fixed palette, which
+/// every scheme renders with its own tuned shade, or a custom #rrggbb value,
+/// which every scheme renders as near to itself as stays legible.
+@override@JsonKey(name: 'color') final  String color;
+@override@JsonKey(name: 'id') final  String id;
+@override@JsonKey(name: 'key') final  String key;
+@override@JsonKey(name: 'name') final  String name;
+
+/// Create a copy of AuditProject
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AuditProjectCopyWith<_AuditProject> get copyWith => __$AuditProjectCopyWithImpl<_AuditProject>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AuditProjectToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuditProject&&(identical(other.color, color) || other.color == color)&&(identical(other.id, id) || other.id == id)&&(identical(other.key, key) || other.key == key)&&(identical(other.name, name) || other.name == name));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,color,id,key,name);
+}
+
+@override
+String toString() {
+    return 'AuditProject(color: $color, id: $id, key: $key, name: $name)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AuditProjectCopyWith<$Res> implements $AuditProjectCopyWith<$Res> {
+  factory _$AuditProjectCopyWith(_AuditProject value, $Res Function(_AuditProject) _then) = __$AuditProjectCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'color') String color,@JsonKey(name: 'id') String id,@JsonKey(name: 'key') String key,@JsonKey(name: 'name') String name
+});
+
+
+
+
+}
+/// @nodoc
+class __$AuditProjectCopyWithImpl<$Res>
+    implements _$AuditProjectCopyWith<$Res> {
+  __$AuditProjectCopyWithImpl(this._self, this._then);
+
+  final _AuditProject _self;
+  final $Res Function(_AuditProject) _then;
+
+/// Create a copy of AuditProject
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? color = null,Object? id = null,Object? key = null,Object? name = null,}) {
+  return _then(_AuditProject(
+color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
+as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$AuditTask {
+
+@JsonKey(name: 'id') String get id;@JsonKey(name: 'ref') String get ref;@JsonKey(name: 'title') String get title;
+/// Create a copy of AuditTask
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuditTaskCopyWith<AuditTask> get copyWith => _$AuditTaskCopyWithImpl<AuditTask>(this as AuditTask, _$identity);
+
+  /// Serializes this AuditTask to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AuditTask;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuditTask&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.ref, _this.ref) || other.ref == _this.ref)&&(identical(other.title, _this.title) || other.title == _this.title));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AuditTask;
+  return Object.hash(runtimeType,_this.id,_this.ref,_this.title);
+}
+
+@override
+String toString() {
+  final _this = this as AuditTask;
+  return 'AuditTask(id: ${_this.id}, ref: ${_this.ref}, title: ${_this.title})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuditTaskCopyWith<$Res>  {
+  factory $AuditTaskCopyWith(AuditTask value, $Res Function(AuditTask) _then) = _$AuditTaskCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'id') String id,@JsonKey(name: 'ref') String ref,@JsonKey(name: 'title') String title
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuditTaskCopyWithImpl<$Res>
+    implements $AuditTaskCopyWith<$Res> {
+  _$AuditTaskCopyWithImpl(this._self, this._then);
+
+  final AuditTask _self;
+  final $Res Function(AuditTask) _then;
+
+/// Create a copy of AuditTask
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ref = null,Object? title = null,}) {
+  return _then(AuditTask(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AuditTask].
+extension AuditTaskPatterns on AuditTask {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AuditTask value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AuditTask() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AuditTask value)  $default,){
+final _that = this;
+switch (_that) {
+case _AuditTask():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AuditTask value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AuditTask() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'id')  String id, @JsonKey(name: 'ref')  String ref, @JsonKey(name: 'title')  String title)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AuditTask() when $default != null:
+return $default(_that.id,_that.ref,_that.title);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'id')  String id, @JsonKey(name: 'ref')  String ref, @JsonKey(name: 'title')  String title)  $default,) {final _that = this;
+switch (_that) {
+case _AuditTask():
+return $default(_that.id,_that.ref,_that.title);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'id')  String id, @JsonKey(name: 'ref')  String ref, @JsonKey(name: 'title')  String title)?  $default,) {final _that = this;
+switch (_that) {
+case _AuditTask() when $default != null:
+return $default(_that.id,_that.ref,_that.title);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _AuditTask implements AuditTask {
+  const _AuditTask({@JsonKey(name: 'id') this.id = '', @JsonKey(name: 'ref') this.ref = '', @JsonKey(name: 'title') this.title = ''});
+  factory _AuditTask.fromJson(Map<String, dynamic> json) => _$AuditTaskFromJson(json);
+
+@override@JsonKey(name: 'id') final  String id;
+@override@JsonKey(name: 'ref') final  String ref;
+@override@JsonKey(name: 'title') final  String title;
+
+/// Create a copy of AuditTask
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AuditTaskCopyWith<_AuditTask> get copyWith => __$AuditTaskCopyWithImpl<_AuditTask>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AuditTaskToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuditTask&&(identical(other.id, id) || other.id == id)&&(identical(other.ref, ref) || other.ref == ref)&&(identical(other.title, title) || other.title == title));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,ref,title);
+}
+
+@override
+String toString() {
+    return 'AuditTask(id: $id, ref: $ref, title: $title)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AuditTaskCopyWith<$Res> implements $AuditTaskCopyWith<$Res> {
+  factory _$AuditTaskCopyWith(_AuditTask value, $Res Function(_AuditTask) _then) = __$AuditTaskCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'id') String id,@JsonKey(name: 'ref') String ref,@JsonKey(name: 'title') String title
+});
+
+
+
+
+}
+/// @nodoc
+class __$AuditTaskCopyWithImpl<$Res>
+    implements _$AuditTaskCopyWith<$Res> {
+  __$AuditTaskCopyWithImpl(this._self, this._then);
+
+  final _AuditTask _self;
+  final $Res Function(_AuditTask) _then;
+
+/// Create a copy of AuditTask
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ref = null,Object? title = null,}) {
+  return _then(_AuditTask(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
 }
 
 
@@ -11471,6 +13952,285 @@ as String?,withComments: freezed == withComments ? _self.withComments : withComm
 as bool?,withDependencies: freezed == withDependencies ? _self.withDependencies : withDependencies // ignore: cast_nullable_to_non_nullable
 as bool?,withSubtasks: freezed == withSubtasks ? _self.withSubtasks : withSubtasks // ignore: cast_nullable_to_non_nullable
 as bool?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$CreateAgentInput {
+
+/// DisplayName is the name shown for the agent.
+@JsonKey(name: 'display_name') String? get displayName;/// Handle is the agent's unique short name in the tenant, lowercased: letters,
+/// digits, '.', '_' and '-', starting with a letter or digit.
+@JsonKey(name: 'handle') String? get handle;
+/// Create a copy of CreateAgentInput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CreateAgentInputCopyWith<CreateAgentInput> get copyWith => _$CreateAgentInputCopyWithImpl<CreateAgentInput>(this as CreateAgentInput, _$identity);
+
+  /// Serializes this CreateAgentInput to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as CreateAgentInput;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateAgentInput&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.handle, _this.handle) || other.handle == _this.handle));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as CreateAgentInput;
+  return Object.hash(runtimeType,_this.displayName,_this.handle);
+}
+
+@override
+String toString() {
+  final _this = this as CreateAgentInput;
+  return 'CreateAgentInput(displayName: ${_this.displayName}, handle: ${_this.handle})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CreateAgentInputCopyWith<$Res>  {
+  factory $CreateAgentInputCopyWith(CreateAgentInput value, $Res Function(CreateAgentInput) _then) = _$CreateAgentInputCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'handle') String? handle
+});
+
+
+
+
+}
+/// @nodoc
+class _$CreateAgentInputCopyWithImpl<$Res>
+    implements $CreateAgentInputCopyWith<$Res> {
+  _$CreateAgentInputCopyWithImpl(this._self, this._then);
+
+  final CreateAgentInput _self;
+  final $Res Function(CreateAgentInput) _then;
+
+/// Create a copy of CreateAgentInput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? displayName = freezed,Object? handle = freezed,}) {
+  return _then(CreateAgentInput(
+displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String?,handle: freezed == handle ? _self.handle : handle // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [CreateAgentInput].
+extension CreateAgentInputPatterns on CreateAgentInput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CreateAgentInput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CreateAgentInput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CreateAgentInput value)  $default,){
+final _that = this;
+switch (_that) {
+case _CreateAgentInput():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CreateAgentInput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CreateAgentInput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'handle')  String? handle)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CreateAgentInput() when $default != null:
+return $default(_that.displayName,_that.handle);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'handle')  String? handle)  $default,) {final _that = this;
+switch (_that) {
+case _CreateAgentInput():
+return $default(_that.displayName,_that.handle);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'display_name')  String? displayName, @JsonKey(name: 'handle')  String? handle)?  $default,) {final _that = this;
+switch (_that) {
+case _CreateAgentInput() when $default != null:
+return $default(_that.displayName,_that.handle);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _CreateAgentInput implements CreateAgentInput {
+  const _CreateAgentInput({@JsonKey(name: 'display_name') this.displayName, @JsonKey(name: 'handle') this.handle});
+  factory _CreateAgentInput.fromJson(Map<String, dynamic> json) => _$CreateAgentInputFromJson(json);
+
+/// DisplayName is the name shown for the agent.
+@override@JsonKey(name: 'display_name') final  String? displayName;
+/// Handle is the agent's unique short name in the tenant, lowercased: letters,
+/// digits, '.', '_' and '-', starting with a letter or digit.
+@override@JsonKey(name: 'handle') final  String? handle;
+
+/// Create a copy of CreateAgentInput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CreateAgentInputCopyWith<_CreateAgentInput> get copyWith => __$CreateAgentInputCopyWithImpl<_CreateAgentInput>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$CreateAgentInputToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateAgentInput&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.handle, handle) || other.handle == handle));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,displayName,handle);
+}
+
+@override
+String toString() {
+    return 'CreateAgentInput(displayName: $displayName, handle: $handle)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$CreateAgentInputCopyWith<$Res> implements $CreateAgentInputCopyWith<$Res> {
+  factory _$CreateAgentInputCopyWith(_CreateAgentInput value, $Res Function(_CreateAgentInput) _then) = __$CreateAgentInputCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'display_name') String? displayName,@JsonKey(name: 'handle') String? handle
+});
+
+
+
+
+}
+/// @nodoc
+class __$CreateAgentInputCopyWithImpl<$Res>
+    implements _$CreateAgentInputCopyWith<$Res> {
+  __$CreateAgentInputCopyWithImpl(this._self, this._then);
+
+  final _CreateAgentInput _self;
+  final $Res Function(_CreateAgentInput) _then;
+
+/// Create a copy of CreateAgentInput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? displayName = freezed,Object? handle = freezed,}) {
+  return _then(_CreateAgentInput(
+displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
+as String?,handle: freezed == handle ? _self.handle : handle // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -37940,6 +40700,280 @@ as String?,
 
 
 /// @nodoc
+mixin _$RenameActorInput {
+
+/// Handle is the new handle: lowercase letters, digits, dots, dashes and
+/// underscores, starting with a letter or digit. Case is ignored.
+@JsonKey(name: 'handle') String? get handle;
+/// Create a copy of RenameActorInput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RenameActorInputCopyWith<RenameActorInput> get copyWith => _$RenameActorInputCopyWithImpl<RenameActorInput>(this as RenameActorInput, _$identity);
+
+  /// Serializes this RenameActorInput to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as RenameActorInput;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RenameActorInput&&(identical(other.handle, _this.handle) || other.handle == _this.handle));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as RenameActorInput;
+  return Object.hash(runtimeType,_this.handle);
+}
+
+@override
+String toString() {
+  final _this = this as RenameActorInput;
+  return 'RenameActorInput(handle: ${_this.handle})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RenameActorInputCopyWith<$Res>  {
+  factory $RenameActorInputCopyWith(RenameActorInput value, $Res Function(RenameActorInput) _then) = _$RenameActorInputCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'handle') String? handle
+});
+
+
+
+
+}
+/// @nodoc
+class _$RenameActorInputCopyWithImpl<$Res>
+    implements $RenameActorInputCopyWith<$Res> {
+  _$RenameActorInputCopyWithImpl(this._self, this._then);
+
+  final RenameActorInput _self;
+  final $Res Function(RenameActorInput) _then;
+
+/// Create a copy of RenameActorInput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? handle = freezed,}) {
+  return _then(RenameActorInput(
+handle: freezed == handle ? _self.handle : handle // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [RenameActorInput].
+extension RenameActorInputPatterns on RenameActorInput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _RenameActorInput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _RenameActorInput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _RenameActorInput value)  $default,){
+final _that = this;
+switch (_that) {
+case _RenameActorInput():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _RenameActorInput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _RenameActorInput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'handle')  String? handle)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _RenameActorInput() when $default != null:
+return $default(_that.handle);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'handle')  String? handle)  $default,) {final _that = this;
+switch (_that) {
+case _RenameActorInput():
+return $default(_that.handle);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'handle')  String? handle)?  $default,) {final _that = this;
+switch (_that) {
+case _RenameActorInput() when $default != null:
+return $default(_that.handle);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _RenameActorInput implements RenameActorInput {
+  const _RenameActorInput({@JsonKey(name: 'handle') this.handle});
+  factory _RenameActorInput.fromJson(Map<String, dynamic> json) => _$RenameActorInputFromJson(json);
+
+/// Handle is the new handle: lowercase letters, digits, dots, dashes and
+/// underscores, starting with a letter or digit. Case is ignored.
+@override@JsonKey(name: 'handle') final  String? handle;
+
+/// Create a copy of RenameActorInput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$RenameActorInputCopyWith<_RenameActorInput> get copyWith => __$RenameActorInputCopyWithImpl<_RenameActorInput>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$RenameActorInputToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RenameActorInput&&(identical(other.handle, handle) || other.handle == handle));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,handle);
+}
+
+@override
+String toString() {
+    return 'RenameActorInput(handle: $handle)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$RenameActorInputCopyWith<$Res> implements $RenameActorInputCopyWith<$Res> {
+  factory _$RenameActorInputCopyWith(_RenameActorInput value, $Res Function(_RenameActorInput) _then) = __$RenameActorInputCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'handle') String? handle
+});
+
+
+
+
+}
+/// @nodoc
+class __$RenameActorInputCopyWithImpl<$Res>
+    implements _$RenameActorInputCopyWith<$Res> {
+  __$RenameActorInputCopyWithImpl(this._self, this._then);
+
+  final _RenameActorInput _self;
+  final $Res Function(_RenameActorInput) _then;
+
+/// Create a copy of RenameActorInput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? handle = freezed,}) {
+  return _then(_RenameActorInput(
+handle: freezed == handle ? _self.handle : handle // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$RenewRequest {
 
 /// Token is the lease token the claim returned.
@@ -46276,6 +49310,280 @@ as String,serverRememberTtl: null == serverRememberTtl ? _self.serverRememberTtl
 as String,serverTtl: null == serverTtl ? _self.serverTtl : serverTtl // ignore: cast_nullable_to_non_nullable
 as String,ttl: null == ttl ? _self.ttl : ttl // ignore: cast_nullable_to_non_nullable
 as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SetAgentOwnerInput {
+
+/// Owner is the person who will own the agent, by handle or identifier. Empty
+/// leaves the agent to the tenant's admins.
+@JsonKey(name: 'owner') String? get owner;
+/// Create a copy of SetAgentOwnerInput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SetAgentOwnerInputCopyWith<SetAgentOwnerInput> get copyWith => _$SetAgentOwnerInputCopyWithImpl<SetAgentOwnerInput>(this as SetAgentOwnerInput, _$identity);
+
+  /// Serializes this SetAgentOwnerInput to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SetAgentOwnerInput;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SetAgentOwnerInput&&(identical(other.owner, _this.owner) || other.owner == _this.owner));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SetAgentOwnerInput;
+  return Object.hash(runtimeType,_this.owner);
+}
+
+@override
+String toString() {
+  final _this = this as SetAgentOwnerInput;
+  return 'SetAgentOwnerInput(owner: ${_this.owner})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SetAgentOwnerInputCopyWith<$Res>  {
+  factory $SetAgentOwnerInputCopyWith(SetAgentOwnerInput value, $Res Function(SetAgentOwnerInput) _then) = _$SetAgentOwnerInputCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'owner') String? owner
+});
+
+
+
+
+}
+/// @nodoc
+class _$SetAgentOwnerInputCopyWithImpl<$Res>
+    implements $SetAgentOwnerInputCopyWith<$Res> {
+  _$SetAgentOwnerInputCopyWithImpl(this._self, this._then);
+
+  final SetAgentOwnerInput _self;
+  final $Res Function(SetAgentOwnerInput) _then;
+
+/// Create a copy of SetAgentOwnerInput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? owner = freezed,}) {
+  return _then(SetAgentOwnerInput(
+owner: freezed == owner ? _self.owner : owner // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SetAgentOwnerInput].
+extension SetAgentOwnerInputPatterns on SetAgentOwnerInput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SetAgentOwnerInput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SetAgentOwnerInput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SetAgentOwnerInput value)  $default,){
+final _that = this;
+switch (_that) {
+case _SetAgentOwnerInput():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SetAgentOwnerInput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SetAgentOwnerInput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'owner')  String? owner)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SetAgentOwnerInput() when $default != null:
+return $default(_that.owner);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'owner')  String? owner)  $default,) {final _that = this;
+switch (_that) {
+case _SetAgentOwnerInput():
+return $default(_that.owner);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'owner')  String? owner)?  $default,) {final _that = this;
+switch (_that) {
+case _SetAgentOwnerInput() when $default != null:
+return $default(_that.owner);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SetAgentOwnerInput implements SetAgentOwnerInput {
+  const _SetAgentOwnerInput({@JsonKey(name: 'owner') this.owner});
+  factory _SetAgentOwnerInput.fromJson(Map<String, dynamic> json) => _$SetAgentOwnerInputFromJson(json);
+
+/// Owner is the person who will own the agent, by handle or identifier. Empty
+/// leaves the agent to the tenant's admins.
+@override@JsonKey(name: 'owner') final  String? owner;
+
+/// Create a copy of SetAgentOwnerInput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SetAgentOwnerInputCopyWith<_SetAgentOwnerInput> get copyWith => __$SetAgentOwnerInputCopyWithImpl<_SetAgentOwnerInput>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SetAgentOwnerInputToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SetAgentOwnerInput&&(identical(other.owner, owner) || other.owner == owner));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,owner);
+}
+
+@override
+String toString() {
+    return 'SetAgentOwnerInput(owner: $owner)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SetAgentOwnerInputCopyWith<$Res> implements $SetAgentOwnerInputCopyWith<$Res> {
+  factory _$SetAgentOwnerInputCopyWith(_SetAgentOwnerInput value, $Res Function(_SetAgentOwnerInput) _then) = __$SetAgentOwnerInputCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'owner') String? owner
+});
+
+
+
+
+}
+/// @nodoc
+class __$SetAgentOwnerInputCopyWithImpl<$Res>
+    implements _$SetAgentOwnerInputCopyWith<$Res> {
+  __$SetAgentOwnerInputCopyWithImpl(this._self, this._then);
+
+  final _SetAgentOwnerInput _self;
+  final $Res Function(_SetAgentOwnerInput) _then;
+
+/// Create a copy of SetAgentOwnerInput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? owner = freezed,}) {
+  return _then(_SetAgentOwnerInput(
+owner: freezed == owner ? _self.owner : owner // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

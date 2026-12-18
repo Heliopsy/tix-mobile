@@ -1,5 +1,5 @@
 {
-  "commit": "1e62d1bd25af92705b807bdf12f4d201151d8a97",
+  "commit": "725a6115fca5790b25333c4bfc8a0a85e5534ce9",
   "pages": {
     "README.md": [
       "documentation",
@@ -26,6 +26,7 @@
       "tokens-that-require-a-claim",
       "names-and-expiry",
       "rotating-a-token",
+      "your-own-tokens-and-agents",
       "revoking-somebody-elses-token",
       "public-keys",
       "adding-many-tasks",
@@ -98,7 +99,9 @@
       "the-audit-log",
       "the-access-channel",
       "what-is-stored-and-what-never-is",
-      "filtering"
+      "filtering",
+      "what-a-picker-offers",
+      "a-readable-row"
     ],
     "calendar.md": [
       "calendar-feed",
@@ -376,6 +379,7 @@
       "how-long-a-sign-in-lasts",
       "the-trash",
       "members-and-roles",
+      "renaming-a-handle",
       "project-access",
       "invites-and-first-passwords",
       "one-person-in-several-tenants",

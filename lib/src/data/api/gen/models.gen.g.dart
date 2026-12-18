@@ -191,6 +191,7 @@ _Actor _$ActorFromJson(Map<String, dynamic> json) => _Actor(
           ?.map((e) => AccountMembership.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const <AccountMembership>[],
+  ownerId: json['owner_id'] as String? ?? '',
   projectId: json['project_id'] as String? ?? '',
   role: $enumDecodeNullable(
     _$RoleEnumMap,
@@ -232,6 +233,7 @@ Map<String, dynamic> _$ActorToJson(_Actor instance) => <String, dynamic>{
   'id': instance.id,
   'kind': ?_$ActorKindEnumMap[instance.kind],
   'memberships': instance.memberships.map((e) => e.toJson()).toList(),
+  'owner_id': instance.ownerId,
   'project_id': instance.projectId,
   'role': ?_$RoleEnumMap[instance.role],
   'scopes': instance.scopes,
@@ -428,11 +430,90 @@ Map<String, dynamic> _$ArtifactLimitsToJson(_ArtifactLimits instance) =>
       'server_max_bytes': instance.serverMaxBytes,
     };
 
+_AuditAction _$AuditActionFromJson(Map<String, dynamic> json) => _AuditAction(
+  kinds:
+      (json['kinds'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const <String>[],
+  label: json['label'] as String? ?? '',
+  value: json['value'] as String? ?? '',
+);
+
+Map<String, dynamic> _$AuditActionToJson(_AuditAction instance) =>
+    <String, dynamic>{
+      'kinds': instance.kinds,
+      'label': instance.label,
+      'value': instance.value,
+    };
+
+_AuditActor _$AuditActorFromJson(Map<String, dynamic> json) => _AuditActor(
+  avatarUrl: json['avatar_url'] as String? ?? '',
+  handle: json['handle'] as String? ?? '',
+  id: json['id'] as String? ?? '',
+  kind: $enumDecodeNullable(
+    _$ActorKindEnumMap,
+    json['kind'],
+    unknownValue: JsonKey.nullForUndefinedEnumValue,
+  ),
+  name: json['name'] as String? ?? '',
+);
+
+Map<String, dynamic> _$AuditActorToJson(_AuditActor instance) =>
+    <String, dynamic>{
+      'avatar_url': instance.avatarUrl,
+      'handle': instance.handle,
+      'id': instance.id,
+      'kind': ?_$ActorKindEnumMap[instance.kind],
+      'name': instance.name,
+    };
+
+_AuditChoice _$AuditChoiceFromJson(Map<String, dynamic> json) => _AuditChoice(
+  label: json['label'] as String? ?? '',
+  value: json['value'] as String? ?? '',
+);
+
+Map<String, dynamic> _$AuditChoiceToJson(_AuditChoice instance) =>
+    <String, dynamic>{'label': instance.label, 'value': instance.value};
+
+_AuditDisplay _$AuditDisplayFromJson(Map<String, dynamic> json) =>
+    _AuditDisplay(
+      actor: json['actor'] == null
+          ? null
+          : AuditActor.fromJson(json['actor'] as Map<String, dynamic>),
+      kindLabel: json['kind_label'] as String? ?? '',
+      project: json['project'] == null
+          ? null
+          : AuditProject.fromJson(json['project'] as Map<String, dynamic>),
+      subjectLabel: json['subject_label'] as String? ?? '',
+      subjectLink: json['subject_link'] as String? ?? '',
+      subjectRef: json['subject_ref'] as String? ?? '',
+      summary: json['summary'] as String? ?? '',
+      task: json['task'] == null
+          ? null
+          : AuditTask.fromJson(json['task'] as Map<String, dynamic>),
+      verb: json['verb'] as String? ?? '',
+    );
+
+Map<String, dynamic> _$AuditDisplayToJson(_AuditDisplay instance) =>
+    <String, dynamic>{
+      'actor': ?instance.actor?.toJson(),
+      'kind_label': instance.kindLabel,
+      'project': ?instance.project?.toJson(),
+      'subject_label': instance.subjectLabel,
+      'subject_link': instance.subjectLink,
+      'subject_ref': instance.subjectRef,
+      'summary': instance.summary,
+      'task': ?instance.task?.toJson(),
+      'verb': instance.verb,
+    };
+
 _AuditEntry _$AuditEntryFromJson(Map<String, dynamic> json) => _AuditEntry(
   action: json['action'] as String? ?? '',
   actorId: json['actor_id'] as String? ?? '',
   after: json['after'],
   before: json['before'],
+  display: json['display'] == null
+      ? null
+      : AuditDisplay.fromJson(json['display'] as Map<String, dynamic>),
   occurredAt: _$JsonConverterFromJson<String, DateTime>(
     json['occurred_at'],
     const TixDateTime().fromJson,
@@ -445,6 +526,7 @@ _AuditEntry _$AuditEntryFromJson(Map<String, dynamic> json) => _AuditEntry(
   ),
   subjectId: json['subject_id'] as String? ?? '',
   subjectType: json['subject_type'] as String? ?? '',
+  taskId: json['task_id'] as String? ?? '',
   tenantId: json['tenant_id'] as String? ?? '',
   via: json['via'] == null
       ? null
@@ -457,6 +539,7 @@ Map<String, dynamic> _$AuditEntryToJson(_AuditEntry instance) =>
       'actor_id': instance.actorId,
       'after': ?instance.after,
       'before': ?instance.before,
+      'display': ?instance.display?.toJson(),
       'occurred_at': ?_$JsonConverterToJson<String, DateTime>(
         instance.occurredAt,
         const TixDateTime().toJson,
@@ -465,6 +548,7 @@ Map<String, dynamic> _$AuditEntryToJson(_AuditEntry instance) =>
       'source': ?_$SourceEnumMap[instance.source],
       'subject_id': instance.subjectId,
       'subject_type': instance.subjectType,
+      'task_id': instance.taskId,
       'tenant_id': instance.tenantId,
       'via': ?instance.via?.toJson(),
     };
@@ -476,6 +560,93 @@ const _$SourceEnumMap = {
   Source.tui: 'tui',
   Source.system: 'system',
 };
+
+_AuditFacets _$AuditFacetsFromJson(Map<String, dynamic> json) => _AuditFacets(
+  actions:
+      (json['actions'] as List<dynamic>?)
+          ?.map((e) => AuditAction.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <AuditAction>[],
+  actors:
+      (json['actors'] as List<dynamic>?)
+          ?.map((e) => AuditActor.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <AuditActor>[],
+  kinds:
+      (json['kinds'] as List<dynamic>?)
+          ?.map((e) => AuditKind.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <AuditKind>[],
+  sources:
+      (json['sources'] as List<dynamic>?)
+          ?.map((e) => AuditChoice.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <AuditChoice>[],
+  tokens:
+      (json['tokens'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const <String>[],
+  vias:
+      (json['vias'] as List<dynamic>?)
+          ?.map((e) => AuditChoice.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <AuditChoice>[],
+);
+
+Map<String, dynamic> _$AuditFacetsToJson(_AuditFacets instance) =>
+    <String, dynamic>{
+      'actions': instance.actions.map((e) => e.toJson()).toList(),
+      'actors': instance.actors.map((e) => e.toJson()).toList(),
+      'kinds': instance.kinds.map((e) => e.toJson()).toList(),
+      'sources': instance.sources.map((e) => e.toJson()).toList(),
+      'tokens': instance.tokens,
+      'vias': instance.vias.map((e) => e.toJson()).toList(),
+    };
+
+_AuditKind _$AuditKindFromJson(Map<String, dynamic> json) => _AuditKind(
+  actions:
+      (json['actions'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const <String>[],
+  label: json['label'] as String? ?? '',
+  noun: json['noun'] as String? ?? '',
+  type: json['type'] as String? ?? '',
+);
+
+Map<String, dynamic> _$AuditKindToJson(_AuditKind instance) =>
+    <String, dynamic>{
+      'actions': instance.actions,
+      'label': instance.label,
+      'noun': instance.noun,
+      'type': instance.type,
+    };
+
+_AuditProject _$AuditProjectFromJson(Map<String, dynamic> json) =>
+    _AuditProject(
+      color: json['color'] as String? ?? '',
+      id: json['id'] as String? ?? '',
+      key: json['key'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+    );
+
+Map<String, dynamic> _$AuditProjectToJson(_AuditProject instance) =>
+    <String, dynamic>{
+      'color': instance.color,
+      'id': instance.id,
+      'key': instance.key,
+      'name': instance.name,
+    };
+
+_AuditTask _$AuditTaskFromJson(Map<String, dynamic> json) => _AuditTask(
+  id: json['id'] as String? ?? '',
+  ref: json['ref'] as String? ?? '',
+  title: json['title'] as String? ?? '',
+);
+
+Map<String, dynamic> _$AuditTaskToJson(_AuditTask instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'ref': instance.ref,
+      'title': instance.title,
+    };
 
 _AvatarFile _$AvatarFileFromJson(Map<String, dynamic> json) => _AvatarFile(
   contentType: json['content_type'] as String?,
@@ -1061,6 +1232,18 @@ Map<String, dynamic> _$CopyTaskInputToJson(_CopyTaskInput instance) =>
       'with_comments': ?instance.withComments,
       'with_dependencies': ?instance.withDependencies,
       'with_subtasks': ?instance.withSubtasks,
+    };
+
+_CreateAgentInput _$CreateAgentInputFromJson(Map<String, dynamic> json) =>
+    _CreateAgentInput(
+      displayName: json['display_name'] as String?,
+      handle: json['handle'] as String?,
+    );
+
+Map<String, dynamic> _$CreateAgentInputToJson(_CreateAgentInput instance) =>
+    <String, dynamic>{
+      'display_name': ?instance.displayName,
+      'handle': ?instance.handle,
     };
 
 _CreateDAVPasswordInput _$CreateDAVPasswordInputFromJson(
@@ -3358,6 +3541,12 @@ Map<String, dynamic> _$ReleaseRequestToJson(_ReleaseRequest instance) =>
       'token': ?instance.token,
     };
 
+_RenameActorInput _$RenameActorInputFromJson(Map<String, dynamic> json) =>
+    _RenameActorInput(handle: json['handle'] as String?);
+
+Map<String, dynamic> _$RenameActorInputToJson(_RenameActorInput instance) =>
+    <String, dynamic>{'handle': ?instance.handle};
+
 _RenewRequest _$RenewRequestFromJson(Map<String, dynamic> json) =>
     _RenewRequest(token: json['token'] as String?, ttl: json['ttl'] as String?);
 
@@ -4100,6 +4289,12 @@ Map<String, dynamic> _$SessionPolicyToJson(_SessionPolicy instance) =>
       'server_ttl': instance.serverTtl,
       'ttl': instance.ttl,
     };
+
+_SetAgentOwnerInput _$SetAgentOwnerInputFromJson(Map<String, dynamic> json) =>
+    _SetAgentOwnerInput(owner: json['owner'] as String?);
+
+Map<String, dynamic> _$SetAgentOwnerInputToJson(_SetAgentOwnerInput instance) =>
+    <String, dynamic>{'owner': ?instance.owner};
 
 _SignInOptions _$SignInOptionsFromJson(Map<String, dynamic> json) =>
     _SignInOptions(

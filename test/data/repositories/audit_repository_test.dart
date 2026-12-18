@@ -121,4 +121,31 @@ void main() {
     expect(q.copyWith(since: () => null).since, isNull);
     expect(q.copyWith(text: 'x').since, DateTime.utc(2026));
   });
+
+  test('the feed sends the expression whole with display', () async {
+    await repo.feed(' actor:me -via:sync ');
+    expect(server.requests.last.uri.queryParametersAll, {
+      'limit': ['50'],
+      'sort': ['seq'],
+      'direction': ['desc'],
+      'filter': ['actor:me -via:sync'],
+      'display': ['true'],
+    });
+    final page = await repo.feed('via:ssh');
+    expect(page.items.single.seq, 2);
+    expect(
+      wireJson(page.items.single),
+      auditJson(2, via: 'ssh', source: 'tui'),
+    );
+    await repo.feed('', limit: 1);
+    expect(server.requests.last.uri.queryParameters['filter'], isNull);
+    expect(server.requests.last.uri.queryParameters['limit'], '1');
+  });
+
+  test('facets are read as tix lists them', () async {
+    final facets = await repo.facets();
+    expect(facets.kinds.first.type, 'task');
+    expect(facets.tokens, ['ci-bot']);
+    expect(facets.actors.map((a) => a.handle), ['ana', 'raj']);
+  });
 }

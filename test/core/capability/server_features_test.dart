@@ -48,4 +48,14 @@ void main() {
     expect(supportsProjectAccess('v0.9.9'), isFalse);
     expect(supportsProjectAccess('dev'), isTrue);
   });
+
+  test('the activity filter starts at v0.78.0 or a build past v0.77.0', () {
+    expect(supportsActivityFilter('v0.78.0'), isTrue);
+    expect(supportsActivityFilter('v0.79.2'), isTrue);
+    expect(supportsActivityFilter('v0.77.0-4-g725a6115'), isTrue);
+    expect(supportsActivityFilter('v0.77.0'), isFalse);
+    expect(supportsActivityFilter('v0.76.3-9-gabc1234'), isFalse);
+    expect(supportsActivityFilter('v0.75.0'), isFalse);
+    expect(supportsActivityFilter('dev'), isTrue);
+  });
 }

@@ -1071,6 +1071,71 @@ class GalleryLive extends StatelessWidget {
   );
 }
 
+/// Activity's filter pills, a menu option, a day heading and a row link.
+class GalleryActivity extends StatelessWidget {
+  /// Creates the examples.
+  const GalleryActivity({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Wrap(
+        spacing: TixSpace.s1,
+        runSpacing: TixSpace.s1,
+        children: [
+          TixTermPill(
+            name: 'Person',
+            value: 'nadia',
+            leading: const TixAvatar(label: 'nadia', size: 18),
+            onFlip: () {},
+            onRemove: () {},
+            removeLabel: 'Remove',
+          ),
+          TixTermPill(
+            name: 'Channel',
+            value: 'Sync',
+            negated: true,
+            onFlip: () {},
+            onRemove: () {},
+            removeLabel: 'Remove',
+          ),
+          TixTermPill(
+            name: 'Project',
+            value: 'NOPE',
+            bad: true,
+            onRemove: () {},
+            removeLabel: 'Remove',
+          ),
+        ],
+      ),
+      const TixDayHeading('Today'),
+      TixFilterOption(
+        label: 'API tokens',
+        note: 'api_token',
+        selected: true,
+        onTap: () {},
+        onExclude: () {},
+        excludeLabel: 'Leave out',
+      ),
+      TixFilterOption(
+        label: 'Sign-in sessions',
+        note: 'session',
+        excluded: true,
+        onTap: () {},
+        onExclude: () {},
+        excludeLabel: 'Leave out',
+      ),
+      Wrap(
+        children: [
+          TixMetaLink(label: 'Task', onTap: () {}),
+          TixMetaLink(label: 'via SSH', icon: Icons.call_split, onTap: () {}),
+        ],
+      ),
+    ],
+  );
+}
+
 /// The marks and banners that say a change has not synced yet.
 class GallerySync extends StatelessWidget {
   /// Creates the samples.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:tix_mobile/src/core/capability/server_features.dart';
 import 'package:tix_mobile/src/core/session/session.dart';
 import 'package:tix_mobile/src/data/repositories/audit_repository.dart';
 import 'package:tix_mobile/src/data/repositories/integrations_repository.dart';
@@ -27,3 +28,17 @@ MaintenanceRepository maintenanceRepository(Ref ref) => MaintenanceRepository(
 @riverpod
 AuditRepository auditRepository(Ref ref) =>
     AuditRepository(ref.watch(sessionApiProvider));
+
+/// Whether the active server answers the activity filter, judged by its
+/// version; an older one keeps the previous Activity screen.
+@riverpod
+Future<bool> activityFilterSupported(Ref ref) async {
+  final baseUrl = await ref.watch(
+    sessionControllerProvider.selectAsync((s) => s?.baseUrl),
+  );
+  if (baseUrl == null) return false;
+  final version = await ref
+      .watch(authRepositoryProvider)
+      .serverVersion(baseUrl);
+  return supportsActivityFilter(version);
+}

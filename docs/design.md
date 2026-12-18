@@ -164,6 +164,8 @@ All in `lib/src/core/design/components/`. Each has a doc comment saying when to 
 | `MarkdownEditor`, `MarkdownToolbar`, `MarkdownShortcuts` | A description field with the web's formatting tools: over the field when wide, under it (above the keyboard) on a phone; Ctrl+B, Ctrl+I, Ctrl+\` inside it; give the field a `MarkdownListFormatter` so lists continue on Enter |
 | `TixFilterBar`, `TixFilterChip` | A list's query and toggles |
 | `TixSuggestionList`, `TixTermChip` | What the word being typed completes to; one removable term of a query |
+| `TixTermPill`, `TixFilterOption` | One term of an activity filter in words, flipped by a tap; one choice of Add filter with its exclude button |
+| `TixDayHeading`, `TixMetaLink` | The heading over a day of a feed; a quiet word on a row that narrows the feed to it |
 | `TixSelectField`, `TixFieldLabel` | A labelled choice from a short list; the label above a control without one |
 | `TixColourPicker`, `ProjectIconPicker` | A project's colour (none, the eight swatches, custom hex) and icon (none, emoji, built-in, image) |
 | `TixNotice` | A message inside a screen or form: a refusal above the form, a warning, why it is read only |

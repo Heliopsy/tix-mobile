@@ -232,8 +232,11 @@ App Store, F-Droid, Flathub) are on the [roadmap](ROADMAP.md), not available tod
 - **Integrations and upkeep** for tenant admins: webhook endpoints with a test event and their delivery log with
   Redeliver, external sync sources from Jira, OpenProject or a file (check, run, preview, history), retention and
   pruning, housekeeping, and the trash with restore and delete for good.
-- **Activity**: the tenant's audit log, as tix web names it, filtered by channel, surface, actor, action, token and
-  time, with Copy JSON for the entry exactly as tix returned it. It has its own place in the navigation, after
+- **Activity**: the tenant's audit log as tix web shows it. One filter expression drawn as pills (tap to exclude),
+  quick filters (Mine, People only, Today, This week), Add filter with people, projects, kinds, actions, channels and
+  tokens, and a time control. Entries sit under day headings, back-to-back work folds into one counted row, and a
+  row's person, project, kind or channel narrows the feed. A task's History, a project and a person link to their
+  own activity. Copy JSON gives the entry exactly as tix returned it. It has its own place in the navigation, after
   Projects and before Statistics, and the desktop tray opens it.
 - **Live events** under Manage: the tenant's events as they happen, as `tix watch` shows them, newest first with the
   sequence number,

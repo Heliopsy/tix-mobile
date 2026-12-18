@@ -11158,4 +11158,261 @@ class AppLocalizationsFr extends AppLocalizations {
   String renameInstanceCommand(String name) {
     return 'Renommer $name';
   }
+
+  @override
+  String get filterTermNot => 'pas';
+
+  @override
+  String get activityKeyPerson => 'Personne';
+
+  @override
+  String get activityKeyProject => 'Projet';
+
+  @override
+  String get activityKeyTask => 'Tâche';
+
+  @override
+  String get activityKeyKind => 'Type';
+
+  @override
+  String get activityKeyAction => 'Action';
+
+  @override
+  String get activityKeyChannel => 'Canal';
+
+  @override
+  String get activityKeyToken => 'Jeton';
+
+  @override
+  String get activityKeySince => 'Depuis';
+
+  @override
+  String get activityKeyUntil => 'Jusqu’à';
+
+  @override
+  String get activityMe => 'Moi';
+
+  @override
+  String activityLast(String age) {
+    String _temp0 = intl.Intl.selectLogic(age, {
+      'hour': 'Dernière heure',
+      'day': 'Dernières 24 heures',
+      'week': '7 derniers jours',
+      'month': '30 derniers jours',
+      'other': '$age',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get activityThisWeek => 'Cette semaine';
+
+  @override
+  String get activityAnyTime => 'N’importe quand';
+
+  @override
+  String get activityCustomRange => 'Période choisie';
+
+  @override
+  String activitySince(String when) {
+    return 'Depuis $when';
+  }
+
+  @override
+  String activityUntil(String when) {
+    return 'Jusqu’à $when';
+  }
+
+  @override
+  String activityRunTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fois',
+      two: 'deux fois',
+      one: 'une fois',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityRunLead(String phrase, String ref) {
+    String _temp0 = intl.Intl.selectLogic(phrase, {
+      'created': 'a créé $ref',
+      'updated': 'a modifié $ref',
+      'moved': 'a déplacé $ref',
+      'deleted': 'a supprimé $ref',
+      'restored': 'a restauré $ref',
+      'claimed': 'a pris $ref',
+      'released': 'a libéré $ref',
+      'renewed': 'a prolongé la prise de $ref',
+      'reclaimed': 'a repris $ref',
+      'expired': 'a laissé expirer la prise de $ref',
+      'commented': 'a commenté $ref',
+      'commentDeleted': 'a supprimé un commentaire sur $ref',
+      'commentEdited': 'a modifié un commentaire sur $ref',
+      'artifactAdded': 'a ajouté un fichier à $ref',
+      'artifactRemoved': 'a retiré un fichier de $ref',
+      'other': 'a modifié $ref',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String activityRunBare(String phrase) {
+    String _temp0 = intl.Intl.selectLogic(phrase, {
+      'created': 'l’a créée',
+      'updated': 'l’a modifiée',
+      'moved': 'l’a déplacée',
+      'deleted': 'l’a supprimée',
+      'restored': 'l’a restaurée',
+      'claimed': 'l’a prise',
+      'released': 'l’a libérée',
+      'renewed': 'a prolongé la prise',
+      'reclaimed': 'l’a reprise',
+      'expired': 'a laissé expirer la prise',
+      'commented': 'a commenté',
+      'commentDeleted': 'a supprimé un commentaire',
+      'commentEdited': 'a modifié un commentaire',
+      'artifactAdded': 'a ajouté un fichier',
+      'artifactRemoved': 'a retiré un fichier',
+      'other': 'l’a modifiée',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String activityRunList(String head, String last) {
+    return '$head et $last';
+  }
+
+  @override
+  String activityRunSignedIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fois',
+      two: 'deux fois',
+      one: 'une fois',
+    );
+    return 's’est connecté $_temp0';
+  }
+
+  @override
+  String activityRunSignedOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fois',
+      two: 'deux fois',
+      one: 'une fois',
+    );
+    return 's’est déconnecté $_temp0';
+  }
+
+  @override
+  String activityRunVerb(String verb) {
+    String _temp0 = intl.Intl.selectLogic(verb, {
+      'create': 'a créé',
+      'delete': 'a supprimé',
+      'update': 'a modifié',
+      'other': 'a modifié',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String activityRunMany(String verb, int count, String kind) {
+    return '$verb $count × $kind';
+  }
+
+  @override
+  String activityNarrowTo(String name) {
+    return 'N’afficher que $name ; appui long pour l’exclure';
+  }
+
+  @override
+  String activityRunEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entrées',
+      one: '1 entrée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activityKindsWork => 'Travail';
+
+  @override
+  String get activityKindsPeople => 'Personnes et accès';
+
+  @override
+  String get activityKindsSettings => 'Réglages et intégrations';
+
+  @override
+  String get activityAddFilter => 'Ajouter un filtre';
+
+  @override
+  String get activityAddSearch => 'Chercher personnes, projets, types, actions';
+
+  @override
+  String activityExclude(String name) {
+    return 'Exclure $name';
+  }
+
+  @override
+  String get activityAddNone => 'Rien ne correspond.';
+
+  @override
+  String get activityDone => 'Terminé';
+
+  @override
+  String get activityTime => 'Période';
+
+  @override
+  String get activityRefused => 'tix ne peut pas lire ce filtre.';
+
+  @override
+  String get activityRefusedBody =>
+      'Corrigez ou retirez le terme marqué, ou videz le filtre.';
+
+  @override
+  String get activityNoMatchBody =>
+      'Rien dans le journal ne correspond à tous les termes.';
+
+  @override
+  String activityDrop(String term) {
+    return 'Retirer $term';
+  }
+
+  @override
+  String get activityFilterHint => 'actor:me -kind:session since:7d';
+
+  @override
+  String get activityInclude => 'L’inclure plutôt';
+
+  @override
+  String get activityExcludeTerm => 'L’exclure plutôt';
+
+  @override
+  String get activityClearAll => 'Tout effacer';
+
+  @override
+  String get activityMine => 'Les miens';
+
+  @override
+  String get activityPeopleOnly => 'Personnes seulement';
+
+  @override
+  String activityProjectPreset(String name) {
+    return 'Projet $name';
+  }
+
+  @override
+  String get activityAll => 'Toute l’activité';
+
+  @override
+  String get activityOpen => 'Activité';
 }

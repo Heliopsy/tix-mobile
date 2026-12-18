@@ -107,6 +107,18 @@ abstract final class Routes {
   /// web names it.
   static const activity = '/activity';
 
+  /// Activity narrowed by the activity filter expression [filter]; [from]
+  /// names the project the reader came from, which Activity offers as a
+  /// quick filter.
+  static String activityFiltered(String filter, {String from = ''}) {
+    final params = {
+      if (filter.isNotEmpty) 'filter': filter,
+      if (from.isNotEmpty) 'from': from,
+    };
+    if (params.isEmpty) return activity;
+    return Uri(path: activity, queryParameters: params).toString();
+  }
+
   /// Live events: the tenant's raw event stream as it happens, listed
   /// under Manage.
   static const events = '/events';

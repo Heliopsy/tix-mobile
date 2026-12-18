@@ -13,6 +13,7 @@ import 'package:tix_mobile/src/core/l10n/via_label.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
 import 'package:tix_mobile/src/core/session/avatars.dart';
 import 'package:tix_mobile/src/core/session/people.dart';
+import 'package:tix_mobile/src/core/widgets/activity_link.dart';
 import 'package:tix_mobile/src/core/widgets/actor_avatar.dart';
 import 'package:tix_mobile/src/core/widgets/async_body.dart';
 import 'package:tix_mobile/src/core/widgets/avatar_editor.dart';
@@ -397,6 +398,13 @@ class _Recent extends ConsumerWidget {
     return TixSection(
       key: const Key('actor.recent'),
       title: l10n.actorRecent,
+      trailing: ActivityLink(
+        key: const Key('actor.allActivity'),
+        filter: actor.handle.isNotEmpty
+            ? 'actor:@${actor.handle}'
+            : 'actor:${actor.id}',
+        label: l10n.activityAll,
+      ),
       children: [
         if (!canAudit)
           Padding(

@@ -278,3 +278,345 @@ final class AuditActorsProvider
 }
 
 String _$auditActorsHash() => r'960d3512b9aaf8f9d71c1c3a89f123b7c33efcf5';
+
+/// The activity filter expression Activity shows, as the reader built it.
+
+@ProviderFor(ActivityExpression)
+final activityExpressionProvider = ActivityExpressionProvider._();
+
+/// The activity filter expression Activity shows, as the reader built it.
+final class ActivityExpressionProvider
+    extends $NotifierProvider<ActivityExpression, String> {
+  /// The activity filter expression Activity shows, as the reader built it.
+  ActivityExpressionProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'activityExpressionProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$activityExpressionHash();
+
+  @$internal
+  @override
+  ActivityExpression create() => ActivityExpression();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String>(value),
+    );
+  }
+}
+
+String _$activityExpressionHash() =>
+    r'cf3ff8fb6dc3cfb10335ce67b9970d32a6ab66e7';
+
+/// The activity filter expression Activity shows, as the reader built it.
+
+abstract class _$ActivityExpression extends $Notifier<String> {
+  String build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<String, String>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<String, String>,
+              String,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// The entries matching the activity filter [filter], newest first, each
+/// with tix's display words, a page at a time. Any live event may mean a
+/// new entry, so each reloads the first page.
+
+@ProviderFor(ActivityFeed)
+final activityFeedProvider = ActivityFeedFamily._();
+
+/// The entries matching the activity filter [filter], newest first, each
+/// with tix's display words, a page at a time. Any live event may mean a
+/// new entry, so each reloads the first page.
+final class ActivityFeedProvider
+    extends $AsyncNotifierProvider<ActivityFeed, Paged<AuditEntry>> {
+  /// The entries matching the activity filter [filter], newest first, each
+  /// with tix's display words, a page at a time. Any live event may mean a
+  /// new entry, so each reloads the first page.
+  ActivityFeedProvider._({
+    required ActivityFeedFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'activityFeedProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$activityFeedHash();
+
+  @override
+  String toString() {
+    return r'activityFeedProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  ActivityFeed create() => ActivityFeed();
+
+  @override
+  bool operator ==(Object other) {
+    return other is ActivityFeedProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$activityFeedHash() => r'4e0a308831b3a214a18e721f5cf9b42fa3d31d1b';
+
+/// The entries matching the activity filter [filter], newest first, each
+/// with tix's display words, a page at a time. Any live event may mean a
+/// new entry, so each reloads the first page.
+
+final class ActivityFeedFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          ActivityFeed,
+          AsyncValue<Paged<AuditEntry>>,
+          Paged<AuditEntry>,
+          FutureOr<Paged<AuditEntry>>,
+          String
+        > {
+  ActivityFeedFamily._()
+    : super(
+        retry: null,
+        name: r'activityFeedProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The entries matching the activity filter [filter], newest first, each
+  /// with tix's display words, a page at a time. Any live event may mean a
+  /// new entry, so each reloads the first page.
+
+  ActivityFeedProvider call(String filter) =>
+      ActivityFeedProvider._(argument: filter, from: this);
+
+  @override
+  String toString() => r'activityFeedProvider';
+}
+
+/// The entries matching the activity filter [filter], newest first, each
+/// with tix's display words, a page at a time. Any live event may mean a
+/// new entry, so each reloads the first page.
+
+abstract class _$ActivityFeed extends $AsyncNotifier<Paged<AuditEntry>> {
+  late final _$args = ref.$arg as String;
+  String get filter => _$args;
+
+  FutureOr<Paged<AuditEntry>> build(String filter);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref as $Ref<AsyncValue<Paged<AuditEntry>>, Paged<AuditEntry>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<Paged<AuditEntry>>, Paged<AuditEntry>>,
+              AsyncValue<Paged<AuditEntry>>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
+}
+
+/// Which term of [filter] tix refuses, by index, asking tix about each
+/// term on its own as the web does; null when none is refused alone.
+
+@ProviderFor(activityBadTerm)
+final activityBadTermProvider = ActivityBadTermFamily._();
+
+/// Which term of [filter] tix refuses, by index, asking tix about each
+/// term on its own as the web does; null when none is refused alone.
+
+final class ActivityBadTermProvider
+    extends $FunctionalProvider<AsyncValue<int?>, int?, FutureOr<int?>>
+    with $FutureModifier<int?>, $FutureProvider<int?> {
+  /// Which term of [filter] tix refuses, by index, asking tix about each
+  /// term on its own as the web does; null when none is refused alone.
+  ActivityBadTermProvider._({
+    required ActivityBadTermFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'activityBadTermProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$activityBadTermHash();
+
+  @override
+  String toString() {
+    return r'activityBadTermProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<int?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<int?> create(Ref ref) {
+    final argument = this.argument as String;
+    return activityBadTerm(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ActivityBadTermProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$activityBadTermHash() => r'58f7df749e9dbe5ec6e9d77e62af99b0c9ca2cb8';
+
+/// Which term of [filter] tix refuses, by index, asking tix about each
+/// term on its own as the web does; null when none is refused alone.
+
+final class ActivityBadTermFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<int?>, String> {
+  ActivityBadTermFamily._()
+    : super(
+        retry: null,
+        name: r'activityBadTermProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Which term of [filter] tix refuses, by index, asking tix about each
+  /// term on its own as the web does; null when none is refused alone.
+
+  ActivityBadTermProvider call(String filter) =>
+      ActivityBadTermProvider._(argument: filter, from: this);
+
+  @override
+  String toString() => r'activityBadTermProvider';
+}
+
+/// What an activity filter can be built from, from tix.
+
+@ProviderFor(activityFacets)
+final activityFacetsProvider = ActivityFacetsProvider._();
+
+/// What an activity filter can be built from, from tix.
+
+final class ActivityFacetsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<AuditFacets>,
+          AuditFacets,
+          FutureOr<AuditFacets>
+        >
+    with $FutureModifier<AuditFacets>, $FutureProvider<AuditFacets> {
+  /// What an activity filter can be built from, from tix.
+  ActivityFacetsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'activityFacetsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$activityFacetsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<AuditFacets> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<AuditFacets> create(Ref ref) {
+    return activityFacets(ref);
+  }
+}
+
+String _$activityFacetsHash() => r'7329476c33897e51efe4828a19b64b0f9c459fb2';
+
+/// The reader's projects, to offer and to draw a project term.
+
+@ProviderFor(activityProjects)
+final activityProjectsProvider = ActivityProjectsProvider._();
+
+/// The reader's projects, to offer and to draw a project term.
+
+final class ActivityProjectsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Project>>,
+          List<Project>,
+          FutureOr<List<Project>>
+        >
+    with $FutureModifier<List<Project>>, $FutureProvider<List<Project>> {
+  /// The reader's projects, to offer and to draw a project term.
+  ActivityProjectsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'activityProjectsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$activityProjectsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<Project>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<Project>> create(Ref ref) {
+    return activityProjects(ref);
+  }
+}
+
+String _$activityProjectsHash() => r'6cc2906a226308f5bfe95fb19510848b4a9731ff';

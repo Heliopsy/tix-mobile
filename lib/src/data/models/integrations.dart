@@ -6,7 +6,15 @@ library;
 
 export 'package:tix_mobile/src/data/api/gen/models.gen.dart'
     show
+        AuditAction,
+        AuditActor,
+        AuditChoice,
+        AuditDisplay,
         AuditEntry,
+        AuditFacets,
+        AuditKind,
+        AuditProject,
+        AuditTask,
         DeliveryStatus,
         HousekeepingCounts,
         HousekeepingInput,
