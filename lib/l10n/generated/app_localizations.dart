@@ -15331,6 +15331,18 @@ abstract class AppLocalizations {
   /// **'Couldn\'t reach GitHub to check for updates.'**
   String get updateFailedNetwork;
 
+  /// Update status when GitHub rate-limits the check; time is the local clock time it can be tried again
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub is limiting update checks from this network. The app will try again after {time}.'**
+  String updateFailedRateLimited(String time);
+
+  /// Update status when GitHub answered the check with an unexpected HTTP status
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub answered the update check with an error (HTTP {status}). Try again later.'**
+  String updateFailedHttp(int status);
+
   /// Update status when the signature or checksum did not match
   ///
   /// In en, this message translates to:

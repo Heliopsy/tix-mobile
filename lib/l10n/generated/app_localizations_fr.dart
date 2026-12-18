@@ -9297,6 +9297,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de joindre GitHub pour rechercher des mises à jour.';
 
   @override
+  String updateFailedRateLimited(String time) {
+    return 'GitHub limite les vérifications de mise à jour depuis ce réseau. L\'application réessaiera après $time.';
+  }
+
+  @override
+  String updateFailedHttp(int status) {
+    return 'GitHub a répondu à la vérification des mises à jour par une erreur (HTTP $status). Réessayez plus tard.';
+  }
+
+  @override
   String get updateFailedVerify =>
       'La mise à jour n’a pas pu être vérifiée, elle n’a donc pas été installée.';
 

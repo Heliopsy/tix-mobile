@@ -9227,6 +9227,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t reach GitHub to check for updates.';
 
   @override
+  String updateFailedRateLimited(String time) {
+    return 'GitHub is limiting update checks from this network. The app will try again after $time.';
+  }
+
+  @override
+  String updateFailedHttp(int status) {
+    return 'GitHub answered the update check with an error (HTTP $status). Try again later.';
+  }
+
+  @override
   String get updateFailedVerify =>
       'The update couldn\'t be verified, so it wasn\'t installed.';
 

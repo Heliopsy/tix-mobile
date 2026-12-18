@@ -2537,6 +2537,8 @@
   "updateDownload": "Herunterladen",
   "updateWhatsNew": "Neuigkeiten",
   "updateFailedNetwork": "GitHub war nicht erreichbar, um nach Updates zu suchen.",
+  "updateFailedRateLimited": "GitHub begrenzt Update-Prüfungen aus diesem Netzwerk. Die App versucht es nach {time} erneut.",
+  "updateFailedHttp": "GitHub hat die Update-Prüfung mit einem Fehler beantwortet (HTTP {status}). Versuchen Sie es später erneut.",
   "updateFailedVerify": "Das Update konnte nicht geprüft werden und wurde daher nicht installiert.",
   "updateFailedInstall": "Das Update konnte nicht installiert werden.",
   "updateNoAsset": "Das Release enthält keinen Download für dieses System.",

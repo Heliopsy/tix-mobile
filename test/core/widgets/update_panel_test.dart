@@ -3,6 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tix_mobile/src/core/platform/app_info.dart';
 import 'package:tix_mobile/src/core/update/play_updates.dart';
@@ -288,6 +289,41 @@ void main() {
     );
     expect(status(tester), "Couldn't reach GitHub to check for updates.");
     expect(button('download'), findsNothing);
+  });
+
+  testWidgets('a rate-limited check says when it tries again', (tester) async {
+    final retryAt = fixedNow.add(const Duration(minutes: 40));
+    await pump(
+      tester,
+      UpdateState(
+        phase: UpdatePhase.failed,
+        error: UpdateErrorKind.rateLimited,
+        retryAt: retryAt,
+      ),
+    );
+    expect(
+      status(tester),
+      allOf(
+        startsWith('GitHub is limiting update checks from this network.'),
+        contains(DateFormat.Hm('en').format(retryAt.toLocal())),
+      ),
+    );
+  });
+
+  testWidgets('an HTTP error says what GitHub answered', (tester) async {
+    await pump(
+      tester,
+      const UpdateState(
+        phase: UpdatePhase.failed,
+        error: UpdateErrorKind.http,
+        status: 502,
+      ),
+    );
+    expect(
+      status(tester),
+      'GitHub answered the update check with an error (HTTP 502). '
+      'Try again later.',
+    );
   });
 
   testWidgets("a release without this system's archive says so", (

@@ -2537,6 +2537,8 @@
   "updateDownload": "Изтегли",
   "updateWhatsNew": "Какво ново",
   "updateFailedNetwork": "Няма връзка с GitHub за проверка на обновленията.",
+  "updateFailedRateLimited": "GitHub ограничава проверките за обновления от тази мрежа. Приложението ще опита отново след {time}.",
+  "updateFailedHttp": "GitHub отговори на проверката за обновления с грешка (HTTP {status}). Опитайте отново по-късно.",
   "updateFailedVerify": "Обновлението не можа да бъде проверено, затова не е инсталирано.",
   "updateFailedInstall": "Обновлението не можа да бъде инсталирано.",
   "updateNoAsset": "Във версията няма файл за тази система.",
