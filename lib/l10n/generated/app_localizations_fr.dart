@@ -7322,7 +7322,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'tag': 'Étiquette',
       'sync_source': 'Source de synchronisation',
       'project_access': 'Accès au projet',
-      'invite': 'Invitation',
+      'user_invite': 'Invitation',
       'other': 'Enregistrement',
     });
     return '$_temp0';

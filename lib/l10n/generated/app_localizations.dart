@@ -12280,7 +12280,7 @@ abstract class AppLocalizations {
   /// No description provided for @auditKindName.
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, task{Task} comment{Comment} artifact{Artifact} project{Project} workflow{Workflow} user{User} actor{Actor} membership{Membership} session{Sign-in session} api_token{API token} ssh_key{SSH key} webhook{Webhook} webhook_delivery{Webhook delivery} tenant{Tenant} domain{Domain} field_def{Custom field} tag{Tag} sync_source{Sync source} project_access{Project access} invite{Invite} other{Record}}'**
+  /// **'{kind, select, task{Task} comment{Comment} artifact{Artifact} project{Project} workflow{Workflow} user{User} actor{Actor} membership{Membership} session{Sign-in session} api_token{API token} ssh_key{SSH key} webhook{Webhook} webhook_delivery{Webhook delivery} tenant{Tenant} domain{Domain} field_def{Custom field} tag{Tag} sync_source{Sync source} project_access{Project access} user_invite{Invite} other{Record}}'**
   String auditKindName(String kind);
 
   /// No description provided for @auditVerb.

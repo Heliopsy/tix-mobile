@@ -110,7 +110,7 @@ class AuditQuery {
     'user',
     'actor',
     'membership',
-    'invite',
+    'user_invite',
     'session',
     'api_token',
     'ssh_key',

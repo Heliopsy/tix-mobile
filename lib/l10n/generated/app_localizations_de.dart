@@ -7331,7 +7331,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'tag': 'Tag',
       'sync_source': 'Sync-Quelle',
       'project_access': 'Projektzugriff',
-      'invite': 'Einladung',
+      'user_invite': 'Einladung',
       'other': 'Eintrag',
     });
     return '$_temp0';

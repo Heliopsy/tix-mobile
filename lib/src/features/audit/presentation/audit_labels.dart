@@ -8,7 +8,6 @@ const _kindAliases = {
   'token': 'api_token',
   'member': 'membership',
   'field': 'field_def',
-  'user_invite': 'invite',
 };
 
 const _verbs = {

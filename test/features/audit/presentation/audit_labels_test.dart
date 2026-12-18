@@ -17,6 +17,7 @@ void main() {
       ('task.transition', 'Task status changed'),
       ('token.create', 'API token created'),
       ('member.add', 'Membership added'),
+      ('user_invite.revoke', 'Invite revoked'),
       ('user.login', 'User signed in'),
       ('retention.update', null),
       ('task.frobnicate', null),
@@ -31,6 +32,8 @@ void main() {
   test('every kind of record and surface has words', () {
     expect(auditKindLabel(en, 'api_token'), 'API token');
     expect(auditKindLabel(en, 'sync_source'), 'Sync source');
+    expect(auditKindLabel(en, 'user_invite'), 'Invite');
+    expect(auditKindLabel(en, 'invite'), 'invite');
     expect(auditKindLabel(en, 'gizmo'), 'gizmo');
     expect(auditSourceLabel(en, Source.tui), 'Terminal UI');
     for (final l10n in [en, bg]) {

@@ -7279,7 +7279,7 @@ class AppLocalizationsBg extends AppLocalizations {
       'tag': 'Етикет',
       'sync_source': 'Източник за синхронизация',
       'project_access': 'Достъп до проект',
-      'invite': 'Покана',
+      'user_invite': 'Покана',
       'other': 'Запис',
     });
     return '$_temp0';
