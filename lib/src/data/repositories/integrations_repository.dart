@@ -143,7 +143,7 @@ class IntegrationsRepository {
     limit: pageSize,
     sort: 'seq',
     direction: 'desc',
-    subjectType: syncSubject,
+    subjectType: const [syncSubject],
     action: const [syncRunAction],
   );
 }
