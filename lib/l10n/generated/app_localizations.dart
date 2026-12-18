@@ -18155,6 +18155,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rename {name}'**
   String renameInstanceCommand(String name);
+
+  /// No description provided for @filterTermNot.
+  ///
+  /// In en, this message translates to:
+  /// **'not'**
+  String get filterTermNot;
+
+  /// No description provided for @activityKeyPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get activityKeyPerson;
+
+  /// No description provided for @activityKeyProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get activityKeyProject;
+
+  /// No description provided for @activityKeyTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get activityKeyTask;
+
+  /// No description provided for @activityKeyKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get activityKeyKind;
+
+  /// No description provided for @activityKeyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get activityKeyAction;
+
+  /// No description provided for @activityKeyChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel'**
+  String get activityKeyChannel;
+
+  /// No description provided for @activityKeyToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Token'**
+  String get activityKeyToken;
+
+  /// No description provided for @activityKeySince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since'**
+  String get activityKeySince;
+
+  /// No description provided for @activityKeyUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until'**
+  String get activityKeyUntil;
+
+  /// No description provided for @activityMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get activityMe;
+
+  /// No description provided for @activityLast.
+  ///
+  /// In en, this message translates to:
+  /// **'{age, select, hour{Last hour} day{Last 24 hours} week{Last 7 days} month{Last 30 days} other{{age}}}'**
+  String activityLast(String age);
+
+  /// No description provided for @activityThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get activityThisWeek;
+
+  /// No description provided for @activityAnyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get activityAnyTime;
+
+  /// No description provided for @activityCustomRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom range'**
+  String get activityCustomRange;
+
+  /// No description provided for @activitySince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {when}'**
+  String activitySince(String when);
+
+  /// No description provided for @activityUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {when}'**
+  String activityUntil(String when);
+
+  /// No description provided for @activityRunTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{once} =2{twice} other{{count} times}}'**
+  String activityRunTimes(int count);
+
+  /// No description provided for @activityRunLead.
+  ///
+  /// In en, this message translates to:
+  /// **'{phrase, select, created{created {ref}} updated{updated {ref}} moved{moved {ref}} deleted{deleted {ref}} restored{restored {ref}} claimed{claimed {ref}} released{released the claim on {ref}} renewed{renewed the claim on {ref}} reclaimed{reclaimed the lease on {ref}} expired{let the claim on {ref} expire} commented{commented on {ref}} commentDeleted{deleted a comment on {ref}} commentEdited{edited a comment on {ref}} artifactAdded{added an artifact to {ref}} artifactRemoved{removed an artifact from {ref}} other{changed {ref}}}'**
+  String activityRunLead(String phrase, String ref);
+
+  /// No description provided for @activityRunBare.
+  ///
+  /// In en, this message translates to:
+  /// **'{phrase, select, created{created it} updated{updated it} moved{moved it} deleted{deleted it} restored{restored it} claimed{claimed it} released{released the claim} renewed{renewed the claim} reclaimed{reclaimed the lease} expired{let the claim expire} commented{commented} commentDeleted{deleted a comment} commentEdited{edited a comment} artifactAdded{added an artifact} artifactRemoved{removed an artifact} other{changed it}}'**
+  String activityRunBare(String phrase);
+
+  /// No description provided for @activityRunList.
+  ///
+  /// In en, this message translates to:
+  /// **'{head} and {last}'**
+  String activityRunList(String head, String last);
+
+  /// No description provided for @activityRunSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'signed in {count, plural, =1{once} =2{twice} other{{count} times}}'**
+  String activityRunSignedIn(int count);
+
+  /// No description provided for @activityRunSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'signed out {count, plural, =1{once} =2{twice} other{{count} times}}'**
+  String activityRunSignedOut(int count);
+
+  /// No description provided for @activityRunVerb.
+  ///
+  /// In en, this message translates to:
+  /// **'{verb, select, create{created} delete{deleted} update{updated} other{changed}}'**
+  String activityRunVerb(String verb);
+
+  /// No description provided for @activityRunMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{verb} {count} × {kind}'**
+  String activityRunMany(String verb, int count, String kind);
+
+  /// No description provided for @activityNarrowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Show only {name}; hold to leave it out'**
+  String activityNarrowTo(String name);
+
+  /// No description provided for @activityRunEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry} other{{count} entries}}'**
+  String activityRunEntries(int count);
+
+  /// No description provided for @activityKindsWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get activityKindsWork;
+
+  /// No description provided for @activityKindsPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People and access'**
+  String get activityKindsPeople;
+
+  /// No description provided for @activityKindsSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings and integrations'**
+  String get activityKindsSettings;
+
+  /// No description provided for @activityAddFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Add filter'**
+  String get activityAddFilter;
+
+  /// No description provided for @activityAddSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search people, projects, kinds, actions'**
+  String get activityAddSearch;
+
+  /// No description provided for @activityExclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out {name}'**
+  String activityExclude(String name);
+
+  /// No description provided for @activityAddNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches.'**
+  String get activityAddNone;
+
+  /// No description provided for @activityDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get activityDone;
+
+  /// No description provided for @activityTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get activityTime;
+
+  /// No description provided for @activityRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'tix cannot read this filter.'**
+  String get activityRefused;
+
+  /// No description provided for @activityRefusedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix or remove the marked term, or clear the filter.'**
+  String get activityRefusedBody;
+
+  /// No description provided for @activityNoMatchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the log matches every term.'**
+  String get activityNoMatchBody;
+
+  /// No description provided for @activityDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {term}'**
+  String activityDrop(String term);
+
+  /// No description provided for @activityFilterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'actor:me -kind:session since:7d'**
+  String get activityFilterHint;
+
+  /// No description provided for @activityInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Include it instead'**
+  String get activityInclude;
+
+  /// No description provided for @activityExcludeTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude it instead'**
+  String get activityExcludeTerm;
+
+  /// No description provided for @activityClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get activityClearAll;
+
+  /// No description provided for @activityMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get activityMine;
+
+  /// No description provided for @activityPeopleOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'People only'**
+  String get activityPeopleOnly;
+
+  /// No description provided for @activityProjectPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Project {name}'**
+  String activityProjectPreset(String name);
+
+  /// No description provided for @activityAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All activity'**
+  String get activityAll;
+
+  /// No description provided for @activityOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get activityOpen;
 }
 
 class _AppLocalizationsDelegate

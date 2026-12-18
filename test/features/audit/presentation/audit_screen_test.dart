@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:dio/dio.dart' show RequestOptions;
-import 'package:flutter/services.dart';
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tix_mobile/src/core/design/design.dart';
 import 'package:tix_mobile/src/features/audit/presentation/audit_screen.dart';
+import 'package:tix_mobile/src/features/audit/presentation/legacy_audit_screen.dart';
 
 import '../../../helpers/app.dart';
 import '../../../helpers/fake_integrations.dart';
@@ -24,15 +23,17 @@ void main() {
     fake = FakeIntegrations(server);
   });
 
-  Future<void> pump(
+  Future<ProviderContainer> pump(
     WidgetTester tester, {
     Size size = phone,
     bool settle = true,
+    String? filter,
+    String from = '',
   }) {
     final stores = signedInStores();
     return pumpScreen(
       tester,
-      const AuditScreen(),
+      AuditScreen(filter: filter, from: from),
       size: size,
       settle: settle,
       overrides: fakeOverrides(
@@ -43,52 +44,89 @@ void main() {
     );
   }
 
-  List<String> clipboard(WidgetTester tester) {
-    final copied = <String>[];
-    final messenger = tester.binding.defaultBinaryMessenger
-      ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'Clipboard.setData') {
-          copied.add((call.arguments as Map)['text'] as String);
-        }
-        return null;
-      });
-    addTearDown(
-      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-    );
-    return copied;
-  }
+  RequestOptions lastFeed() => server
+      .requestsTo('/api/v1/audit')
+      .lastWhere((r) => r.uri.queryParameters['display'] == 'true');
 
-  const pretty = JsonEncoder.withIndent('  ');
+  String? lastFilter() => lastFeed().uri.queryParameters['filter'];
 
-  RequestOptions lastAudit() => server.requestsTo('/api/v1/audit').last;
+  Finder pill(int i) => find.byKey(Key('activity.pill.$i'));
 
   void seed() => fake.audit.addAll([
     auditJson(
-      3,
+      5,
       action: 'task.update',
-      via: 'api',
-      token: 'ci-bot',
-      before: {'title': 'Old title'},
-      after: {'title': 'New title'},
+      taskId: 't5',
+      display: displayJson(
+        'ana updated INFRA-5',
+        subjectLabel: 'INFRA-5',
+        taskRef: 'INFRA-5',
+        taskId: 't5',
+        projectKey: 'infra',
+        verb: 'update',
+      ),
     ),
-    auditJson(2, via: 'ssh', source: 'tui'),
+    auditJson(
+      4,
+      action: 'comment.create',
+      subjectType: 'comment',
+      taskId: 't5',
+      display: displayJson(
+        'ana commented on INFRA-5',
+        subjectLabel: 'a comment on INFRA-5',
+        taskRef: 'INFRA-5',
+        taskId: 't5',
+        projectKey: 'infra',
+      ),
+    ),
+    auditJson(
+      3,
+      action: 'webhook.ping',
+      subjectType: 'webhook',
+      actor: 'a1',
+      via: 'ssh',
+      display: displayJson(
+        'raj changed a webhook',
+        actorId: 'a1',
+        actorName: 'raj',
+        subjectLabel: 'a webhook',
+        verb: 'other',
+      ),
+    ),
   ]);
 
   for (final MapEntry(key: width, value: size) in widths.entries) {
     group(width, () {
-      testWidgets('loading, then data', (tester) async {
+      testWidgets('loading, then data folded under a day', (tester) async {
         seed();
         server.gate = Completer<void>();
         await pump(tester, size: size, settle: false);
-        expect(find.byType(SkeletonList), findsOneWidget);
+        expect(find.byType(SkeletonList), findsWidgets);
         server.gate!.complete();
         await tester.pumpAndSettle();
+        expect(find.text('TODAY'), findsOneWidget);
+        expect(find.byKey(const Key('audit.5')), findsOneWidget);
+        expect(find.byKey(const Key('audit.4')), findsNothing);
         expect(find.byKey(const Key('audit.3')), findsOneWidget);
-        expect(find.byKey(const Key('audit.2')), findsOneWidget);
+        expect(lastFeed().uri.queryParameters['filter'], isNull);
+        final run = find.byKey(const Key('audit.5'));
+        expect(
+          find.descendant(
+            of: run,
+            matching: find.textContaining(
+              'updated INFRA-5 and commented',
+              findRichText: true,
+            ),
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const Key('audit.run.5')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('audit.entry.4')), findsOneWidget);
         expect(
           find.descendant(
             of: find.byKey(const Key('audit.3')),
-            matching: find.textContaining('via token ci-bot'),
+            matching: find.text('Webhook ping'),
           ),
           findsOneWidget,
         );
@@ -100,259 +138,188 @@ void main() {
       });
 
       testWidgets('error', (tester) async {
-        server.override = FakeResponse(403, envelope('forbidden', 'no'));
+        fake.audit.add(auditJson(1));
         await pump(tester, size: size);
+        server.override = FakeResponse(403, envelope('forbidden', 'no'));
+        await tester.enterText(find.byKey(const Key('audit.text')), 'via:x');
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await tester.pumpAndSettle();
         expect(
           find.text('Your role, or this token, does not allow that here.'),
           findsOneWidget,
         );
       });
 
-      testWidgets('an entry opens its detail with via and values', (
-        tester,
-      ) async {
+      testWidgets('an entry opens its detail', (tester) async {
         seed();
         await pump(tester, size: size);
         await tester.tap(find.byKey(const Key('audit.3')));
         await tester.pumpAndSettle();
-        final detail = find.byKey(const Key('audit.detail.3'));
-        expect(
-          find.descendant(of: detail, matching: find.text('ci-bot')),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(
-            of: detail,
-            matching: find.textContaining('New title'),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(
-            of: detail,
-            matching: find.textContaining('Old title'),
-          ),
-          findsOneWidget,
-        );
-      });
-
-      testWidgets('Copy JSON copies the entry as tix sent it', (tester) async {
-        final copied = clipboard(tester);
-        fake.audit.add({...auditJson(2, via: 'ssh'), 'novel': 1});
-        await pump(tester, size: size);
-        await tester.tap(find.byKey(const Key('audit.2')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('audit.copyJson')));
-        await tester.pumpAndSettle();
-        expect(copied, [
-          pretty.convert({...auditJson(2, via: 'ssh'), 'novel': 1}),
-        ]);
-        expect(copied.single, contains('\n  "seq": 2,'));
-        expect(
-          find.descendant(
-            of: find.byType(SnackBar),
-            matching: find.text('JSON copied.'),
-          ),
-          findsOneWidget,
-        );
+        expect(find.byKey(const Key('audit.detail.3')), findsOneWidget);
+        expect(find.byKey(const Key('audit.copyJson')), findsOneWidget);
       });
     });
   }
 
-  testWidgets('a long press on a row copies its JSON', (tester) async {
-    final copied = clipboard(tester);
-    seed();
-    await pump(tester);
-    await tester.longPress(find.byKey(const Key('audit.2')));
-    await tester.pumpAndSettle();
-    expect(copied, [pretty.convert(auditJson(2, via: 'ssh', source: 'tui'))]);
-    expect(find.byKey(const Key('audit.detail.2')), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byType(SnackBar),
-        matching: find.text('JSON copied.'),
-      ),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('channel chips narrow the log', (tester) async {
-    seed();
-    await pump(tester);
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('audit.via.cli-local')),
-        matching: find.text('CLI (local)'),
-      ),
-      findsOneWidget,
-    );
-    await tester.ensureVisible(find.byKey(const Key('audit.via.ssh')));
-    await tester.tap(find.byKey(const Key('audit.via.ssh')));
-    await tester.pumpAndSettle();
-    expect(lastAudit().uri.queryParametersAll['via'], ['ssh']);
-    expect(find.byKey(const Key('audit.3')), findsNothing);
-    expect(find.byKey(const Key('audit.2')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('audit.clear')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('audit.3')), findsOneWidget);
-  });
-
-  testWidgets('search and more filters reach the server', (tester) async {
-    seed();
-    await pump(tester, size: desktop);
-    await tester.enterText(find.byKey(const Key('audit.text')), 'update');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
-    expect(lastAudit().uri.queryParameters['text'], 'update');
-    await tester.tap(find.byKey(const Key('audit.more')));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('audit.source.cli')));
-    await tester.tap(find.byKey(const Key('audit.source.cli')));
-    await tester.ensureVisible(find.byKey(const Key('audit.token')));
-    await tester.enterText(find.byKey(const Key('audit.token')), 'ci-bot');
-    await tester.ensureVisible(find.byKey(const Key('audit.action')));
-    await tester.enterText(
-      find.byKey(const Key('audit.action')),
-      'task.update',
-    );
-    await tester.ensureVisible(find.byKey(const Key('audit.apply')));
-    await tester.tap(find.byKey(const Key('audit.apply')));
-    await tester.pumpAndSettle();
-    final q = lastAudit().uri.queryParametersAll;
-    expect(q['source'], ['cli']);
-    expect(q['token'], ['ci-bot']);
-    expect(q['action'], ['task.update']);
-    expect(q['text'], ['update']);
-    expect(find.text('More filters (3)'), findsOneWidget);
-    expect(find.text('No entries match.'), findsOneWidget);
-  });
-
-  testWidgets('a row says what happened, by whom, to which record', (
+  testWidgets('a filter from the address shows as pills and is sent', (
     tester,
   ) async {
-    fake.audit.add(
-      auditJson(
-        3,
-        action: 'task.update',
-        subjectId: '01JBQ4ZK8F3T9W2E5R7Y6U1I0P',
-        after: {'ref': 'infra-7', 'title': 'New title'},
-      ),
+    seed();
+    await pump(tester, filter: 'actor:@raj -via:sync');
+    expect(lastFilter(), 'actor:@raj -via:sync');
+    expect(
+      find.descendant(of: pill(0), matching: find.text('raj')),
+      findsOneWidget,
     );
-    fake.audit.add(auditJson(2, action: 'retention.update', actor: 'a1'));
+    expect(
+      find.descendant(of: pill(1), matching: find.text('not')),
+      findsOneWidget,
+    );
+    await tester.tap(find.descendant(of: pill(1), matching: find.text('Sync')));
+    await tester.pumpAndSettle();
+    expect(lastFilter(), 'actor:@raj via:sync');
+    await tester.tap(
+      find.descendant(of: pill(0), matching: find.byIcon(Icons.close)),
+    );
+    await tester.pumpAndSettle();
+    expect(lastFilter(), 'via:sync');
+    await tester.tap(find.byKey(const Key('audit.clear')));
+    await tester.pumpAndSettle();
+    expect(lastFilter(), isNull);
+  });
+
+  testWidgets('typing an expression applies it on Enter', (tester) async {
+    seed();
+    await pump(tester);
+    await tester.enterText(find.byKey(const Key('audit.text')), 'kind:task');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(lastFilter(), 'kind:task');
+    expect(pill(0), findsOneWidget);
+  });
+
+  testWidgets('quick filters switch their exact terms', (tester) async {
+    seed();
+    await pump(tester, from: 'infra');
+    await tester.tap(find.byKey(const Key('activity.preset.mine')));
+    await tester.pumpAndSettle();
+    expect(lastFilter(), 'actor:me');
+    await tester.ensureVisible(find.byKey(const Key('activity.preset.people')));
+    await tester.tap(find.byKey(const Key('activity.preset.people')));
+    await tester.pumpAndSettle();
+    expect(lastFilter(), 'actor:me -via:system -via:sync -via:import');
+    await tester.ensureVisible(find.byKey(const Key('activity.preset.today')));
+    await tester.tap(find.byKey(const Key('activity.preset.today')));
+    await tester.pumpAndSettle();
+    expect(lastFilter(), contains('since:2026-11-01T00:00:00Z'));
+    await tester.ensureVisible(find.byKey(const Key('activity.preset.week')));
+    await tester.tap(find.byKey(const Key('activity.preset.week')));
+    await tester.pumpAndSettle();
+    expect(lastFilter(), contains('since:2026-10-26T00:00:00Z'));
+    expect(lastFilter(), isNot(contains('2026-11-01')));
+    await tester.ensureVisible(
+      find.byKey(const Key('activity.preset.project')),
+    );
+    await tester.tap(find.byKey(const Key('activity.preset.project')));
+    await tester.pumpAndSettle();
+    expect(lastFilter(), endsWith('project:infra'));
+  });
+
+  testWidgets('the time control replaces the window', (tester) async {
+    seed();
+    await pump(tester, filter: 'since:1h');
+    await tester.tap(find.byKey(const Key('activity.time')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('activity.time.7d')));
+    await tester.pumpAndSettle();
+    expect(lastFilter(), 'since:7d');
+    expect(find.text('Last 7 days'), findsWidgets);
+    await tester.tap(find.byKey(const Key('activity.time')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('activity.time.any')));
+    await tester.pumpAndSettle();
+    expect(lastFilter(), isNull);
+  });
+
+  testWidgets('Add filter adds and excludes from the facets', (tester) async {
+    seed();
+    await pump(tester);
+    await tester.tap(find.byKey(const Key('activity.add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('activity.add.search')),
+      'sign-in',
+    );
+    await tester.pumpAndSettle();
+    final session = find.byKey(const Key('activity.option.kind:session'));
+    expect(session, findsOneWidget);
+    expect(find.byKey(const Key('activity.option.kind:task')), findsNothing);
+    await tester.tap(
+      find.descendant(of: session, matching: find.byIcon(Icons.block)),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('activity.add.search')), 'raj');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('activity.option.actor:@raj')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('activity.add.done')));
+    await tester.pumpAndSettle();
+    expect(lastFilter(), '-kind:session actor:@raj');
+  });
+
+  testWidgets('a row narrows the feed to its kind and channel', (tester) async {
+    seed();
     await pump(tester);
     final row = find.byKey(const Key('audit.3'));
-    expect(
-      find.descendant(of: row, matching: find.text('Task updated')),
-      findsOneWidget,
+    await tester.tap(
+      find.descendant(of: row, matching: find.text('Webhook')).first,
     );
-    expect(
+    await tester.pumpAndSettle();
+    expect(lastFilter(), 'kind:webhook');
+    await tester.longPress(
       find.descendant(
-        of: row,
-        matching: find.textContaining('ana · Task infra-7'),
+        of: find.byKey(const Key('audit.3')),
+        matching: find.textContaining('SSH'),
       ),
+    );
+    await tester.pumpAndSettle();
+    expect(lastFilter(), 'kind:webhook -via:ssh');
+  });
+
+  testWidgets('a refused term is named and marked', (tester) async {
+    seed();
+    await pump(tester, filter: 'actor:me project:nope');
+    expect(find.byKey(const Key('filter.error')), findsOneWidget);
+    expect(find.textContaining('project "nope" not found'), findsOneWidget);
+    expect(
+      find.descendant(of: pill(1), matching: find.byIcon(Icons.error_outline)),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: row, matching: find.textContaining('01JBQ4ZK')),
+      find.descendant(of: pill(0), matching: find.byIcon(Icons.error_outline)),
       findsNothing,
     );
-    final other = find.byKey(const Key('audit.2'));
-    expect(
-      find.descendant(of: other, matching: find.text('retention.update')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: other, matching: find.textContaining('Raj · ')),
-      findsOneWidget,
-    );
   });
 
-  testWidgets('a picked day stays put across applies', (tester) async {
+  testWidgets('no match offers to drop the narrowest term', (tester) async {
     seed();
-    await pump(tester, size: desktop);
-    await tester.tap(find.byKey(const Key('audit.more')));
+    await pump(tester, filter: 'via:web task:NONE-1');
+    expect(find.text('No entries match.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('activity.widen')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('audit.until')));
-    await tester.tap(find.byKey(const Key('audit.until')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('audit.apply')));
-    await tester.tap(find.byKey(const Key('audit.apply')));
-    await tester.pumpAndSettle();
-    final now = DateTime.now();
-    final end = DateTime(
-      now.year,
-      now.month,
-      now.day + 1,
-    ).toUtc().subtract(const Duration(milliseconds: 1));
-    expect(lastAudit().uri.queryParameters['until'], end.toIso8601String());
-    expect(find.byKey(const Key('audit.active.until')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('audit.more')));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('audit.token')));
-    await tester.enterText(find.byKey(const Key('audit.token')), 'ci-bot');
-    await tester.ensureVisible(find.byKey(const Key('audit.apply')));
-    await tester.tap(find.byKey(const Key('audit.apply')));
-    await tester.pumpAndSettle();
-    final q = lastAudit().uri.queryParameters;
-    expect(q['token'], 'ci-bot');
-    expect(q['until'], end.toIso8601String());
+    expect(lastFilter(), 'via:web');
   });
 
-  testWidgets('a kind narrows the log and its chip drops it', (tester) async {
+  testWidgets('an older server keeps the previous screen', (tester) async {
+    server.version = 'v0.77.0';
     seed();
-    fake.audit.add(
-      auditJson(1, action: 'project.create', subjectType: 'project'),
-    );
-    await pump(tester, size: desktop);
-    await tester.tap(find.byKey(const Key('audit.more')));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('audit.kind.project')));
-    await tester.tap(find.byKey(const Key('audit.kind.project')));
-    await tester.ensureVisible(find.byKey(const Key('audit.apply')));
-    await tester.tap(find.byKey(const Key('audit.apply')));
-    await tester.pumpAndSettle();
-    expect(lastAudit().uri.queryParameters['subject_type'], 'project');
-    expect(find.byKey(const Key('audit.1')), findsOneWidget);
-    expect(find.byKey(const Key('audit.3')), findsNothing);
-    final chip = find.byKey(const Key('audit.active.kind'));
+    await pump(tester);
+    expect(find.byType(LegacyAuditScreen), findsOneWidget);
     expect(
-      find.descendant(of: chip, matching: find.text('Kind of record: Project')),
-      findsOneWidget,
-    );
-    await tester.tap(
-      find.descendant(of: chip, matching: find.byIcon(Icons.close)),
-    );
-    await tester.pumpAndSettle();
-    expect(lastAudit().uri.queryParameters['subject_type'], isNull);
-    expect(find.byKey(const Key('audit.3')), findsOneWidget);
-    expect(chip, findsNothing);
-  });
-
-  testWidgets("the actor is picked from the tenant's people", (tester) async {
-    seed();
-    fake.audit.add(auditJson(1, actor: 'a1'));
-    await pump(tester, size: desktop);
-    await tester.tap(find.byKey(const Key('audit.more')));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('audit.actor')));
-    await tester.tap(find.byKey(const Key('audit.actor')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Raj (@raj)').last);
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('audit.apply')));
-    await tester.tap(find.byKey(const Key('audit.apply')));
-    await tester.pumpAndSettle();
-    expect(lastAudit().uri.queryParametersAll['actor_id'], ['a1']);
-    expect(find.byKey(const Key('audit.1')), findsOneWidget);
-    expect(find.byKey(const Key('audit.3')), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('audit.active.actor')),
-        matching: find.text('Actor: Raj'),
-      ),
-      findsOneWidget,
+      server
+          .requestsTo('/api/v1/audit')
+          .any((r) => r.uri.queryParameters.containsKey('filter')),
+      isFalse,
     );
   });
 }

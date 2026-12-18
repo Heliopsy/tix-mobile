@@ -207,7 +207,7 @@ class AuditRepository {
         source: query.sources.isEmpty
             ? null
             : [for (final s in query.sources) s.value],
-        subjectType: query.subjectType.isEmpty ? null : query.subjectType,
+        subjectType: _one(query.subjectType),
         since: query.sinceAt,
         until: query.untilAt,
       ),
@@ -215,4 +215,34 @@ class AuditRepository {
     keepWireAll(page.items, answer?['items']);
     return page;
   }
+
+  /// One page of entries matching the activity filter expression [filter],
+  /// newest first, each carrying tix's `display` words and keeping the
+  /// object tix sent for it. tix reads the expression; a term it cannot
+  /// read, or one naming a project, task or person that is not there, comes
+  /// back as an invalid or not-found error.
+  Future<Page<AuditEntry>> feed(
+    String filter, {
+    String? cursor,
+    int limit = pageSize,
+  }) async {
+    final (page, answer) = await withAnswer(
+      _api.transport,
+      (t) => AuditOps(t).list(
+        cursor: cursor,
+        limit: limit,
+        sort: 'seq',
+        direction: 'desc',
+        filter: filter.trim().isEmpty ? null : filter.trim(),
+        display: true,
+      ),
+    );
+    keepWireAll(page.items, answer?['items']);
+    return page;
+  }
+
+  /// What an activity filter can be built from (`audit.facets`): kinds,
+  /// actions, channels, surfaces, and the tokens and actors the reader's
+  /// part of the log holds.
+  Future<AuditFacets> facets() => AuditOps(_api.transport).facets();
 }

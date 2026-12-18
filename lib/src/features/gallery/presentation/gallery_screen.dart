@@ -101,6 +101,7 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
                 const GalleryBlock(title: 'Markings', child: GalleryMarks()),
                 const GalleryBlock(title: 'Avatars', child: GalleryAvatars()),
                 const GalleryBlock(title: 'Live', child: GalleryLive()),
+                const GalleryBlock(title: 'Activity', child: GalleryActivity()),
                 const GalleryBlock(title: 'Tasks', child: GalleryTasks()),
                 const GalleryBlock(title: 'Inbox', child: GalleryInbox()),
                 const GalleryBlock(title: 'Sync', child: GallerySync()),

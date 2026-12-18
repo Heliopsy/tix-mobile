@@ -35,4 +35,55 @@ void main() {
     c.read(auditSelectionProvider.notifier).clear();
     expect(c.read(auditSelectionProvider), isNull);
   });
+
+  test('the feed follows the expression and pages', () async {
+    final server = FakeTix()..pageSize = 1;
+    FakeIntegrations(server).audit
+        .addAll([auditJson(2, via: 'ssh'), auditJson(1)]);
+    final c = await signedInContainer(server);
+    final expr = c.listen(activityExpressionProvider, (_, _) {});
+    addTearDown(expr.close);
+    c.read(activityExpressionProvider.notifier).set(' via:ssh ');
+    expect(c.read(activityExpressionProvider), 'via:ssh');
+    c
+        .read(activityExpressionProvider.notifier)
+        .edit((e) => ActivityExpr.remove(e, ActivityTerm.parse('via:ssh')));
+    expect(c.read(activityExpressionProvider), '');
+    final all = activityFeedProvider('');
+    final sub = c.listen(all, (_, _) {});
+    addTearDown(sub.close);
+    expect((await c.read(all.future)).items.single.seq, 2);
+    await c.read(all.notifier).loadMore();
+    expect(c.read(all).value!.items.map((e) => e.seq), [2, 1]);
+  });
+
+  test('the refused term is found by asking about each alone', () async {
+    final server = FakeTix();
+    FakeIntegrations(server).audit.add(auditJson(1));
+    final c = await signedInContainer(server);
+    expect(
+      await c.read(activityBadTermProvider('actor:me project:nope').future),
+      1,
+    );
+    expect(await c.read(activityBadTermProvider('bogus:x').future), 0);
+    expect(
+      await c.read(activityBadTermProvider('actor:me via:web').future),
+      isNull,
+    );
+  });
+
+  test('facets, projects and the server version', () async {
+    final server = FakeTix();
+    FakeIntegrations(server);
+    final c = await signedInContainer(server);
+    expect((await c.read(activityFacetsProvider.future)).tokens, ['ci-bot']);
+    expect((await c.read(activityProjectsProvider.future)).map((p) => p.key), [
+      'infra',
+      'web',
+    ]);
+    expect(await c.read(activityFilterSupportedProvider.future), isTrue);
+    server.version = 'v0.77.0';
+    c.invalidate(activityFilterSupportedProvider);
+    expect(await c.read(activityFilterSupportedProvider.future), isFalse);
+  });
 }

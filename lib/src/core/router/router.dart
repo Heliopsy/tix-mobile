@@ -369,7 +369,10 @@ GoRouter router(Ref ref) {
                 routes: [
                   GoRoute(
                     path: Routes.activity,
-                    builder: (_, _) => const AuditScreen(),
+                    builder: (_, state) => AuditScreen(
+                      filter: state.uri.queryParameters['filter'],
+                      from: state.uri.queryParameters['from'] ?? '',
+                    ),
                   ),
                   GoRoute(
                     path: '/actors/:id',

@@ -63,6 +63,139 @@ class FakeIntegrations {
   /// Audit entries, newest first.
   final audit = <Map<String, Object?>>[];
 
+  /// What `GET /audit/facets` answers.
+  Map<String, Object?> facets = {...defaultFacets};
+
+  /// The facets a fresh fake answers with.
+  static const Map<String, Object?> defaultFacets = {
+    'kinds': [
+      {
+        'type': 'task',
+        'label': 'Tasks',
+        'noun': 'a task',
+        'actions': ['task.create', 'task.update'],
+      },
+      {
+        'type': 'session',
+        'label': 'Sign-in sessions',
+        'noun': 'a session',
+        'actions': ['user.login'],
+      },
+      {
+        'type': 'api_token',
+        'label': 'API tokens',
+        'noun': 'an API token',
+        'actions': ['token.create'],
+      },
+      {
+        'type': 'webhook',
+        'label': 'Webhooks',
+        'noun': 'a webhook',
+        'actions': ['webhook.ping'],
+      },
+    ],
+    'actions': [
+      {
+        'value': 'task.create',
+        'label': 'Task created',
+        'kinds': ['task'],
+      },
+      {
+        'value': 'task.update',
+        'label': 'Task updated',
+        'kinds': ['task'],
+      },
+      {
+        'value': 'user.login',
+        'label': 'Signed in',
+        'kinds': ['session'],
+      },
+      {
+        'value': 'token.create',
+        'label': 'Token created',
+        'kinds': ['api_token'],
+      },
+      {
+        'value': 'webhook.ping',
+        'label': 'Webhook ping',
+        'kinds': ['webhook'],
+      },
+    ],
+    'vias': [
+      {'value': 'web', 'label': 'Web'},
+      {'value': 'ssh', 'label': 'SSH'},
+      {'value': 'sync', 'label': 'Sync'},
+      {'value': 'system', 'label': 'System'},
+      {'value': 'import', 'label': 'Import'},
+    ],
+    'sources': [
+      {'value': 'api', 'label': 'API'},
+    ],
+    'tokens': ['ci-bot'],
+    'actors': [
+      {'id': 'me', 'name': 'ana', 'handle': 'ana', 'kind': 'user'},
+      {'id': 'a1', 'name': 'raj', 'handle': 'raj', 'kind': 'user'},
+    ],
+  };
+
+  /// Whether [entry] passes the activity filter term [term], as tix reads
+  /// the few keys tests use; null for a term tix refuses, with why.
+  (bool, FakeResponse?) _keeps(Map<String, Object?> entry, String term) {
+    final negated = term.startsWith('-');
+    final body = negated ? term.substring(1) : term;
+    final cut = body.indexOf(':');
+    final key = cut < 0 ? '' : body.substring(0, cut);
+    final value = (cut < 0 ? body : body.substring(cut + 1)).replaceAll(
+      '"',
+      '',
+    );
+    final display = entry['display'] as Map<String, Object?>?;
+    final project = (display?['project'] as Map?)?['key'] as String?;
+    bool hit;
+    switch (key) {
+      case '':
+      case 'text':
+        hit = '$entry'.toLowerCase().contains(value.toLowerCase());
+      case 'actor':
+        final id = value == 'me' ? 'me' : value.replaceFirst('@', '');
+        final handle = server.actors[entry['actor_id']]?['handle'];
+        hit = entry['actor_id'] == id || handle == id;
+      case 'kind':
+        hit = entry['subject_type'] == value;
+      case 'action':
+        hit = value.endsWith('*')
+            ? '${entry['action']}'.startsWith(
+                value.substring(0, value.length - 1),
+              )
+            : entry['action'] == value;
+      case 'via':
+        hit = (entry['via'] as Map?)?['kind'] == value;
+      case 'token':
+        hit = (entry['via'] as Map?)?['token_name'] == value;
+      case 'project':
+        if (!server.projects.any(
+          (p) => '${p['key']}'.toLowerCase() == value.toLowerCase(),
+        )) {
+          return (
+            false,
+            FakeResponse(
+              404,
+              envelope('not_found', 'project "$value" not found'),
+            ),
+          );
+        }
+        hit = project?.toLowerCase() == value.toLowerCase();
+      case 'task':
+        hit = (display?['task'] as Map?)?['ref'] == value;
+      case 'since':
+      case 'until':
+        hit = true;
+      default:
+        return (false, _invalid('unknown activity filter key "$key"'));
+    }
+    return (hit != negated, null);
+  }
+
   /// The retention policy.
   Map<String, Object?> retention = {
     'tenant_id': 'id-default',
@@ -260,6 +393,27 @@ class FakeIntegrations {
           ...runResult,
           'dry_run': body['dry_run'] ?? false,
         });
+      case ('GET', ['audit', 'facets']):
+        return FakeResponse(200, facets);
+      case ('GET', ['audit']) when one('filter') != null:
+        final terms = one('filter')!.split(' ').where((t) => t.isNotEmpty);
+        final kept = <Map<String, Object?>>[];
+        for (final e in audit) {
+          var keep = true;
+          for (final t in terms) {
+            final (hit, refused) = _keeps(e, t);
+            if (refused != null) return refused;
+            keep = keep && hit;
+          }
+          if (keep) kept.add(e);
+        }
+        if (audit.isEmpty) {
+          for (final t in terms) {
+            final (_, refused) = _keeps(const {}, t);
+            if (refused != null) return refused;
+          }
+        }
+        return FakeResponse(200, _page(kept, one('cursor')));
       case ('GET', ['audit']):
         bool any(String key, Object? value) =>
             q[key] == null || q[key]!.contains(value);
@@ -344,6 +498,9 @@ Map<String, Object?> auditJson(
   String token = '',
   Object? before,
   Object? after,
+  String taskId = '',
+  Map<String, Object?>? display,
+  String? at,
 }) => {
   'seq': seq,
   'tenant_id': 'id-default',
@@ -359,7 +516,46 @@ Map<String, Object?> auditJson(
   },
   'before': ?before,
   'after': ?after,
-  'occurred_at': '2026-11-01T0${seq % 10}:00:00Z',
+  if (taskId.isNotEmpty) 'task_id': taskId,
+  'display': ?display,
+  'occurred_at': at ?? '2026-11-01T0${seq % 10}:00:00Z',
+};
+
+/// The display block tix adds to an audit entry with `display=true`.
+Map<String, Object?> displayJson(
+  String summary, {
+  String actorId = 'me',
+  String actorName = 'ana',
+  String subjectLabel = '',
+  String taskRef = '',
+  String taskId = '',
+  String projectKey = '',
+  String verb = 'create',
+}) => {
+  'summary': summary,
+  'verb': verb,
+  'subject_label': subjectLabel,
+  if (taskRef.isNotEmpty) 'subject_ref': taskRef,
+  if (taskRef.isNotEmpty)
+    'task': {
+      'id': taskId.isEmpty ? taskRef : taskId,
+      'ref': taskRef,
+      'title': 'A task',
+    },
+  if (projectKey.isNotEmpty)
+    'project': {
+      'id': 'p-$projectKey',
+      'key': projectKey,
+      'name': projectKey,
+      'color': 'blue',
+    },
+  if (actorId.isNotEmpty)
+    'actor': {
+      'id': actorId,
+      'name': actorName,
+      'handle': actorName,
+      'kind': 'user',
+    },
 };
 
 /// A webhook delivery as tix lists it.

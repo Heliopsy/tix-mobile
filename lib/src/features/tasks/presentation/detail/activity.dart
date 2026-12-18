@@ -15,6 +15,7 @@ import 'package:tix_mobile/src/core/router/routes.dart';
 import 'package:tix_mobile/src/core/session/access.dart';
 import 'package:tix_mobile/src/core/session/project_rights.dart';
 import 'package:tix_mobile/src/core/time/times.dart';
+import 'package:tix_mobile/src/core/widgets/activity_link.dart';
 import 'package:tix_mobile/src/core/widgets/actor_avatar.dart';
 import 'package:tix_mobile/src/core/widgets/actor_link.dart';
 import 'package:tix_mobile/src/core/widgets/audit_entry_detail.dart';
@@ -651,6 +652,14 @@ class HistoryPanel extends ConsumerWidget {
       AsyncData(:final value) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: ActivityLink(
+              key: const Key('history.allActivity'),
+              filter: 'task:${task.ref}',
+              label: l10n.activityAll,
+            ),
+          ),
           for (final e in value.items) _HistoryTile(entry: e),
           if (value.moreError != null)
             ErrorState(

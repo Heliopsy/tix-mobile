@@ -36,6 +36,7 @@ export 'components/swipe.dart';
 export 'components/sync.dart';
 export 'components/task_card.dart';
 export 'components/task_row.dart';
+export 'components/term_pills.dart';
 export 'components/toast.dart';
 export 'theme.dart' show tixMono;
 export 'tokens.dart';

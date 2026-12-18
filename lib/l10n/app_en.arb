@@ -7730,5 +7730,178 @@
         "type": "String"
       }
     }
-  }
+  },
+  "filterTermNot": "not",
+  "activityKeyPerson": "Person",
+  "activityKeyProject": "Project",
+  "activityKeyTask": "Task",
+  "activityKeyKind": "Kind",
+  "activityKeyAction": "Action",
+  "activityKeyChannel": "Channel",
+  "activityKeyToken": "Token",
+  "activityKeySince": "Since",
+  "activityKeyUntil": "Until",
+  "activityMe": "Me",
+  "activityLast": "{age, select, hour{Last hour} day{Last 24 hours} week{Last 7 days} month{Last 30 days} other{{age}}}",
+  "@activityLast": {
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "activityThisWeek": "This week",
+  "activityAnyTime": "Any time",
+  "activityCustomRange": "Custom range",
+  "activitySince": "Since {when}",
+  "@activitySince": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "activityUntil": "Until {when}",
+  "@activityUntil": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "activityRunTimes": "{count, plural, =1{once} =2{twice} other{{count} times}}",
+  "@activityRunTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityRunLead": "{phrase, select, created{created {ref}} updated{updated {ref}} moved{moved {ref}} deleted{deleted {ref}} restored{restored {ref}} claimed{claimed {ref}} released{released the claim on {ref}} renewed{renewed the claim on {ref}} reclaimed{reclaimed the lease on {ref}} expired{let the claim on {ref} expire} commented{commented on {ref}} commentDeleted{deleted a comment on {ref}} commentEdited{edited a comment on {ref}} artifactAdded{added an artifact to {ref}} artifactRemoved{removed an artifact from {ref}} other{changed {ref}}}",
+  "@activityRunLead": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      },
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "activityRunBare": "{phrase, select, created{created it} updated{updated it} moved{moved it} deleted{deleted it} restored{restored it} claimed{claimed it} released{released the claim} renewed{renewed the claim} reclaimed{reclaimed the lease} expired{let the claim expire} commented{commented} commentDeleted{deleted a comment} commentEdited{edited a comment} artifactAdded{added an artifact} artifactRemoved{removed an artifact} other{changed it}}",
+  "@activityRunBare": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "activityRunList": "{head} and {last}",
+  "@activityRunList": {
+    "placeholders": {
+      "head": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "activityRunSignedIn": "signed in {count, plural, =1{once} =2{twice} other{{count} times}}",
+  "@activityRunSignedIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityRunSignedOut": "signed out {count, plural, =1{once} =2{twice} other{{count} times}}",
+  "@activityRunSignedOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityRunVerb": "{verb, select, create{created} delete{deleted} update{updated} other{changed}}",
+  "@activityRunVerb": {
+    "placeholders": {
+      "verb": {
+        "type": "String"
+      }
+    }
+  },
+  "activityRunMany": "{verb} {count} × {kind}",
+  "@activityRunMany": {
+    "placeholders": {
+      "verb": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "activityNarrowTo": "Show only {name}; hold to leave it out",
+  "@activityNarrowTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityRunEntries": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@activityRunEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityKindsWork": "Work",
+  "activityKindsPeople": "People and access",
+  "activityKindsSettings": "Settings and integrations",
+  "activityAddFilter": "Add filter",
+  "activityAddSearch": "Search people, projects, kinds, actions",
+  "activityExclude": "Leave out {name}",
+  "@activityExclude": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityAddNone": "Nothing matches.",
+  "activityDone": "Done",
+  "activityTime": "Time",
+  "activityRefused": "tix cannot read this filter.",
+  "activityRefusedBody": "Fix or remove the marked term, or clear the filter.",
+  "activityNoMatchBody": "Nothing in the log matches every term.",
+  "activityDrop": "Remove {term}",
+  "@activityDrop": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "activityFilterHint": "actor:me -kind:session since:7d",
+  "activityInclude": "Include it instead",
+  "activityExcludeTerm": "Exclude it instead",
+  "activityClearAll": "Clear all",
+  "activityMine": "Mine",
+  "activityPeopleOnly": "People only",
+  "activityProjectPreset": "Project {name}",
+  "@activityProjectPreset": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityAll": "All activity",
+  "activityOpen": "Activity"
 }

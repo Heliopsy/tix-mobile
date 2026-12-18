@@ -16,6 +16,7 @@ import 'package:tix_mobile/src/core/session/session.dart';
 import 'package:tix_mobile/src/core/theme/layout.dart';
 import 'package:tix_mobile/src/core/theme/panes.dart';
 import 'package:tix_mobile/src/core/time/times.dart';
+import 'package:tix_mobile/src/core/widgets/activity_link.dart';
 import 'package:tix_mobile/src/core/widgets/async_body.dart';
 import 'package:tix_mobile/src/core/widgets/pin_shortcut_button.dart';
 import 'package:tix_mobile/src/core/widgets/project_star_button.dart';
@@ -578,8 +579,16 @@ class _TaskScreenViewState extends ConsumerState<TaskScreenView> {
                 selected: selection.active,
                 onPressed: selection.active ? selector.exit : selector.enter,
               ),
-              if (projectKey != null && !selection.active)
+              if (projectKey != null && !selection.active) ...[
+                ActivityLink(
+                  key: const Key('project.activity'),
+                  filter: 'project:$projectKey',
+                  from: projectKey,
+                  label: l10n.activityOpen,
+                  iconOnly: true,
+                ),
                 ProjectTransferButton(projectKey: projectKey),
+              ],
             ],
             primaryAction: projectKey == null || !canCreate || selection.active
                 ? null

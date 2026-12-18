@@ -162,3 +162,45 @@ final class AuditRepositoryProvider
 }
 
 String _$auditRepositoryHash() => r'4920a2b7b946e1a982bbfd8668b001871ff318e9';
+
+/// Whether the active server answers the activity filter, judged by its
+/// version; an older one keeps the previous Activity screen.
+
+@ProviderFor(activityFilterSupported)
+final activityFilterSupportedProvider = ActivityFilterSupportedProvider._();
+
+/// Whether the active server answers the activity filter, judged by its
+/// version; an older one keeps the previous Activity screen.
+
+final class ActivityFilterSupportedProvider
+    extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
+    with $FutureModifier<bool>, $FutureProvider<bool> {
+  /// Whether the active server answers the activity filter, judged by its
+  /// version; an older one keeps the previous Activity screen.
+  ActivityFilterSupportedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'activityFilterSupportedProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$activityFilterSupportedHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<bool> create(Ref ref) {
+    return activityFilterSupported(ref);
+  }
+}
+
+String _$activityFilterSupportedHash() =>
+    r'ab0de3d6ae47c02ce110f79b0a770b407c963d0d';

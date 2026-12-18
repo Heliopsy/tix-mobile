@@ -52,6 +52,22 @@ bool supportsPairing(String version) {
   return _compare(parsed, pairingSince) >= 0;
 }
 
+/// The first tix release that answers the activity filter on the server
+/// (`filter` and `display` on `audit.list`, and `audit.facets`).
+const activityFilterSince = (0, 78, 0);
+
+/// Whether a server reporting [version] answers the activity filter. A
+/// development build past v0.77.0 (`v0.77.0-4-g725a6115`), which tix.lock
+/// pins until v0.78.0 is cut, is taken to have it, and so is a version the
+/// app cannot read.
+bool supportsActivityFilter(String version) {
+  final parsed = _parse(version);
+  if (parsed == null) return true;
+  if (_compare(parsed, activityFilterSince) >= 0) return true;
+  final past = RegExp(r'-(\d+)-g[0-9a-f]+$').firstMatch(version.trim());
+  return past != null && _compare(parsed, (0, 77, 0)) == 0;
+}
+
 (int, int, int)? _parse(String version) {
   final m = RegExp(r'^v?(\d+)\.(\d+)\.(\d+)').firstMatch(version.trim());
   if (m == null) return null;

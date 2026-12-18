@@ -11091,4 +11091,261 @@ class AppLocalizationsBg extends AppLocalizations {
   String renameInstanceCommand(String name) {
     return 'Преименуване на $name';
   }
+
+  @override
+  String get filterTermNot => 'не';
+
+  @override
+  String get activityKeyPerson => 'Човек';
+
+  @override
+  String get activityKeyProject => 'Проект';
+
+  @override
+  String get activityKeyTask => 'Задача';
+
+  @override
+  String get activityKeyKind => 'Вид';
+
+  @override
+  String get activityKeyAction => 'Действие';
+
+  @override
+  String get activityKeyChannel => 'Канал';
+
+  @override
+  String get activityKeyToken => 'Токен';
+
+  @override
+  String get activityKeySince => 'От';
+
+  @override
+  String get activityKeyUntil => 'До';
+
+  @override
+  String get activityMe => 'Аз';
+
+  @override
+  String activityLast(String age) {
+    String _temp0 = intl.Intl.selectLogic(age, {
+      'hour': 'Последния час',
+      'day': 'Последните 24 часа',
+      'week': 'Последните 7 дни',
+      'month': 'Последните 30 дни',
+      'other': '$age',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get activityThisWeek => 'Тази седмица';
+
+  @override
+  String get activityAnyTime => 'По всяко време';
+
+  @override
+  String get activityCustomRange => 'Избран период';
+
+  @override
+  String activitySince(String when) {
+    return 'От $when';
+  }
+
+  @override
+  String activityUntil(String when) {
+    return 'До $when';
+  }
+
+  @override
+  String activityRunTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count пъти',
+      two: 'два пъти',
+      one: 'веднъж',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityRunLead(String phrase, String ref) {
+    String _temp0 = intl.Intl.selectLogic(phrase, {
+      'created': 'създаде $ref',
+      'updated': 'промени $ref',
+      'moved': 'премести $ref',
+      'deleted': 'изтри $ref',
+      'restored': 'възстанови $ref',
+      'claimed': 'пое $ref',
+      'released': 'освободи $ref',
+      'renewed': 'поднови поемането на $ref',
+      'reclaimed': 'пое отново $ref',
+      'expired': 'остави поемането на $ref да изтече',
+      'commented': 'коментира $ref',
+      'commentDeleted': 'изтри коментар към $ref',
+      'commentEdited': 'редактира коментар към $ref',
+      'artifactAdded': 'добави файл към $ref',
+      'artifactRemoved': 'премахна файл от $ref',
+      'other': 'промени $ref',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String activityRunBare(String phrase) {
+    String _temp0 = intl.Intl.selectLogic(phrase, {
+      'created': 'я създаде',
+      'updated': 'я промени',
+      'moved': 'я премести',
+      'deleted': 'я изтри',
+      'restored': 'я възстанови',
+      'claimed': 'я пое',
+      'released': 'я освободи',
+      'renewed': 'поднови поемането',
+      'reclaimed': 'я пое отново',
+      'expired': 'остави поемането да изтече',
+      'commented': 'коментира',
+      'commentDeleted': 'изтри коментар',
+      'commentEdited': 'редактира коментар',
+      'artifactAdded': 'добави файл',
+      'artifactRemoved': 'премахна файл',
+      'other': 'я промени',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String activityRunList(String head, String last) {
+    return '$head и $last';
+  }
+
+  @override
+  String activityRunSignedIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count пъти',
+      two: 'два пъти',
+      one: 'веднъж',
+    );
+    return 'влезе $_temp0';
+  }
+
+  @override
+  String activityRunSignedOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count пъти',
+      two: 'два пъти',
+      one: 'веднъж',
+    );
+    return 'излезе $_temp0';
+  }
+
+  @override
+  String activityRunVerb(String verb) {
+    String _temp0 = intl.Intl.selectLogic(verb, {
+      'create': 'създаде',
+      'delete': 'изтри',
+      'update': 'промени',
+      'other': 'промени',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String activityRunMany(String verb, int count, String kind) {
+    return '$verb $count × $kind';
+  }
+
+  @override
+  String activityNarrowTo(String name) {
+    return 'Само $name; задръжте, за да го изключите';
+  }
+
+  @override
+  String activityRunEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count записа',
+      one: '1 запис',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activityKindsWork => 'Работа';
+
+  @override
+  String get activityKindsPeople => 'Хора и достъп';
+
+  @override
+  String get activityKindsSettings => 'Настройки и интеграции';
+
+  @override
+  String get activityAddFilter => 'Добави филтър';
+
+  @override
+  String get activityAddSearch => 'Търсене на хора, проекти, видове, действия';
+
+  @override
+  String activityExclude(String name) {
+    return 'Изключи $name';
+  }
+
+  @override
+  String get activityAddNone => 'Нищо не съвпада.';
+
+  @override
+  String get activityDone => 'Готово';
+
+  @override
+  String get activityTime => 'Време';
+
+  @override
+  String get activityRefused => 'tix не може да прочете този филтър.';
+
+  @override
+  String get activityRefusedBody =>
+      'Поправете или махнете отбелязаното условие, или изчистете филтъра.';
+
+  @override
+  String get activityNoMatchBody =>
+      'Нищо в дневника не отговаря на всички условия.';
+
+  @override
+  String activityDrop(String term) {
+    return 'Махни $term';
+  }
+
+  @override
+  String get activityFilterHint => 'actor:me -kind:session since:7d';
+
+  @override
+  String get activityInclude => 'Включи го';
+
+  @override
+  String get activityExcludeTerm => 'Изключи го';
+
+  @override
+  String get activityClearAll => 'Изчисти всичко';
+
+  @override
+  String get activityMine => 'Мои';
+
+  @override
+  String get activityPeopleOnly => 'Само хора';
+
+  @override
+  String activityProjectPreset(String name) {
+    return 'Проект $name';
+  }
+
+  @override
+  String get activityAll => 'Цялата активност';
+
+  @override
+  String get activityOpen => 'Активност';
 }
