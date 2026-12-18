@@ -138,9 +138,9 @@ class GitHubReleaseFeed implements ReleaseFeed {
     }
     final etag = store?.read(_etagKey);
     final cached = _storedRelease();
-    final Response<Object?> r;
+    final Response<String> r;
     try {
-      r = await _dio.get<Object?>(
+      r = await _dio.get<String>(
         'https://api.github.com/repos/$repo/releases/latest',
         options: Options(
           headers: {
@@ -148,6 +148,7 @@ class GitHubReleaseFeed implements ReleaseFeed {
             'X-GitHub-Api-Version': '2022-11-28',
             if (etag != null && cached != null) 'If-None-Match': etag,
           },
+          responseType: ResponseType.plain,
           validateStatus: (_) => true,
         ),
       );
@@ -170,8 +171,8 @@ class GitHubReleaseFeed implements ReleaseFeed {
       await _forget();
       return null;
     }
-    final data = r.data;
-    if (status != 200 || data is! Map<String, Object?>) {
+    final data = status == 200 ? _json(r.data) : null;
+    if (data == null) {
       throw UpdateException(
         UpdateErrorKind.http,
         'HTTP $status from the releases API',
@@ -183,9 +184,10 @@ class GitHubReleaseFeed implements ReleaseFeed {
     return Release.fromJson(data);
   }
 
-  Map<String, Object?>? _storedRelease() {
-    final text = cache?.read(_releaseKey);
-    if (text == null) return null;
+  Map<String, Object?>? _storedRelease() => _json(cache?.read(_releaseKey));
+
+  static Map<String, Object?>? _json(String? text) {
+    if (text == null || text.isEmpty) return null;
     try {
       final json = jsonDecode(text);
       return json is Map<String, Object?> ? json : null;
