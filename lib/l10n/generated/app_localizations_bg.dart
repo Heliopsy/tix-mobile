@@ -7168,7 +7168,8 @@ class AppLocalizationsBg extends AppLocalizations {
   String get auditActor => 'Извършител';
 
   @override
-  String get auditActorHelp => 'Идентификаторът на извършителя.';
+  String get auditActorHelp =>
+      'Идентификаторът на извършителя. Списъкът с хора и агенти не можа да бъде прочетен.';
 
   @override
   String get auditAction => 'Действие';
@@ -7255,6 +7256,142 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get auditAfter => 'След';
+
+  @override
+  String auditKindName(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'task': 'Задача',
+      'comment': 'Коментар',
+      'artifact': 'Артефакт',
+      'project': 'Проект',
+      'workflow': 'Работен процес',
+      'user': 'Потребител',
+      'actor': 'Извършител',
+      'membership': 'Членство',
+      'session': 'Сесия за вход',
+      'api_token': 'API токен',
+      'ssh_key': 'SSH ключ',
+      'webhook': 'Уебхук',
+      'webhook_delivery': 'Доставка на уебхук',
+      'tenant': 'Наемател',
+      'domain': 'Домейн',
+      'field_def': 'Потребителско поле',
+      'tag': 'Етикет',
+      'sync_source': 'Източник за синхронизация',
+      'project_access': 'Достъп до проект',
+      'user_invite': 'Покана',
+      'other': 'Запис',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String auditVerb(String verb) {
+    String _temp0 = intl.Intl.selectLogic(verb, {
+      'created': 'създаване',
+      'updated': 'промяна',
+      'deleted': 'изтриване',
+      'added': 'добавяне',
+      'removed': 'премахване',
+      'edited': 'редакция',
+      'saved': 'запазване',
+      'moved': 'преместване',
+      'statusChanged': 'смяна на състоянието',
+      'claimed': 'поемане',
+      'released': 'освобождаване',
+      'reclaimed': 'повторно поемане',
+      'leaseExpired': 'изтичане на заемането',
+      'archived': 'архивиране',
+      'restored': 'възстановяване',
+      'purged': 'окончателно изтриване',
+      'starred': 'отбелязване със звезда',
+      'unstarred': 'премахване на звезда',
+      'snoozed': 'отлагане',
+      'woken': 'събуждане',
+      'reacted': 'добавена реакция',
+      'unreacted': 'премахната реакция',
+      'signedIn': 'вход',
+      'signedOut': 'изход',
+      'signedUp': 'регистрация',
+      'passwordChanged': 'смяна на паролата',
+      'revoked': 'отнемане',
+      'rotated': 'подновяване',
+      'granted': 'даден достъп',
+      'ungranted': 'отнет достъп',
+      'restricted': 'ограничаване',
+      'accessChanged': 'промяна на достъпа',
+      'delivered': 'доставка',
+      'redelivered': 'повторна доставка',
+      'tested': 'проба',
+      'copied': 'копиране',
+      'imported': 'внасяне',
+      'exported': 'изнасяне',
+      'approved': 'одобрение',
+      'accepted': 'приемане',
+      'ended': 'край',
+      'migrated': 'мигриране',
+      'other': 'промяна',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String auditViaName(String via) {
+    String _temp0 = intl.Intl.selectLogic(via, {
+      'web': 'Уеб',
+      'api': 'API',
+      'cli_local': 'CLI (локално)',
+      'cli_remote': 'CLI (отдалечено)',
+      'ssh': 'SSH',
+      'mcp': 'MCP',
+      'sync': 'Синхронизация',
+      'import': 'Внасяне',
+      'scim': 'SCIM',
+      'caldav': 'CalDAV',
+      'system': 'Система',
+      'unknown': 'Неизвестен',
+      'other': 'Друг',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String auditSourceName(String source) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'cli': 'CLI',
+      'api': 'API',
+      'web': 'Уеб',
+      'tui': 'Терминален интерфейс',
+      'system': 'Система',
+      'other': 'Друг',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String auditActionPhrase(String kind, String verb) {
+    return '$kind: $verb';
+  }
+
+  @override
+  String get auditKind => 'Вид запис';
+
+  @override
+  String get auditKindHelp => 'tix филтрира по един вид запис наведнъж.';
+
+  @override
+  String get auditText => 'Текст';
+
+  @override
+  String get auditAnyone => 'Всеки';
+
+  @override
+  String get auditActive => 'Активни филтри';
+
+  @override
+  String auditTerm(String name, String value) {
+    return '$name: $value';
+  }
 
   @override
   String get timeJustNow => 'току-що';

@@ -21,6 +21,7 @@ class AuditQuery {
     this.token = '',
     this.vias = const {},
     this.sources = const {},
+    this.subjectType = '',
     this.since,
     this.until,
   });
@@ -43,11 +44,32 @@ class AuditQuery {
   /// The surfaces, such as `cli`.
   final Set<Source> sources;
 
-  /// The earliest entry.
+  /// The kind of record changed, such as `task`. tix takes one kind.
+  final String subjectType;
+
+  /// The first calendar day shown, in local time; its time of day is ignored.
   final DateTime? since;
 
-  /// The latest entry.
+  /// The last calendar day shown, in local time and included whole; its time
+  /// of day is ignored.
   final DateTime? until;
+
+  /// The instant [since] starts: local midnight of that day.
+  DateTime? get sinceAt => switch (since) {
+    final d? => DateTime(d.year, d.month, d.day).toUtc(),
+    null => null,
+  };
+
+  /// The last instant of [until]: just before the next local midnight, since
+  /// tix's `until` includes the instant it names.
+  DateTime? get untilAt => switch (until) {
+    final d? => DateTime(
+      d.year,
+      d.month,
+      d.day + 1,
+    ).toUtc().subtract(const Duration(milliseconds: 1)),
+    null => null,
+  };
 
   /// Whether nothing narrows the log.
   bool get isEmpty =>
@@ -57,6 +79,7 @@ class AuditQuery {
       token.isEmpty &&
       vias.isEmpty &&
       sources.isEmpty &&
+      subjectType.isEmpty &&
       since == null &&
       until == null;
 
@@ -70,8 +93,34 @@ class AuditQuery {
     'mcp',
     'sync',
     'import',
+    'scim',
+    'caldav',
     'system',
     'unknown',
+  ];
+
+  /// The kinds of record tix writes to the audit log.
+  static const subjectKinds = [
+    'task',
+    'comment',
+    'artifact',
+    'project',
+    'project_access',
+    'workflow',
+    'user',
+    'actor',
+    'membership',
+    'user_invite',
+    'session',
+    'api_token',
+    'ssh_key',
+    'webhook',
+    'webhook_delivery',
+    'tenant',
+    'domain',
+    'field_def',
+    'tag',
+    'sync_source',
   ];
 
   /// A copy with the given fields replaced; a [since] or [until] function
@@ -83,6 +132,7 @@ class AuditQuery {
     String? token,
     Set<String>? vias,
     Set<Source>? sources,
+    String? subjectType,
     DateTime? Function()? since,
     DateTime? Function()? until,
   }) => AuditQuery(
@@ -92,6 +142,7 @@ class AuditQuery {
     token: token ?? this.token,
     vias: vias ?? this.vias,
     sources: sources ?? this.sources,
+    subjectType: subjectType ?? this.subjectType,
     since: since == null ? this.since : since(),
     until: until == null ? this.until : until(),
   );
@@ -108,6 +159,7 @@ class AuditQuery {
       other.token == token &&
       _same(other.vias, vias) &&
       _same(other.sources, sources) &&
+      other.subjectType == subjectType &&
       other.since == since &&
       other.until == until;
 
@@ -119,6 +171,7 @@ class AuditQuery {
     token,
     Object.hashAllUnordered(vias),
     Object.hashAllUnordered(sources),
+    subjectType,
     since,
     until,
   );
@@ -154,8 +207,9 @@ class AuditRepository {
         source: query.sources.isEmpty
             ? null
             : [for (final s in query.sources) s.value],
-        since: query.since,
-        until: query.until,
+        subjectType: query.subjectType.isEmpty ? null : query.subjectType,
+        since: query.sinceAt,
+        until: query.untilAt,
       ),
     );
     keepWireAll(page.items, answer?['items']);

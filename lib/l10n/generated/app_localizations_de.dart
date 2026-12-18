@@ -7220,7 +7220,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get auditActor => 'Akteur';
 
   @override
-  String get auditActorHelp => 'Die ID des Akteurs.';
+  String get auditActorHelp =>
+      'Die ID des Akteurs. Die Liste der Personen und Agenten konnte nicht gelesen werden.';
 
   @override
   String get auditAction => 'Aktion';
@@ -7307,6 +7308,142 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get auditAfter => 'Nachher';
+
+  @override
+  String auditKindName(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'task': 'Aufgabe',
+      'comment': 'Kommentar',
+      'artifact': 'Artefakt',
+      'project': 'Projekt',
+      'workflow': 'Workflow',
+      'user': 'Benutzer',
+      'actor': 'Akteur',
+      'membership': 'Mitgliedschaft',
+      'session': 'Anmeldesitzung',
+      'api_token': 'API-Token',
+      'ssh_key': 'SSH-Schlüssel',
+      'webhook': 'Webhook',
+      'webhook_delivery': 'Webhook-Zustellung',
+      'tenant': 'Mandant',
+      'domain': 'Domain',
+      'field_def': 'Benutzerdefiniertes Feld',
+      'tag': 'Tag',
+      'sync_source': 'Sync-Quelle',
+      'project_access': 'Projektzugriff',
+      'user_invite': 'Einladung',
+      'other': 'Eintrag',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String auditVerb(String verb) {
+    String _temp0 = intl.Intl.selectLogic(verb, {
+      'created': 'erstellt',
+      'updated': 'geändert',
+      'deleted': 'gelöscht',
+      'added': 'hinzugefügt',
+      'removed': 'entfernt',
+      'edited': 'bearbeitet',
+      'saved': 'gespeichert',
+      'moved': 'verschoben',
+      'statusChanged': 'Status geändert',
+      'claimed': 'übernommen',
+      'released': 'freigegeben',
+      'reclaimed': 'zurückgeholt',
+      'leaseExpired': 'Reservierung abgelaufen',
+      'archived': 'archiviert',
+      'restored': 'wiederhergestellt',
+      'purged': 'endgültig gelöscht',
+      'starred': 'markiert',
+      'unstarred': 'Markierung entfernt',
+      'snoozed': 'zurückgestellt',
+      'woken': 'geweckt',
+      'reacted': 'Reaktion hinzugefügt',
+      'unreacted': 'Reaktion entfernt',
+      'signedIn': 'angemeldet',
+      'signedOut': 'abgemeldet',
+      'signedUp': 'registriert',
+      'passwordChanged': 'Passwort geändert',
+      'revoked': 'widerrufen',
+      'rotated': 'rotiert',
+      'granted': 'Zugriff gewährt',
+      'ungranted': 'Zugriff entzogen',
+      'restricted': 'eingeschränkt',
+      'accessChanged': 'Zugriff geändert',
+      'delivered': 'zugestellt',
+      'redelivered': 'erneut zugestellt',
+      'tested': 'getestet',
+      'copied': 'kopiert',
+      'imported': 'importiert',
+      'exported': 'exportiert',
+      'approved': 'genehmigt',
+      'accepted': 'angenommen',
+      'ended': 'beendet',
+      'migrated': 'migriert',
+      'other': 'geändert',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String auditViaName(String via) {
+    String _temp0 = intl.Intl.selectLogic(via, {
+      'web': 'Web',
+      'api': 'API',
+      'cli_local': 'CLI (lokal)',
+      'cli_remote': 'CLI (entfernt)',
+      'ssh': 'SSH',
+      'mcp': 'MCP',
+      'sync': 'Sync',
+      'import': 'Import',
+      'scim': 'SCIM',
+      'caldav': 'CalDAV',
+      'system': 'System',
+      'unknown': 'Unbekannt',
+      'other': 'Andere',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String auditSourceName(String source) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'cli': 'CLI',
+      'api': 'API',
+      'web': 'Web',
+      'tui': 'Terminal-UI',
+      'system': 'System',
+      'other': 'Andere',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String auditActionPhrase(String kind, String verb) {
+    return '$kind: $verb';
+  }
+
+  @override
+  String get auditKind => 'Art des Eintrags';
+
+  @override
+  String get auditKindHelp => 'tix filtert jeweils eine Art von Eintrag.';
+
+  @override
+  String get auditText => 'Text';
+
+  @override
+  String get auditAnyone => 'Alle';
+
+  @override
+  String get auditActive => 'Aktive Filter';
+
+  @override
+  String auditTerm(String name, String value) {
+    return '$name: $value';
+  }
 
   @override
   String get timeJustNow => 'gerade eben';

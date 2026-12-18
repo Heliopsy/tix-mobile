@@ -46,4 +46,12 @@ void main() {
       'през MCP (токен claude)',
     );
   });
+
+  test('a channel filter reads as words, an unknown one as sent', () {
+    expect(viaKindLabel(en, 'cli-local'), 'CLI (local)');
+    expect(viaKindLabel(en, 'cli-remote'), 'CLI (remote)');
+    expect(viaKindLabel(en, 'caldav'), 'CalDAV');
+    expect(viaKindLabel(bg, 'web'), 'Уеб');
+    expect(viaKindLabel(en, 'carrier-pigeon'), 'carrier-pigeon');
+  });
 }

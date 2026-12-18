@@ -49,8 +49,8 @@ void main() {
   );
 
   test('every filter reaches the server', () async {
-    final since = DateTime.utc(2026, 10);
-    final until = DateTime.utc(2026, 11);
+    final since = DateTime(2026, 10, 3, 15);
+    final until = DateTime(2026, 11, 4);
     await repo.list(
       AuditQuery(
         text: ' login ',
@@ -59,6 +59,7 @@ void main() {
         token: 'ci',
         vias: const {'api', 'ssh'},
         sources: const {Source.cli},
+        subjectType: 'project',
         since: since,
         until: until,
       ),
@@ -70,8 +71,32 @@ void main() {
     expect(q['token'], ['ci']);
     expect(q['via'], unorderedEquals(['api', 'ssh']));
     expect(q['source'], ['cli']);
-    expect(q['since'], [since.toIso8601String()]);
-    expect(q['until'], [until.toIso8601String()]);
+    expect(q['subject_type'], ['project']);
+    expect(q['since'], [DateTime(2026, 10, 3).toUtc().toIso8601String()]);
+    expect(q['until'], [
+      DateTime(
+        2026,
+        11,
+        5,
+      ).toUtc().subtract(const Duration(milliseconds: 1)).toIso8601String(),
+    ]);
+  });
+
+  test('a day window covers whole local days', () {
+    final q = AuditQuery(
+      since: DateTime(2026, 3, 29, 23, 59),
+      until: DateTime(2026, 3, 29),
+    );
+    expect(q.sinceAt, DateTime(2026, 3, 29).toUtc());
+    expect(q.sinceAt!.isUtc, isTrue);
+    expect(
+      q.untilAt,
+      DateTime(2026, 3, 30).toUtc().subtract(const Duration(milliseconds: 1)),
+    );
+    expect(q.copyWith(token: 'x').untilAt, q.untilAt);
+    expect(const AuditQuery().sinceAt, isNull);
+    expect(const AuditQuery().untilAt, isNull);
+    expect(const AuditQuery(subjectType: 'task').isEmpty, isFalse);
   });
 
   test('filters narrow and the cursor pages', () async {
