@@ -9377,6 +9377,16 @@ class AppLocalizationsBg extends AppLocalizations {
       'Няма връзка с GitHub за проверка на обновленията.';
 
   @override
+  String updateFailedRateLimited(String time) {
+    return 'GitHub ограничава проверките за обновления от тази мрежа. Приложението ще опита отново след $time.';
+  }
+
+  @override
+  String updateFailedHttp(int status) {
+    return 'GitHub отговори на проверката за обновления с грешка (HTTP $status). Опитайте отново по-късно.';
+  }
+
+  @override
   String get updateFailedVerify =>
       'Обновлението не можа да бъде проверено, затова не е инсталирано.';
 

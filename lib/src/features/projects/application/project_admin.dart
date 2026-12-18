@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:typed_data';
-
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tix_mobile/src/core/cache/cached.dart';
 import 'package:tix_mobile/src/core/events/invalidation.dart';
@@ -61,12 +59,6 @@ class ProjectSettings extends _$ProjectSettings {
 Future<ProjectDeletion> deletionPlan(Ref ref, String key, String? moveTo) => ref
     .watch(projectsRepositoryProvider)
     .deletionPlan(key, moveTasksTo: moveTo);
-
-/// The uploaded icon of project [key], whose digest is [digest]; a new
-/// digest reads the new image.
-@riverpod
-Future<Uint8List> projectIcon(Ref ref, String key, String digest) =>
-    ref.watch(projectsRepositoryProvider).icon(key);
 
 /// The workflows a project can follow.
 @riverpod

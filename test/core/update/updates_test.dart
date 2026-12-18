@@ -188,6 +188,17 @@ void main() {
       expect(c.read(updatesProvider).error, UpdateErrorKind.network);
     });
 
+    test('a rate limit is reported with when to try again', () async {
+      store.values['settings.updateCheck'] = 'off';
+      final retryAt = now.add(const Duration(minutes: 30));
+      feed.failure = UpdateException(UpdateErrorKind.rateLimited, '', retryAt);
+      final c = container();
+      await c.read(updatesProvider.notifier).check();
+      final s = c.read(updatesProvider);
+      expect(s.error, UpdateErrorKind.rateLimited);
+      expect(s.retryAt, retryAt);
+    });
+
     test('updates off: never checks, Check now does nothing', () async {
       await release();
       final c = container(mode: UpdateMode.off);

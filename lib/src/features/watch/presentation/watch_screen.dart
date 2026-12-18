@@ -623,8 +623,7 @@ class WatchRow extends StatelessWidget {
               runSpacing: TixSpace.s1,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (project case final p?)
-                  ProjectChip(projectKey: p.key, colour: p.color, icon: p.icon),
+                if (project case final p?) ProjectChip.of(p),
                 Text(
                   watchSubject(event),
                   style: tixMono(context, size: TixText.sm, color: t.ink),

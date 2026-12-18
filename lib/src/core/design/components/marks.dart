@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:tix_mobile/src/core/design/components/pickers.dart'
@@ -7,7 +8,9 @@ import 'package:tix_mobile/src/core/design/components/pickers.dart'
 import 'package:tix_mobile/src/core/design/theme.dart';
 import 'package:tix_mobile/src/core/design/tokens.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
+import 'package:tix_mobile/src/core/session/project_icons.dart';
 import 'package:tix_mobile/src/core/time/times.dart';
+import 'package:tix_mobile/src/data/models/project.dart';
 
 // Each kind of fact on a task row has its own shape, so colour alone never
 // tells them apart (250-row-markings): the status is the one filled pill, a
@@ -275,18 +278,29 @@ class MoreMark extends StatelessWidget {
 }
 
 /// A project as tix keys it on a row: its name in its own colour, squared
-/// off, with its icon or monogram before it.
+/// off, with its icon before it: the uploaded image, the built-in icon or
+/// the text icon, in that order.
 class ProjectChip extends StatelessWidget {
-  /// Draws the project [projectKey] in [colour] with [icon].
+  /// Draws the project [projectKey] in [colour] with its icon.
   const ProjectChip({
     required this.projectKey,
     this.colour = '',
     this.icon = '',
+    this.iconName = '',
+    this.iconImage = '',
     this.onTap,
     super.key,
   });
 
-  /// The project's key or short name.
+  /// Draws [project] as the server describes it.
+  ProjectChip.of(Project project, {this.onTap, super.key})
+    : projectKey = project.key,
+      colour = project.color,
+      icon = project.icon,
+      iconName = project.iconName,
+      iconImage = project.iconImage;
+
+  /// The project's key, which its uploaded image is read by.
   final String projectKey;
 
   /// The stored colour: a palette name or `#rrggbb`; empty for none.
@@ -295,6 +309,12 @@ class ProjectChip extends StatelessWidget {
   /// A text icon: an emoji or a monogram.
   final String icon;
 
+  /// One of tix's built-in icons by name.
+  final String iconName;
+
+  /// The digest of the uploaded image, empty for none.
+  final String iconImage;
+
   /// Opens or narrows to the project.
   final VoidCallback? onTap;
 
@@ -302,13 +322,21 @@ class ProjectChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tix;
     final c = t.projectColour(colour) ?? t.muted;
+    final hasIcon =
+        icon.isNotEmpty || iconImage.isNotEmpty || iconName.isNotEmpty;
     final chip = Padding(
       padding: const EdgeInsets.symmetric(horizontal: TixSpace.s1, vertical: 2),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon.isNotEmpty) ...[
-            Text(icon, style: const TextStyle(fontSize: TixText.sm, height: 1)),
+          if (hasIcon) ...[
+            ProjectGlyph(
+              projectKey: projectKey,
+              colour: colour,
+              icon: icon,
+              iconName: iconName,
+              iconImage: iconImage,
+            ),
             const SizedBox(width: TixSpace.s1),
           ],
           Flexible(
@@ -332,8 +360,101 @@ class ProjectChip extends StatelessWidget {
   }
 }
 
-/// The square a project wears in lists: its icon or monogram on a tint of
-/// its colour.
+/// A project's icon at text size, without a tile: the uploaded image, the
+/// built-in icon or the text icon; nothing when it has none.
+class ProjectGlyph extends StatelessWidget {
+  /// Draws the icon of [projectKey], [size] square.
+  const ProjectGlyph({
+    required this.projectKey,
+    this.colour = '',
+    this.icon = '',
+    this.iconName = '',
+    this.iconImage = '',
+    this.size = TixText.sm,
+    super.key,
+  });
+
+  /// The project's key, which its uploaded image is read by.
+  final String projectKey;
+
+  /// The stored colour, which tints a built-in icon.
+  final String colour;
+
+  /// A text icon.
+  final String icon;
+
+  /// One of tix's built-in icons by name.
+  final String iconName;
+
+  /// The digest of the uploaded image, empty for none.
+  final String iconImage;
+
+  /// Width and height.
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tix;
+    final glyph = projectIconGlyph(iconName);
+    final fallback = glyph != null
+        ? Icon(glyph, size: size, color: t.projectColour(colour) ?? t.muted)
+        : icon.isNotEmpty
+        ? Text(icon, style: TextStyle(fontSize: size, height: 1))
+        : const SizedBox.shrink();
+    if (iconImage.isEmpty || projectKey.isEmpty) {
+      return ExcludeSemantics(child: fallback);
+    }
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: size,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(TixRadius.sm),
+          child: ProjectIconImage(
+            projectKey: projectKey,
+            digest: iconImage,
+            fallback: fallback,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A project's uploaded icon, read once per digest for the active session;
+/// [fallback] while it loads or when it cannot be read.
+class ProjectIconImage extends ConsumerWidget {
+  /// Reads the image of [projectKey] whose digest is [digest].
+  const ProjectIconImage({
+    required this.projectKey,
+    required this.digest,
+    required this.fallback,
+    super.key,
+  });
+
+  /// The project's key.
+  final String projectKey;
+
+  /// The image's digest; a new one reads the new image.
+  final String digest;
+
+  /// What shows until the image is there, or instead of it.
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bytes = ref.watch(projectIconImageProvider(projectKey, digest)).value;
+    if (bytes == null) return Center(child: fallback);
+    return Image.memory(
+      bytes,
+      fit: BoxFit.cover,
+      gaplessPlayback: true,
+      errorBuilder: (_, _, _) => Center(child: fallback),
+    );
+  }
+}
+
+/// The square a project wears in lists: its uploaded image, its built-in
+/// icon, its text icon or its monogram, on a tint of its colour.
 class ProjectMark extends StatelessWidget {
   /// Draws the mark for [name] in [colour], [size] square.
   const ProjectMark({
@@ -341,10 +462,22 @@ class ProjectMark extends StatelessWidget {
     this.colour = '',
     this.icon = '',
     this.iconName = '',
+    this.projectKey = '',
+    this.iconImage = '',
     this.image,
     this.size = 36,
     super.key,
   });
+
+  /// Draws [project] as the server describes it, uploaded image included.
+  ProjectMark.of(Project project, {this.size = 36, super.key})
+    : name = project.name.isEmpty ? project.key : project.name,
+      colour = project.color,
+      icon = project.icon,
+      iconName = project.iconName,
+      projectKey = project.key,
+      iconImage = project.iconImage,
+      image = null;
 
   /// The project's name or key, for the monogram.
   final String name;
@@ -358,7 +491,14 @@ class ProjectMark extends StatelessWidget {
   /// One of tix's built-in icons by name, which wins over [icon].
   final String iconName;
 
-  /// The uploaded image, which wins over everything else.
+  /// The project's key, which [iconImage] is read by.
+  final String projectKey;
+
+  /// The digest of the uploaded image, which wins over [iconName]; read for
+  /// [projectKey] with the active session.
+  final String iconImage;
+
+  /// An image already in hand, which wins over everything else.
   final Widget? image;
 
   /// Width and height.
@@ -372,29 +512,39 @@ class ProjectMark extends StatelessWidget {
         ? icon
         : name.characters.take(2).toString().toUpperCase();
     final glyph = projectIconGlyph(iconName);
+    final Widget fallback = glyph != null
+        ? Icon(glyph, size: size * 0.55, color: c)
+        : Text(
+            text,
+            style: TextStyle(
+              fontSize: size * 0.42,
+              fontWeight: FontWeight.w700,
+              color: c,
+              height: 1,
+            ),
+          );
+    final uploaded =
+        image ??
+        (iconImage.isNotEmpty && projectKey.isNotEmpty
+            ? ProjectIconImage(
+                projectKey: projectKey,
+                digest: iconImage,
+                fallback: fallback,
+              )
+            : null);
     return ExcludeSemantics(
       child: Container(
         width: size,
         height: size,
         alignment: Alignment.center,
-        clipBehavior: image == null ? Clip.none : Clip.antiAlias,
+        clipBehavior: uploaded == null ? Clip.none : Clip.antiAlias,
         decoration: BoxDecoration(
           color: c.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(TixRadius.md),
         ),
-        child:
-            image ??
-            (glyph != null
-                ? Icon(glyph, size: size * 0.55, color: c)
-                : Text(
-                    text,
-                    style: TextStyle(
-                      fontSize: size * 0.42,
-                      fontWeight: FontWeight.w700,
-                      color: c,
-                      height: 1,
-                    ),
-                  )),
+        child: uploaded == null
+            ? fallback
+            : SizedBox.square(dimension: size, child: uploaded),
       ),
     );
   }

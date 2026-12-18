@@ -755,6 +755,8 @@ class _ProjectTitle extends ConsumerWidget {
             colour: project?.color ?? '',
             icon: project?.icon ?? '',
             iconName: project?.iconName ?? '',
+            projectKey: project?.key ?? '',
+            iconImage: project?.iconImage ?? '',
           ),
           const SizedBox(width: TixSpace.s2),
           Flexible(child: Text(name, overflow: TextOverflow.ellipsis)),

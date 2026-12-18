@@ -182,12 +182,7 @@ class ProjectTile extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            ProjectMark(
-              name: name,
-              colour: project.color,
-              icon: project.icon,
-              iconName: project.iconName,
-            ),
+            ProjectMark.of(project),
             const SizedBox(width: TixSpace.s3),
             Expanded(
               child: Column(

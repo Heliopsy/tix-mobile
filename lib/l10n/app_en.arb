@@ -6363,6 +6363,26 @@
   "@updateFailedNetwork": {
     "description": "Update status when the check or download failed on the network"
   },
+  "updateFailedRateLimited": "GitHub is limiting update checks from this network. The app will try again after {time}.",
+  "@updateFailedRateLimited": {
+    "description": "Update status when GitHub rate-limits the check; time is the local clock time it can be tried again",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "14:05"
+      }
+    }
+  },
+  "updateFailedHttp": "GitHub answered the update check with an error (HTTP {status}). Try again later.",
+  "@updateFailedHttp": {
+    "description": "Update status when GitHub answered the check with an unexpected HTTP status",
+    "placeholders": {
+      "status": {
+        "type": "int",
+        "example": "502"
+      }
+    }
+  },
   "updateFailedVerify": "The update couldn't be verified, so it wasn't installed.",
   "@updateFailedVerify": {
     "description": "Update status when the signature or checksum did not match"

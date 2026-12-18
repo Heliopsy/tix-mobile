@@ -3,7 +3,9 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tix_mobile/src/core/clock/clock.dart';
 import 'package:tix_mobile/src/core/design/design.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/platform/app_info.dart';
@@ -31,6 +33,19 @@ class UpdatePanel extends ConsumerWidget {
     if (!ok && context.mounted) {
       showTixToast(context, failed, tone: TixTone.danger);
     }
+  }
+
+  static String _retryTime(BuildContext context, DateTime? at, DateTime now0) {
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final local = (at ?? now0).toLocal();
+    final now = now0.toLocal();
+    final today =
+        local.year == now.year &&
+        local.month == now.month &&
+        local.day == now.day;
+    return today
+        ? DateFormat.Hm(locale).format(local)
+        : DateFormat.MMMd(locale).add_Hm().format(local);
   }
 
   @override
@@ -72,6 +87,10 @@ class UpdatePanel extends ConsumerWidget {
           UpdateErrorKind.unverified => l10n.updateFailedVerify,
           UpdateErrorKind.install => l10n.updateFailedInstall,
           UpdateErrorKind.noAsset => l10n.updateNoAsset,
+          UpdateErrorKind.rateLimited => l10n.updateFailedRateLimited(
+            _retryTime(context, s.retryAt, ref.watch(clockProvider)()),
+          ),
+          UpdateErrorKind.http => l10n.updateFailedHttp(s.status ?? 0),
           UpdateErrorKind.network || null =>
             play
                 ? l10n.updateFailedPlay

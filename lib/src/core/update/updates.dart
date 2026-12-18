@@ -104,7 +104,10 @@ Future<UpdateEnvironment> updateEnvironment(Ref ref) async {
 
 /// Where releases come from.
 @Riverpod(keepAlive: true)
-ReleaseFeed releaseFeed(Ref ref) => GitHubReleaseFeed();
+ReleaseFeed releaseFeed(Ref ref) => GitHubReleaseFeed(
+  cache: ref.watch(keyValueStoreProvider),
+  now: ref.watch(clockProvider),
+);
 
 /// What the App Store serves, in the device's storefront.
 @Riverpod(keepAlive: true)
@@ -264,6 +267,8 @@ class UpdateState {
     this.progress,
     this.error,
     this.staged,
+    this.retryAt,
+    this.status,
   });
 
   /// Where it stands.
@@ -281,6 +286,12 @@ class UpdateState {
   /// The update waiting for a restart.
   final StagedUpdate? staged;
 
+  /// When a rate-limited check may be tried again.
+  final DateTime? retryAt;
+
+  /// The HTTP status of an [UpdateErrorKind.http] failure.
+  final int? status;
+
   @override
   bool operator ==(Object other) =>
       other is UpdateState &&
@@ -288,11 +299,20 @@ class UpdateState {
       other.offer?.version == offer?.version &&
       other.progress == progress &&
       other.error == error &&
-      other.staged?.path == staged?.path;
+      other.staged?.path == staged?.path &&
+      other.retryAt == retryAt &&
+      other.status == status;
 
   @override
-  int get hashCode =>
-      Object.hash(phase, offer?.version, progress, error, staged?.path);
+  int get hashCode => Object.hash(
+    phase,
+    offer?.version,
+    progress,
+    error,
+    staged?.path,
+    retryAt,
+    status,
+  );
 }
 
 /// Looks for newer releases, downloads and stages them where the app can
@@ -403,6 +423,8 @@ class Updates extends _$Updates {
           phase: UpdatePhase.failed,
           offer: state.offer,
           error: e.kind,
+          retryAt: e.retryAt,
+          status: e.status,
         );
       }
     } finally {

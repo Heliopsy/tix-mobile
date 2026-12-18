@@ -10,6 +10,7 @@ import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
 import 'package:tix_mobile/src/core/widgets/async_body.dart';
 import 'package:tix_mobile/src/core/widgets/paged_list_view.dart';
+import 'package:tix_mobile/src/data/models/project.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
 import 'package:tix_mobile/src/data/models/template.dart';
 import 'package:tix_mobile/src/features/templates/application/templates.dart';
@@ -171,7 +172,7 @@ class TemplateTile extends ConsumerWidget {
                       if (template.tenantWide)
                         TixBadge(l10n.templateEveryProject)
                       else
-                        ProjectChip(projectKey: template.projectKey),
+                        _TemplateProject(projectKey: template.projectKey),
                     ],
                   ),
                   if (template.shape.title.isNotEmpty) ...[
@@ -219,5 +220,21 @@ class TemplateTile extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+class _TemplateProject extends ConsumerWidget {
+  const _TemplateProject({required this.projectKey});
+
+  final String projectKey;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final projects =
+        ref.watch(templateProjectsProvider).value ?? const <Project>[];
+    for (final p in projects) {
+      if (p.key == projectKey) return ProjectChip.of(p);
+    }
+    return ProjectChip(projectKey: projectKey);
   }
 }

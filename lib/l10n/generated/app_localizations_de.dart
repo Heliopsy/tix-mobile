@@ -9445,6 +9445,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'GitHub war nicht erreichbar, um nach Updates zu suchen.';
 
   @override
+  String updateFailedRateLimited(String time) {
+    return 'GitHub begrenzt Update-Prüfungen aus diesem Netzwerk. Die App versucht es nach $time erneut.';
+  }
+
+  @override
+  String updateFailedHttp(int status) {
+    return 'GitHub hat die Update-Prüfung mit einem Fehler beantwortet (HTTP $status). Versuchen Sie es später erneut.';
+  }
+
+  @override
   String get updateFailedVerify =>
       'Das Update konnte nicht geprüft werden und wurde daher nicht installiert.';
 

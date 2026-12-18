@@ -100,7 +100,7 @@ final class ReleaseFeedProvider
   }
 }
 
-String _$releaseFeedHash() => r'a65318c7c5fd1c4967473bc61fe45a086095a5a9';
+String _$releaseFeedHash() => r'8fb900d937becd5378d96959c343228366d5c801';
 
 /// What the App Store serves, in the device's storefront.
 
@@ -582,7 +582,7 @@ final class UpdatesProvider extends $NotifierProvider<Updates, UpdateState> {
   }
 }
 
-String _$updatesHash() => r'38ec23973498680c3a9dc8ade7e97f0f79e2f249';
+String _$updatesHash() => r'bbeab38adbe46a8d9e1b794b86358ef082a52f94';
 
 /// Looks for newer releases, downloads and stages them where the app can
 /// install itself, and installs on restart or on quit.

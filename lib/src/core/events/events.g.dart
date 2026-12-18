@@ -341,7 +341,7 @@ final class TixEventStreamProvider
   }
 }
 
-String _$tixEventStreamHash() => r'da5c3967eac9f0f336e22b2317b54e098807e245';
+String _$tixEventStreamHash() => r'47aeb9480bd699282057ab211673a3018cc335c2';
 
 /// Every update of the active context's live events.
 

@@ -48,6 +48,8 @@ TaskFacts factsFor(
     projectKey: showProject ? project?.key ?? '' : '',
     projectColour: project?.color ?? '',
     projectIcon: showProject ? project?.icon ?? '' : '',
+    projectIconName: showProject ? project?.iconName ?? '' : '',
+    projectIconImage: showProject ? project?.iconImage ?? '' : '',
     assigneeHandle: handle,
     holderHandle: holder,
     statusCategory: category == null ? null : statusCategoryOf(category),
