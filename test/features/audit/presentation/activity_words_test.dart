@@ -35,7 +35,12 @@ void main() {
       action: action,
       subjectType: type,
       subjectId: subject,
-      display: displayJson('ana did it', subjectLabel: subject, taskRef: ref),
+      display: displayJson(
+        'ana did it',
+        subjectLabel: subject,
+        taskRef: ref,
+        verb: '',
+      ),
     ),
   );
 
