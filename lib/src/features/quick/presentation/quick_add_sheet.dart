@@ -13,6 +13,7 @@ import 'package:tix_mobile/src/data/models/actor.dart';
 import 'package:tix_mobile/src/data/models/quick_preview.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
 import 'package:tix_mobile/src/data/models/template.dart';
+import 'package:tix_mobile/src/data/models/workflow.dart';
 import 'package:tix_mobile/src/features/quick/application/quick.dart';
 
 /// The project a reference such as `web-12` belongs to.
@@ -247,6 +248,12 @@ class _GlobalQuickAddSheetState extends ConsumerState<GlobalQuickAddSheet> {
     final noProjects = projects.hasValue && list.isEmpty;
     final added = _added;
     final refusal = preview?.refusal;
+    final workflow = project == null
+        ? null
+        : ref.watch(quickWorkflowProvider(project)).value;
+    final status = preview == null || preview.refused ? null : preview.status;
+    final startsElsewhere =
+        status != null && workflow != null && !workflow.canCreateIn(status);
     return TixSheetBody(
       title: l10n.quickAddTitle,
       actions: [
@@ -294,7 +301,12 @@ class _GlobalQuickAddSheetState extends ConsumerState<GlobalQuickAddSheet> {
               onSubmit: _submit,
               preview: preview == null || preview.refused
                   ? const []
-                  : previewChips(context, preview, _line.text.trim()),
+                  : previewChips(
+                      context,
+                      preview,
+                      _line.text.trim(),
+                      statusRefused: startsElsewhere,
+                    ),
             ),
           ),
           if (_completion != null) _suggestions(context, recent),
@@ -309,6 +321,27 @@ class _GlobalQuickAddSheetState extends ConsumerState<GlobalQuickAddSheet> {
                 Expanded(
                   child: Text(
                     l10n.quickAddPreviewRefused(refusal),
+                    style: TextStyle(fontSize: TixText.sm, color: t.muted),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (startsElsewhere) ...[
+            const SizedBox(height: TixSpace.s2),
+            Row(
+              key: const Key('quickAdd.statusRefused'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline, size: 16, color: t.warn),
+                const SizedBox(width: TixSpace.s2),
+                Expanded(
+                  child: Text(
+                    l10n.quickAddStatusNotStart(
+                      status,
+                      [for (final s in workflow.createStates) s.name]
+                          .join(', '),
+                    ),
                     style: TextStyle(fontSize: TixText.sm, color: t.muted),
                   ),
                 ),
@@ -471,12 +504,14 @@ class _GlobalQuickAddSheetState extends ConsumerState<GlobalQuickAddSheet> {
 }
 
 /// The chips for what the server made of [line]: the title left once the
-/// tokens are out, then each attribute the line set.
+/// tokens are out, then each attribute the line set; [statusRefused] marks
+/// a status the project's workflow does not start new tasks in.
 List<QuickChip> previewChips(
   BuildContext context,
   QuickPreview preview,
-  String line,
-) {
+  String line, {
+  bool statusRefused = false,
+}) {
   final l10n = context.l10n;
   final row = preview.line;
   final priority = preview.priority;
@@ -499,7 +534,12 @@ List<QuickChip> previewChips(
         kind: l10n.quickAddChipDue,
         value: context.times.style.plain.weekdayDate(due),
       ),
-    if (status != null) QuickChip(kind: l10n.quickAddChipStatus, value: status),
+    if (status != null)
+      QuickChip(
+        kind: l10n.quickAddChipStatus,
+        value: status,
+        unknown: statusRefused,
+      ),
     if (row.parent.isNotEmpty)
       QuickChip(kind: l10n.quickAddChipParent, value: row.parent),
   ];

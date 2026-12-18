@@ -57,15 +57,11 @@ bool supportsPairing(String version) {
 const activityFilterSince = (0, 78, 0);
 
 /// Whether a server reporting [version] answers the activity filter. A
-/// development build past v0.77.0 (`v0.77.0-4-g725a6115`), which tix.lock
-/// pins until v0.78.0 is cut, is taken to have it, and so is a version the
-/// app cannot read.
+/// version the app cannot read is taken to have it.
 bool supportsActivityFilter(String version) {
   final parsed = _parse(version);
   if (parsed == null) return true;
-  if (_compare(parsed, activityFilterSince) >= 0) return true;
-  final past = RegExp(r'-(\d+)-g[0-9a-f]+$').firstMatch(version.trim());
-  return past != null && _compare(parsed, (0, 77, 0)) == 0;
+  return _compare(parsed, activityFilterSince) >= 0;
 }
 
 (int, int, int)? _parse(String version) {

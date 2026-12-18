@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tix_mobile/src/core/errors/tix_exception.dart';
+import 'package:tix_mobile/src/core/events/invalidation.dart';
 import 'package:tix_mobile/src/core/quick/quick_add.dart';
 import 'package:tix_mobile/src/core/session/access.dart';
 import 'package:tix_mobile/src/core/session/project_rights.dart';
@@ -19,6 +20,7 @@ import 'package:tix_mobile/src/data/models/project.dart';
 import 'package:tix_mobile/src/data/models/quick_preview.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
 import 'package:tix_mobile/src/data/models/template.dart';
+import 'package:tix_mobile/src/data/models/workflow.dart';
 
 part 'quick.g.dart';
 
@@ -54,6 +56,18 @@ Future<List<Project>> quickProjects(Ref ref) async {
     for (final p in all)
       if (ProjectRights.of(p, access).canWrite) p,
   ];
+}
+
+/// The workflow [project] follows, for the states a new task may start in;
+/// null when the project is not one quick add offers.
+@riverpod
+Future<Workflow?> quickWorkflow(Ref ref, String project) async {
+  refreshOn(ref, EventTopics.workflows);
+  final projects = await ref.watch(quickProjectsProvider.future);
+  final id = projects.where((p) => p.key == project).firstOrNull?.workflowId;
+  if (id == null || id.isEmpty) return null;
+  final repo = ref.watch(taskDetailRepositoryProvider);
+  return await repo.cachedWorkflow(id) ?? await repo.workflow(id);
 }
 
 /// Every tag, for `#` completions.
@@ -328,6 +342,7 @@ class TaskDetails {
     this.parent = '',
     this.dependsOn = '',
     this.lease = '',
+    this.status = '',
   });
 
   /// The project's key.
@@ -363,6 +378,9 @@ class TaskDetails {
   /// How long a claim holds, such as `2h`; empty inherits.
   final String lease;
 
+  /// The state to start in; empty starts in the workflow's initial state.
+  final String status;
+
   /// The create request: structured fields, never parsed, and every empty
   /// one left out so the server applies its default.
   CreateTaskRequest get request {
@@ -387,6 +405,7 @@ class TaskDetails {
       parentRef: text(parent),
       dependsOn: list(dependsOn),
       lease: text(lease),
+      status: text(status),
     );
   }
 }

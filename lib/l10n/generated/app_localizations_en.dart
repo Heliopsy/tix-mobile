@@ -1871,6 +1871,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String quickAddStatusNotStart(String status, String states) {
+    return 'New tasks in this project cannot start in $status; they start in $states.';
+  }
+
+  @override
   String get quickAddPreviewOff =>
       'This connection cannot preview lines; adding still works.';
 
@@ -1937,6 +1942,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addDetailsPriority => 'Priority';
+
+  @override
+  String get addDetailsStatus => 'Starts in';
+
+  @override
+  String get addDetailsStatusLimited =>
+      'This project\'s workflow starts new tasks only in these states.';
 
   @override
   String get addDetailsDue => 'Due date';

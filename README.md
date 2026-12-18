@@ -158,8 +158,9 @@ App Store, F-Droid, Flathub) are on the [roadmap](ROADMAP.md), not available tod
   and "add another". The server parses the line, so the app understands exactly what the CLI and the browser
   understand.
 - **Add with details**: a form with a field per attribute, as tix's web has it: title, description, project,
-  priority, due date, assignee, tags, repeat rule, parent, dependencies and lease. More details in quick add opens
-  it with the typed line as the title; so does "Add with details" in the command palette.
+  priority, starting state, due date, assignee, tags, repeat rule, parent, dependencies and lease. The starting
+  state offers only the states the project's workflow lets a new task start in. More details in quick add opens it
+  with the typed line as the title; so does "Add with details" in the command palette.
 - **Templates**: save a task as a template, edit or delete it, and create a task from one in one tap.
 - **Share to tix** on Android: shared text and links open quick add as a draft. Launcher shortcuts for Quick add,
   Inbox and My work on Android and iOS.

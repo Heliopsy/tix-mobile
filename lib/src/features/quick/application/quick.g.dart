@@ -109,6 +109,94 @@ final class QuickProjectsProvider
 
 String _$quickProjectsHash() => r'e0b31c0ea9033946e321b99a2e427f13a2ecc7d1';
 
+/// The workflow [project] follows, for the states a new task may start in;
+/// null when the project is not one quick add offers.
+
+@ProviderFor(quickWorkflow)
+final quickWorkflowProvider = QuickWorkflowFamily._();
+
+/// The workflow [project] follows, for the states a new task may start in;
+/// null when the project is not one quick add offers.
+
+final class QuickWorkflowProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Workflow?>,
+          Workflow?,
+          FutureOr<Workflow?>
+        >
+    with $FutureModifier<Workflow?>, $FutureProvider<Workflow?> {
+  /// The workflow [project] follows, for the states a new task may start in;
+  /// null when the project is not one quick add offers.
+  QuickWorkflowProvider._({
+    required QuickWorkflowFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'quickWorkflowProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$quickWorkflowHash();
+
+  @override
+  String toString() {
+    return r'quickWorkflowProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<Workflow?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Workflow?> create(Ref ref) {
+    final argument = this.argument as String;
+    return quickWorkflow(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is QuickWorkflowProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$quickWorkflowHash() => r'58d682d24b0f1386fcd03707b6324955c51a9bc5';
+
+/// The workflow [project] follows, for the states a new task may start in;
+/// null when the project is not one quick add offers.
+
+final class QuickWorkflowFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<Workflow?>, String> {
+  QuickWorkflowFamily._()
+    : super(
+        retry: null,
+        name: r'quickWorkflowProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The workflow [project] follows, for the states a new task may start in;
+  /// null when the project is not one quick add offers.
+
+  QuickWorkflowProvider call(String project) =>
+      QuickWorkflowProvider._(argument: project, from: this);
+
+  @override
+  String toString() => r'quickWorkflowProvider';
+}
+
 /// Every tag, for `#` completions.
 
 @ProviderFor(quickTags)

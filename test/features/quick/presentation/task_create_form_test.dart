@@ -135,6 +135,87 @@ void main() {
     });
   });
 
+  void startIn(List<String> states) {
+    final def = server.workflow['definition']! as Map<String, Object?>;
+    server.workflow = {
+      ...server.workflow,
+      'definition': {...def, 'create_in': states},
+    };
+  }
+
+  testWidgets('without create_in every state is offered, starting in the '
+      'initial one, which is not sent', (tester) async {
+    await pump(tester, title: 'Ship it', project: 'web');
+    await tester.ensureVisible(field('status'));
+    await tester.tap(field('status'));
+    await tester.pumpAndSettle();
+    for (final label in ['Doing', 'Blocked', 'Done', 'Cancelled']) {
+      expect(find.text(label), findsWidgets);
+    }
+    await tester.tap(find.text('To do').last);
+    await tester.pumpAndSettle();
+    await create(tester);
+    expect(creates().single.containsKey('status'), isFalse);
+  });
+
+  for (final MapEntry(key: width, value: size) in widths.entries) {
+    testWidgets('$width: create_in limits the states offered and the one '
+        'picked is sent', (tester) async {
+      startIn(['todo', 'doing']);
+      await pump(tester, size: size, title: 'Ship it', project: 'web');
+      await tester.ensureVisible(field('status'));
+      await tester.tap(field('status'));
+      await tester.pumpAndSettle();
+      expect(find.text('Done'), findsNothing);
+      expect(find.text('Cancelled'), findsNothing);
+      expect(
+        find.text(
+          "This project's workflow starts new tasks only in these "
+          'states.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Doing').last);
+      await tester.pumpAndSettle();
+      await create(tester);
+      expect(creates().single['status'], 'doing');
+    });
+  }
+
+  testWidgets('a refusal of the starting state shows under the status '
+      'field', (tester) async {
+    const reason =
+        'a new task cannot start in "doing": this project\'s workflow starts '
+        'new tasks in todo, doing; create it there, then move it with tix '
+        'task mv REF doing --hops';
+    server.createRefusal = {
+      'error': {
+        'code': 'invalid',
+        'message': reason,
+        'details': {'field': 'status'},
+      },
+    };
+    await pump(tester, title: 'Ship it', project: 'web');
+    await tester.ensureVisible(field('status'));
+    await tester.tap(field('status'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Doing').last);
+    await tester.pumpAndSettle();
+    await create(tester);
+    expect(creates().single['status'], 'doing');
+    expect(
+      find.descendant(
+        of: find
+            .ancestor(of: field('status'), matching: find.byType(Column))
+            .first,
+        matching: find.text(reason),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('addDetails.error')), findsNothing);
+    expect(closed, isEmpty);
+  });
+
   testWidgets('a form without a title sends nothing and says why', (
     tester,
   ) async {

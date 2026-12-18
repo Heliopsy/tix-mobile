@@ -54,6 +54,28 @@ void main() {
     expect(w.doneState, isNull);
   });
 
+  test('create_in limits where a new task starts; absent allows any', () {
+    expect(standard.createStates.map((s) => s.id), [
+      'todo',
+      'doing',
+      'blocked',
+      'done',
+      'cancelled',
+    ]);
+    expect(standard.canCreateIn('done'), isTrue);
+    expect(standard.canCreateIn('nope'), isFalse);
+    final limited = standard.copyWith(
+      definition: standard.definition!.copyWith(createIn: ['todo', 'doing']),
+    );
+    expect(limited.createStates.map((s) => s.id), ['todo', 'doing']);
+    expect(limited.canCreateIn('todo'), isTrue);
+    expect(limited.canCreateIn('done'), isFalse);
+    final empty = standard.copyWith(
+      definition: standard.definition!.copyWith(createIn: const []),
+    );
+    expect(empty.canCreateIn('done'), isTrue);
+  });
+
   test('agreement compares states and transitions, not names or ids', () {
     final copy = Workflow.fromJson(
       workflowJson(id: 'wf2', key: 'other', name: 'Other'),

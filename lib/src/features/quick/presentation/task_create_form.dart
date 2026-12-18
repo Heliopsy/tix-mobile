@@ -9,6 +9,7 @@ import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/time/times.dart';
 import 'package:tix_mobile/src/data/models/project.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
+import 'package:tix_mobile/src/data/models/workflow.dart';
 import 'package:tix_mobile/src/features/quick/application/quick.dart';
 
 /// Opens Add with details holding [title], in [project] when given, and
@@ -56,6 +57,7 @@ const _fields = {
   'parent_ref',
   'depends_on',
   'lease',
+  'status',
 };
 
 class _TaskCreateFormState extends ConsumerState<TaskCreateForm> {
@@ -68,6 +70,7 @@ class _TaskCreateFormState extends ConsumerState<TaskCreateForm> {
   final _dependsOn = TextEditingController();
   final _lease = TextEditingController();
   late String? _project = widget.initialProject;
+  String? _status;
   int _priority = 3;
   DateTime? _due;
   bool _busy = false;
@@ -116,6 +119,13 @@ class _TaskCreateFormState extends ConsumerState<TaskCreateForm> {
     }
   }
 
+  String _startIn(Workflow? workflow) {
+    final asked = _status;
+    if (workflow == null) return '';
+    if (asked != null && workflow.canCreateIn(asked)) return asked;
+    return workflow.initial;
+  }
+
   Future<void> _submit() async {
     final project = _resolvedProject(
       ref.read(quickProjectsProvider).value ?? const [],
@@ -126,6 +136,8 @@ class _TaskCreateFormState extends ConsumerState<TaskCreateForm> {
       setState(() => _untitled = true);
       return;
     }
+    final workflow = ref.read(quickWorkflowProvider(project)).value;
+    final status = _startIn(workflow);
     setState(() {
       _busy = true;
       _untitled = false;
@@ -147,6 +159,7 @@ class _TaskCreateFormState extends ConsumerState<TaskCreateForm> {
               parent: _parent.text,
               dependsOn: _dependsOn.text,
               lease: _lease.text,
+              status: status == workflow?.initial ? '' : status,
             ),
           );
       if (mounted) Navigator.of(context).pop(task);
@@ -192,6 +205,10 @@ class _TaskCreateFormState extends ConsumerState<TaskCreateForm> {
     final recent = ref.watch(recentQuickValuesProvider);
     ref.watch(quickAdderProvider);
     final project = _resolvedProject(projects, recent);
+    final workflow = project == null
+        ? null
+        : ref.watch(quickWorkflowProvider(project)).value;
+    final starts = workflow?.createStates ?? const <WorkflowState>[];
     final options = project == null || projects.any((p) => p.key == project)
         ? projects
         : [Project(key: project), ...projects];
@@ -264,8 +281,28 @@ class _TaskCreateFormState extends ConsumerState<TaskCreateForm> {
             ],
             onChanged: _busy
                 ? null
-                : (key) => setState(() => _project = key ?? _project),
+                : (key) => setState(() {
+                    _project = key ?? _project;
+                    _status = null;
+                  }),
           ),
+          if (starts.isNotEmpty || _on('status') != null) ...[
+            gap,
+            TixSelectField<String>(
+              key: ValueKey('status.$project'),
+              fieldKey: const Key('addDetails.status'),
+              label: l10n.addDetailsStatus,
+              value: starts.isEmpty ? null : _startIn(workflow),
+              help: starts.length < (workflow?.states.length ?? 0)
+                  ? l10n.addDetailsStatusLimited
+                  : null,
+              error: _on('status'),
+              options: [for (final s in starts) TixOption(s.id, s.name)],
+              onChanged: _busy || starts.length < 2
+                  ? null
+                  : (key) => setState(() => _status = key ?? _status),
+            ),
+          ],
           gap,
           TixSelectField<int>(
             fieldKey: const Key('addDetails.priority'),

@@ -92,6 +92,63 @@ void main() {
     });
   }
 
+  testWidgets('a status the workflow starts tasks in is not marked', (
+    tester,
+  ) async {
+    await pump(tester);
+    await type(tester, 'Fix login !high #auth #ui @tom due:fri status:doing');
+    expect(tester.widget<QuickChip>(chip('status', 'doing')).unknown, isFalse);
+    expect(find.byKey(const Key('quickAdd.statusRefused')), findsNothing);
+  });
+
+  for (final MapEntry(key: width, value: size) in widths.entries) {
+    testWidgets('$width: a status create_in leaves out is marked and the '
+        'starting states named', (tester) async {
+      final def = server.workflow['definition']! as Map<String, Object?>;
+      server.workflow = {
+        ...server.workflow,
+        'definition': {
+          ...def,
+          'create_in': ['todo'],
+        },
+      };
+      await pump(tester, size: size);
+      await type(tester, 'Fix login !high #auth #ui @tom due:fri status:doing');
+      expect(tester.widget<QuickChip>(chip('status', 'doing')).unknown, isTrue);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('quickAdd.statusRefused')),
+          matching: find.text(
+            'New tasks in this project cannot start in doing; they start '
+            'in To do.',
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+  }
+
+  testWidgets('a create the server refuses for its state says why', (
+    tester,
+  ) async {
+    const reason =
+        'a new task cannot start in "doing": this project\'s workflow starts '
+        'new tasks in todo';
+    server.createRefusal = {
+      'error': {
+        'code': 'invalid',
+        'message': reason,
+        'details': {'field': 'status'},
+      },
+    };
+    await pump(tester);
+    await type(tester, 'Ship it status:doing');
+    await tester.tap(find.byKey(const Key('quickAdd.submit')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(reason), findsOneWidget);
+    expect(closed, isEmpty);
+  });
+
   testWidgets('a line the server would refuse says why and can still be '
       'sent', (tester) async {
     await pump(tester);

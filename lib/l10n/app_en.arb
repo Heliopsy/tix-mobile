@@ -1226,6 +1226,17 @@
       }
     }
   },
+  "quickAddStatusNotStart": "New tasks in this project cannot start in {status}; they start in {states}.",
+  "@quickAddStatusNotStart": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "states": {
+        "type": "String"
+      }
+    }
+  },
   "quickAddPreviewOff": "This connection cannot preview lines; adding still works.",
   "quickAddOffline": "Adding needs a connection to the server. The line is kept; try again when you are online.",
   "quickAddChipPriority": "priority",
@@ -1254,6 +1265,8 @@
   "addDetailsBody": "Description",
   "addDetailsBodyHint": "Add a description",
   "addDetailsPriority": "Priority",
+  "addDetailsStatus": "Starts in",
+  "addDetailsStatusLimited": "This project's workflow starts new tasks only in these states.",
   "addDetailsDue": "Due date",
   "addDetailsDuePick": "Pick a date",
   "addDetailsDueClear": "Clear the due date",
