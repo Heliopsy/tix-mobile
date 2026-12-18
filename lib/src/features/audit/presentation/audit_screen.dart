@@ -13,15 +13,15 @@ import 'package:tix_mobile/src/core/widgets/async_body.dart';
 import 'package:tix_mobile/src/core/widgets/audit_entry_detail.dart';
 import 'package:tix_mobile/src/core/widgets/copy_json.dart';
 import 'package:tix_mobile/src/core/widgets/paged_list_view.dart';
+import 'package:tix_mobile/src/data/models/actor.dart';
 import 'package:tix_mobile/src/data/models/integrations.dart';
 import 'package:tix_mobile/src/data/models/wire.dart';
 import 'package:tix_mobile/src/features/audit/application/audit.dart';
-
-String _when(BuildContext context, DateTime at) => context.times.stamp(at);
+import 'package:tix_mobile/src/features/audit/presentation/audit_labels.dart';
 
 /// Activity, the tenant's audit log: every change, newest first, narrowed by
-/// text, surface, channel, actor, action, token and time, with each entry's
-/// detail beside the list on a wide window.
+/// text, kind of record, surface, channel, actor, action, token and day,
+/// with each entry's detail beside the list on a wide window.
 class AuditScreen extends ConsumerWidget {
   /// Creates the screen.
   const AuditScreen({super.key});
@@ -172,8 +172,84 @@ class _FiltersState extends ConsumerState<_Filters> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final q = ref.watch(auditFilterProvider);
-    final extra =
-        [q.actorId, q.action, q.token].where((s) => s.isNotEmpty).length +
+    final actors = ref.watch(auditActorsProvider).value;
+    String day(DateTime d) => context.times.style.calendar(d);
+    Widget term(String id, String name, String value, AuditQuery without) {
+      final label = l10n.auditTerm(name, value);
+      return TixTermChip(
+        key: Key('audit.active.$id'),
+        term: label,
+        removeLabel: l10n.filterRemoveTerm(label),
+        onRemove: () => _set(without),
+      );
+    }
+
+    final terms = [
+      if (q.text.isNotEmpty)
+        TixTermChip(
+          key: const Key('audit.active.text'),
+          term: l10n.auditTerm(l10n.auditText, q.text),
+          removeLabel: l10n.filterRemoveTerm(q.text),
+          onRemove: () {
+            _text.clear();
+            _set(q.copyWith(text: ''));
+          },
+        ),
+      if (q.subjectType.isNotEmpty)
+        term(
+          'kind',
+          l10n.auditKind,
+          auditKindLabel(l10n, q.subjectType),
+          q.copyWith(subjectType: ''),
+        ),
+      for (final v in q.vias)
+        term(
+          'via.$v',
+          l10n.auditVia,
+          viaKindLabel(l10n, v),
+          q.copyWith(vias: {...q.vias}..remove(v)),
+        ),
+      for (final s in q.sources)
+        term(
+          'source.${s.value}',
+          l10n.auditSource,
+          auditSourceLabel(l10n, s),
+          q.copyWith(sources: {...q.sources}..remove(s)),
+        ),
+      if (q.actorId.isNotEmpty)
+        term(
+          'actor',
+          l10n.auditActor,
+          actors?[q.actorId]?.label ?? q.actorId,
+          q.copyWith(actorId: ''),
+        ),
+      if (q.action.isNotEmpty)
+        term('action', l10n.auditAction, q.action, q.copyWith(action: '')),
+      if (q.token.isNotEmpty)
+        term('token', l10n.auditToken, q.token, q.copyWith(token: '')),
+      if (q.since case final d?)
+        TixTermChip(
+          key: const Key('audit.active.since'),
+          term: l10n.auditSince(day(d)),
+          removeLabel: l10n.filterRemoveTerm(l10n.auditSince(day(d))),
+          onRemove: () => _set(q.copyWith(since: () => null)),
+        ),
+      if (q.until case final d?)
+        TixTermChip(
+          key: const Key('audit.active.until'),
+          term: l10n.auditUntil(day(d)),
+          removeLabel: l10n.filterRemoveTerm(l10n.auditUntil(day(d))),
+          onRemove: () => _set(q.copyWith(until: () => null)),
+        ),
+    ];
+    final inSheet =
+        [
+          q.actorId,
+          q.action,
+          q.token,
+          q.subjectType,
+        ].where((s) => s.isNotEmpty).length +
+        q.sources.length +
         (q.since == null ? 0 : 1) +
         (q.until == null ? 0 : 1);
     return Padding(
@@ -191,54 +267,66 @@ class _FiltersState extends ConsumerState<_Filters> {
             controller: _text,
             hint: l10n.auditSearch,
             onChanged: (_) {},
-            onSubmitted: (v) => _set(q.copyWith(text: v)),
+            onSubmitted: (v) => _set(q.copyWith(text: v.trim())),
           ),
-          const SizedBox(height: TixSpace.s2),
-          Text(l10n.auditVia, style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: TixSpace.s1),
-          Wrap(
-            spacing: TixSpace.s2,
-            runSpacing: TixSpace.s2,
-            children: [
-              for (final v in AuditQuery.viaKinds)
-                TixFilterChip(
-                  key: Key('audit.via.$v'),
-                  label: v,
-                  selected: q.vias.contains(v),
-                  onSelected: (on) => _set(
-                    q.copyWith(
-                      vias: on ? {...q.vias, v} : ({...q.vias}..remove(v)),
-                    ),
+          if (terms.isNotEmpty) ...[
+            const SizedBox(height: TixSpace.s2),
+            Semantics(
+              container: true,
+              label: l10n.auditActive,
+              child: Wrap(
+                spacing: TixSpace.s1,
+                runSpacing: TixSpace.s1,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  ...terms,
+                  TixButton.quiet(
+                    key: const Key('audit.clear'),
+                    label: l10n.auditClear,
+                    size: TixButtonSize.small,
+                    onPressed: () {
+                      _text.clear();
+                      _set(const AuditQuery());
+                    },
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: TixSpace.s2),
-          Wrap(
-            spacing: TixSpace.s2,
-            runSpacing: TixSpace.s2,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              TixButton(
-                key: const Key('audit.more'),
-                label: extra == 0
-                    ? l10n.auditMoreFilters
-                    : l10n.auditMoreFiltersCount(extra),
-                icon: Icons.tune,
-                size: TixButtonSize.small,
-                onPressed: () => _more(q),
+                ],
               ),
-              if (!q.isEmpty)
-                TixButton.quiet(
-                  key: const Key('audit.clear'),
-                  label: l10n.auditClear,
-                  size: TixButtonSize.small,
-                  onPressed: () {
-                    _text.clear();
-                    _set(const AuditQuery());
-                  },
-                ),
-            ],
+            ),
+          ],
+          const SizedBox(height: TixSpace.s2),
+          Semantics(
+            container: true,
+            label: l10n.auditVia,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  TixButton(
+                    key: const Key('audit.more'),
+                    label: inSheet == 0
+                        ? l10n.auditMoreFilters
+                        : l10n.auditMoreFiltersCount(inSheet),
+                    icon: Icons.tune,
+                    size: TixButtonSize.small,
+                    onPressed: () => _more(q),
+                  ),
+                  const SizedBox(width: TixSpace.s2),
+                  for (final v in AuditQuery.viaKinds) ...[
+                    TixFilterChip(
+                      key: Key('audit.via.$v'),
+                      label: viaKindLabel(l10n, v),
+                      selected: q.vias.contains(v),
+                      onSelected: (on) => _set(
+                        q.copyWith(
+                          vias: on ? {...q.vias, v} : ({...q.vias}..remove(v)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: TixSpace.s2),
+                  ],
+                ],
+              ),
+            ),
           ),
         ],
       ),
@@ -246,8 +334,9 @@ class _FiltersState extends ConsumerState<_Filters> {
   }
 }
 
-/// Narrows the audit log by surface, actor, action, API token and time.
-class AuditFilterForm extends StatefulWidget {
+/// Narrows the audit log by kind of record, surface, actor, action, API
+/// token and calendar days.
+class AuditFilterForm extends ConsumerStatefulWidget {
   /// A form starting from [query].
   const AuditFilterForm({required this.query, super.key});
 
@@ -255,14 +344,15 @@ class AuditFilterForm extends StatefulWidget {
   final AuditQuery query;
 
   @override
-  State<AuditFilterForm> createState() => _AuditFilterFormState();
+  ConsumerState<AuditFilterForm> createState() => _AuditFilterFormState();
 }
 
-class _AuditFilterFormState extends State<AuditFilterForm> {
+class _AuditFilterFormState extends ConsumerState<AuditFilterForm> {
   late final _actor = TextEditingController(text: widget.query.actorId);
   late final _action = TextEditingController(text: widget.query.action);
   late final _token = TextEditingController(text: widget.query.token);
   late Set<Source> _sources = {...widget.query.sources};
+  late String _kind = widget.query.subjectType;
   late DateTime? _since = widget.query.since;
   late DateTime? _until = widget.query.until;
 
@@ -274,19 +364,30 @@ class _AuditFilterFormState extends State<AuditFilterForm> {
     super.dispose();
   }
 
-  Future<DateTime?> _pick(DateTime? initial) => showDatePicker(
-    context: context,
-    initialDate: initial ?? DateTime.now(),
-    firstDate: DateTime(2000),
-    lastDate: DateTime.now().add(const Duration(days: 1)),
-  );
+  Future<DateTime?> _pick(DateTime? initial, DateTime first, DateTime last) {
+    final want = initial ?? last;
+    return showDatePicker(
+      context: context,
+      initialDate: want.isBefore(first)
+          ? first
+          : want.isAfter(last)
+          ? last
+          : want,
+      firstDate: first,
+      lastDate: last,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final small = Theme.of(context).textTheme.bodySmall;
+    final today = DateUtils.dateOnly(DateTime.now());
+    final earliest = DateTime(2000);
     String day(DateTime? d) =>
         d == null ? l10n.auditAnyTime : context.times.style.calendar(d);
     const gap = SizedBox(height: TixSpace.s3);
+    final actors = ref.watch(auditActorsProvider).value;
     return TixSheetBody(
       title: l10n.auditFilters,
       actions: [
@@ -303,8 +404,9 @@ class _AuditFilterFormState extends State<AuditFilterForm> {
               action: _action.text.trim(),
               token: _token.text.trim(),
               sources: _sources,
-              since: () => _since?.toUtc(),
-              until: () => _until?.add(const Duration(days: 1)).toUtc(),
+              subjectType: _kind,
+              since: () => _since,
+              until: () => _until,
             ),
           ),
         ),
@@ -312,7 +414,27 @@ class _AuditFilterFormState extends State<AuditFilterForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.auditSource, style: Theme.of(context).textTheme.bodySmall),
+          Text(l10n.auditKind, style: small),
+          Text(
+            l10n.auditKindHelp,
+            style: small?.copyWith(color: context.tix.muted),
+          ),
+          const SizedBox(height: TixSpace.s1),
+          Wrap(
+            spacing: TixSpace.s2,
+            runSpacing: TixSpace.s2,
+            children: [
+              for (final k in AuditQuery.subjectKinds)
+                TixFilterChip(
+                  key: Key('audit.kind.$k'),
+                  label: auditKindLabel(l10n, k),
+                  selected: _kind == k,
+                  onSelected: (on) => setState(() => _kind = on ? k : ''),
+                ),
+            ],
+          ),
+          gap,
+          Text(l10n.auditSource, style: small),
           const SizedBox(height: TixSpace.s1),
           Wrap(
             spacing: TixSpace.s2,
@@ -321,7 +443,7 @@ class _AuditFilterFormState extends State<AuditFilterForm> {
               for (final s in Source.values)
                 TixFilterChip(
                   key: Key('audit.source.${s.value}'),
-                  label: s.value,
+                  label: auditSourceLabel(l10n, s),
                   selected: _sources.contains(s),
                   onSelected: (on) => setState(
                     () => _sources = on
@@ -332,12 +454,36 @@ class _AuditFilterFormState extends State<AuditFilterForm> {
             ],
           ),
           gap,
-          TixTextField(
-            fieldKey: const Key('audit.actor'),
-            label: l10n.auditActor,
-            help: l10n.auditActorHelp,
-            controller: _actor,
-          ),
+          if (actors == null)
+            TixTextField(
+              fieldKey: const Key('audit.actor'),
+              label: l10n.auditActor,
+              help: l10n.auditActorHelp,
+              controller: _actor,
+            )
+          else
+            TixSelectField<String>(
+              fieldKey: const Key('audit.actor'),
+              label: l10n.auditActor,
+              value: _actor.text.trim(),
+              width: double.infinity,
+              options: [
+                TixOption('', l10n.auditAnyone),
+                for (final a
+                    in actors.values.toList()..sort(
+                      (a, b) => a.label.toLowerCase().compareTo(
+                        b.label.toLowerCase(),
+                      ),
+                    ))
+                  TixOption(
+                    a.id,
+                    a.displayName.isNotEmpty && a.handle.isNotEmpty
+                        ? '${a.displayName} (@${a.handle})'
+                        : a.label,
+                  ),
+              ],
+              onChanged: (v) => setState(() => _actor.text = v ?? ''),
+            ),
           gap,
           TixTextField(
             fieldKey: const Key('audit.action'),
@@ -364,7 +510,7 @@ class _AuditFilterFormState extends State<AuditFilterForm> {
                 icon: Icons.event,
                 size: TixButtonSize.small,
                 onPressed: () async {
-                  final d = await _pick(_since);
+                  final d = await _pick(_since, earliest, _until ?? today);
                   if (d != null) setState(() => _since = d);
                 },
               ),
@@ -374,7 +520,7 @@ class _AuditFilterFormState extends State<AuditFilterForm> {
                 icon: Icons.event,
                 size: TixButtonSize.small,
                 onPressed: () async {
-                  final d = await _pick(_until);
+                  final d = await _pick(_until, _since ?? earliest, today);
                   if (d != null) setState(() => _until = d);
                 },
               ),
@@ -395,8 +541,9 @@ class _AuditFilterFormState extends State<AuditFilterForm> {
   }
 }
 
-/// One audit entry in the list: the action, the record, who and how.
-class AuditRow extends StatelessWidget {
+/// One audit entry in the list: what happened in words, who did it, to
+/// which record, how long ago and through which channel.
+class AuditRow extends ConsumerWidget {
   /// Draws [entry].
   const AuditRow({
     required this.entry,
@@ -415,22 +562,34 @@ class AuditRow extends StatelessWidget {
   final bool selected;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final at = entry.occurredAt;
-    final via = entry.via;
     final json = wireJson(entry);
+    final actors = ref.watch(auditActorsProvider).value;
+    final phrase = auditActionLabel(l10n, entry.action);
+    final who = entry.actorId.isEmpty
+        ? l10n.auditSystem
+        : actors?[entry.actorId]?.label ?? auditShortId(entry.actorId);
+    final record = auditRecordLabel(entry);
     return ListTile(
       key: Key('audit.${entry.seq}'),
       selected: selected,
-      title: Text(
-        entry.action,
-        style: tixMono(context, size: TixText.sm, color: context.tix.ink),
-      ),
+      title: phrase == null
+          ? Text(
+              entry.action,
+              style: tixMono(context, size: TixText.sm, color: context.tix.ink),
+            )
+          : Text(phrase),
       subtitle: Text(
         [
-          '${entry.subjectType} ${entry.subjectId}',
-          if (at != null) _when(context, at),
-          ?viaLabel(context.l10n, via),
+          who,
+          if (entry.subjectType.isEmpty)
+            record
+          else
+            '${auditKindLabel(l10n, entry.subjectType)} $record',
+          if (at != null) context.times.ago(at),
+          ?viaLabel(l10n, entry.via),
         ].join(' · '),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,

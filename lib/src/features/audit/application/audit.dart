@@ -3,6 +3,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tix_mobile/src/core/paging/paged.dart';
 import 'package:tix_mobile/src/core/session/integrations.dart';
+import 'package:tix_mobile/src/core/session/people.dart';
+import 'package:tix_mobile/src/data/models/actor.dart';
 import 'package:tix_mobile/src/data/repositories/audit_repository.dart';
 
 export 'package:tix_mobile/src/data/repositories/audit_repository.dart'
@@ -52,4 +54,12 @@ class AuditSelection extends _$AuditSelection {
 
   /// Shows no entry in detail.
   void clear() => state = null;
+}
+
+/// The tenant's actors by id, to name who made a change and to pick one to
+/// narrow the log to. An entry carries only the actor's id.
+@riverpod
+Future<Map<String, Actor>> auditActors(Ref ref) async {
+  final actors = await ref.watch(peopleRepositoryProvider).actors();
+  return {for (final a in actors) a.id: a};
 }

@@ -7156,7 +7156,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auditActor => 'Actor';
 
   @override
-  String get auditActorHelp => 'The actor\'s id.';
+  String get auditActorHelp =>
+      'The actor\'s ID. The list of people and agents could not be read.';
 
   @override
   String get auditAction => 'Action';
@@ -7243,6 +7244,142 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditAfter => 'After';
+
+  @override
+  String auditKindName(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'task': 'Task',
+      'comment': 'Comment',
+      'artifact': 'Artifact',
+      'project': 'Project',
+      'workflow': 'Workflow',
+      'user': 'User',
+      'actor': 'Actor',
+      'membership': 'Membership',
+      'session': 'Sign-in session',
+      'api_token': 'API token',
+      'ssh_key': 'SSH key',
+      'webhook': 'Webhook',
+      'webhook_delivery': 'Webhook delivery',
+      'tenant': 'Tenant',
+      'domain': 'Domain',
+      'field_def': 'Custom field',
+      'tag': 'Tag',
+      'sync_source': 'Sync source',
+      'project_access': 'Project access',
+      'invite': 'Invite',
+      'other': 'Record',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String auditVerb(String verb) {
+    String _temp0 = intl.Intl.selectLogic(verb, {
+      'created': 'created',
+      'updated': 'updated',
+      'deleted': 'deleted',
+      'added': 'added',
+      'removed': 'removed',
+      'edited': 'edited',
+      'saved': 'saved',
+      'moved': 'moved',
+      'statusChanged': 'status changed',
+      'claimed': 'claimed',
+      'released': 'released',
+      'reclaimed': 'reclaimed',
+      'leaseExpired': 'lease expired',
+      'archived': 'archived',
+      'restored': 'restored',
+      'purged': 'purged',
+      'starred': 'starred',
+      'unstarred': 'unstarred',
+      'snoozed': 'snoozed',
+      'woken': 'woken',
+      'reacted': 'reaction added',
+      'unreacted': 'reaction removed',
+      'signedIn': 'signed in',
+      'signedOut': 'signed out',
+      'signedUp': 'signed up',
+      'passwordChanged': 'password changed',
+      'revoked': 'revoked',
+      'rotated': 'rotated',
+      'granted': 'access granted',
+      'ungranted': 'access removed',
+      'restricted': 'restricted',
+      'accessChanged': 'access changed',
+      'delivered': 'delivered',
+      'redelivered': 'redelivered',
+      'tested': 'tested',
+      'copied': 'copied',
+      'imported': 'imported',
+      'exported': 'exported',
+      'approved': 'approved',
+      'accepted': 'accepted',
+      'ended': 'ended',
+      'migrated': 'migrated',
+      'other': 'changed',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String auditViaName(String via) {
+    String _temp0 = intl.Intl.selectLogic(via, {
+      'web': 'Web',
+      'api': 'API',
+      'cli_local': 'CLI (local)',
+      'cli_remote': 'CLI (remote)',
+      'ssh': 'SSH',
+      'mcp': 'MCP',
+      'sync': 'Sync',
+      'import': 'Import',
+      'scim': 'SCIM',
+      'caldav': 'CalDAV',
+      'system': 'System',
+      'unknown': 'Unknown',
+      'other': 'Other',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String auditSourceName(String source) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'cli': 'CLI',
+      'api': 'API',
+      'web': 'Web',
+      'tui': 'Terminal UI',
+      'system': 'System',
+      'other': 'Other',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String auditActionPhrase(String kind, String verb) {
+    return '$kind $verb';
+  }
+
+  @override
+  String get auditKind => 'Kind of record';
+
+  @override
+  String get auditKindHelp => 'tix filters one kind of record at a time.';
+
+  @override
+  String get auditText => 'Text';
+
+  @override
+  String get auditAnyone => 'Anyone';
+
+  @override
+  String get auditActive => 'Active filters';
+
+  @override
+  String auditTerm(String name, String value) {
+    return '$name: $value';
+  }
 
   @override
   String get timeJustNow => 'just now';

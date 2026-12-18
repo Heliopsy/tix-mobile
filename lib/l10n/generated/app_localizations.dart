@@ -12112,7 +12112,7 @@ abstract class AppLocalizations {
   /// No description provided for @auditActorHelp.
   ///
   /// In en, this message translates to:
-  /// **'The actor\'s id.'**
+  /// **'The actor\'s ID. The list of people and agents could not be read.'**
   String get auditActorHelp;
 
   /// No description provided for @auditAction.
@@ -12276,6 +12276,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'After'**
   String get auditAfter;
+
+  /// No description provided for @auditKindName.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, task{Task} comment{Comment} artifact{Artifact} project{Project} workflow{Workflow} user{User} actor{Actor} membership{Membership} session{Sign-in session} api_token{API token} ssh_key{SSH key} webhook{Webhook} webhook_delivery{Webhook delivery} tenant{Tenant} domain{Domain} field_def{Custom field} tag{Tag} sync_source{Sync source} project_access{Project access} invite{Invite} other{Record}}'**
+  String auditKindName(String kind);
+
+  /// No description provided for @auditVerb.
+  ///
+  /// In en, this message translates to:
+  /// **'{verb, select, created{created} updated{updated} deleted{deleted} added{added} removed{removed} edited{edited} saved{saved} moved{moved} statusChanged{status changed} claimed{claimed} released{released} reclaimed{reclaimed} leaseExpired{lease expired} archived{archived} restored{restored} purged{purged} starred{starred} unstarred{unstarred} snoozed{snoozed} woken{woken} reacted{reaction added} unreacted{reaction removed} signedIn{signed in} signedOut{signed out} signedUp{signed up} passwordChanged{password changed} revoked{revoked} rotated{rotated} granted{access granted} ungranted{access removed} restricted{restricted} accessChanged{access changed} delivered{delivered} redelivered{redelivered} tested{tested} copied{copied} imported{imported} exported{exported} approved{approved} accepted{accepted} ended{ended} migrated{migrated} other{changed}}'**
+  String auditVerb(String verb);
+
+  /// No description provided for @auditViaName.
+  ///
+  /// In en, this message translates to:
+  /// **'{via, select, web{Web} api{API} cli_local{CLI (local)} cli_remote{CLI (remote)} ssh{SSH} mcp{MCP} sync{Sync} import{Import} scim{SCIM} caldav{CalDAV} system{System} unknown{Unknown} other{Other}}'**
+  String auditViaName(String via);
+
+  /// No description provided for @auditSourceName.
+  ///
+  /// In en, this message translates to:
+  /// **'{source, select, cli{CLI} api{API} web{Web} tui{Terminal UI} system{System} other{Other}}'**
+  String auditSourceName(String source);
+
+  /// No description provided for @auditActionPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} {verb}'**
+  String auditActionPhrase(String kind, String verb);
+
+  /// No description provided for @auditKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of record'**
+  String get auditKind;
+
+  /// No description provided for @auditKindHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'tix filters one kind of record at a time.'**
+  String get auditKindHelp;
+
+  /// No description provided for @auditText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get auditText;
+
+  /// No description provided for @auditAnyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone'**
+  String get auditAnyone;
+
+  /// No description provided for @auditActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active filters'**
+  String get auditActive;
+
+  /// No description provided for @auditTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {value}'**
+  String auditTerm(String name, String value);
 
   /// No description provided for @timeJustNow.
   ///

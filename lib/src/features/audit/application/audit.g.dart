@@ -229,3 +229,52 @@ abstract class _$AuditSelection extends $Notifier<int?> {
     return element.handleCreate(ref, build);
   }
 }
+
+/// The tenant's actors by id, to name who made a change and to pick one to
+/// narrow the log to. An entry carries only the actor's id.
+
+@ProviderFor(auditActors)
+final auditActorsProvider = AuditActorsProvider._();
+
+/// The tenant's actors by id, to name who made a change and to pick one to
+/// narrow the log to. An entry carries only the actor's id.
+
+final class AuditActorsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, Actor>>,
+          Map<String, Actor>,
+          FutureOr<Map<String, Actor>>
+        >
+    with
+        $FutureModifier<Map<String, Actor>>,
+        $FutureProvider<Map<String, Actor>> {
+  /// The tenant's actors by id, to name who made a change and to pick one to
+  /// narrow the log to. An entry carries only the actor's id.
+  AuditActorsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'auditActorsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$auditActorsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<Map<String, Actor>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Map<String, Actor>> create(Ref ref) {
+    return auditActors(ref);
+  }
+}
+
+String _$auditActorsHash() => r'960d3512b9aaf8f9d71c1c3a89f123b7c33efcf5';

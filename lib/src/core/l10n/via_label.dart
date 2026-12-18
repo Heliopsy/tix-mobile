@@ -29,3 +29,26 @@ String? viaLabel(AppLocalizations l10n, Via? via) {
       ? l10n.watchVia(channel)
       : l10n.watchViaNamed(channel, via.job);
 }
+
+/// The access channel [kind] as a filter names it: "CLI (local)" for
+/// `cli-local`, "SSH" for `ssh`; the wire value for a channel the app does
+/// not know yet.
+String viaKindLabel(AppLocalizations l10n, String kind) =>
+    _viaKinds.contains(kind)
+    ? l10n.auditViaName(kind.replaceAll('-', '_'))
+    : kind;
+
+const _viaKinds = {
+  'web',
+  'api',
+  'cli-local',
+  'cli-remote',
+  'ssh',
+  'mcp',
+  'sync',
+  'import',
+  'scim',
+  'caldav',
+  'system',
+  'unknown',
+};

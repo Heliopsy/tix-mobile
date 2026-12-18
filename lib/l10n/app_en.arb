@@ -4589,7 +4589,7 @@
   "auditFilters": "Filter the audit log",
   "auditApply": "Apply",
   "auditActor": "Actor",
-  "auditActorHelp": "The actor's id.",
+  "auditActorHelp": "The actor's ID. The list of people and agents could not be read.",
   "auditAction": "Action",
   "auditToken": "API token",
   "auditTokenHelp": "The token's name.",
@@ -4631,6 +4631,65 @@
   "auditUserAgent": "User agent",
   "auditBefore": "Before",
   "auditAfter": "After",
+  "auditKindName": "{kind, select, task{Task} comment{Comment} artifact{Artifact} project{Project} workflow{Workflow} user{User} actor{Actor} membership{Membership} session{Sign-in session} api_token{API token} ssh_key{SSH key} webhook{Webhook} webhook_delivery{Webhook delivery} tenant{Tenant} domain{Domain} field_def{Custom field} tag{Tag} sync_source{Sync source} project_access{Project access} invite{Invite} other{Record}}",
+  "@auditKindName": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "auditVerb": "{verb, select, created{created} updated{updated} deleted{deleted} added{added} removed{removed} edited{edited} saved{saved} moved{moved} statusChanged{status changed} claimed{claimed} released{released} reclaimed{reclaimed} leaseExpired{lease expired} archived{archived} restored{restored} purged{purged} starred{starred} unstarred{unstarred} snoozed{snoozed} woken{woken} reacted{reaction added} unreacted{reaction removed} signedIn{signed in} signedOut{signed out} signedUp{signed up} passwordChanged{password changed} revoked{revoked} rotated{rotated} granted{access granted} ungranted{access removed} restricted{restricted} accessChanged{access changed} delivered{delivered} redelivered{redelivered} tested{tested} copied{copied} imported{imported} exported{exported} approved{approved} accepted{accepted} ended{ended} migrated{migrated} other{changed}}",
+  "@auditVerb": {
+    "placeholders": {
+      "verb": {
+        "type": "String"
+      }
+    }
+  },
+  "auditViaName": "{via, select, web{Web} api{API} cli_local{CLI (local)} cli_remote{CLI (remote)} ssh{SSH} mcp{MCP} sync{Sync} import{Import} scim{SCIM} caldav{CalDAV} system{System} unknown{Unknown} other{Other}}",
+  "@auditViaName": {
+    "placeholders": {
+      "via": {
+        "type": "String"
+      }
+    }
+  },
+  "auditSourceName": "{source, select, cli{CLI} api{API} web{Web} tui{Terminal UI} system{System} other{Other}}",
+  "@auditSourceName": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "auditActionPhrase": "{kind} {verb}",
+  "@auditActionPhrase": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "verb": {
+        "type": "String"
+      }
+    }
+  },
+  "auditKind": "Kind of record",
+  "auditKindHelp": "tix filters one kind of record at a time.",
+  "auditText": "Text",
+  "auditAnyone": "Anyone",
+  "auditActive": "Active filters",
+  "auditTerm": "{name}: {value}",
+  "@auditTerm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "timeJustNow": "just now",
   "timeInAMoment": "in a moment",
   "timeAgoMinutes": "{n, plural, =1{1 minute ago} other{{n} minutes ago}}",
