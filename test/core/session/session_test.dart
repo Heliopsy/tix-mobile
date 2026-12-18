@@ -280,6 +280,36 @@ void main() {
     expect(c.read(sessionControllerProvider).value!.connection.tenantKey, '');
   });
 
+  test(
+    'coming back picks up a new tenant icon, at most every ten minutes',
+    () async {
+      var now = fixedNow;
+      final stores = signedInStores();
+      final c = makeContainer(
+        fakeOverrides(
+          server,
+          settings: stores.settings,
+          secrets: stores.secrets,
+          clock: () => now,
+        ),
+      );
+      await c.read(sessionControllerProvider.future);
+      await pumpEventQueue();
+      server.identity = {...server.identity, 'tenant_icon_name': 'rocket'};
+      final before = server.requestsTo('/api/v1/whoami').length;
+      final controller = c.read(sessionControllerProvider.notifier);
+      await controller.refreshIdentity();
+      expect(server.requestsTo('/api/v1/whoami'), hasLength(before));
+      now = now.add(identityRefreshInterval);
+      await controller.refreshIdentity();
+      expect(server.requestsTo('/api/v1/whoami'), hasLength(before + 1));
+      expect(
+        c.read(sessionControllerProvider).value!.connection.tenantIcon.name,
+        'rocket',
+      );
+    },
+  );
+
   test('activate and signOut move between saved contexts', () async {
     final stores = signedInStores();
     final c = makeContainer(

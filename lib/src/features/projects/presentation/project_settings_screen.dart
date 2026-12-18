@@ -493,20 +493,17 @@ class _EditorState extends ConsumerState<_Editor> {
   }
 }
 
-class _IconImage extends ConsumerWidget {
+class _IconImage extends StatelessWidget {
   const _IconImage({required this.project});
 
   final Project project;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final bytes = ref
-        .watch(projectIconProvider(project.key, project.iconImage))
-        .value;
-    return bytes == null
-        ? const SizedBox.shrink()
-        : Image.memory(bytes, fit: BoxFit.cover, gaplessPlayback: true);
-  }
+  Widget build(BuildContext context) => ProjectIconImage(
+    projectKey: project.key,
+    digest: project.iconImage,
+    fallback: const SizedBox.shrink(),
+  );
 }
 
 class _Padded extends StatelessWidget {

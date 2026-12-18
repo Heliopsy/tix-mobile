@@ -59,6 +59,8 @@ class ProjectOption extends StatelessWidget {
             colour: project.color,
             icon: project.icon,
             iconName: project.iconName,
+            projectKey: project.key,
+            iconImage: project.iconImage,
             size: markSize,
           ),
           const SizedBox(width: TixSpace.s3),

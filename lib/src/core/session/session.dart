@@ -132,12 +132,17 @@ class Session {
   );
 }
 
+/// The least time between two `whoami` reads made only to pick up a tenant's
+/// new name or icon.
+const identityRefreshInterval = Duration(minutes: 10);
+
 /// The active session: null until someone connects, and again once the
 /// server refuses a sign-in's session.
 @Riverpod(keepAlive: true)
 class SessionController extends _$SessionController {
   final _leaving = <String>{};
   bool _checking = false;
+  DateTime? _identityReadAt;
 
   @override
   Future<Session?> build() async {
@@ -266,6 +271,25 @@ class SessionController extends _$SessionController {
     }
   }
 
+  /// Reads `whoami` again for the active session, at most once per
+  /// [identityRefreshInterval], so a tenant's name or icon changed elsewhere
+  /// shows without signing in again. Called when the app comes back.
+  Future<void> refreshIdentity() async {
+    final session = state.value;
+    if (session == null || session.problem != null || session.baseUrl.isEmpty) {
+      return;
+    }
+    final now = ref.read(clockProvider)();
+    final last = _identityReadAt;
+    if (last != null &&
+        !now.isBefore(last) &&
+        now.difference(last) < identityRefreshInterval) {
+      return;
+    }
+    _identityReadAt = now;
+    await _refresh(session);
+  }
+
   /// Starts a background `whoami` when the connection lacks its tenant or
   /// handle, or is a sign-in whose memberships may have changed.
   Session _refreshed(Session session) {
@@ -273,6 +297,7 @@ class SessionController extends _$SessionController {
     if (c.tenantKey.isEmpty ||
         c.handle.isEmpty ||
         c.kind == ConnectionKind.signIn) {
+      _identityReadAt = ref.read(clockProvider)();
       unawaited(_refresh(session));
     }
     return session;

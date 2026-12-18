@@ -144,7 +144,7 @@ All in `lib/src/core/design/components/`. Each has a doc comment saying when to 
 | `StatusPill` | A task status. The only filled mark on a row. `framed` makes it a control |
 | `PriorityMark` | A priority, caret and word |
 | `TagChip`, `MoreMark` | Tags, and the count of the ones left out |
-| `ProjectChip`, `ProjectMark` | A project in its colour on a row; its square mark in a list |
+| `ProjectChip`, `ProjectMark`, `ProjectGlyph` | A project in its colour on a row; its square mark in a list; its icon at text size. Each draws the uploaded image, built-in icon or text icon the server sets |
 | `ProjectOption`, `showProjectPicker` | A project as a choice: mark, name, key, archived, a check on the current one; a sheet of them for every project picker |
 | `AssigneeRef`, `TixAvatar` | `@handle` on a row; initials in a circle (accent, or `hued` from the handle), or with `image` the actor's picture over them, read as an image named for the actor. Screens draw an actor through `ActorAvatar` (`core/widgets/`), which reads the picture by its `avatar_image` digest and keeps the initials while it loads or fails. Task rows, cards and inbox rows keep initials |
 | `RefText`, `DueMark`, `SnoozeMark` | The reference in mono; due dates; snoozes |

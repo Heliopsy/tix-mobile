@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tix_mobile/src/core/design/design.dart';
+import 'package:tix_mobile/src/core/session/project_icons.dart';
+import 'package:tix_mobile/src/data/models/project.dart';
 
 import '../../../helpers/design.dart';
 
@@ -123,6 +128,162 @@ void main() {
           reason: locale,
         );
       }
+    });
+  });
+
+  group('project icons', () {
+    final png = Uint8List.fromList(const [
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      0x0D,
+      0x0A,
+      0x1A,
+      0x0A,
+      0x00,
+      0x00,
+      0x00,
+      0x0D,
+      0x49,
+      0x48,
+      0x44,
+      0x52,
+      0x00,
+      0x00,
+      0x00,
+      0x01,
+      0x00,
+      0x00,
+      0x00,
+      0x01,
+      0x08,
+      0x06,
+      0x00,
+      0x00,
+      0x00,
+      0x1F,
+      0x15,
+      0xC4,
+      0x89,
+      0x00,
+      0x00,
+      0x00,
+      0x0D,
+      0x49,
+      0x44,
+      0x41,
+      0x54,
+      0x78,
+      0x9C,
+      0x63,
+      0xF8,
+      0xCF,
+      0xC0,
+      0xF0,
+      0x1F,
+      0x00,
+      0x05,
+      0x00,
+      0x01,
+      0xFF,
+      0x89,
+      0x99,
+      0x3D,
+      0x1D,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
+      0x49,
+      0x45,
+      0x4E,
+      0x44,
+      0xAE,
+      0x42,
+      0x60,
+      0x82,
+    ]);
+    const uploaded = Project(
+      key: 'web',
+      name: 'Web',
+      iconName: 'rocket',
+      iconImage: 'sha256-1',
+    );
+    final rocket = projectIconGlyph('rocket')!;
+
+    testWidgets('a chip wears the built-in icon, not just the key', (
+      tester,
+    ) async {
+      await pumpComponent(
+        tester,
+        const ProjectChip(
+          projectKey: 'web',
+          colour: 'violet',
+          iconName: 'rocket',
+        ),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(ProjectChip),
+          matching: find.byIcon(rocket),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('web'), findsOneWidget);
+    });
+
+    testWidgets('a chip and a mark show the uploaded image', (tester) async {
+      await pumpComponent(
+        tester,
+        Column(children: [ProjectChip.of(uploaded), ProjectMark.of(uploaded)]),
+        overrides: [
+          projectIconImageProvider(
+            'web',
+            'sha256-1',
+          ).overrideWith((ref) async => png),
+        ],
+      );
+      await tester.pump();
+      for (final owner in [ProjectChip, ProjectMark]) {
+        final within = find.descendant(
+          of: find.byType(owner),
+          matching: find.byType(Image),
+        );
+        expect(within, findsOneWidget, reason: '$owner');
+        expect(
+          find.descendant(
+            of: find.byType(owner),
+            matching: find.byIcon(rocket),
+          ),
+          findsNothing,
+          reason: '$owner',
+        );
+      }
+    });
+
+    testWidgets('the built-in icon shows while the image loads', (
+      tester,
+    ) async {
+      final never = Completer<Uint8List>();
+      await pumpComponent(
+        tester,
+        ProjectMark.of(uploaded),
+        overrides: [
+          projectIconImageProvider(
+            'web',
+            'sha256-1',
+          ).overrideWith((ref) => never.future),
+        ],
+      );
+      expect(
+        find.descendant(
+          of: find.byType(ProjectMark),
+          matching: find.byIcon(rocket),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(Image), findsNothing);
     });
   });
 }

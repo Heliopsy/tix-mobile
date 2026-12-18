@@ -55,12 +55,7 @@ class FieldProjectsScreen extends ConsumerWidget {
                   for (final p in paged.items)
                     ListTile(
                       key: Key('fields.project.${p.key}'),
-                      leading: ProjectMark(
-                        name: p.name.isEmpty ? p.key : p.name,
-                        colour: p.color,
-                        icon: p.icon,
-                        iconName: p.iconName,
-                      ),
+                      leading: ProjectMark.of(p),
                       title: Text(p.name.isEmpty ? p.key : p.name),
                       subtitle: Text(p.key, style: tixMono(context)),
                       trailing: Icon(Icons.chevron_right, color: t.lineStrong),

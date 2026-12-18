@@ -20,6 +20,8 @@ class TaskFacts {
     this.projectKey = '',
     this.projectColour = '',
     this.projectIcon = '',
+    this.projectIconName = '',
+    this.projectIconImage = '',
     this.assigneeHandle = '',
     this.holderHandle = '',
     this.statusCategory,
@@ -34,6 +36,18 @@ class TaskFacts {
 
   /// The project's text icon.
   final String projectIcon;
+
+  /// The project's built-in icon by name.
+  final String projectIconName;
+
+  /// The digest of the project's uploaded icon image.
+  final String projectIconImage;
+
+  /// Whether the project wears any icon.
+  bool get hasProjectIcon =>
+      projectIcon.isNotEmpty ||
+      projectIconName.isNotEmpty ||
+      projectIconImage.isNotEmpty;
 
   /// The assignee's handle, empty for nobody or not yet known.
   final String assigneeHandle;
@@ -593,6 +607,8 @@ class _Meta extends StatelessWidget {
             projectKey: facts.projectKey,
             colour: facts.projectColour,
             icon: facts.projectIcon,
+            iconName: facts.projectIconName,
+            iconImage: facts.projectIconImage,
           ),
         ),
       if (wide)

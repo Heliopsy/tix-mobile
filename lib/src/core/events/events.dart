@@ -134,6 +134,7 @@ LiveEvents? tixEventStream(Ref ref) {
   }
   ref.listen(appResumedProvider, (_, _) {
     live.reconnectNow();
+    unawaited(ref.read(sessionControllerProvider.notifier).refreshIdentity());
     if (engines != null) {
       unawaited(ref.read(sessionControllerProvider.notifier).wakeLocal());
     }

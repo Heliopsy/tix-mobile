@@ -164,8 +164,15 @@ class TaskCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                    if (facts.projectIcon.isNotEmpty) ...[
-                      Text(facts.projectIcon),
+                    if (facts.hasProjectIcon) ...[
+                      ProjectGlyph(
+                        projectKey: facts.projectKey,
+                        colour: facts.projectColour,
+                        icon: facts.projectIcon,
+                        iconName: facts.projectIconName,
+                        iconImage: facts.projectIconImage,
+                        size: TixText.md,
+                      ),
                       const SizedBox(width: TixSpace.s1),
                     ],
                     RefText(task.ref, size: TixText.xs),
