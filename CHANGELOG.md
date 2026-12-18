@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.29.0](https://github.com/Heliopsy/tix-mobile/compare/v0.28.0...v0.29.0) (2026-12-18)
+
+
+### Features
+
+* **audit:** rebuild Activity on tix's server-side filter ([#205](https://github.com/Heliopsy/tix-mobile/issues/205)) ([e263363](https://github.com/Heliopsy/tix-mobile/commit/e2633636049db65c13c6dea5d8286ca794bea9f2))
+* pin tix v0.78.0 and respect the workflow's create_in states ([#206](https://github.com/Heliopsy/tix-mobile/issues/206)) ([cd6fd71](https://github.com/Heliopsy/tix-mobile/commit/cd6fd715846a9679d4f4d1f4456dcf5a18f7e561))
+
+
+### Bug Fixes
+
+* **audit:** keep picked days put and make Activity filters readable ([#202](https://github.com/Heliopsy/tix-mobile/issues/202)) ([9d16aef](https://github.com/Heliopsy/tix-mobile/commit/9d16aefce57d31b53321440e588a408012163ced))
+* show server-set project and tenant icons, and report GitHub rate limits on the update check ([#203](https://github.com/Heliopsy/tix-mobile/issues/203)) ([9dc28d1](https://github.com/Heliopsy/tix-mobile/commit/9dc28d11d9004d73f6c029c8d0c9505abebd5691))
+
 ## [0.28.0](https://github.com/Heliopsy/tix-mobile/compare/v0.27.0...v0.28.0) (2026-12-17)
 
 
