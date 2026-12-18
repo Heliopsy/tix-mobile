@@ -23,6 +23,9 @@ class TixClient {
   /// The `actor` operations.
   late final actor = ActorOps(transport);
 
+  /// The `agent` operations.
+  late final agent = AgentOps(transport);
+
   /// The `api` operations.
   late final api = ApiOps(transport);
 
@@ -384,6 +387,25 @@ class ActorOps {
       )
       .map((e) => Actor.fromJson(e! as Map<String, dynamic>));
 
+  /// RenameActor gives a person or an agent of the tenant a new handle, keeping
+  /// its identifier, so its tasks, tokens, keys and history follow it.
+  ///
+  /// `PUT /api/v1/actors/{id}/handle` (`actor.rename`), scope `user:admin`.
+  Future<Actor> rename(
+    String id,
+    RenameActorInput body, {
+    String? idempotencyKey,
+  }) async {
+    return Actor.fromJson(
+      await _t.json(
+        'PUT',
+        '/api/v1/actors/${_t.segment(id)}/handle',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
   /// GetActor returns the actor an identifier of this tenant names, so a record
   /// can show who acted rather than a raw identifier.
   ///
@@ -391,6 +413,48 @@ class ActorOps {
   Future<Actor> show(String id) async {
     return Actor.fromJson(
       await _t.json('GET', '/api/v1/actors/${_t.segment(id)}'),
+    );
+  }
+}
+
+/// The `agent` operations.
+class AgentOps {
+  /// Sends through [_t].
+  const AgentOps(this._t);
+
+  final TixTransport _t;
+
+  /// CreateAgent adds an agent, a service account with no sign-in, owned by the
+  /// caller.
+  ///
+  /// `POST /api/v1/actors` (`agent.create`), scope `task:write`.
+  Future<Actor> create(CreateAgentInput body, {String? idempotencyKey}) async {
+    return Actor.fromJson(
+      await _t.json(
+        'POST',
+        '/api/v1/actors',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
+  /// SetAgentOwner gives an agent to another person of the tenant, or with an
+  /// empty owner leaves it to the admins.
+  ///
+  /// `PUT /api/v1/actors/{id}/owner` (`agent.owner`), scope `token:admin`.
+  Future<Actor> owner(
+    String id,
+    SetAgentOwnerInput body, {
+    String? idempotencyKey,
+  }) async {
+    return Actor.fromJson(
+      await _t.json(
+        'PUT',
+        '/api/v1/actors/${_t.segment(id)}/owner',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
     );
   }
 }
@@ -472,6 +536,16 @@ class AuditOps {
 
   final TixTransport _t;
 
+  /// AuditFacets lists what an audit filter can be built from: every subject kind
+  /// with its label and the actions recorded against it, the access channels and
+  /// surfaces with labels, and the API token names and actors that appear in the
+  /// part of the log the caller can read.
+  ///
+  /// `GET /api/v1/audit/facets` (`audit.facets`), scope `audit:read`.
+  Future<AuditFacets> facets() async {
+    return AuditFacets.fromJson(await _t.json('GET', '/api/v1/audit/facets'));
+  }
+
   /// ListAudit lists audit entries matching the filter, one keyset-paginated page
   /// at a time, with the cursor for the next page.
   ///
@@ -481,8 +555,12 @@ class AuditOps {
     String? cursor,
     String? sort,
     String? direction,
-    String? subjectType,
+    String? filter,
+    List<String>? subjectType,
     String? subjectId,
+    List<String>? project,
+    List<String>? projectId,
+    List<String>? task,
     List<String>? actorId,
     List<String>? action,
     String? text,
@@ -491,6 +569,7 @@ class AuditOps {
     List<String>? token,
     DateTime? since,
     DateTime? until,
+    bool? display,
   }) async {
     return Page.fromJson(
       await _t.json(
@@ -501,8 +580,12 @@ class AuditOps {
           'cursor': cursor,
           'sort': sort,
           'direction': direction,
+          'filter': filter,
           'subject_type': subjectType,
           'subject_id': subjectId,
+          'project': project,
+          'project_id': projectId,
+          'task': task,
           'actor_id': actorId,
           'action': action,
           'text': text,
@@ -511,6 +594,7 @@ class AuditOps {
           'token': token,
           'since': since,
           'until': until,
+          'display': display,
         },
       ),
       (e) => AuditEntry.fromJson(e! as Map<String, dynamic>),
@@ -525,8 +609,12 @@ class AuditOps {
     int? limit,
     String? sort,
     String? direction,
-    String? subjectType,
+    String? filter,
+    List<String>? subjectType,
     String? subjectId,
+    List<String>? project,
+    List<String>? projectId,
+    List<String>? task,
     List<String>? actorId,
     List<String>? action,
     String? text,
@@ -535,6 +623,7 @@ class AuditOps {
     List<String>? token,
     DateTime? since,
     DateTime? until,
+    bool? display,
   }) => _t
       .ndjson(
         'GET',
@@ -543,8 +632,12 @@ class AuditOps {
           'limit': limit,
           'sort': sort,
           'direction': direction,
+          'filter': filter,
           'subject_type': subjectType,
           'subject_id': subjectId,
+          'project': project,
+          'project_id': projectId,
+          'task': task,
           'actor_id': actorId,
           'action': action,
           'text': text,
@@ -553,6 +646,7 @@ class AuditOps {
           'token': token,
           'since': since,
           'until': until,
+          'display': display,
         },
       )
       .map((e) => AuditEntry.fromJson(e! as Map<String, dynamic>));
@@ -4085,7 +4179,7 @@ class TokenOps {
   /// CreateToken mints an API token with the given scopes, optionally pinned to
   /// one project, and returns its secret value exactly once.
   ///
-  /// `POST /api/v1/tokens` (`token.create`), scope `token:admin`.
+  /// `POST /api/v1/tokens` (`token.create`).
   Future<IssuedToken> create(
     CreateTokenInput body, {
     String? idempotencyKey,
@@ -4102,7 +4196,7 @@ class TokenOps {
 
   /// ListTokens lists an actor's API tokens as metadata only, never their values.
   ///
-  /// `GET /api/v1/tokens` (`token.list`), scope `token:admin`.
+  /// `GET /api/v1/tokens` (`token.list`).
   Future<Page<APIToken>> list({String? actorId}) async {
     return Page.fromJson(
       await _t.json('GET', '/api/v1/tokens', query: {'actor_id': actorId}),
@@ -4112,14 +4206,14 @@ class TokenOps {
 
   /// ListTokens lists an actor's API tokens as metadata only, never their values.
   ///
-  /// `GET /api/v1/tokens` (`token.list`) as NDJSON, one item per line, scope `token:admin`.
+  /// `GET /api/v1/tokens` (`token.list`) as NDJSON, one item per line.
   Stream<APIToken> listStream({String? actorId}) => _t
       .ndjson('GET', '/api/v1/tokens', query: {'actor_id': actorId})
       .map((e) => APIToken.fromJson(e! as Map<String, dynamic>));
 
   /// RevokeToken revokes an API token of this tenant.
   ///
-  /// `DELETE /api/v1/tokens/{id}` (`token.revoke`), scope `token:admin`.
+  /// `DELETE /api/v1/tokens/{id}` (`token.revoke`).
   Future<void> revoke(String id, {String? idempotencyKey}) async {
     await _t.empty(
       'DELETE',

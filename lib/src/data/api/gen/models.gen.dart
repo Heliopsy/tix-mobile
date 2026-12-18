@@ -232,6 +232,11 @@ abstract class Actor with _$Actor {
     @Default(<AccountMembership>[])
     List<AccountMembership> memberships,
 
+    /// OwnerID is the person who owns an agent, who manages its tokens and to whose
+    /// rights its tokens are held. Empty for a person, and for an agent only admins
+    /// manage.
+    @JsonKey(name: 'owner_id') @Default('') String ownerId,
+
     /// ProjectID restricts the actor to one project when set, as a project-scoped
     /// token does.
     @JsonKey(name: 'project_id') @Default('') String projectId,
@@ -523,6 +528,106 @@ abstract class ArtifactLimits with _$ArtifactLimits {
       _$ArtifactLimitsFromJson(json);
 }
 
+/// AuditAction is one action the service records, the words a picker shows for
+/// it, and the kinds it is recorded against; bundle.import, for one, is
+/// recorded against everything an import writes.
+@freezed
+abstract class AuditAction with _$AuditAction {
+  /// Creates a [AuditAction].
+  const factory AuditAction({
+    @JsonKey(name: 'kinds') @Default(<String>[]) List<String> kinds,
+    @JsonKey(name: 'label') @Default('') String label,
+    @JsonKey(name: 'value') @Default('') String value,
+  }) = _AuditAction;
+
+  /// Reads a [AuditAction] from its JSON object.
+  factory AuditAction.fromJson(Map<String, dynamic> json) =>
+      _$AuditActionFromJson(json);
+}
+
+/// AuditActor is an actor as an audit row or picker shows them.
+@freezed
+abstract class AuditActor with _$AuditActor {
+  /// Creates a [AuditActor].
+  const factory AuditActor({
+    /// AvatarURL is the API path of the actor's picture, absent when they have
+    /// none.
+    @JsonKey(name: 'avatar_url') @Default('') String avatarUrl,
+
+    /// Handle is the actor's handle, empty when it could not be read.
+    @JsonKey(name: 'handle') @Default('') String handle,
+
+    /// ID is the actor's identifier, which actor_id and actor: select by.
+    @JsonKey(name: 'id') @Default('') String id,
+
+    /// Kind is user, agent or system, empty when it could not be read.
+    @JsonKey(name: 'kind', unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
+    ActorKind? kind,
+
+    /// Name is what to call them: the handle, or a generated name for an actor the
+    /// reader cannot look up.
+    @JsonKey(name: 'name') @Default('') String name,
+  }) = _AuditActor;
+
+  /// Reads a [AuditActor] from its JSON object.
+  factory AuditActor.fromJson(Map<String, dynamic> json) =>
+      _$AuditActorFromJson(json);
+}
+
+/// AuditChoice is one value a picker offers and the words it shows for it.
+@freezed
+abstract class AuditChoice with _$AuditChoice {
+  /// Creates a [AuditChoice].
+  const factory AuditChoice({
+    @JsonKey(name: 'label') @Default('') String label,
+    @JsonKey(name: 'value') @Default('') String value,
+  }) = _AuditChoice;
+
+  /// Reads a [AuditChoice] from its JSON object.
+  factory AuditChoice.fromJson(Map<String, dynamic> json) =>
+      _$AuditChoiceFromJson(json);
+}
+
+/// AuditDisplay is an audit entry as a person reads it, filled in when a
+/// listing asks for it: the same words and links the web Activity screen shows.
+@freezed
+abstract class AuditDisplay with _$AuditDisplay {
+  /// Creates a [AuditDisplay].
+  const factory AuditDisplay({
+    /// Actor is who made the change, absent for a system change.
+    @JsonKey(name: 'actor') AuditActor? actor,
+
+    /// KindLabel is the plural label of the entry's subject kind.
+    @JsonKey(name: 'kind_label') @Default('') String kindLabel,
+
+    /// Project is the project the record belongs to, when the reader can see it.
+    @JsonKey(name: 'project') AuditProject? project,
+
+    /// SubjectLabel names the record, such as INFRA-5 or "a comment on INFRA-5".
+    @JsonKey(name: 'subject_label') @Default('') String subjectLabel,
+
+    /// SubjectLink is the web path of the record, relative to the server.
+    @JsonKey(name: 'subject_link') @Default('') String subjectLink,
+
+    /// SubjectRef is the reference of the task the entry is about, for a task, a
+    /// comment or an artifact the reader can see.
+    @JsonKey(name: 'subject_ref') @Default('') String subjectRef,
+
+    /// Summary is one sentence saying who did what to what.
+    @JsonKey(name: 'summary') @Default('') String summary,
+
+    /// Task is the task the record is or hangs off, when the reader can see it.
+    @JsonKey(name: 'task') AuditTask? task,
+
+    /// Verb is create, update, delete, expire or other.
+    @JsonKey(name: 'verb') @Default('') String verb,
+  }) = _AuditDisplay;
+
+  /// Reads a [AuditDisplay] from its JSON object.
+  factory AuditDisplay.fromJson(Map<String, dynamic> json) =>
+      _$AuditDisplayFromJson(json);
+}
+
 /// AuditEntry is one append-only record of a change.
 @freezed
 abstract class AuditEntry with _$AuditEntry {
@@ -539,6 +644,10 @@ abstract class AuditEntry with _$AuditEntry {
 
     /// Before is the record as JSON before the change. Absent for a creation.
     @JsonKey(name: 'before') Object? before,
+
+    /// Display is the entry as a person reads it, present when the listing asked
+    /// for it.
+    @JsonKey(name: 'display') AuditDisplay? display,
 
     /// OccurredAt is when the change was made, RFC 3339.
     @JsonKey(name: 'occurred_at') @TixDateTime() DateTime? occurredAt,
@@ -559,6 +668,10 @@ abstract class AuditEntry with _$AuditEntry {
     /// SubjectType is the kind of record changed, such as "task".
     @JsonKey(name: 'subject_type') @Default('') String subjectType,
 
+    /// TaskID is the task the entry is about: the task itself, or the task a
+    /// comment or artifact hangs off. Absent for any other record.
+    @JsonKey(name: 'task_id') @Default('') String taskId,
+
     /// TenantID is the tenant the entry belongs to.
     @JsonKey(name: 'tenant_id') @Default('') String tenantId,
 
@@ -570,6 +683,102 @@ abstract class AuditEntry with _$AuditEntry {
   /// Reads a [AuditEntry] from its JSON object.
   factory AuditEntry.fromJson(Map<String, dynamic> json) =>
       _$AuditEntryFromJson(json);
+}
+
+/// AuditFacets is what an audit filter can be built from: the vocabulary the
+/// service records and, for the parts that depend on use, what the reader's
+/// visible log actually holds.
+@freezed
+abstract class AuditFacets with _$AuditFacets {
+  /// Creates a [AuditFacets].
+  const factory AuditFacets({
+    /// Actions are every action the service records, with labels, in kind order.
+    @JsonKey(name: 'actions')
+    @Default(<AuditAction>[])
+    List<AuditAction> actions,
+
+    /// Actors are the actors who made entries the reader can see, by name.
+    @JsonKey(name: 'actors') @Default(<AuditActor>[]) List<AuditActor> actors,
+
+    /// Kinds are every subject kind with its label and actions.
+    @JsonKey(name: 'kinds') @Default(<AuditKind>[]) List<AuditKind> kinds,
+
+    /// Sources are the surfaces, with labels.
+    @JsonKey(name: 'sources')
+    @Default(<AuditChoice>[])
+    List<AuditChoice> sources,
+
+    /// Tokens are the API token names entries the reader can see were made with,
+    /// sorted.
+    @JsonKey(name: 'tokens') @Default(<String>[]) List<String> tokens,
+
+    /// Vias are the access channels, with labels.
+    @JsonKey(name: 'vias') @Default(<AuditChoice>[]) List<AuditChoice> vias,
+  }) = _AuditFacets;
+
+  /// Reads a [AuditFacets] from its JSON object.
+  factory AuditFacets.fromJson(Map<String, dynamic> json) =>
+      _$AuditFacetsFromJson(json);
+}
+
+/// AuditKind is one kind of record the audit log names as a subject: the
+/// subject_type an entry carries, the words a picker and a sentence show for
+/// it, and the actions the service records against it.
+@freezed
+abstract class AuditKind with _$AuditKind {
+  /// Creates a [AuditKind].
+  const factory AuditKind({
+    /// Actions are the actions recorded against the kind, in reading order.
+    @JsonKey(name: 'actions') @Default(<String>[]) List<String> actions,
+
+    /// Label names the kind in a picker, plural: Tasks.
+    @JsonKey(name: 'label') @Default('') String label,
+
+    /// Noun names one record of the kind in a sentence: a task.
+    @JsonKey(name: 'noun') @Default('') String noun,
+
+    /// Type is the subject_type entries of this kind carry, such as task.
+    @JsonKey(name: 'type') @Default('') String type,
+  }) = _AuditKind;
+
+  /// Reads a [AuditKind] from its JSON object.
+  factory AuditKind.fromJson(Map<String, dynamic> json) =>
+      _$AuditKindFromJson(json);
+}
+
+/// AuditProject is the project an audit row belongs to, as a row shows it.
+@freezed
+abstract class AuditProject with _$AuditProject {
+  /// Creates a [AuditProject].
+  const factory AuditProject({
+    /// ProjectColor is a project's colour: one swatch of the fixed palette, which
+    /// every scheme renders with its own tuned shade, or a custom #rrggbb value,
+    /// which every scheme renders as near to itself as stays legible.
+    @JsonKey(name: 'color') @Default('') String color,
+    @JsonKey(name: 'id') @Default('') String id,
+    @JsonKey(name: 'key') @Default('') String key,
+    @JsonKey(name: 'name') @Default('') String name,
+  }) = _AuditProject;
+
+  /// Reads a [AuditProject] from its JSON object.
+  factory AuditProject.fromJson(Map<String, dynamic> json) =>
+      _$AuditProjectFromJson(json);
+}
+
+/// AuditTask is the task an audit row is about, or that its comment or artifact
+/// hangs off, as a row shows it.
+@freezed
+abstract class AuditTask with _$AuditTask {
+  /// Creates a [AuditTask].
+  const factory AuditTask({
+    @JsonKey(name: 'id') @Default('') String id,
+    @JsonKey(name: 'ref') @Default('') String ref,
+    @JsonKey(name: 'title') @Default('') String title,
+  }) = _AuditTask;
+
+  /// Reads a [AuditTask] from its JSON object.
+  factory AuditTask.fromJson(Map<String, dynamic> json) =>
+      _$AuditTaskFromJson(json);
 }
 
 /// AvatarFile is an image a caller uploads as an actor's picture. The bytes
@@ -1398,6 +1607,24 @@ abstract class CopyTaskInput with _$CopyTaskInput {
   /// Reads a [CopyTaskInput] from its JSON object.
   factory CopyTaskInput.fromJson(Map<String, dynamic> json) =>
       _$CopyTaskInputFromJson(json);
+}
+
+/// CreateAgentInput is what an agent is created from.
+@freezed
+abstract class CreateAgentInput with _$CreateAgentInput {
+  /// Creates a [CreateAgentInput].
+  const factory CreateAgentInput({
+    /// DisplayName is the name shown for the agent.
+    @JsonKey(name: 'display_name') String? displayName,
+
+    /// Handle is the agent's unique short name in the tenant, lowercased: letters,
+    /// digits, '.', '_' and '-', starting with a letter or digit.
+    @JsonKey(name: 'handle') String? handle,
+  }) = _CreateAgentInput;
+
+  /// Reads a [CreateAgentInput] from its JSON object.
+  factory CreateAgentInput.fromJson(Map<String, dynamic> json) =>
+      _$CreateAgentInputFromJson(json);
 }
 
 /// CreateDAVPasswordInput names a new app password and what it exposes.
@@ -4420,6 +4647,21 @@ abstract class ReleaseRequest with _$ReleaseRequest {
       _$ReleaseRequestFromJson(json);
 }
 
+/// RenameActorInput is an actor's new handle.
+@freezed
+abstract class RenameActorInput with _$RenameActorInput {
+  /// Creates a [RenameActorInput].
+  const factory RenameActorInput({
+    /// Handle is the new handle: lowercase letters, digits, dots, dashes and
+    /// underscores, starting with a letter or digit. Case is ignored.
+    @JsonKey(name: 'handle') String? handle,
+  }) = _RenameActorInput;
+
+  /// Reads a [RenameActorInput] from its JSON object.
+  factory RenameActorInput.fromJson(Map<String, dynamic> json) =>
+      _$RenameActorInputFromJson(json);
+}
+
 /// RenewRequest extends a lease held under a token.
 @freezed
 abstract class RenewRequest with _$RenewRequest {
@@ -5399,6 +5641,21 @@ abstract class SessionPolicy with _$SessionPolicy {
   /// Reads a [SessionPolicy] from its JSON object.
   factory SessionPolicy.fromJson(Map<String, dynamic> json) =>
       _$SessionPolicyFromJson(json);
+}
+
+/// SetAgentOwnerInput names an agent's new owner.
+@freezed
+abstract class SetAgentOwnerInput with _$SetAgentOwnerInput {
+  /// Creates a [SetAgentOwnerInput].
+  const factory SetAgentOwnerInput({
+    /// Owner is the person who will own the agent, by handle or identifier. Empty
+    /// leaves the agent to the tenant's admins.
+    @JsonKey(name: 'owner') String? owner,
+  }) = _SetAgentOwnerInput;
+
+  /// Reads a [SetAgentOwnerInput] from its JSON object.
+  factory SetAgentOwnerInput.fromJson(Map<String, dynamic> json) =>
+      _$SetAgentOwnerInputFromJson(json);
 }
 
 /// SignInOptions is what a sign-in screen offers on this tenant.
