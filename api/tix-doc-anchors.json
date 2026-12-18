@@ -1,5 +1,5 @@
 {
-  "commit": "725a6115fca5790b25333c4bfc8a0a85e5534ce9",
+  "commit": "295eddd6bf7b60b739c651ca4edbca17c9b6e1b6",
   "pages": {
     "README.md": [
       "documentation",
@@ -578,6 +578,7 @@
       "categories",
       "transitions",
       "reaching-a-state-through-another",
+      "where-a-new-task-may-start",
       "terminal-states-and-dependencies",
       "assigning-a-workflow",
       "changing-a-projects-key",

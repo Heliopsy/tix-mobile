@@ -15983,7 +15983,8 @@ mixin _$CreateTaskRequest {
 @JsonKey(name: 'project_ref') String? get projectRef;/// Recurrence is a repeat rule such as "every 2 weeks"; finishing the task
 /// creates the next occurrence.
 @JsonKey(name: 'recurrence') String? get recurrence;/// Status is the starting state of the project's workflow; empty uses the
-/// workflow's initial state.
+/// workflow's initial state. A workflow that lists create_in refuses a state it
+/// does not name.
 @JsonKey(name: 'status') String? get status;/// Tags names the tags to attach, creating any that do not exist.
 @JsonKey(name: 'tags') List<String>? get tags;/// Title is a one-line summary of at most 500 characters. Required.
 @JsonKey(name: 'title') String? get title;
@@ -16250,7 +16251,8 @@ class _CreateTaskRequest implements CreateTaskRequest {
 /// creates the next occurrence.
 @override@JsonKey(name: 'recurrence') final  String? recurrence;
 /// Status is the starting state of the project's workflow; empty uses the
-/// workflow's initial state.
+/// workflow's initial state. A workflow that lists create_in refuses a state it
+/// does not name.
 @override@JsonKey(name: 'status') final  String? status;
 /// Tags names the tags to attach, creating any that do not exist.
  final  List<String>? _tags;
@@ -73059,7 +73061,9 @@ $WorkflowDefinitionCopyWith<$Res>? get definition {
 /// @nodoc
 mixin _$WorkflowDefinition {
 
-/// DefaultLease is how long a claim on a task under this workflow holds when
+/// CreateIn lists the states a new task may start in. It includes the initial
+/// state. Empty or absent lets a new task start in any state.
+@JsonKey(name: 'create_in') List<String>? get createIn;/// DefaultLease is how long a claim on a task under this workflow holds when
 /// the claim, task and project name none, as a duration such as "4h". Zero or
 /// absent defers to the tenant.
 @JsonKey(name: 'default_lease') String? get defaultLease;/// Initial is the key of the state a new task starts in.
@@ -73080,20 +73084,20 @@ $WorkflowDefinitionCopyWith<WorkflowDefinition> get copyWith => _$WorkflowDefini
 @override
 bool operator ==(Object other) {
   final _this = this as WorkflowDefinition;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkflowDefinition&&(identical(other.defaultLease, _this.defaultLease) || other.defaultLease == _this.defaultLease)&&(identical(other.initial, _this.initial) || other.initial == _this.initial)&&const DeepCollectionEquality().equals(other.states, _this.states)&&const DeepCollectionEquality().equals(other.transitions, _this.transitions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkflowDefinition&&const DeepCollectionEquality().equals(other.createIn, _this.createIn)&&(identical(other.defaultLease, _this.defaultLease) || other.defaultLease == _this.defaultLease)&&(identical(other.initial, _this.initial) || other.initial == _this.initial)&&const DeepCollectionEquality().equals(other.states, _this.states)&&const DeepCollectionEquality().equals(other.transitions, _this.transitions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as WorkflowDefinition;
-  return Object.hash(runtimeType,_this.defaultLease,_this.initial,const DeepCollectionEquality().hash(_this.states),const DeepCollectionEquality().hash(_this.transitions));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.createIn),_this.defaultLease,_this.initial,const DeepCollectionEquality().hash(_this.states),const DeepCollectionEquality().hash(_this.transitions));
 }
 
 @override
 String toString() {
   final _this = this as WorkflowDefinition;
-  return 'WorkflowDefinition(defaultLease: ${_this.defaultLease}, initial: ${_this.initial}, states: ${_this.states}, transitions: ${_this.transitions})';
+  return 'WorkflowDefinition(createIn: ${_this.createIn}, defaultLease: ${_this.defaultLease}, initial: ${_this.initial}, states: ${_this.states}, transitions: ${_this.transitions})';
 }
 
 
@@ -73104,7 +73108,7 @@ abstract mixin class $WorkflowDefinitionCopyWith<$Res>  {
   factory $WorkflowDefinitionCopyWith(WorkflowDefinition value, $Res Function(WorkflowDefinition) _then) = _$WorkflowDefinitionCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'default_lease') String? defaultLease,@JsonKey(name: 'initial') String? initial,@JsonKey(name: 'states') List<State>? states,@JsonKey(name: 'transitions') List<Transition>? transitions
+@JsonKey(name: 'create_in') List<String>? createIn,@JsonKey(name: 'default_lease') String? defaultLease,@JsonKey(name: 'initial') String? initial,@JsonKey(name: 'states') List<State>? states,@JsonKey(name: 'transitions') List<Transition>? transitions
 });
 
 
@@ -73121,9 +73125,10 @@ class _$WorkflowDefinitionCopyWithImpl<$Res>
 
 /// Create a copy of WorkflowDefinition
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? defaultLease = freezed,Object? initial = freezed,Object? states = freezed,Object? transitions = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? createIn = freezed,Object? defaultLease = freezed,Object? initial = freezed,Object? states = freezed,Object? transitions = freezed,}) {
   return _then(WorkflowDefinition(
-defaultLease: freezed == defaultLease ? _self.defaultLease : defaultLease // ignore: cast_nullable_to_non_nullable
+createIn: freezed == createIn ? _self.createIn : createIn // ignore: cast_nullable_to_non_nullable
+as List<String>?,defaultLease: freezed == defaultLease ? _self.defaultLease : defaultLease // ignore: cast_nullable_to_non_nullable
 as String?,initial: freezed == initial ? _self.initial : initial // ignore: cast_nullable_to_non_nullable
 as String?,states: freezed == states ? _self.states : states // ignore: cast_nullable_to_non_nullable
 as List<State>?,transitions: freezed == transitions ? _self.transitions : transitions // ignore: cast_nullable_to_non_nullable
@@ -73212,10 +73217,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'default_lease')  String? defaultLease, @JsonKey(name: 'initial')  String? initial, @JsonKey(name: 'states')  List<State>? states, @JsonKey(name: 'transitions')  List<Transition>? transitions)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'create_in')  List<String>? createIn, @JsonKey(name: 'default_lease')  String? defaultLease, @JsonKey(name: 'initial')  String? initial, @JsonKey(name: 'states')  List<State>? states, @JsonKey(name: 'transitions')  List<Transition>? transitions)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WorkflowDefinition() when $default != null:
-return $default(_that.defaultLease,_that.initial,_that.states,_that.transitions);case _:
+return $default(_that.createIn,_that.defaultLease,_that.initial,_that.states,_that.transitions);case _:
   return orElse();
 
 }
@@ -73233,10 +73238,10 @@ return $default(_that.defaultLease,_that.initial,_that.states,_that.transitions)
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'default_lease')  String? defaultLease, @JsonKey(name: 'initial')  String? initial, @JsonKey(name: 'states')  List<State>? states, @JsonKey(name: 'transitions')  List<Transition>? transitions)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'create_in')  List<String>? createIn, @JsonKey(name: 'default_lease')  String? defaultLease, @JsonKey(name: 'initial')  String? initial, @JsonKey(name: 'states')  List<State>? states, @JsonKey(name: 'transitions')  List<Transition>? transitions)  $default,) {final _that = this;
 switch (_that) {
 case _WorkflowDefinition():
-return $default(_that.defaultLease,_that.initial,_that.states,_that.transitions);case _:
+return $default(_that.createIn,_that.defaultLease,_that.initial,_that.states,_that.transitions);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -73253,10 +73258,10 @@ return $default(_that.defaultLease,_that.initial,_that.states,_that.transitions)
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'default_lease')  String? defaultLease, @JsonKey(name: 'initial')  String? initial, @JsonKey(name: 'states')  List<State>? states, @JsonKey(name: 'transitions')  List<Transition>? transitions)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'create_in')  List<String>? createIn, @JsonKey(name: 'default_lease')  String? defaultLease, @JsonKey(name: 'initial')  String? initial, @JsonKey(name: 'states')  List<State>? states, @JsonKey(name: 'transitions')  List<Transition>? transitions)?  $default,) {final _that = this;
 switch (_that) {
 case _WorkflowDefinition() when $default != null:
-return $default(_that.defaultLease,_that.initial,_that.states,_that.transitions);case _:
+return $default(_that.createIn,_that.defaultLease,_that.initial,_that.states,_that.transitions);case _:
   return null;
 
 }
@@ -73268,8 +73273,21 @@ return $default(_that.defaultLease,_that.initial,_that.states,_that.transitions)
 @JsonSerializable()
 
 class _WorkflowDefinition implements WorkflowDefinition {
-  const _WorkflowDefinition({@JsonKey(name: 'default_lease') this.defaultLease, @JsonKey(name: 'initial') this.initial, @JsonKey(name: 'states')  List<State>? states, @JsonKey(name: 'transitions')  List<Transition>? transitions}): _states = states,_transitions = transitions;
+  const _WorkflowDefinition({@JsonKey(name: 'create_in')  List<String>? createIn, @JsonKey(name: 'default_lease') this.defaultLease, @JsonKey(name: 'initial') this.initial, @JsonKey(name: 'states')  List<State>? states, @JsonKey(name: 'transitions')  List<Transition>? transitions}): _createIn = createIn,_states = states,_transitions = transitions;
   factory _WorkflowDefinition.fromJson(Map<String, dynamic> json) => _$WorkflowDefinitionFromJson(json);
+
+/// CreateIn lists the states a new task may start in. It includes the initial
+/// state. Empty or absent lets a new task start in any state.
+ final  List<String>? _createIn;
+/// CreateIn lists the states a new task may start in. It includes the initial
+/// state. Empty or absent lets a new task start in any state.
+@override@JsonKey(name: 'create_in') List<String>? get createIn {
+  final value = _createIn;
+  if (value == null) return null;
+  if (_createIn is EqualUnmodifiableListView) return _createIn;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
 
 /// DefaultLease is how long a claim on a task under this workflow holds when
 /// the claim, task and project name none, as a duration such as "4h". Zero or
@@ -73315,18 +73333,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkflowDefinition&&(identical(other.defaultLease, defaultLease) || other.defaultLease == defaultLease)&&(identical(other.initial, initial) || other.initial == initial)&&const DeepCollectionEquality().equals(other.states, _states)&&const DeepCollectionEquality().equals(other.transitions, _transitions));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkflowDefinition&&const DeepCollectionEquality().equals(other.createIn, _createIn)&&(identical(other.defaultLease, defaultLease) || other.defaultLease == defaultLease)&&(identical(other.initial, initial) || other.initial == initial)&&const DeepCollectionEquality().equals(other.states, _states)&&const DeepCollectionEquality().equals(other.transitions, _transitions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,defaultLease,initial,const DeepCollectionEquality().hash(_states),const DeepCollectionEquality().hash(_transitions));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_createIn),defaultLease,initial,const DeepCollectionEquality().hash(_states),const DeepCollectionEquality().hash(_transitions));
 }
 
 @override
 String toString() {
-    return 'WorkflowDefinition(defaultLease: $defaultLease, initial: $initial, states: $states, transitions: $transitions)';
+    return 'WorkflowDefinition(createIn: $createIn, defaultLease: $defaultLease, initial: $initial, states: $states, transitions: $transitions)';
 }
 
 
@@ -73337,7 +73355,7 @@ abstract mixin class _$WorkflowDefinitionCopyWith<$Res> implements $WorkflowDefi
   factory _$WorkflowDefinitionCopyWith(_WorkflowDefinition value, $Res Function(_WorkflowDefinition) _then) = __$WorkflowDefinitionCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'default_lease') String? defaultLease,@JsonKey(name: 'initial') String? initial,@JsonKey(name: 'states') List<State>? states,@JsonKey(name: 'transitions') List<Transition>? transitions
+@JsonKey(name: 'create_in') List<String>? createIn,@JsonKey(name: 'default_lease') String? defaultLease,@JsonKey(name: 'initial') String? initial,@JsonKey(name: 'states') List<State>? states,@JsonKey(name: 'transitions') List<Transition>? transitions
 });
 
 
@@ -73354,9 +73372,10 @@ class __$WorkflowDefinitionCopyWithImpl<$Res>
 
 /// Create a copy of WorkflowDefinition
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? defaultLease = freezed,Object? initial = freezed,Object? states = freezed,Object? transitions = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? createIn = freezed,Object? defaultLease = freezed,Object? initial = freezed,Object? states = freezed,Object? transitions = freezed,}) {
   return _then(_WorkflowDefinition(
-defaultLease: freezed == defaultLease ? _self.defaultLease : defaultLease // ignore: cast_nullable_to_non_nullable
+createIn: freezed == createIn ? _self._createIn : createIn // ignore: cast_nullable_to_non_nullable
+as List<String>?,defaultLease: freezed == defaultLease ? _self.defaultLease : defaultLease // ignore: cast_nullable_to_non_nullable
 as String?,initial: freezed == initial ? _self.initial : initial // ignore: cast_nullable_to_non_nullable
 as String?,states: freezed == states ? _self._states : states // ignore: cast_nullable_to_non_nullable
 as List<State>?,transitions: freezed == transitions ? _self._transitions : transitions // ignore: cast_nullable_to_non_nullable

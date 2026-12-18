@@ -6316,6 +6316,9 @@ Map<String, dynamic> _$WorkflowToJson(_Workflow instance) => <String, dynamic>{
 
 _WorkflowDefinition _$WorkflowDefinitionFromJson(Map<String, dynamic> json) =>
     _WorkflowDefinition(
+      createIn: (json['create_in'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
       defaultLease: json['default_lease'] as String?,
       initial: json['initial'] as String?,
       states: (json['states'] as List<dynamic>?)
@@ -6328,6 +6331,7 @@ _WorkflowDefinition _$WorkflowDefinitionFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$WorkflowDefinitionToJson(_WorkflowDefinition instance) =>
     <String, dynamic>{
+      'create_in': ?instance.createIn,
       'default_lease': ?instance.defaultLease,
       'initial': ?instance.initial,
       'states': ?instance.states?.map((e) => e.toJson()).toList(),
