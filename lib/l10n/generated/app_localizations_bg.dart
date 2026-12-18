@@ -1876,6 +1876,11 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
+  String quickAddStatusNotStart(String status, String states) {
+    return 'Новите задачи в този проект не могат да започнат в $status; те започват в $states.';
+  }
+
+  @override
   String get quickAddPreviewOff =>
       'Тази връзка не може да показва преглед; добавянето работи.';
 
@@ -1942,6 +1947,13 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get addDetailsPriority => 'Приоритет';
+
+  @override
+  String get addDetailsStatus => 'Начално състояние';
+
+  @override
+  String get addDetailsStatusLimited =>
+      'Работният процес на проекта започва новите задачи само в тези състояния.';
 
   @override
   String get addDetailsDue => 'Краен срок';

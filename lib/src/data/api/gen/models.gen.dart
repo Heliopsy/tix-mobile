@@ -1912,7 +1912,8 @@ abstract class CreateTaskRequest with _$CreateTaskRequest {
     @JsonKey(name: 'recurrence') String? recurrence,
 
     /// Status is the starting state of the project's workflow; empty uses the
-    /// workflow's initial state.
+    /// workflow's initial state. A workflow that lists create_in refuses a state it
+    /// does not name.
     @JsonKey(name: 'status') String? status,
 
     /// Tags names the tags to attach, creating any that do not exist.
@@ -8465,6 +8466,10 @@ abstract class Workflow with _$Workflow {
 abstract class WorkflowDefinition with _$WorkflowDefinition {
   /// Creates a [WorkflowDefinition].
   const factory WorkflowDefinition({
+    /// CreateIn lists the states a new task may start in. It includes the initial
+    /// state. Empty or absent lets a new task start in any state.
+    @JsonKey(name: 'create_in') List<String>? createIn,
+
     /// DefaultLease is how long a claim on a task under this workflow holds when
     /// the claim, task and project name none, as a duration such as "4h". Zero or
     /// absent defers to the tenant.

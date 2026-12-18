@@ -32,6 +32,20 @@ extension WorkflowRules on Workflow {
     return null;
   }
 
+  /// Whether a new task may start in the state [key]: one the workflow
+  /// defines and, when it lists `create_in`, one that list names.
+  bool canCreateIn(String key) {
+    if (_exact(key) == null) return false;
+    final only = definition?.createIn ?? const [];
+    return only.isEmpty || only.contains(key);
+  }
+
+  /// The states a new task may start in, in declared order.
+  List<State> get createStates => [
+    for (final s in states)
+      if (canCreateIn(s.id)) s,
+  ];
+
   /// The category of [s], derived as tix derives an empty one.
   String categoryOf(State s) => s.resolvedCategory(initial);
 

@@ -3157,6 +3157,12 @@ abstract class AppLocalizations {
   /// **'The server would refuse this: {reason}'**
   String quickAddPreviewRefused(String reason);
 
+  /// No description provided for @quickAddStatusNotStart.
+  ///
+  /// In en, this message translates to:
+  /// **'New tasks in this project cannot start in {status}; they start in {states}.'**
+  String quickAddStatusNotStart(String status, String states);
+
   /// No description provided for @quickAddPreviewOff.
   ///
   /// In en, this message translates to:
@@ -3288,6 +3294,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Priority'**
   String get addDetailsPriority;
+
+  /// No description provided for @addDetailsStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in'**
+  String get addDetailsStatus;
+
+  /// No description provided for @addDetailsStatusLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'This project\'s workflow starts new tasks only in these states.'**
+  String get addDetailsStatusLimited;
 
   /// No description provided for @addDetailsDue.
   ///

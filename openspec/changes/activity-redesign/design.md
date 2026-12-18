@@ -27,8 +27,8 @@ tix's `display.summary`.
 
 ## Server version
 
-`supportsActivityFilter` is true from v0.78.0, and for a development build past v0.77.0 (`v0.77.0-N-g…`), which
-is what tix.lock pins until v0.78.0 is cut. Below that the previous screen is drawn unchanged.
+`supportsActivityFilter` is true from v0.78.0, the release tix.lock pins.
+Below that the previous screen is drawn unchanged.
 
 ## Trade-offs
 
