@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/time/time_style.dart';
@@ -13,6 +14,7 @@ import 'package:tix_mobile/src/features/audit/presentation/activity_words.dart';
 import '../../../helpers/fake_integrations.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting('en'));
   final en = lookupAppLocalizations(const Locale('en'));
   final bg = lookupAppLocalizations(const Locale('bg'));
   final vocab = ActivityVocab(

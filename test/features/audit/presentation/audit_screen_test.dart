@@ -114,7 +114,7 @@ void main() {
           find.descendant(
             of: run,
             matching: find.textContaining(
-              'updated INFRA-5 and commented',
+              'commented on INFRA-5 and updated it',
               findRichText: true,
             ),
           ),
@@ -153,7 +153,10 @@ void main() {
       testWidgets('an entry opens its detail', (tester) async {
         seed();
         await pump(tester, size: size);
-        await tester.tap(find.byKey(const Key('audit.3')));
+        await tester.tapAt(
+          tester.getBottomRight(find.byKey(const Key('audit.3'))) -
+              const Offset(4, 4),
+        );
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('audit.detail.3')), findsOneWidget);
         expect(find.byKey(const Key('audit.copyJson')), findsOneWidget);
@@ -201,6 +204,7 @@ void main() {
   testWidgets('quick filters switch their exact terms', (tester) async {
     seed();
     await pump(tester, from: 'infra');
+    await tester.ensureVisible(find.byKey(const Key('activity.preset.mine')));
     await tester.tap(find.byKey(const Key('activity.preset.mine')));
     await tester.pumpAndSettle();
     expect(lastFilter(), 'actor:me');
