@@ -12,5 +12,5 @@
 - [x] The previous screen on servers older than v0.78.0
 - [x] Strings in en, bg, de and fr
 - [x] Widget tests at a phone and a desktop width
-- [ ] Goldens for the activity pill and filter option
+- [x] Goldens for the activity pill and filter option
 - [x] Watch: share the activity pills for its project, type and actor terms
