@@ -15001,89 +15001,41 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Paused, 1 new event.} other{Paused, {count} new events.}}'**
   String watchPausedNew(int count);
 
-  /// Button and sheet title: Watch filters
-  ///
-  /// In en, this message translates to:
-  /// **'Filters'**
-  String get watchFilters;
-
-  /// Watch filters button with how many are set
-  ///
-  /// In en, this message translates to:
-  /// **'Filters ({count})'**
-  String watchFiltersCount(int count);
-
-  /// Filter chip: no event type filter
-  ///
-  /// In en, this message translates to:
-  /// **'Every type'**
-  String get watchAllTypes;
-
-  /// Line under the Watch filters naming what is in force
-  ///
-  /// In en, this message translates to:
-  /// **'Filtering on {filters}'**
-  String watchFiltering(String filters);
-
-  /// Part of the Watch filter line
-  ///
-  /// In en, this message translates to:
-  /// **'project {projects}'**
-  String watchFilterProject(String projects);
-
-  /// Part of the Watch filter line
-  ///
-  /// In en, this message translates to:
-  /// **'type {types}'**
-  String watchFilterType(String types);
-
-  /// Part of the Watch filter line
-  ///
-  /// In en, this message translates to:
-  /// **'actor {actors}'**
-  String watchFilterActor(String actors);
-
   /// Part of the Watch filter line: replaying after a sequence number
   ///
   /// In en, this message translates to:
   /// **'after #{seq}'**
   String watchFilterSince(int seq);
 
-  /// Label of the project choices in the Watch filters
+  /// Watch: pill name, button and sheet title for replaying from a sequence number
   ///
   /// In en, this message translates to:
-  /// **'Projects'**
-  String get watchProjects;
+  /// **'Replay'**
+  String get watchKeyReplay;
 
-  /// Help under the Watch project choices
+  /// Watch replay sheet: drop the replay point and follow new events only
   ///
   /// In en, this message translates to:
-  /// **'Sent to the server. None picked follows every project.'**
-  String get watchProjectsHelp;
+  /// **'Follow from now'**
+  String get watchReplayNow;
 
-  /// Label of the event type field in the Watch filters
+  /// Hint of the search field in Watch's Add filter sheet
   ///
   /// In en, this message translates to:
-  /// **'Event types'**
-  String get watchTypes;
+  /// **'Search people, projects, event types'**
+  String get watchAddSearch;
 
-  /// Help under the event type field
+  /// Explanation under the search in Watch's Add filter sheet
   ///
   /// In en, this message translates to:
-  /// **'Comma separated, sent to the server. A trailing * matches a prefix, as in task.*.'**
-  String get watchTypesHelp;
+  /// **'Projects and types go to the server; people are matched on this device. Type a pattern such as task.* or a handle such as @pax to add it.'**
+  String get watchAddHelp;
 
-  /// Label of the actor field in the Watch filters
+  /// Note beside an Add filter option made from what the reader typed
   ///
   /// In en, this message translates to:
-  /// **'Actors'**
-  String get watchActors;
-
-  /// Help under the actor field
-  ///
-  /// In en, this message translates to:
-  /// **'Handles or ids, comma separated. Matched on this device, as tix watch does.'**
-  String get watchActorsHelp;
+  /// **'as typed'**
+  String get watchAsTyped;
 
   /// Label of the replay field in the Watch filters
   ///

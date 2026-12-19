@@ -490,11 +490,13 @@ void main() {
     emit(1, 'task.created');
     emit(2, 'task.created', actor: 'ana');
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('watch.filters')));
+    await tester.tap(find.byKey(const Key('watch.add')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('watch.actors')), '@ana');
-    await tester.tap(find.byKey(const Key('watch.apply')));
+    await tester.tap(find.byKey(const Key('watch.option.actor.@ana')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('watch.add.done')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('watch.pill.actor.@ana')), findsOneWidget);
     expect(find.byKey(const Key('watch.1')), findsNothing);
     expect(find.byKey(const Key('watch.2')), findsOneWidget);
     expect(sockets.last.subscribes('w2'), isEmpty);
@@ -563,12 +565,19 @@ void main() {
   ) async {
     await pump(tester);
     await live(tester);
-    await tester.tap(find.byKey(const Key('watch.filters')));
+    await tester.tap(find.byKey(const Key('watch.replay')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('watch.since')), '3');
     await tester.tap(find.byKey(const Key('watch.apply')));
     await tester.pumpAndSettle();
     expect(sockets.last.subscribes('w2').single['since_seq'], 3);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('watch.pill.since')),
+        matching: find.text('after #3'),
+      ),
+      findsOneWidget,
+    );
     sockets.last.push({
       'type': 'error',
       'id': 'w2',
@@ -591,5 +600,119 @@ void main() {
     emit(41, 'task.created', id: 'w2');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('watch.41')), findsOneWidget);
+  });
+
+  group('filter pills', () {
+    for (final MapEntry(key: width, value: size) in widths.entries) {
+      testWidgets('$width: a quick type shows as a pill that removes it', (
+        tester,
+      ) async {
+        final container = await pump(tester, size: size);
+        await live(tester);
+        await tester.tap(find.byKey(const Key('watch.type.task.*')));
+        await tester.pumpAndSettle();
+        final pill = find.byKey(const Key('watch.pill.type.task.*'));
+        expect(
+          find.descendant(of: pill, matching: find.text('task.*')),
+          findsOneWidget,
+        );
+        await tester.tap(
+          find.descendant(of: pill, matching: find.byType(IconButton)),
+        );
+        await tester.pumpAndSettle();
+        expect(pill, findsNothing);
+        expect(container.read(watchFilterProvider).types, isEmpty);
+      });
+    }
+
+    testWidgets('Add filter picks a project, shown with its name', (
+      tester,
+    ) async {
+      final container = await pump(tester);
+      await live(tester);
+      await tester.tap(find.byKey(const Key('watch.add')));
+      await tester.pumpAndSettle();
+      final option = find.byKey(const Key('watch.option.project.infra'));
+      await tester.tap(option);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TixFilterOption>(option).selected, isTrue);
+      expect(
+        find.descendant(of: option, matching: find.byIcon(Icons.block)),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(const Key('watch.add.done')));
+      await tester.pumpAndSettle();
+      expect(container.read(watchFilterProvider).projectIds, ['p1']);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('watch.pill.project.p1')),
+          matching: find.text('Infrastructure'),
+        ),
+        findsOneWidget,
+      );
+      expect(sockets.last.subscribes('w2').single['filter'], {
+        'project_ids': ['p1'],
+      });
+    });
+
+    testWidgets('a typed pattern and handle can be added as typed', (
+      tester,
+    ) async {
+      final container = await pump(tester);
+      await live(tester);
+      await tester.tap(find.byKey(const Key('watch.add')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('watch.add.search')),
+        'task.transitioned',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('watch.option.type.task.transitioned')),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('watch.add.search')), '@bo');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('watch.option.actor.@bo')));
+      await tester.pumpAndSettle();
+      final q = container.read(watchFilterProvider);
+      expect(q.types, ['task.transitioned']);
+      expect(q.actors, ['@bo']);
+    });
+
+    testWidgets('Clear all drops every filter', (tester) async {
+      final container = await pump(tester);
+      await live(tester);
+      container
+          .read(watchFilterProvider.notifier)
+          .change(
+            (_) => const WatchQuery(
+              projectIds: ['p2'],
+              types: ['comment.*'],
+              actors: ['@raj'],
+              since: 4,
+            ),
+          );
+      await tester.pumpAndSettle();
+      for (final key in [
+        'watch.pill.project.p2',
+        'watch.pill.type.comment.*',
+        'watch.pill.actor.@raj',
+        'watch.pill.since',
+      ]) {
+        expect(find.byKey(Key(key)), findsOneWidget, reason: key);
+      }
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('watch.pill.actor.@raj')),
+          matching: find.text('Raj'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('watch.clear')));
+      await tester.pumpAndSettle();
+      expect(container.read(watchFilterProvider).isEmpty, isTrue);
+      expect(find.byKey(const Key('watch.filtering')), findsNothing);
+    });
   });
 }

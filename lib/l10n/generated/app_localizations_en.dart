@@ -9115,61 +9115,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get watchFilters => 'Filters';
-
-  @override
-  String watchFiltersCount(int count) {
-    return 'Filters ($count)';
-  }
-
-  @override
-  String get watchAllTypes => 'Every type';
-
-  @override
-  String watchFiltering(String filters) {
-    return 'Filtering on $filters';
-  }
-
-  @override
-  String watchFilterProject(String projects) {
-    return 'project $projects';
-  }
-
-  @override
-  String watchFilterType(String types) {
-    return 'type $types';
-  }
-
-  @override
-  String watchFilterActor(String actors) {
-    return 'actor $actors';
-  }
-
-  @override
   String watchFilterSince(int seq) {
     return 'after #$seq';
   }
 
   @override
-  String get watchProjects => 'Projects';
+  String get watchKeyReplay => 'Replay';
 
   @override
-  String get watchProjectsHelp =>
-      'Sent to the server. None picked follows every project.';
+  String get watchReplayNow => 'Follow from now';
 
   @override
-  String get watchTypes => 'Event types';
+  String get watchAddSearch => 'Search people, projects, event types';
 
   @override
-  String get watchTypesHelp =>
-      'Comma separated, sent to the server. A trailing * matches a prefix, as in task.*.';
+  String get watchAddHelp =>
+      'Projects and types go to the server; people are matched on this device. Type a pattern such as task.* or a handle such as @pax to add it.';
 
   @override
-  String get watchActors => 'Actors';
-
-  @override
-  String get watchActorsHelp =>
-      'Handles or ids, comma separated. Matched on this device, as tix watch does.';
+  String get watchAsTyped => 'as typed';
 
   @override
   String get watchReplay => 'Replay from sequence number';

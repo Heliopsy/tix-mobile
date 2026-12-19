@@ -30,11 +30,13 @@ same way and use the same language.
 - New rows from live events wait behind a "N new" pill while the reader is scrolled down.
 - On a server older than tix v0.78.0 the previous screen stays, with its own fixed lists.
 - tix.lock moves to the tix main commit carrying the server side, as before for unreleased server work.
+- Live events (Watch) shows its project, type, person and replay filters with the same pills and an Add filter
+  sheet built from the same options, without exclude, which its subscription cannot express.
 
 ## Impact
 
-- Capabilities: `audit-log`.
-- Code: `data/repositories/audit_repository.dart`, `features/audit`, `core/capability/server_features.dart`,
-  `core/router`, `core/widgets/activity_link.dart`, task History, the project task list, the actor screen, l10n
-  (en, bg, de, fr).
+- Capabilities: `audit-log`, `event-watch`.
+- Code: `data/repositories/audit_repository.dart`, `features/audit`, `features/watch`,
+  `core/capability/server_features.dart`, `core/router`, `core/widgets/activity_link.dart`, `TixFilterOption`
+  without exclude, task History, the project task list, the actor screen, l10n (en, bg, de, fr).
 - API: `audit.list` with `filter` and `display`, `audit.facets`.

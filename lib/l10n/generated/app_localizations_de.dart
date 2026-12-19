@@ -9194,61 +9194,25 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get watchFilters => 'Filter';
-
-  @override
-  String watchFiltersCount(int count) {
-    return 'Filter ($count)';
-  }
-
-  @override
-  String get watchAllTypes => 'Alle Typen';
-
-  @override
-  String watchFiltering(String filters) {
-    return 'Gefiltert nach $filters';
-  }
-
-  @override
-  String watchFilterProject(String projects) {
-    return 'Projekt $projects';
-  }
-
-  @override
-  String watchFilterType(String types) {
-    return 'Typ $types';
-  }
-
-  @override
-  String watchFilterActor(String actors) {
-    return 'Akteur $actors';
-  }
-
-  @override
   String watchFilterSince(int seq) {
     return 'nach #$seq';
   }
 
   @override
-  String get watchProjects => 'Projekte';
+  String get watchKeyReplay => 'Wiederholen';
 
   @override
-  String get watchProjectsHelp =>
-      'Wird an den Server gesendet. Ohne Auswahl werden alle Projekte verfolgt.';
+  String get watchReplayNow => 'Ab jetzt folgen';
 
   @override
-  String get watchTypes => 'Ereignistypen';
+  String get watchAddSearch => 'Personen, Projekte, Ereignistypen suchen';
 
   @override
-  String get watchTypesHelp =>
-      'Durch Kommas getrennt, an den Server gesendet. Ein * am Ende passt auf einen Anfang, etwa task.*.';
+  String get watchAddHelp =>
+      'Projekte und Typen gehen an den Server; Personen werden auf diesem Gerät abgeglichen. Gib ein Muster wie task.* oder einen Handle wie @pax ein, um es hinzuzufügen.';
 
   @override
-  String get watchActors => 'Akteure';
-
-  @override
-  String get watchActorsHelp =>
-      'Handles oder IDs, durch Kommas getrennt. Wird auf diesem Gerät verglichen, wie bei tix watch.';
+  String get watchAsTyped => 'wie eingegeben';
 
   @override
   String get watchReplay => 'Ab Sequenznummer wiederholen';

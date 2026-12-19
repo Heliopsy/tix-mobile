@@ -1126,6 +1126,7 @@ class GalleryActivity extends StatelessWidget {
         onExclude: () {},
         excludeLabel: 'Leave out',
       ),
+      TixFilterOption(label: 'task.*', selected: true, onTap: () {}),
       Wrap(
         children: [
           TixMetaLink(label: 'Task', onTap: () {}),

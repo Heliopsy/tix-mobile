@@ -5997,59 +5997,6 @@
       }
     }
   },
-  "watchFilters": "Filters",
-  "@watchFilters": {
-    "description": "Button and sheet title: Watch filters"
-  },
-  "watchFiltersCount": "Filters ({count})",
-  "@watchFiltersCount": {
-    "description": "Watch filters button with how many are set",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "watchAllTypes": "Every type",
-  "@watchAllTypes": {
-    "description": "Filter chip: no event type filter"
-  },
-  "watchFiltering": "Filtering on {filters}",
-  "@watchFiltering": {
-    "description": "Line under the Watch filters naming what is in force",
-    "placeholders": {
-      "filters": {
-        "type": "String"
-      }
-    }
-  },
-  "watchFilterProject": "project {projects}",
-  "@watchFilterProject": {
-    "description": "Part of the Watch filter line",
-    "placeholders": {
-      "projects": {
-        "type": "String"
-      }
-    }
-  },
-  "watchFilterType": "type {types}",
-  "@watchFilterType": {
-    "description": "Part of the Watch filter line",
-    "placeholders": {
-      "types": {
-        "type": "String"
-      }
-    }
-  },
-  "watchFilterActor": "actor {actors}",
-  "@watchFilterActor": {
-    "description": "Part of the Watch filter line",
-    "placeholders": {
-      "actors": {
-        "type": "String"
-      }
-    }
-  },
   "watchFilterSince": "after #{seq}",
   "@watchFilterSince": {
     "description": "Part of the Watch filter line: replaying after a sequence number",
@@ -6059,29 +6006,25 @@
       }
     }
   },
-  "watchProjects": "Projects",
-  "@watchProjects": {
-    "description": "Label of the project choices in the Watch filters"
+  "watchKeyReplay": "Replay",
+  "@watchKeyReplay": {
+    "description": "Watch: pill name, button and sheet title for replaying from a sequence number"
   },
-  "watchProjectsHelp": "Sent to the server. None picked follows every project.",
-  "@watchProjectsHelp": {
-    "description": "Help under the Watch project choices"
+  "watchReplayNow": "Follow from now",
+  "@watchReplayNow": {
+    "description": "Watch replay sheet: drop the replay point and follow new events only"
   },
-  "watchTypes": "Event types",
-  "@watchTypes": {
-    "description": "Label of the event type field in the Watch filters"
+  "watchAddSearch": "Search people, projects, event types",
+  "@watchAddSearch": {
+    "description": "Hint of the search field in Watch's Add filter sheet"
   },
-  "watchTypesHelp": "Comma separated, sent to the server. A trailing * matches a prefix, as in task.*.",
-  "@watchTypesHelp": {
-    "description": "Help under the event type field"
+  "watchAddHelp": "Projects and types go to the server; people are matched on this device. Type a pattern such as task.* or a handle such as @pax to add it.",
+  "@watchAddHelp": {
+    "description": "Explanation under the search in Watch's Add filter sheet"
   },
-  "watchActors": "Actors",
-  "@watchActors": {
-    "description": "Label of the actor field in the Watch filters"
-  },
-  "watchActorsHelp": "Handles or ids, comma separated. Matched on this device, as tix watch does.",
-  "@watchActorsHelp": {
-    "description": "Help under the actor field"
+  "watchAsTyped": "as typed",
+  "@watchAsTyped": {
+    "description": "Note beside an Add filter option made from what the reader typed"
   },
   "watchReplay": "Replay from sequence number",
   "@watchReplay": {

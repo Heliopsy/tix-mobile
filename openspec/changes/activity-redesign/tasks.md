@@ -13,4 +13,4 @@
 - [x] Strings in en, bg, de and fr
 - [x] Widget tests at a phone and a desktop width
 - [ ] Goldens for the activity pill and filter option
-- [ ] Watch: share the activity pills for its project, type and actor terms
+- [x] Watch: share the activity pills for its project, type and actor terms

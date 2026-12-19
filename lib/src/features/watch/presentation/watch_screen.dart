@@ -263,7 +263,7 @@ class _Feed extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Filters(projects: projects),
+        _Filters(projects: projects, actors: actors),
         for (final n in notices)
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -301,10 +301,26 @@ class _NoticeWithAction extends StatelessWidget {
   );
 }
 
+/// The actor [value] names, as the filter holds it: an id or a handle,
+/// with or without its `@`.
+Actor? _actorFor(Map<String, Actor> actors, String value) {
+  if (actors[value] case final a?) return a;
+  final handle = (value.startsWith('@') ? value.substring(1) : value)
+      .toLowerCase();
+  for (final a in actors.values) {
+    if (a.handle.toLowerCase() == handle) return a;
+  }
+  return null;
+}
+
+/// The filter bar, drawn as Activity draws its own: a pill per term with a
+/// remove button and Clear all, then Add filter, Replay and the type
+/// quick filters.
 class _Filters extends ConsumerWidget {
-  const _Filters({required this.projects});
+  const _Filters({required this.projects, required this.actors});
 
   final Map<String, Project> projects;
+  final Map<String, Actor> actors;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -312,20 +328,67 @@ class _Filters extends ConsumerWidget {
     final q = ref.watch(watchFilterProvider);
     void set(WatchQuery next) =>
         ref.read(watchFilterProvider.notifier).change((_) => next);
-    final described = [
-      if (q.projectIds.isNotEmpty)
-        l10n.watchFilterProject(
-          q.projectIds.map((id) => projects[id]?.key ?? id).join(', '),
+    Future<void> replay() =>
+        showTixSheet<void>(context, builder: (_) => const WatchReplaySheet());
+    Widget projectPill(String id) {
+      final p = projects[id];
+      return TixTermPill(
+        key: Key('watch.pill.project.$id'),
+        name: l10n.activityKeyProject,
+        value: p == null ? id : (p.name.isEmpty ? p.key : p.name),
+        leading: p == null ? null : ProjectMark.of(p, size: 18),
+        removeLabel: l10n.filterRemoveTerm(p?.key ?? id),
+        onRemove: () => set(
+          q.copyWith(projectIds: [...q.projectIds.where((x) => x != id)]),
         ),
-      if (q.types.isNotEmpty) l10n.watchFilterType(q.types.join(', ')),
-      if (q.actors.isNotEmpty) l10n.watchFilterActor(q.actors.join(', ')),
-      if (q.since case final since?) l10n.watchFilterSince(since),
+      );
+    }
+
+    Widget actorPill(String who) {
+      final a = _actorFor(actors, who);
+      return TixTermPill(
+        key: Key('watch.pill.actor.$who'),
+        name: l10n.activityKeyPerson,
+        value: a == null || a.displayName.trim().isEmpty
+            ? who
+            : a.displayName.trim(),
+        leading: a == null
+            ? null
+            : ActorAvatar(
+                actorId: a.id,
+                label: a.displayName.isEmpty ? a.handle : a.displayName,
+                digest: a.avatarImage,
+                size: 18,
+              ),
+        removeLabel: l10n.filterRemoveTerm(who),
+        onRemove: () =>
+            set(q.copyWith(actors: [...q.actors.where((x) => x != who)])),
+      );
+    }
+
+    final pills = <Widget>[
+      for (final id in q.projectIds) projectPill(id),
+      for (final type in q.types)
+        TixTermPill(
+          key: Key('watch.pill.type.$type'),
+          name: l10n.watchType,
+          value: type,
+          removeLabel: l10n.filterRemoveTerm(type),
+          onRemove: () =>
+              set(q.copyWith(types: [...q.types.where((x) => x != type)])),
+        ),
+      for (final who in q.actors) actorPill(who),
+      if (q.since case final since?)
+        TixTermPill(
+          key: const Key('watch.pill.since'),
+          name: l10n.watchKeyReplay,
+          value: l10n.watchFilterSince(since),
+          flipLabel: l10n.watchReplay,
+          onFlip: () => unawaited(replay()),
+          removeLabel: l10n.filterRemoveTerm(l10n.watchFilterSince(since)),
+          onRemove: () => set(q.copyWith(since: () => null)),
+        ),
     ];
-    final count =
-        (q.projectIds.isEmpty ? 0 : 1) +
-        (q.types.isEmpty ? 0 : 1) +
-        (q.actors.isEmpty ? 0 : 1) +
-        (q.since == null ? 0 : 1);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         TixSpace.s4,
@@ -335,195 +398,344 @@ class _Filters extends ConsumerWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Wrap(
-            spacing: TixSpace.s2,
-            runSpacing: TixSpace.s2,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              TixFilterChip(
-                key: const Key('watch.type.all'),
-                label: l10n.watchAllTypes,
-                selected: q.types.isEmpty,
-                onSelected: (_) => set(q.copyWith(types: const [])),
+          if (pills.isNotEmpty) ...[
+            Semantics(
+              container: true,
+              label: l10n.auditActive,
+              child: Wrap(
+                key: const Key('watch.filtering'),
+                spacing: TixSpace.s1,
+                runSpacing: TixSpace.s1,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  ...pills,
+                  TixButton.quiet(
+                    key: const Key('watch.clear'),
+                    label: l10n.activityClearAll,
+                    size: TixButtonSize.small,
+                    onPressed: () => set(const WatchQuery()),
+                  ),
+                ],
               ),
-              for (final t in _quickTypes)
-                TixFilterChip(
-                  key: Key('watch.type.$t'),
-                  label: t,
-                  selected: q.types.contains(t),
-                  onSelected: (on) => set(
-                    q.copyWith(
-                      types: on
-                          ? [...q.types, t]
-                          : [...q.types.where((x) => x != t)],
+            ),
+            const SizedBox(height: TixSpace.s2),
+          ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                TixButton(
+                  key: const Key('watch.add'),
+                  label: l10n.activityAddFilter,
+                  icon: Icons.add,
+                  size: TixButtonSize.small,
+                  onPressed: () => unawaited(
+                    showTixSheet<void>(
+                      context,
+                      builder: (_) => const WatchAddFilter(),
                     ),
                   ),
                 ),
-              TixButton(
-                key: const Key('watch.filters'),
-                label: count == 0
-                    ? l10n.watchFilters
-                    : l10n.watchFiltersCount(count),
-                icon: Icons.tune,
-                size: TixButtonSize.small,
-                onPressed: () async {
-                  final next = await showTixSheet<WatchQuery>(
-                    context,
-                    builder: (_) => WatchFilterForm(query: q),
-                  );
-                  if (next != null) set(next);
-                },
-              ),
-              if (!q.isEmpty)
-                TixButton.quiet(
-                  key: const Key('watch.clear'),
-                  label: l10n.auditClear,
+                const SizedBox(width: TixSpace.s2),
+                TixButton(
+                  key: const Key('watch.replay'),
+                  label: q.since == null
+                      ? l10n.watchKeyReplay
+                      : l10n.watchFilterSince(q.since!),
+                  icon: Icons.history,
+                  intent: q.since == null
+                      ? TixButtonIntent.secondary
+                      : TixButtonIntent.primary,
                   size: TixButtonSize.small,
-                  onPressed: () => set(const WatchQuery()),
+                  onPressed: () => unawaited(replay()),
                 ),
-            ],
-          ),
-          if (described.isNotEmpty) ...[
-            const SizedBox(height: TixSpace.s2),
-            Text(
-              l10n.watchFiltering(described.join(' · ')),
-              key: const Key('watch.filtering'),
-              style: Theme.of(context).textTheme.bodySmall,
+                for (final type in _quickTypes) ...[
+                  const SizedBox(width: TixSpace.s2),
+                  TixFilterChip(
+                    key: Key('watch.type.$type'),
+                    label: type,
+                    selected: q.types.contains(type),
+                    onSelected: (on) => set(
+                      q.copyWith(
+                        types: on
+                            ? [...q.types, type]
+                            : [...q.types.where((x) => x != type)],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ],
+          ),
         ],
       ),
     );
   }
 }
 
-/// Narrows Watch by project, event type and actor, and replays from a
-/// sequence number.
-class WatchFilterForm extends ConsumerStatefulWidget {
-  /// A form starting from [query].
-  const WatchFilterForm({required this.query, super.key});
+/// One choice of Watch's Add filter.
+class _Option {
+  const _Option({
+    required this.id,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.note = '',
+    this.leading,
+  });
 
-  /// The current query.
-  final WatchQuery query;
+  final String id;
+  final String label;
+  final String note;
+  final Widget? leading;
+  final bool selected;
+  final VoidCallback onTap;
 
-  @override
-  ConsumerState<WatchFilterForm> createState() => _WatchFilterFormState();
+  bool matches(String q) =>
+      q.isEmpty ||
+      label.toLowerCase().contains(q) ||
+      note.toLowerCase().contains(q);
 }
 
-class _WatchFilterFormState extends ConsumerState<WatchFilterForm> {
-  late final _types = TextEditingController(
-    text: widget.query.types.join(', '),
-  );
-  late final _actors = TextEditingController(
-    text: widget.query.actors.join(', '),
-  );
-  late final _since = TextEditingController(
-    text: widget.query.since?.toString() ?? '',
-  );
-  late Set<String> _projects = {...widget.query.projectIds};
+/// Add filter for Watch: the people, projects and event types it can be
+/// narrowed by, with a search over all of them, as Activity's sheet offers
+/// them. Choosing an option adds it, or takes it out when it is in force.
+/// What the search holds is offered as a type pattern, or as a handle when
+/// it starts with `@`. Watch cannot exclude, so there is no exclude button.
+class WatchAddFilter extends ConsumerStatefulWidget {
+  /// The sheet.
+  const WatchAddFilter({super.key});
 
   @override
-  void dispose() {
-    _types.dispose();
-    _actors.dispose();
-    _since.dispose();
-    super.dispose();
-  }
+  ConsumerState<WatchAddFilter> createState() => _WatchAddFilterState();
+}
 
-  static List<String> _split(String text) => [
-    for (final part in text.split(RegExp(r'[,\s]+')))
-      if (part.trim().isNotEmpty) part.trim(),
-  ];
+class _WatchAddFilterState extends ConsumerState<WatchAddFilter> {
+  var _query = '';
+
+  static final _typePattern = RegExp(r'^[a-z_]+(\.[a-z_]+)*(\.\*|\*)?$');
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    const gap = SizedBox(height: TixSpace.s3);
+    final t = context.tix;
+    final q = ref.watch(watchFilterProvider);
     final projects = ref.watch(watchProjectsProvider);
-    return TixSheetBody(
-      title: l10n.watchFilters,
-      actions: [
-        TixButton.quiet(
-          label: l10n.cancel,
-          onPressed: () => Navigator.of(context).pop(),
+    final actors = ref.watch(watchActorsProvider).value ?? const {};
+    final seen = ref.watch(
+      watchFeedProvider.select(
+        (f) => ({for (final e in f.events) e.type}.toList()..sort()).join(' '),
+      ),
+    );
+    void set(WatchQuery next) =>
+        ref.read(watchFilterProvider.notifier).change((_) => next);
+    List<String> toggled(List<String> list, String v) =>
+        list.contains(v) ? [...list.where((x) => x != v)] : [...list, v];
+    final typed = _query.trim();
+    final search = typed.toLowerCase();
+
+    _Option actorOption(String value, {Actor? actor, String note = ''}) =>
+        _Option(
+          id: 'actor.$value',
+          label: actor == null || actor.displayName.trim().isEmpty
+              ? value
+              : actor.displayName.trim(),
+          note: actor == null || actor.handle.isEmpty
+              ? note
+              : '@${actor.handle}',
+          leading: actor == null
+              ? const Icon(Icons.person_outline, size: 18)
+              : ActorAvatar(
+                  actorId: actor.id,
+                  label: actor.displayName.isEmpty
+                      ? actor.handle
+                      : actor.displayName,
+                  digest: actor.avatarImage,
+                  size: 22,
+                ),
+          selected: q.actors.contains(value),
+          onTap: () => set(q.copyWith(actors: toggled(q.actors, value))),
+        );
+    _Option typeOption(String type, {String note = ''}) => _Option(
+      id: 'type.$type',
+      label: type,
+      note: note,
+      selected: q.types.contains(type),
+      onTap: () => set(q.copyWith(types: toggled(q.types, type))),
+    );
+
+    final people = [
+      for (final a in actors.values)
+        actorOption(a.handle.isEmpty ? a.id : '@${a.handle}', actor: a),
+      for (final v in q.actors)
+        if (_actorFor(actors, v) == null) actorOption(v),
+    ];
+    if (typed.length > 1 &&
+        typed.startsWith('@') &&
+        !people.any((o) => o.id == 'actor.$typed') &&
+        _actorFor(actors, typed) == null) {
+      people.add(actorOption(typed, note: l10n.watchAsTyped));
+    }
+    final types = [
+      for (final type in {
+        ..._quickTypes,
+        ...seen.split(' ').where((x) => x.isNotEmpty),
+        ...q.types,
+      })
+        typeOption(type),
+    ];
+    if (_typePattern.hasMatch(typed) &&
+        !types.any((o) => o.id == 'type.$typed')) {
+      types.add(typeOption(typed, note: l10n.watchAsTyped));
+    }
+    final projectOptions = [
+      for (final p in projects.value ?? const <Project>[])
+        _Option(
+          id: 'project.${p.key}',
+          label: p.name.isEmpty ? p.key : p.name,
+          note: p.key,
+          leading: ProjectMark.of(p, size: 22),
+          selected: q.projectIds.contains(p.id),
+          onTap: () => set(q.copyWith(projectIds: toggled(q.projectIds, p.id))),
         ),
+    ];
+    final sections = [
+      for (final (id, title, options) in [
+        ('person', l10n.activityKeyPerson, people),
+        ('project', l10n.activityKeyProject, projectOptions),
+        ('type', l10n.watchType, types),
+      ])
+        if (options.where((o) => o.matches(search)).toList() case final kept
+            when kept.isNotEmpty)
+          (id, title, kept),
+    ];
+    return TixSheetBody(
+      title: l10n.activityAddFilter,
+      actions: [
         TixButton.primary(
-          key: const Key('watch.apply'),
-          label: l10n.auditApply,
-          onPressed: () {
-            final since = int.tryParse(_since.text.trim());
-            Navigator.of(context).pop(
-              WatchQuery(
-                projectIds: [..._projects],
-                types: _split(_types.text),
-                actors: _split(_actors.text),
-                since: since == null || since <= 0 ? null : since,
-              ),
-            );
-          },
+          key: const Key('watch.add.done'),
+          label: l10n.activityDone,
+          onPressed: () => Navigator.of(context).pop(),
         ),
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TixFieldLabel(l10n.watchProjects),
+          TixSearchField(
+            fieldKey: const Key('watch.add.search'),
+            hint: l10n.watchAddSearch,
+            onChanged: (v) => setState(() => _query = v),
+          ),
           const SizedBox(height: TixSpace.s1),
           Text(
-            l10n.watchProjectsHelp,
-            style: Theme.of(context).textTheme.bodySmall,
+            l10n.watchAddHelp,
+            style: TextStyle(fontSize: TixText.xs, color: t.muted),
           ),
-          const SizedBox(height: TixSpace.s2),
-          switch (projects) {
-            AsyncData(:final value) => Wrap(
-              spacing: TixSpace.s2,
-              runSpacing: TixSpace.s2,
-              children: [
-                for (final p in value)
-                  TixFilterChip(
-                    key: Key('watch.project.${p.key}'),
-                    label: p.name.isEmpty ? p.key : '${p.name} (${p.key})',
-                    selected: _projects.contains(p.id),
-                    onSelected: (on) => setState(
-                      () => _projects = on
-                          ? {..._projects, p.id}
-                          : ({..._projects}..remove(p.id)),
-                    ),
-                  ),
-              ],
+          if (projects.hasError) ...[
+            const SizedBox(height: TixSpace.s2),
+            ErrorState(
+              error: projects.error!,
+              compact: true,
+              onRetry: () => ref.invalidate(watchProjectsProvider),
             ),
-            AsyncError(:final error) => TixNotice(
-              errorMessage(l10n, error),
-              tone: TixNoticeTone.danger,
+          ] else if (projects.isLoading)
+            const SkeletonList(rows: 3, inline: true),
+          for (final (id, title, options) in sections) ...[
+            SectionHeader(
+              key: Key('watch.add.$id'),
+              title: title,
+              padding: const EdgeInsets.only(
+                top: TixSpace.s4,
+                bottom: TixSpace.s1,
+              ),
             ),
-            _ => const SkeletonBox(height: TixSize.controlSmall),
-          },
-          gap,
-          TixTextField(
-            fieldKey: const Key('watch.types'),
-            label: l10n.watchTypes,
-            help: l10n.watchTypesHelp,
-            hint: 'task.*',
-            controller: _types,
-          ),
-          gap,
-          TixTextField(
-            fieldKey: const Key('watch.actors'),
-            label: l10n.watchActors,
-            help: l10n.watchActorsHelp,
-            hint: '@pax',
-            controller: _actors,
-          ),
-          gap,
-          TixTextField(
-            fieldKey: const Key('watch.since'),
-            label: l10n.watchReplay,
-            help: l10n.watchReplayHelp,
-            controller: _since,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          ),
+            for (final o in options)
+              TixFilterOption(
+                key: Key('watch.option.${o.id}'),
+                label: o.label,
+                note: o.note,
+                leading: o.leading,
+                selected: o.selected,
+                onTap: o.onTap,
+              ),
+          ],
+          if (sections.isEmpty && !projects.isLoading)
+            Padding(
+              padding: const EdgeInsets.all(TixSpace.s4),
+              child: Text(
+                l10n.activityAddNone,
+                style: TextStyle(color: t.muted),
+              ),
+            ),
         ],
+      ),
+    );
+  }
+}
+
+/// Replays Watch from a sequence number, or follows from now again.
+class WatchReplaySheet extends ConsumerStatefulWidget {
+  /// The sheet.
+  const WatchReplaySheet({super.key});
+
+  @override
+  ConsumerState<WatchReplaySheet> createState() => _WatchReplaySheetState();
+}
+
+class _WatchReplaySheetState extends ConsumerState<WatchReplaySheet> {
+  late final _since = TextEditingController(
+    text: ref.read(watchFilterProvider).since?.toString() ?? '',
+  );
+
+  @override
+  void dispose() {
+    _since.dispose();
+    super.dispose();
+  }
+
+  void _apply(int? since) {
+    ref
+        .read(watchFilterProvider.notifier)
+        .change((q) => q.copyWith(since: () => since));
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final on = ref.watch(watchFilterProvider.select((q) => q.since != null));
+    return TixSheetBody(
+      title: l10n.watchKeyReplay,
+      actions: [
+        if (on)
+          TixButton.quiet(
+            key: const Key('watch.replay.clear'),
+            label: l10n.watchReplayNow,
+            onPressed: () => _apply(null),
+          )
+        else
+          TixButton.quiet(
+            label: l10n.cancel,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        TixButton.primary(
+          key: const Key('watch.apply'),
+          label: l10n.auditApply,
+          onPressed: () {
+            final since = int.tryParse(_since.text.trim());
+            _apply(since == null || since <= 0 ? null : since);
+          },
+        ),
+      ],
+      child: TixTextField(
+        fieldKey: const Key('watch.since'),
+        label: l10n.watchReplay,
+        help: l10n.watchReplayHelp,
+        controller: _since,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       ),
     );
   }

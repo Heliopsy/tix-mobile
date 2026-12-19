@@ -159,14 +159,15 @@ class TixTermPill extends StatelessWidget {
 
 /// One choice in a filter menu: a picture or icon, the words, a note such
 /// as the handle, and a button that excludes it instead. A check marks it
-/// when it is in force, a slashed circle when it is excluded.
+/// when it is in force, a slashed circle when it is excluded. Without
+/// [onExclude] there is no exclude button, for filters that cannot exclude.
 class TixFilterOption extends StatelessWidget {
   /// An option labelled [label].
   const TixFilterOption({
     required this.label,
     required this.onTap,
-    required this.onExclude,
-    required this.excludeLabel,
+    this.onExclude,
+    this.excludeLabel,
     this.note = '',
     this.leading,
     this.selected = false,
@@ -192,11 +193,11 @@ class TixFilterOption extends StatelessWidget {
   /// Adds it, or takes it out when it is in force.
   final VoidCallback onTap;
 
-  /// Excludes it, or takes the exclusion out.
-  final VoidCallback onExclude;
+  /// Excludes it, or takes the exclusion out; null when it cannot be.
+  final VoidCallback? onExclude;
 
   /// What a screen reader says for the exclude button.
-  final String excludeLabel;
+  final String? excludeLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -248,13 +249,16 @@ class TixFilterOption extends StatelessWidget {
                 ),
               ),
               if (selected) Icon(Icons.check, size: 18, color: t.accent),
-              IconButton(
-                tooltip: excludeLabel,
-                isSelected: excluded,
-                onPressed: onExclude,
-                icon: Icon(Icons.block, size: 18, color: t.muted),
-                selectedIcon: Icon(Icons.block, size: 18, color: t.danger),
-              ),
+              if (onExclude case final exclude?)
+                IconButton(
+                  tooltip: excludeLabel,
+                  isSelected: excluded,
+                  onPressed: exclude,
+                  icon: Icon(Icons.block, size: 18, color: t.muted),
+                  selectedIcon: Icon(Icons.block, size: 18, color: t.danger),
+                )
+              else
+                const SizedBox(width: TixSpace.s3),
             ],
           ),
         ),
