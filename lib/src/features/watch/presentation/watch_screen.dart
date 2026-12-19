@@ -422,52 +422,49 @@ class _Filters extends ConsumerWidget {
             ),
             const SizedBox(height: TixSpace.s2),
           ],
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                TixButton(
-                  key: const Key('watch.add'),
-                  label: l10n.activityAddFilter,
-                  icon: Icons.add,
-                  size: TixButtonSize.small,
-                  onPressed: () => unawaited(
-                    showTixSheet<void>(
-                      context,
-                      builder: (_) => const WatchAddFilter(),
+          Wrap(
+            spacing: TixSpace.s2,
+            runSpacing: TixSpace.s2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              TixButton(
+                key: const Key('watch.add'),
+                label: l10n.activityAddFilter,
+                icon: Icons.add,
+                size: TixButtonSize.small,
+                onPressed: () => unawaited(
+                  showTixSheet<void>(
+                    context,
+                    builder: (_) => const WatchAddFilter(),
+                  ),
+                ),
+              ),
+              TixButton(
+                key: const Key('watch.replay'),
+                label: q.since == null
+                    ? l10n.watchKeyReplay
+                    : l10n.watchFilterSince(q.since!),
+                icon: Icons.history,
+                intent: q.since == null
+                    ? TixButtonIntent.secondary
+                    : TixButtonIntent.primary,
+                size: TixButtonSize.small,
+                onPressed: () => unawaited(replay()),
+              ),
+              for (final type in _quickTypes)
+                TixFilterChip(
+                  key: Key('watch.type.$type'),
+                  label: type,
+                  selected: q.types.contains(type),
+                  onSelected: (on) => set(
+                    q.copyWith(
+                      types: on
+                          ? [...q.types, type]
+                          : [...q.types.where((x) => x != type)],
                     ),
                   ),
                 ),
-                const SizedBox(width: TixSpace.s2),
-                TixButton(
-                  key: const Key('watch.replay'),
-                  label: q.since == null
-                      ? l10n.watchKeyReplay
-                      : l10n.watchFilterSince(q.since!),
-                  icon: Icons.history,
-                  intent: q.since == null
-                      ? TixButtonIntent.secondary
-                      : TixButtonIntent.primary,
-                  size: TixButtonSize.small,
-                  onPressed: () => unawaited(replay()),
-                ),
-                for (final type in _quickTypes) ...[
-                  const SizedBox(width: TixSpace.s2),
-                  TixFilterChip(
-                    key: Key('watch.type.$type'),
-                    label: type,
-                    selected: q.types.contains(type),
-                    onSelected: (on) => set(
-                      q.copyWith(
-                        types: on
-                            ? [...q.types, type]
-                            : [...q.types.where((x) => x != type)],
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+            ],
           ),
         ],
       ),

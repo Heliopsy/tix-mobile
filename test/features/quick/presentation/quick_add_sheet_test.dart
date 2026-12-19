@@ -289,10 +289,7 @@ void main() {
     await type(tester, 'Fix status:do');
     final suggestions = find.byKey(const Key('quickAdd.suggestions'));
     expect(
-      find.descendant(
-        of: suggestions,
-        matching: find.text('status:doing · Doing'),
-      ),
+      find.descendant(of: suggestions, matching: find.text('status:doing')),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const Key('quickAdd.suggest.status:doing')));
