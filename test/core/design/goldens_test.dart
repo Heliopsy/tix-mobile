@@ -104,6 +104,8 @@ void main() {
     'live': () => const GalleryBlock(title: 'Live', child: GalleryLive()),
     'panes': () => const GalleryBlock(title: 'Panes', child: GalleryPanes()),
     'graph': () => const GalleryBlock(title: 'Graph', child: GalleryGraph()),
+    'activity': () =>
+        const GalleryBlock(title: 'Activity', child: GalleryActivity()),
   };
   Widget choices() =>
       const GalleryBlock(title: 'Choices', child: GalleryChoices());
