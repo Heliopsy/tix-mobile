@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.30.0](https://github.com/Heliopsy/tix-mobile/compare/v0.29.0...v0.30.0) (2026-12-19)
+
+
+### Features
+
+* **api:** send Accept-Language with the app's language ([#209](https://github.com/Heliopsy/tix-mobile/issues/209)) ([db929da](https://github.com/Heliopsy/tix-mobile/commit/db929da36bb3a14397cbcb7809beb8600c69a2f5))
+* share Activity's filter pills with Live events and complete status: in quick add ([#208](https://github.com/Heliopsy/tix-mobile/issues/208)) ([e958816](https://github.com/Heliopsy/tix-mobile/commit/e958816636bc1e8733952e4eb21c99b5e34be3fb))
+
 ## [0.29.0](https://github.com/Heliopsy/tix-mobile/compare/v0.28.0...v0.29.0) (2026-12-18)
 
 
