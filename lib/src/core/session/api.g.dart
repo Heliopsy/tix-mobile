@@ -109,23 +109,81 @@ final class CredentialRefusalsProvider
 String _$credentialRefusalsHash() =>
     r'abe70c76bdadf26e0ccb1af7f666fb4905c0ab6a';
 
-/// How API clients are built. Each one presenting a credential reports the
-/// `401`s it gets to [credentialRefusals], so a refused session is noticed
-/// once, whichever screen or background job sent the request.
+/// Reads the language the app shows now, for `Accept-Language`.
+
+@ProviderFor(requestLanguage)
+final requestLanguageProvider = RequestLanguageProvider._();
+
+/// Reads the language the app shows now, for `Accept-Language`.
+
+final class RequestLanguageProvider
+    extends
+        $FunctionalProvider<
+          String Function(),
+          String Function(),
+          String Function()
+        >
+    with $Provider<String Function()> {
+  /// Reads the language the app shows now, for `Accept-Language`.
+  RequestLanguageProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'requestLanguageProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$requestLanguageHash();
+
+  @$internal
+  @override
+  $ProviderElement<String Function()> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  String Function() create(Ref ref) {
+    return requestLanguage(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String Function() value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String Function()>(value),
+    );
+  }
+}
+
+String _$requestLanguageHash() => r'10a10b7b61b4d5c5471b5c5924982aa6d592bb3f';
+
+/// How API clients are built. Every one asks for the app's language on each
+/// request, so tix words its sentences and labels the way the app does. Each
+/// one presenting a credential reports the `401`s it gets to
+/// [credentialRefusals], so a refused session is noticed once, whichever
+/// screen or background job sent the request.
 
 @ProviderFor(tixApiFactory)
 final tixApiFactoryProvider = TixApiFactoryProvider._();
 
-/// How API clients are built. Each one presenting a credential reports the
-/// `401`s it gets to [credentialRefusals], so a refused session is noticed
-/// once, whichever screen or background job sent the request.
+/// How API clients are built. Every one asks for the app's language on each
+/// request, so tix words its sentences and labels the way the app does. Each
+/// one presenting a credential reports the `401`s it gets to
+/// [credentialRefusals], so a refused session is noticed once, whichever
+/// screen or background job sent the request.
 
 final class TixApiFactoryProvider
     extends $FunctionalProvider<TixApiFactory, TixApiFactory, TixApiFactory>
     with $Provider<TixApiFactory> {
-  /// How API clients are built. Each one presenting a credential reports the
-  /// `401`s it gets to [credentialRefusals], so a refused session is noticed
-  /// once, whichever screen or background job sent the request.
+  /// How API clients are built. Every one asks for the app's language on each
+  /// request, so tix words its sentences and labels the way the app does. Each
+  /// one presenting a credential reports the `401`s it gets to
+  /// [credentialRefusals], so a refused session is noticed once, whichever
+  /// screen or background job sent the request.
   TixApiFactoryProvider._()
     : super(
         from: null,
@@ -159,4 +217,4 @@ final class TixApiFactoryProvider
   }
 }
 
-String _$tixApiFactoryHash() => r'4429810cc0fa2f50f38869ca5a0adb8b2a2a0478';
+String _$tixApiFactoryHash() => r'fef058c4178016eaf007edc6c8d00bb9f5f7cf80';

@@ -16,6 +16,12 @@ class TixTransport {
   /// The connection's HTTP client.
   final Dio dio;
 
+  /// The language code every request asks tix to answer in, read as each
+  /// request goes out so a switch applies at once; empty asks for none.
+  String Function() language = _noLanguage;
+
+  static String _noLanguage() => '';
+
   /// [value] escaped as one path segment.
   String segment(String value) => Uri.encodeComponent(value);
 
@@ -215,6 +221,7 @@ class TixTransport {
     Map<String, String?>? headers,
     bool notModifiedIsOk = false,
   }) async {
+    final lang = language();
     try {
       return await dio.request<Object?>(
         path,
@@ -231,6 +238,7 @@ class TixTransport {
               : null,
           headers: {
             'Accept': ?accept,
+            if (lang.isNotEmpty) 'Accept-Language': lang,
             for (final MapEntry(:key, :value) in (headers ?? const {}).entries)
               key: ?value,
           },
