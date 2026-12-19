@@ -51,6 +51,23 @@ void main() {
     expect(adapter.requests.last.headers.containsKey('X-Tix-Client'), isFalse);
   });
 
+  test(
+    'Accept-Language is read per request, and left out when empty',
+    () async {
+      final client = api();
+      await client.project.list();
+      var lang = 'bg';
+      client.transport.language = () => lang;
+      await client.project.list();
+      lang = 'fr';
+      await client.project.list();
+      final sent = [
+        for (final r in adapter.requests) r.headers['Accept-Language'],
+      ];
+      expect(sent, [null, 'bg', 'fr']);
+    },
+  );
+
   test('no content answers void, and null where content is optional', () async {
     answer = (_) => const FakeResponse(204, '');
     await api().task.star('a/b');

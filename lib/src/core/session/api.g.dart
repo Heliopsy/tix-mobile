@@ -217,4 +217,4 @@ final class TixApiFactoryProvider
   }
 }
 
-String _$tixApiFactoryHash() => r'177366d2828600ea923eaa9371c40b65b21da200';
+String _$tixApiFactoryHash() => r'fef058c4178016eaf007edc6c8d00bb9f5f7cf80';

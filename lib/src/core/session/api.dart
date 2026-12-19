@@ -6,7 +6,6 @@ import 'dart:ui';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/storage/providers.dart';
-import 'package:tix_mobile/src/data/api/accept_language.dart';
 import 'package:tix_mobile/src/data/api/refusals.dart';
 import 'package:tix_mobile/src/data/api/tix_api.dart';
 import 'package:tix_mobile/src/data/repositories/settings_repository.dart';
@@ -72,7 +71,7 @@ TixApiFactory tixApiFactory(Ref ref) {
   final language = ref.watch(requestLanguageProvider);
   return (baseUrl, credential, {tenant}) {
     final api = build(baseUrl, credential, tenant: tenant);
-    api.transport.dio.interceptors.add(AcceptLanguageInterceptor(language));
+    api.transport.language = language;
     if (credential != null && credential.secret.isNotEmpty) {
       api.transport.dio.interceptors.add(
         RefusalInterceptor(credential, refusals.report),

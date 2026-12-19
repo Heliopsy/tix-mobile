@@ -17,4 +17,4 @@ Bulgarian labels from the app.
 ## Impact
 
 - Capabilities: `api-client`.
-- Code: `data/api` (an interceptor), `core/session/api.dart` (every client built gets it).
+- Code: `data/api/transport.dart` (the header on every request), `core/session/api.dart` (every client built gets the app's language).
