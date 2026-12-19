@@ -480,7 +480,7 @@ class Completion {
     required this.end,
   });
 
-  /// `#`, `@` or `+`.
+  /// `#`, `@`, `+` or `status:`.
   final String sigil;
 
   /// What follows the sigil so far.
@@ -507,15 +507,19 @@ Completion? completionAt(String text, int cursor) {
     end++;
   }
   if (end - start < 1) return null;
-  final sigil = text[start];
-  if (!'#@+'.contains(sigil)) return null;
+  final word = text.substring(start, end);
+  final sigil = word.startsWith(statusSigil) ? statusSigil : word[0];
+  if (sigil != statusSigil && !'#@+'.contains(sigil)) return null;
   return Completion(
     sigil: sigil,
-    partial: text.substring(start + 1, end),
+    partial: word.substring(sigil.length),
     start: start,
     end: end,
   );
 }
+
+/// The word quick add completes a starting state after, as tix writes it.
+const statusSigil = 'status:';
 
 bool _space(String c) => c == ' ' || c == '\t';
 

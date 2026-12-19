@@ -40,3 +40,13 @@ SHALL name the states it does. The line SHALL still be sent as typed.
 - **GIVEN** a project whose workflow sets `create_in: [todo]`
 - **WHEN** the line `Fix login status:doing` is previewed
 - **THEN** the status chip is marked and the sheet says new tasks start in To do
+
+### Requirement: Quick add completes a starting state
+
+When the word under the cursor starts with `status:`, quick add SHALL offer the states the line's project starts new tasks in: those its workflow's `create_in` lists, or every state when it lists none. With no project picked it SHALL use the project the line would go to, and with none it SHALL offer nothing.
+
+#### Scenario: Limited by create_in
+
+- **GIVEN** a project whose workflow sets `create_in: [todo, doing]`
+- **WHEN** a person types `Fix status:`
+- **THEN** To do and Doing are offered, Done is not, and picking Doing makes the line `Fix status:doing` followed by a space

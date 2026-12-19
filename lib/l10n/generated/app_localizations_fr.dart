@@ -9183,61 +9183,26 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get watchFilters => 'Filtres';
-
-  @override
-  String watchFiltersCount(int count) {
-    return 'Filtres ($count)';
-  }
-
-  @override
-  String get watchAllTypes => 'Tous les types';
-
-  @override
-  String watchFiltering(String filters) {
-    return 'Filtré sur $filters';
-  }
-
-  @override
-  String watchFilterProject(String projects) {
-    return 'projet $projects';
-  }
-
-  @override
-  String watchFilterType(String types) {
-    return 'type $types';
-  }
-
-  @override
-  String watchFilterActor(String actors) {
-    return 'acteur $actors';
-  }
-
-  @override
   String watchFilterSince(int seq) {
     return 'après n° $seq';
   }
 
   @override
-  String get watchProjects => 'Projets';
+  String get watchKeyReplay => 'Rejouer';
 
   @override
-  String get watchProjectsHelp =>
-      'Envoyé au serveur. Sans choix, tous les projets sont suivis.';
+  String get watchReplayNow => 'Suivre à partir de maintenant';
 
   @override
-  String get watchTypes => 'Types d\'événement';
+  String get watchAddSearch =>
+      'Chercher personnes, projets, types d’événements';
 
   @override
-  String get watchTypesHelp =>
-      'Séparés par des virgules, envoyés au serveur. Un * final correspond à un préfixe, comme task.*.';
+  String get watchAddHelp =>
+      'Les projets et les types sont envoyés au serveur ; les personnes sont comparées sur cet appareil. Saisissez un motif comme task.* ou un identifiant comme @pax pour l’ajouter.';
 
   @override
-  String get watchActors => 'Acteurs';
-
-  @override
-  String get watchActorsHelp =>
-      'Identifiants ou pseudos, séparés par des virgules. Comparés sur cet appareil, comme le fait tix watch.';
+  String get watchAsTyped => 'tel que saisi';
 
   @override
   String get watchReplay => 'Rejouer depuis le numéro de séquence';

@@ -9127,61 +9127,25 @@ class AppLocalizationsBg extends AppLocalizations {
   }
 
   @override
-  String get watchFilters => 'Филтри';
-
-  @override
-  String watchFiltersCount(int count) {
-    return 'Филтри ($count)';
-  }
-
-  @override
-  String get watchAllTypes => 'Всички типове';
-
-  @override
-  String watchFiltering(String filters) {
-    return 'Филтрирано по $filters';
-  }
-
-  @override
-  String watchFilterProject(String projects) {
-    return 'проект $projects';
-  }
-
-  @override
-  String watchFilterType(String types) {
-    return 'тип $types';
-  }
-
-  @override
-  String watchFilterActor(String actors) {
-    return 'автор $actors';
-  }
-
-  @override
   String watchFilterSince(int seq) {
     return 'след №$seq';
   }
 
   @override
-  String get watchProjects => 'Проекти';
+  String get watchKeyReplay => 'Повторение';
 
   @override
-  String get watchProjectsHelp =>
-      'Изпраща се на сървъра. Без избран проект се следят всички.';
+  String get watchReplayNow => 'Следи от сега';
 
   @override
-  String get watchTypes => 'Типове събития';
+  String get watchAddSearch => 'Търсене на хора, проекти, типове събития';
 
   @override
-  String get watchTypesHelp =>
-      'Разделени със запетая, изпращат се на сървъра. * накрая значи всички с това начало, например task.*.';
+  String get watchAddHelp =>
+      'Проектите и типовете се изпращат на сървъра; хората се сверяват на това устройство. Напишете шаблон като task.* или потребителско име като @pax, за да го добавите.';
 
   @override
-  String get watchActors => 'Автори';
-
-  @override
-  String get watchActorsHelp =>
-      'Псевдоними или идентификатори, разделени със запетая. Сравняват се на това устройство, както прави tix watch.';
+  String get watchAsTyped => 'както е написано';
 
   @override
   String get watchReplay => 'Повтори от пореден номер';

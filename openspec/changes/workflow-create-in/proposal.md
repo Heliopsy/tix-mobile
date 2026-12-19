@@ -16,6 +16,7 @@ with details form had no status at all, so a task could only start in the initia
   A refusal naming `status` shows under it.
 - Quick add's preview marks a status chip the project's workflow does not start tasks in and names the states it
   does. The line is still sent as typed; a refusal shows the server's reason.
+- Quick add completes `status:` with the states the line's project starts new tasks in.
 - `supportsActivityFilter` drops the special case for development builds past v0.77.0, which only existed while
   tix.lock pinned one.
 - Changing an existing task's status is unaffected.
