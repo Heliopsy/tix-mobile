@@ -449,6 +449,26 @@ class _GlobalQuickAddSheetState extends ConsumerState<GlobalQuickAddSheet> {
               value: a.handle,
             ),
         ];
+      case statusSigil:
+        final project = _currentProject;
+        final workflow = project == null
+            ? null
+            : ref.read(quickWorkflowProvider(project)).value;
+        return [
+          for (final s in rankCompletions(
+            workflow?.createStates ?? const <WorkflowState>[],
+            c.partial,
+            names: (s) => [s.id, s.name],
+            id: (s) => s.id,
+          ))
+            (
+              key: '$statusSigil${s.id}',
+              label: s.name.isEmpty || s.name.toLowerCase() == s.id
+                  ? '$statusSigil${s.id}'
+                  : '$statusSigil${s.id} · ${s.name}',
+              value: s.id,
+            ),
+        ];
       default:
         final projects =
             ref.read(quickProjectsProvider).value ?? const <Project>[];

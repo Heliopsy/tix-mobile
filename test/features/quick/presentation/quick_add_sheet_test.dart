@@ -284,6 +284,62 @@ void main() {
     expect(tester.widget<TextField>(line()).controller!.text, 'Fix @raj ');
   });
 
+  testWidgets('a status completes from the project workflow', (tester) async {
+    await pump(tester, project: 'infra');
+    await type(tester, 'Fix status:do');
+    final suggestions = find.byKey(const Key('quickAdd.suggestions'));
+    expect(
+      find.descendant(
+        of: suggestions,
+        matching: find.text('status:doing · Doing'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('quickAdd.suggest.status:doing')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(line()).controller!.text,
+      'Fix status:doing ',
+    );
+  });
+
+  testWidgets('status completions keep to the states create_in names', (
+    tester,
+  ) async {
+    final def = server.workflow['definition']! as Map<String, Object?>;
+    server.workflow = {
+      ...server.workflow,
+      'definition': {
+        ...def,
+        'create_in': ['todo', 'doing'],
+      },
+    };
+    await pump(tester, project: 'infra');
+    await type(tester, 'Fix status:');
+    final suggestions = find.byKey(const Key('quickAdd.suggestions'));
+    Finder suggest(String state) => find.descendant(
+      of: suggestions,
+      matching: find.byKey(Key('quickAdd.suggest.status:$state')),
+    );
+    expect(suggest('todo'), findsOneWidget);
+    expect(suggest('doing'), findsOneWidget);
+    expect(suggest('done'), findsNothing);
+    expect(suggest('blocked'), findsNothing);
+  });
+
+  testWidgets('status completions follow the default project with none '
+      'picked', (tester) async {
+    await pump(tester);
+    await type(tester, 'Fix status:bl');
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('quickAdd.suggestions')),
+        matching: find.byKey(const Key('quickAdd.suggest.status:blocked')),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a project moves to the picker and leaves the line', (
     tester,
   ) async {

@@ -27,6 +27,14 @@ void main() {
       expect(completionAt('Fix #', 5)!.partial, '');
     });
 
+    test('a status word completes after status:', () {
+      final c = completionAt('Fix status:do now', 13)!;
+      expect((c.sigil, c.partial, c.start, c.end), ('status:', 'do', 4, 13));
+      expect(completionAt('Fix status:', 11)!.partial, '');
+      expect(completionAt('Fix stat', 8), isNull);
+      expect(completionAt('Fix due:fri', 11), isNull);
+    });
+
     test('a word without a sigil completes nothing', () {
       expect(completionAt('Fix login', 9), isNull);
       expect(completionAt('Fix !high', 9), isNull);
