@@ -71,7 +71,14 @@ const _knownSources = {'cli', 'api', 'web', 'tui', 'system'};
 /// projects and the reader.
 class ActivityVocab {
   /// Names from [facets], [projects] and [me], any of them missing.
-  const ActivityVocab({this.facets, this.projects = const [], this.me});
+  /// [localFacets] says tix worded the facets in the reader's language, so
+  /// their labels win over the app's own words.
+  const ActivityVocab({
+    this.facets,
+    this.projects = const [],
+    this.me,
+    this.localFacets = false,
+  });
 
   /// tix's audit facets, null until read.
   final AuditFacets? facets;
@@ -81,6 +88,9 @@ class ActivityVocab {
 
   /// The reader.
   final Actor? me;
+
+  /// Whether the facets' labels are in the reader's language.
+  final bool localFacets;
 
   /// The actor an `actor:` value names: `me`, `@handle`, a handle or an id.
   AuditActor? actor(String value) {
@@ -114,11 +124,10 @@ class ActivityVocab {
 
   /// A kind of record in words.
   String kind(AppLocalizations l10n, String type) {
+    final told = _label(facets?.kinds, (k) => k.type == type, (k) => k.label);
+    if (localFacets && told != null) return told;
     if (_knownKinds.contains(type)) return l10n.auditKindName(type);
-    for (final k in facets?.kinds ?? const <AuditKind>[]) {
-      if (k.type == type && k.label.isNotEmpty) return k.label;
-    }
-    return type;
+    return told ?? type;
   }
 
   /// An action in tix's words, such as "Task updated"; the action itself
@@ -132,17 +141,34 @@ class ActivityVocab {
 
   /// An access channel in words.
   String via(AppLocalizations l10n, String value) {
+    final told = _choice(facets?.vias, value);
+    if (localFacets && told != null) return told;
     final local = viaKindLabel(l10n, value);
     if (local != value) return local;
-    for (final c in facets?.vias ?? const <AuditChoice>[]) {
-      if (c.value == value && c.label.isNotEmpty) return c.label;
-    }
-    return value;
+    return told ?? value;
   }
 
   /// A surface in words.
-  String source(AppLocalizations l10n, String value) =>
-      _knownSources.contains(value) ? l10n.auditSourceName(value) : value;
+  String source(AppLocalizations l10n, String value) {
+    final told = _choice(facets?.sources, value);
+    if (localFacets && told != null) return told;
+    if (_knownSources.contains(value)) return l10n.auditSourceName(value);
+    return told ?? value;
+  }
+
+  static String? _choice(List<AuditChoice>? choices, String value) =>
+      _label(choices, (c) => c.value == value, (c) => c.label);
+
+  static String? _label<T>(
+    List<T>? items,
+    bool Function(T) matches,
+    String Function(T) label,
+  ) {
+    for (final i in items ?? <T>[]) {
+      if (matches(i) && label(i).isNotEmpty) return label(i);
+    }
+    return null;
+  }
 }
 
 /// The digest an actor picture's API path carries, empty for none.
@@ -241,50 +267,6 @@ String activityWindowLabel(
         : l10n.activitySince(words);
   }
   return l10n.activityUntil(activityTimeValue(l10n, style, until!, now: now));
-}
-
-/// What a run of entries did, without the actor: "updated INFRA-5 6 times
-/// and commented 6 times", "created 25 API tokens", as tix's `RunSentence`.
-/// [run] is newest first.
-String activityRunPredicate(
-  AppLocalizations l10n,
-  ActivityVocab vocab,
-  List<AuditEntry> run,
-) {
-  String times(int n) => n == 1 ? '' : ' ${l10n.activityRunTimes(n)}';
-  final first = run.last;
-  final ref = first.display?.task?.ref ?? '';
-  if (ref.isNotEmpty) {
-    final parts = [
-      for (final (i, (phrase, n)) in runPhrases(run).indexed)
-        (i == 0
-                ? l10n.activityRunLead(phrase.name, ref)
-                : l10n.activityRunBare(phrase.name)) +
-            times(n),
-    ];
-    if (parts.length == 1) return parts.single;
-    return l10n.activityRunList(
-      parts.sublist(0, parts.length - 1).join(', '),
-      parts.last,
-    );
-  }
-  switch (first.action) {
-    case 'user.login':
-      return l10n.activityRunSignedIn(run.length);
-    case 'user.logout':
-      return l10n.activityRunSignedOut(run.length);
-  }
-  final verb = l10n.activityRunVerb(auditVerb(first));
-  if (run.every((e) => e.subjectId == first.subjectId)) {
-    final label = first.display?.subjectLabel ?? '';
-    return '$verb ${label.isEmpty ? first.subjectId : label}'
-        '${times(run.length)}';
-  }
-  return l10n.activityRunMany(
-    verb,
-    run.length,
-    vocab.kind(l10n, first.subjectType),
-  );
 }
 
 /// A `since:` age the time control offers, in words: "Last 7 days".

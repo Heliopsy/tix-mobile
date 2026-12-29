@@ -64,7 +64,7 @@ Activity SHALL offer the last hour, 24 hours, 7 days and 30 days, any time, and 
 
 ### Requirement: Runs fold into one row
 
-Entries by the same actor back to back, about the same task or with no task the same action on the same kind, SHALL fold into one row that counts them and expands to show each. A run SHALL never cross a day heading.
+Entries tix marks as one run of back-to-back work SHALL fold into one row that counts them and expands to show each. A run SHALL never cross a day heading.
 
 #### Scenario: Tokens made in a row
 

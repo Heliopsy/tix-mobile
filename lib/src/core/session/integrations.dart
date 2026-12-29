@@ -42,3 +42,17 @@ Future<bool> activityFilterSupported(Ref ref) async {
       .serverVersion(baseUrl);
   return supportsActivityFilter(version);
 }
+
+/// Whether the active server marks Activity's runs and words its facet
+/// labels in the reader's language, judged by its version.
+@riverpod
+Future<bool> activityRunsSupported(Ref ref) async {
+  final baseUrl = await ref.watch(
+    sessionControllerProvider.selectAsync((s) => s?.baseUrl),
+  );
+  if (baseUrl == null) return false;
+  final version = await ref
+      .watch(authRepositoryProvider)
+      .serverVersion(baseUrl);
+  return supportsActivityRuns(version);
+}

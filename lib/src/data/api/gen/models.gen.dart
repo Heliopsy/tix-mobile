@@ -603,6 +603,10 @@ abstract class AuditDisplay with _$AuditDisplay {
     /// Project is the project the record belongs to, when the reader can see it.
     @JsonKey(name: 'project') AuditProject? project,
 
+    /// Run is the stretch of back-to-back work the entry belongs to, filled in when
+    /// a listing asks to fold and the run holds more than one entry.
+    @JsonKey(name: 'run') AuditRun? run,
+
     /// SubjectLabel names the record, such as INFRA-5 or "a comment on INFRA-5".
     @JsonKey(name: 'subject_label') @Default('') String subjectLabel,
 
@@ -763,6 +767,31 @@ abstract class AuditProject with _$AuditProject {
   /// Reads a [AuditProject] from its JSON object.
   factory AuditProject.fromJson(Map<String, dynamic> json) =>
       _$AuditProjectFromJson(json);
+}
+
+/// AuditRun is a run of entries one actor made back to back on one day, which a
+/// feed draws as one counted row. Every entry of a run carries the same run,
+/// and a run's entries are adjacent in the page.
+@freezed
+abstract class AuditRun with _$AuditRun {
+  /// Creates a [AuditRun].
+  const factory AuditRun({
+    /// Count is how many entries the run holds.
+    @JsonKey(name: 'count') @Default(0) int count,
+
+    /// FirstSeq and LastSeq are the sequence numbers of the run's oldest and newest
+    /// entries. FirstSeq names the run: it stays put as the run grows.
+    @JsonKey(name: 'first_seq') @Default(0) int firstSeq,
+    @JsonKey(name: 'last_seq') @Default(0) int lastSeq,
+
+    /// Summary words the whole run as one sentence, such as "nadia updated INFRA-5
+    /// 6 times and commented twice".
+    @JsonKey(name: 'summary') @Default('') String summary,
+  }) = _AuditRun;
+
+  /// Reads a [AuditRun] from its JSON object.
+  factory AuditRun.fromJson(Map<String, dynamic> json) =>
+      _$AuditRunFromJson(json);
 }
 
 /// AuditTask is the task an audit row is about, or that its comment or artifact

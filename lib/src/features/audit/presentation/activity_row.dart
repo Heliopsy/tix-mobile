@@ -88,8 +88,8 @@ class _ActivityRowState extends State<ActivityRow> {
             'actor',
             actor.handle.isNotEmpty ? '@${actor.handle}' : actor.id,
           );
-    final sentence = run.folded
-        ? '$actorName ${activityRunPredicate(l10n, vocab, run.entries)}'
+    final sentence = run.summary.isNotEmpty
+        ? run.summary
         : (d?.summary.isNotEmpty ?? false)
         ? d!.summary
         : '$actorName ${vocab.action(e.action)}';
@@ -224,7 +224,7 @@ class _ActivityRowState extends State<ActivityRow> {
                         if (run.folded)
                           TixMetaLink(
                             key: Key('audit.run.${e.seq}'),
-                            label: l10n.activityRunEntries(run.entries.length),
+                            label: l10n.activityRunEntries(run.count),
                             icon: _open ? Icons.expand_less : Icons.expand_more,
                             onTap: () => setState(() => _open = !_open),
                           ),

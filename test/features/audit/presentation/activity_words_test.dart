@@ -23,72 +23,32 @@ void main() {
     me: const Actor(id: 'me', handle: 'ana', avatarImage: 'd1'),
   );
 
-  AuditEntry e(
-    int seq, {
-    String action = 'task.update',
-    String type = 'task',
-    String subject = 'x',
-    String ref = '',
-  }) => AuditEntry.fromJson(
-    auditJson(
-      seq,
-      action: action,
-      subjectType: type,
-      subjectId: subject,
-      display: displayJson(
-        'ana did it',
-        subjectLabel: subject,
-        taskRef: ref,
-        verb: '',
-      ),
-    ),
-  );
+  test("localised facet labels win over the app's words", () {
+    final facets = AuditFacets.fromJson({
+      'kinds': [
+        {'type': 'task', 'label': 'Задачи'},
+        {'type': 'novel', 'label': ''},
+      ],
+      'vias': [
+        {'value': 'ssh', 'label': 'SSH на сървъра'},
+      ],
+      'sources': [
+        {'value': 'tui', 'label': 'Терминал'},
+      ],
+    });
+    final local = ActivityVocab(facets: facets, localFacets: true);
+    expect(local.kind(en, 'task'), 'Задачи');
+    expect(local.via(en, 'ssh'), 'SSH на сървъра');
+    expect(local.source(en, 'tui'), 'Терминал');
+    expect(local.kind(bg, 'api_token'), bg.auditKindName('api_token'));
+    expect(local.kind(en, 'novel'), 'novel');
+    expect(local.via(en, 'cli-local'), 'CLI (local)');
+    expect(local.source(en, 'web'), en.auditSourceName('web'));
 
-  test('a run on a task counts each kind of thing done to it', () {
-    expect(
-      activityRunPredicate(en, vocab, [
-        e(4, action: 'comment.create', type: 'comment', ref: 'INFRA-5'),
-        e(3, ref: 'INFRA-5'),
-        e(2, ref: 'INFRA-5'),
-        e(1, action: 'task.create', ref: 'INFRA-5'),
-      ]),
-      'created INFRA-5, updated it twice and commented',
-    );
-    expect(
-      activityRunPredicate(en, vocab, [e(2, ref: 'A-1'), e(1, ref: 'A-1')]),
-      'updated A-1 twice',
-    );
-  });
-
-  test('a run with no task counts its records or its times', () {
-    expect(
-      activityRunPredicate(en, vocab, [
-        for (var i = 3; i > 0; i--)
-          e(i, action: 'token.create', type: 'api_token', subject: 't$i'),
-      ]),
-      'created 3 × API token',
-    );
-    expect(
-      activityRunPredicate(en, vocab, [
-        e(2, action: 'user.login', type: 'session'),
-        e(1, action: 'user.login', type: 'session'),
-      ]),
-      'signed in twice',
-    );
-    expect(
-      activityRunPredicate(en, vocab, [
-        e(2, action: 'webhook.update', type: 'webhook', subject: 'hook'),
-        e(1, action: 'webhook.update', type: 'webhook', subject: 'hook'),
-      ]),
-      'updated hook twice',
-    );
-    expect(
-      activityRunPredicate(bg, vocab, [
-        e(2, action: 'user.logout', type: 'session'),
-        e(1, action: 'user.logout', type: 'session'),
-      ]),
-      'излезе два пъти',
-    );
+    final older = ActivityVocab(facets: facets);
+    expect(older.kind(en, 'task'), en.auditKindName('task'));
+    expect(older.via(en, 'cli-local'), 'CLI (local)');
+    expect(older.source(en, 'tui'), 'Terminal UI');
   });
 
   test('terms read as words', () {

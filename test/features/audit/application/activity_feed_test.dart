@@ -12,8 +12,8 @@ AuditEntry e(
   String type = 'task',
   String actor = 'me',
   String task = '',
-  String subject = 'x',
   String at = '2026-11-01T10:00:00Z',
+  Map<String, Object?>? run,
 }) => AuditEntry.fromJson(
   auditJson(
     seq,
@@ -21,20 +21,21 @@ AuditEntry e(
     subjectType: type,
     actor: actor,
     taskId: task,
-    subjectId: subject,
     at: at,
+    display: displayJson('ana did $seq', run: run),
   ),
 );
 
 DateTime day(DateTime t) => DateTime(t.year, t.month, t.day);
 
 void main() {
-  test('one actor on one task folds, whatever was done', () {
+  test('entries of one server run fold, whatever was done', () {
+    final run = runJson(4, 5, 'ana updated INFRA-5 and commented');
     final lines = foldFeed([
-      e(5, task: 't1'),
-      e(4, action: 'comment.create', type: 'comment', task: 't1'),
+      e(5, task: 't1', run: run),
+      e(4, action: 'comment.create', type: 'comment', task: 't1', run: run),
       e(3, task: 't1', actor: 'a1'),
-      e(2, task: 't2', actor: 'a1'),
+      e(2, task: 't1', actor: 'a1'),
     ], day);
     expect(lines.first, isA<FeedDay>());
     final runs = lines.whereType<FeedRun>().toList();
@@ -45,44 +46,56 @@ void main() {
     ]);
     expect(runs.first.folded, isTrue);
     expect(runs.first.latest.seq, 5);
+    expect(runs.first.summary, 'ana updated INFRA-5 and commented');
+    expect(runs.first.count, 2);
+    expect(runs[1].summary, '');
   });
 
-  test('with no task, the same action on the same kind folds', () {
+  test('adjacent runs stay apart by their first entry', () {
     final lines = foldFeed([
-      e(3, action: 'token.create', type: 'api_token', subject: 'a'),
-      e(2, action: 'token.create', type: 'api_token', subject: 'b'),
-      e(1, action: 'token.revoke', type: 'api_token'),
+      e(4, run: runJson(3, 4, 'second')),
+      e(3, run: runJson(3, 4, 'second')),
+      e(2, run: runJson(1, 2, 'first')),
+      e(1, run: runJson(1, 2, 'first')),
     ], day);
-    expect(lines.whereType<FeedRun>().map((r) => r.entries.length), [2, 1]);
+    expect(lines.whereType<FeedRun>().map((r) => r.summary), [
+      'second',
+      'first',
+    ]);
+  });
+
+  test('without runs from the server every entry stands alone', () {
+    final lines = foldFeed([
+      e(3, task: 't1'),
+      e(2, task: 't1'),
+      e(1, action: 'token.create', type: 'api_token'),
+    ], day);
+    expect(lines.whereType<FeedRun>().map((r) => r.entries.length), [1, 1, 1]);
+  });
+
+  test("the count is tix's when the run outgrows the page", () {
+    final run = runJson(1, 140, 'ana created 140 API tokens');
+    final lines = foldFeed([e(140, run: run), e(139, run: run)], day);
+    expect(lines.whereType<FeedRun>().single.count, 140);
   });
 
   test('a run never crosses a day', () {
+    final run = runJson(1, 2, 'ana signed in twice');
     final lines = foldFeed([
-      e(2, action: 'user.login', type: 'session'),
-      e(1, action: 'user.login', type: 'session', at: '2026-10-30T10:00:00Z'),
+      e(2, action: 'user.login', type: 'session', run: run),
+      e(
+        1,
+        action: 'user.login',
+        type: 'session',
+        at: '2026-10-30T10:00:00Z',
+        run: run,
+      ),
     ], day);
     expect(lines.whereType<FeedDay>(), hasLength(2));
     expect(lines.whereType<FeedRun>().every((r) => !r.folded), isTrue);
   });
 
-  test('verbs, phrases and worded actions follow tix', () {
-    expect(auditVerb(e(1, action: 'token.revoke')), 'delete');
-    expect(auditVerb(e(1, action: 'task.lease_expire')), 'expire');
-    expect(auditVerb(e(1, action: 'webhook.ping')), 'other');
-    expect(runPhraseOf(e(1, action: 'task.release')), RunPhrase.released);
-    expect(
-      runPhraseOf(e(1, action: 'comment.delete', type: 'comment')),
-      RunPhrase.commentDeleted,
-    );
-    expect(
-      runPhraseOf(e(1, action: 'artifact.add', type: 'artifact')),
-      RunPhrase.artifactAdded,
-    );
-    expect(runPhraseOf(e(1, action: 'webhook.ping')), RunPhrase.changed);
-    expect(
-      runPhrases([e(3, action: 'comment.create', type: 'comment'), e(2), e(1)]),
-      [(RunPhrase.updated, 2), (RunPhrase.commented, 1)],
-    );
+  test('worded actions follow tix', () {
     expect(auditWorded('task.create'), isTrue);
     expect(auditWorded('token.revoke'), isTrue);
     expect(auditWorded('webhook.ping'), isFalse);

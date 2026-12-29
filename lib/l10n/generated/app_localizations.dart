@@ -18228,54 +18228,6 @@ abstract class AppLocalizations {
   /// **'Until {when}'**
   String activityUntil(String when);
 
-  /// No description provided for @activityRunTimes.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{once} =2{twice} other{{count} times}}'**
-  String activityRunTimes(int count);
-
-  /// No description provided for @activityRunLead.
-  ///
-  /// In en, this message translates to:
-  /// **'{phrase, select, created{created {ref}} updated{updated {ref}} moved{moved {ref}} deleted{deleted {ref}} restored{restored {ref}} claimed{claimed {ref}} released{released the claim on {ref}} renewed{renewed the claim on {ref}} reclaimed{reclaimed the lease on {ref}} expired{let the claim on {ref} expire} commented{commented on {ref}} commentDeleted{deleted a comment on {ref}} commentEdited{edited a comment on {ref}} artifactAdded{added an artifact to {ref}} artifactRemoved{removed an artifact from {ref}} other{changed {ref}}}'**
-  String activityRunLead(String phrase, String ref);
-
-  /// No description provided for @activityRunBare.
-  ///
-  /// In en, this message translates to:
-  /// **'{phrase, select, created{created it} updated{updated it} moved{moved it} deleted{deleted it} restored{restored it} claimed{claimed it} released{released the claim} renewed{renewed the claim} reclaimed{reclaimed the lease} expired{let the claim expire} commented{commented} commentDeleted{deleted a comment} commentEdited{edited a comment} artifactAdded{added an artifact} artifactRemoved{removed an artifact} other{changed it}}'**
-  String activityRunBare(String phrase);
-
-  /// No description provided for @activityRunList.
-  ///
-  /// In en, this message translates to:
-  /// **'{head} and {last}'**
-  String activityRunList(String head, String last);
-
-  /// No description provided for @activityRunSignedIn.
-  ///
-  /// In en, this message translates to:
-  /// **'signed in {count, plural, =1{once} =2{twice} other{{count} times}}'**
-  String activityRunSignedIn(int count);
-
-  /// No description provided for @activityRunSignedOut.
-  ///
-  /// In en, this message translates to:
-  /// **'signed out {count, plural, =1{once} =2{twice} other{{count} times}}'**
-  String activityRunSignedOut(int count);
-
-  /// No description provided for @activityRunVerb.
-  ///
-  /// In en, this message translates to:
-  /// **'{verb, select, create{created} delete{deleted} update{updated} other{changed}}'**
-  String activityRunVerb(String verb);
-
-  /// No description provided for @activityRunMany.
-  ///
-  /// In en, this message translates to:
-  /// **'{verb} {count} × {kind}'**
-  String activityRunMany(String verb, int count, String kind);
-
   /// No description provided for @activityNarrowTo.
   ///
   /// In en, this message translates to:

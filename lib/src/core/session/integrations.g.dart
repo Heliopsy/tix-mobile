@@ -204,3 +204,45 @@ final class ActivityFilterSupportedProvider
 
 String _$activityFilterSupportedHash() =>
     r'ab0de3d6ae47c02ce110f79b0a770b407c963d0d';
+
+/// Whether the active server marks Activity's runs and words its facet
+/// labels in the reader's language, judged by its version.
+
+@ProviderFor(activityRunsSupported)
+final activityRunsSupportedProvider = ActivityRunsSupportedProvider._();
+
+/// Whether the active server marks Activity's runs and words its facet
+/// labels in the reader's language, judged by its version.
+
+final class ActivityRunsSupportedProvider
+    extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
+    with $FutureModifier<bool>, $FutureProvider<bool> {
+  /// Whether the active server marks Activity's runs and words its facet
+  /// labels in the reader's language, judged by its version.
+  ActivityRunsSupportedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'activityRunsSupportedProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$activityRunsSupportedHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<bool> create(Ref ref) {
+    return activityRunsSupported(ref);
+  }
+}
+
+String _$activityRunsSupportedHash() =>
+    r'6d4f8230f314f02a6de3294e93de718cf0cd67e0';

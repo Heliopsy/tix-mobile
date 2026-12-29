@@ -64,6 +64,20 @@ bool supportsActivityFilter(String version) {
   return _compare(parsed, activityFilterSince) >= 0;
 }
 
+/// The first tix release that marks runs of work on `audit.list`
+/// (`fold`) and words Activity's sentences and facet labels in the
+/// language the request asks for.
+const activityRunsSince = (0, 79, 0);
+
+/// Whether a server reporting [version] marks Activity's runs and words
+/// its facet labels in the reader's language. A version the app cannot
+/// read is taken to do both.
+bool supportsActivityRuns(String version) {
+  final parsed = _parse(version);
+  if (parsed == null) return true;
+  return _compare(parsed, activityRunsSince) >= 0;
+}
+
 (int, int, int)? _parse(String version) {
   final m = RegExp(r'^v?(\d+)\.(\d+)\.(\d+)').firstMatch(version.trim());
   if (m == null) return null;

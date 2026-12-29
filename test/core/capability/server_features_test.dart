@@ -58,4 +58,13 @@ void main() {
     expect(supportsActivityFilter('v0.75.0'), isFalse);
     expect(supportsActivityFilter('dev'), isTrue);
   });
+
+  test('activity runs and localised facets start at v0.79.0', () {
+    expect(activityRunsSince, (0, 79, 0));
+    expect(supportsActivityRuns('v0.79.0'), isTrue);
+    expect(supportsActivityRuns('v0.80.1'), isTrue);
+    expect(supportsActivityRuns('v0.78.9'), isFalse);
+    expect(supportsActivityRuns('v0.78.0-3-gabc1234'), isFalse);
+    expect(supportsActivityRuns('dev'), isTrue);
+  });
 }

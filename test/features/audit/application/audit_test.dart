@@ -86,4 +86,24 @@ void main() {
     c.invalidate(activityFilterSupportedProvider);
     expect(await c.read(activityFilterSupportedProvider.future), isFalse);
   });
+
+  test('a v0.79 server is asked to fold, on every page', () async {
+    final server = FakeTix()
+      ..pageSize = 1
+      ..version = 'v0.79.0';
+    FakeIntegrations(server).audit.addAll([auditJson(2), auditJson(1)]);
+    final c = await signedInContainer(server);
+    expect(await c.read(activityRunsSupportedProvider.future), isTrue);
+    final feed = activityFeedProvider('');
+    final sub = c.listen(feed, (_, _) {});
+    addTearDown(sub.close);
+    await c.read(feed.future);
+    await c.read(feed.notifier).loadMore();
+    final asked = server.requestsTo('/api/v1/audit');
+    expect(asked, hasLength(greaterThanOrEqualTo(2)));
+    expect(asked.every((r) => r.uri.queryParameters['fold'] == 'true'), isTrue);
+    server.version = 'v0.78.1';
+    c.invalidate(activityRunsSupportedProvider);
+    expect(await c.read(activityRunsSupportedProvider.future), isFalse);
+  });
 }

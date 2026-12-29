@@ -20,10 +20,10 @@ lists and the action wording table stay only behind the older-server screen.
 
 ## Folding runs
 
-`foldRuns` ports `Page.SameRun`: same actor, and either the same task (from `task_id` or `display.task`), or no
-task and the same action on the same kind. A run never crosses a day heading. A run of one is an ordinary row.
-The run's sentence is worded by the app from localized phrases, following `RunSentence`; a single entry uses
-tix's `display.summary`.
+Since tix v0.79.0 the server marks runs (`fold=true`, `display.run`) and words them; see
+`activity-server-runs`. The app groups adjacent entries by `display.run.first_seq` and no longer ports
+`Page.SameRun` or `RunSentence`. A run never crosses a day heading. A run of one is an ordinary row and uses tix's
+`display.summary`.
 
 ## Server version
 

@@ -483,6 +483,9 @@ _AuditDisplay _$AuditDisplayFromJson(Map<String, dynamic> json) =>
       project: json['project'] == null
           ? null
           : AuditProject.fromJson(json['project'] as Map<String, dynamic>),
+      run: json['run'] == null
+          ? null
+          : AuditRun.fromJson(json['run'] as Map<String, dynamic>),
       subjectLabel: json['subject_label'] as String? ?? '',
       subjectLink: json['subject_link'] as String? ?? '',
       subjectRef: json['subject_ref'] as String? ?? '',
@@ -498,6 +501,7 @@ Map<String, dynamic> _$AuditDisplayToJson(_AuditDisplay instance) =>
       'actor': ?instance.actor?.toJson(),
       'kind_label': instance.kindLabel,
       'project': ?instance.project?.toJson(),
+      'run': ?instance.run?.toJson(),
       'subject_label': instance.subjectLabel,
       'subject_link': instance.subjectLink,
       'subject_ref': instance.subjectRef,
@@ -634,6 +638,20 @@ Map<String, dynamic> _$AuditProjectToJson(_AuditProject instance) =>
       'key': instance.key,
       'name': instance.name,
     };
+
+_AuditRun _$AuditRunFromJson(Map<String, dynamic> json) => _AuditRun(
+  count: (json['count'] as num?)?.toInt() ?? 0,
+  firstSeq: (json['first_seq'] as num?)?.toInt() ?? 0,
+  lastSeq: (json['last_seq'] as num?)?.toInt() ?? 0,
+  summary: json['summary'] as String? ?? '',
+);
+
+Map<String, dynamic> _$AuditRunToJson(_AuditRun instance) => <String, dynamic>{
+  'count': instance.count,
+  'first_seq': instance.firstSeq,
+  'last_seq': instance.lastSeq,
+  'summary': instance.summary,
+};
 
 _AuditTask _$AuditTaskFromJson(Map<String, dynamic> json) => _AuditTask(
   id: json['id'] as String? ?? '',

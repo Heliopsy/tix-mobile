@@ -339,20 +339,23 @@ abstract class _$ActivityExpression extends $Notifier<String> {
 }
 
 /// The entries matching the activity filter [filter], newest first, each
-/// with tix's display words, a page at a time. Any live event may mean a
-/// new entry, so each reloads the first page.
+/// with tix's display words and, from a server that marks them, its runs,
+/// a page at a time. Any live event may mean a new entry, so each reloads
+/// the first page.
 
 @ProviderFor(ActivityFeed)
 final activityFeedProvider = ActivityFeedFamily._();
 
 /// The entries matching the activity filter [filter], newest first, each
-/// with tix's display words, a page at a time. Any live event may mean a
-/// new entry, so each reloads the first page.
+/// with tix's display words and, from a server that marks them, its runs,
+/// a page at a time. Any live event may mean a new entry, so each reloads
+/// the first page.
 final class ActivityFeedProvider
     extends $AsyncNotifierProvider<ActivityFeed, Paged<AuditEntry>> {
   /// The entries matching the activity filter [filter], newest first, each
-  /// with tix's display words, a page at a time. Any live event may mean a
-  /// new entry, so each reloads the first page.
+  /// with tix's display words and, from a server that marks them, its runs,
+  /// a page at a time. Any live event may mean a new entry, so each reloads
+  /// the first page.
   ActivityFeedProvider._({
     required ActivityFeedFamily super.from,
     required String super.argument,
@@ -389,11 +392,12 @@ final class ActivityFeedProvider
   }
 }
 
-String _$activityFeedHash() => r'4e0a308831b3a214a18e721f5cf9b42fa3d31d1b';
+String _$activityFeedHash() => r'ccfc906c9a61cf1c0cb9172ed5c537efa82b9f69';
 
 /// The entries matching the activity filter [filter], newest first, each
-/// with tix's display words, a page at a time. Any live event may mean a
-/// new entry, so each reloads the first page.
+/// with tix's display words and, from a server that marks them, its runs,
+/// a page at a time. Any live event may mean a new entry, so each reloads
+/// the first page.
 
 final class ActivityFeedFamily extends $Family
     with
@@ -414,8 +418,9 @@ final class ActivityFeedFamily extends $Family
       );
 
   /// The entries matching the activity filter [filter], newest first, each
-  /// with tix's display words, a page at a time. Any live event may mean a
-  /// new entry, so each reloads the first page.
+  /// with tix's display words and, from a server that marks them, its runs,
+  /// a page at a time. Any live event may mean a new entry, so each reloads
+  /// the first page.
 
   ActivityFeedProvider call(String filter) =>
       ActivityFeedProvider._(argument: filter, from: this);
@@ -425,8 +430,9 @@ final class ActivityFeedFamily extends $Family
 }
 
 /// The entries matching the activity filter [filter], newest first, each
-/// with tix's display words, a page at a time. Any live event may mean a
-/// new entry, so each reloads the first page.
+/// with tix's display words and, from a server that marks them, its runs,
+/// a page at a time. Any live event may mean a new entry, so each reloads
+/// the first page.
 
 abstract class _$ActivityFeed extends $AsyncNotifier<Paged<AuditEntry>> {
   late final _$args = ref.$arg as String;
