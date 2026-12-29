@@ -236,10 +236,9 @@ App Store, F-Droid, Flathub) are on the [roadmap](ROADMAP.md), not available tod
 - **Activity**: the tenant's audit log as tix web shows it. One filter expression drawn as pills (tap to exclude),
   quick filters (Mine, People only, Today, This week), Add filter with people, projects, kinds, actions, channels and
   tokens, and a time control. Entries sit under day headings, back-to-back work folds into one counted row in
-  tix's words (tix v0.79.0 and later), and a
-  row's person, project, kind or channel narrows the feed. A task's History, a project and a person link to their
-  own activity. Copy JSON gives the entry exactly as tix returned it. It has its own place in the navigation, after
-  Projects and before Statistics, and the desktop tray opens it.
+  tix's words (tix v0.79.0 and later), and a row's person, project, kind or channel narrows the feed. A task's
+  History, a project and a person link to their own activity. Copy JSON gives the entry exactly as tix returned it.
+  It has its own place in the navigation, after Projects and before Statistics, and the desktop tray opens it.
 - **Live events** under Manage: the tenant's events as they happen, as `tix watch` shows them, newest first with the
   sequence number,
   how long ago, who (name, handle, and the channel and token it came through), a coloured type badge and what
