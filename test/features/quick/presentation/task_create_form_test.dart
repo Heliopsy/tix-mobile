@@ -290,4 +290,54 @@ void main() {
     expect(closed.single!.ref, 'infra-draft1');
     expect(closed.single!.title, 'Offline task');
   });
+
+  group('access level', () {
+    void levelsOn() => server.identity = {
+      'scopes': ['*'],
+      'features': ['task-access-levels'],
+      'ceilings': {
+        'default': 'internal',
+        'projects': {'p2': 'restricted'},
+      },
+    };
+
+    testWidgets('is not asked while access levels are off', (tester) async {
+      await pump(tester, title: 'Ship it', project: 'infra');
+      expect(field('level'), findsNothing);
+      await create(tester);
+      expect(creates().single.containsKey('level'), isFalse);
+    });
+
+    testWidgets('offers levels up to the ceiling in the project and sends '
+        'the one picked', (tester) async {
+      levelsOn();
+      server.projects.first['default_level'] = 'internal';
+      await pump(tester, title: 'Ship it', project: 'infra');
+      await tester.ensureVisible(field('level'));
+      await tester.tap(field('level'));
+      await tester.pumpAndSettle();
+      expect(find.text('Project default (internal)'), findsWidgets);
+      expect(find.text('public'), findsWidgets);
+      expect(find.text('confidential'), findsNothing);
+      expect(find.text('restricted'), findsNothing);
+      await tester.tap(find.text('public').last);
+      await tester.pumpAndSettle();
+      await create(tester);
+      expect(creates().single['level'], 'public');
+    });
+
+    testWidgets('a project with a wider ceiling offers more, and the '
+        'default sends no level', (tester) async {
+      levelsOn();
+      await pump(tester, title: 'Ship it', project: 'web');
+      await tester.ensureVisible(field('level'));
+      await tester.tap(field('level'));
+      await tester.pumpAndSettle();
+      expect(find.text('restricted'), findsWidgets);
+      await tester.tap(find.text('Project default').last);
+      await tester.pumpAndSettle();
+      await create(tester);
+      expect(creates().single.containsKey('level'), isFalse);
+    });
+  });
 }

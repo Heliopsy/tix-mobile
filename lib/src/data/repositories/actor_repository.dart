@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:tix_mobile/src/data/api/gen/models.gen.dart'
-    show APIToken, SSHKey;
+    show APIToken, SSHKey, SetAgentVisibilityInput;
 import 'package:tix_mobile/src/data/api/tix_api.dart';
+import 'package:tix_mobile/src/data/models/access_level.dart';
 import 'package:tix_mobile/src/data/models/actor.dart';
 import 'package:tix_mobile/src/data/models/integrations.dart';
 import 'package:tix_mobile/src/data/models/page.dart';
@@ -28,6 +29,10 @@ class ActorRepository {
 
   /// The actor [ref] names, an id or a handle (`actor.show`).
   Future<Actor> actor(String ref) => _api.actor.show(ref);
+
+  /// Holds the agent [actorId] to [mode] (`agent.visibility`).
+  Future<Actor> setVisibility(String actorId, VisibilityMode mode) => _api.agent
+      .visibility(actorId, SetAgentVisibilityInput(visibility: mode.value));
 
   /// The first [recentEntries] tasks assigned to [actorId] (`task.list`).
   Future<Page<Task>> tasks(String actorId) =>

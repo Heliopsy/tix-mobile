@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:tix_mobile/src/core/errors/tix_exception.dart';
+import 'package:tix_mobile/src/data/models/access_level.dart';
 
 /// The query parameters of `GET /api/v1/tasks`, each possibly repeated.
 typedef TaskParams = Map<String, List<String>>;
@@ -31,6 +32,7 @@ const filterKeys = [
   'has',
   'checklist',
   'snoozed',
+  'level',
 ];
 
 /// The `due:` windows tix names.
@@ -125,6 +127,15 @@ void _applyTerm(
       pair('claimed_by');
     case 'priority' || 'prio':
       add(negate ? 'not_priority' : 'priority', '${_priority(value)}');
+    case 'level':
+      final level = AccessLevel.parse(value);
+      if (level == null) {
+        throw _invalid(
+          'level "$value" is not one of public, internal, confidential, '
+          'restricted',
+        );
+      }
+      add(negate ? 'not_level' : 'level', level.value);
     case 'due':
       _applyDue(value, now, add);
     case 'due-before':

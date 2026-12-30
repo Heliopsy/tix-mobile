@@ -6,6 +6,7 @@ import 'package:tix_mobile/src/core/clock/clock.dart';
 import 'package:tix_mobile/src/core/design/design.dart';
 import 'package:tix_mobile/src/core/errors/tix_exception.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
+import 'package:tix_mobile/src/core/session/access.dart';
 import 'package:tix_mobile/src/core/time/times.dart';
 import 'package:tix_mobile/src/data/models/project.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
@@ -58,6 +59,7 @@ const _fields = {
   'depends_on',
   'lease',
   'status',
+  'level',
 };
 
 class _TaskCreateFormState extends ConsumerState<TaskCreateForm> {
@@ -71,6 +73,7 @@ class _TaskCreateFormState extends ConsumerState<TaskCreateForm> {
   final _lease = TextEditingController();
   late String? _project = widget.initialProject;
   String? _status;
+  AccessLevel? _level;
   int _priority = 3;
   DateTime? _due;
   bool _busy = false;
@@ -126,6 +129,20 @@ class _TaskCreateFormState extends ConsumerState<TaskCreateForm> {
     return workflow.initial;
   }
 
+  List<AccessLevel> _levels(List<Project> projects, String? project) {
+    final access = ref.read(currentAccessProvider).value;
+    if (access == null || !access.levelsOn || project == null) return const [];
+    final id = projects.where((p) => p.key == project).firstOrNull?.id ?? '';
+    return access.levelsIn(id);
+  }
+
+  AccessLevel? _levelIn(List<Project> projects, String? project) {
+    final asked = _level;
+    return asked != null && _levels(projects, project).contains(asked)
+        ? asked
+        : null;
+  }
+
   Future<void> _submit() async {
     final project = _resolvedProject(
       ref.read(quickProjectsProvider).value ?? const [],
@@ -138,6 +155,10 @@ class _TaskCreateFormState extends ConsumerState<TaskCreateForm> {
     }
     final workflow = ref.read(quickWorkflowProvider(project)).value;
     final status = _startIn(workflow);
+    final level = _levelIn(
+      ref.read(quickProjectsProvider).value ?? const [],
+      project,
+    );
     setState(() {
       _busy = true;
       _untitled = false;
@@ -160,6 +181,7 @@ class _TaskCreateFormState extends ConsumerState<TaskCreateForm> {
               dependsOn: _dependsOn.text,
               lease: _lease.text,
               status: status == workflow?.initial ? '' : status,
+              level: level?.value ?? '',
             ),
           );
       if (mounted) Navigator.of(context).pop(task);
@@ -209,6 +231,11 @@ class _TaskCreateFormState extends ConsumerState<TaskCreateForm> {
         ? null
         : ref.watch(quickWorkflowProvider(project)).value;
     final starts = workflow?.createStates ?? const <WorkflowState>[];
+    ref.watch(currentAccessProvider);
+    final levels = _levels(projects, project);
+    final projectDefault = AccessLevel.parse(
+      projects.where((p) => p.key == project).firstOrNull?.defaultLevel,
+    );
     final options = project == null || projects.any((p) => p.key == project)
         ? projects
         : [Project(key: project), ...projects];
@@ -286,6 +313,29 @@ class _TaskCreateFormState extends ConsumerState<TaskCreateForm> {
                     _status = null;
                   }),
           ),
+          if (levels.isNotEmpty) ...[
+            gap,
+            TixSelectField<AccessLevel?>(
+              key: ValueKey('level.$project'),
+              fieldKey: const Key('addDetails.level'),
+              label: l10n.fieldLevel,
+              value: _levelIn(projects, project),
+              help: l10n.addDetailsLevelHelp,
+              error: _on('level'),
+              options: [
+                TixOption(
+                  null,
+                  projectDefault == null
+                      ? l10n.addDetailsLevelDefault
+                      : l10n.addDetailsLevelDefaultIs(
+                          accessLevelLabel(l10n, projectDefault),
+                        ),
+                ),
+                for (final l in levels) TixOption(l, accessLevelLabel(l10n, l)),
+              ],
+              onChanged: _busy ? null : (l) => setState(() => _level = l),
+            ),
+          ],
           if (starts.isNotEmpty || _on('status') != null) ...[
             gap,
             TixSelectField<String>(

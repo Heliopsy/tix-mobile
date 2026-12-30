@@ -3,8 +3,11 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tix_mobile/src/core/events/invalidation.dart';
 import 'package:tix_mobile/src/core/session/session.dart';
+import 'package:tix_mobile/src/data/models/access_level.dart';
 import 'package:tix_mobile/src/data/repositories/actor_repository.dart';
 
+export 'package:tix_mobile/src/data/models/access_level.dart'
+    show VisibilityMode;
 export 'package:tix_mobile/src/data/repositories/actor_repository.dart';
 
 part 'actor.g.dart';
@@ -19,6 +22,18 @@ ActorRepository actorRepository(Ref ref) =>
 Future<Actor> actorProfile(Ref ref, String actorRef) {
   refreshOn(ref, EventTopics.people);
   return ref.watch(actorRepositoryProvider).actor(actorRef);
+}
+
+/// Changes to one actor from its page.
+@riverpod
+class ActorEdits extends _$ActorEdits {
+  @override
+  void build() {}
+
+  /// Holds the agent [actorId] to [mode]; the agent as the server now has
+  /// it.
+  Future<Actor> setVisibility(String actorId, VisibilityMode mode) =>
+      ref.read(actorRepositoryProvider).setVisibility(actorId, mode);
 }
 
 /// The first tasks assigned to the actor [actorId].

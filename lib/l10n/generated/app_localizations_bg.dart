@@ -11221,4 +11221,197 @@ class AppLocalizationsBg extends AppLocalizations {
 
   @override
   String get activityOpen => 'Активност';
+
+  @override
+  String get levelPublic => 'публично';
+
+  @override
+  String get levelInternal => 'вътрешно';
+
+  @override
+  String get levelConfidential => 'поверително';
+
+  @override
+  String get levelRestricted => 'ограничено';
+
+  @override
+  String levelMarkTip(String level) {
+    return 'Ниво на достъп: $level';
+  }
+
+  @override
+  String get visibilityGrant => 'според правата';
+
+  @override
+  String get visibilityClaimable => 'само за поемане';
+
+  @override
+  String get visibilityAssigned => 'само възложените';
+
+  @override
+  String get verdictAllowed => 'Разрешено';
+
+  @override
+  String get verdictRefused => 'Отказано';
+
+  @override
+  String get verdictHidden => 'Скрито';
+
+  @override
+  String verdictSays(String verdict, String question) {
+    return '$verdict: $question';
+  }
+
+  @override
+  String get outcomeAllows => 'разрешава';
+
+  @override
+  String get outcomePasses => 'минава';
+
+  @override
+  String get outcomeRefuses => 'отказва';
+
+  @override
+  String get outcomeNotes => 'отбелязва';
+
+  @override
+  String get outcomeOff => 'изключено';
+
+  @override
+  String factorFrom(String source) {
+    return 'от $source';
+  }
+
+  @override
+  String refusedBy(String factor) {
+    return 'Отказано от $factor';
+  }
+
+  @override
+  String get wouldChangeIt => 'Би го променило';
+
+  @override
+  String get explainWhy => 'Защо?';
+
+  @override
+  String get explainWhoCanSee => 'Кой вижда това?';
+
+  @override
+  String get explainWhyCant => 'Защо не мога…?';
+
+  @override
+  String get explainIntro =>
+      'tix отговаря както би отговорила истинската заявка, заедно с всяко право, таван, режим и настройка на токена, които са го решили.';
+
+  @override
+  String get explainAction => 'Мога ли да';
+
+  @override
+  String get explainActionRead => 'я видя';
+
+  @override
+  String get explainActionUpdate => 'я редактирам';
+
+  @override
+  String get explainActionTransition => 'я преместя';
+
+  @override
+  String get explainActionClaim => 'я поема';
+
+  @override
+  String get explainActionComment => 'коментирам';
+
+  @override
+  String get explainActionDelete => 'я изтрия';
+
+  @override
+  String get explainActionLevel => 'сменя нивото ѝ';
+
+  @override
+  String explainedAs(String credential) {
+    return 'Обяснено като $credential.';
+  }
+
+  @override
+  String get explainFactors => 'Какво реши';
+
+  @override
+  String get explainAccess => 'Достъп';
+
+  @override
+  String get fieldLevel => 'Ниво на достъп';
+
+  @override
+  String get levelInfo =>
+      'Кой чете тази задача. Читател, чийто таван е под нивото ѝ, изобщо не я намира.';
+
+  @override
+  String get levelPickTitle => 'Задай ниво';
+
+  @override
+  String get levelPickHelp =>
+      'Нива над вашия таван в този проект не се предлагат.';
+
+  @override
+  String levelSaved(String level) {
+    return 'Нивото на достъп е $level';
+  }
+
+  @override
+  String levelUpTo(String level) {
+    return 'до $level';
+  }
+
+  @override
+  String get addDetailsLevelHelp => 'Само нива до вашия таван в този проект';
+
+  @override
+  String get addDetailsLevelDefault => 'По подразбиране за проекта';
+
+  @override
+  String addDetailsLevelDefaultIs(String level) {
+    return 'По подразбиране за проекта ($level)';
+  }
+
+  @override
+  String get accountCeiling => 'Чете задачи';
+
+  @override
+  String get accountCeilingInfo =>
+      'Най-високото ниво на достъп, което четете. Предоставяне в проект може да зададе друг таван в този проект.';
+
+  @override
+  String get accountVisibility => 'Видимост';
+
+  @override
+  String get accountVisibilityInfo =>
+      'До какво е ограничен този достъп. При тесен режим той пак вижда задачите, които е поел, и тези, които е създал.';
+
+  @override
+  String get agentVisibility => 'Видимост';
+
+  @override
+  String get agentVisibilityInfo =>
+      '„Според правата“ вижда всичко, което правата и таваните позволяват. „Само за поемане“ вижда само задачите, които могат да бъдат поети в момента, а „само възложените“ само задачите, възложени на него. И при двата тесни режима се виждат и задачите, които е поел, и тези, които е създал. Само собственикът или администратор на тенанта го променя.';
+
+  @override
+  String get visibilitySaved => 'Видимостта е запазена';
+
+  @override
+  String get tokensVisibility => 'Видимост';
+
+  @override
+  String get tokensVisibilityInfo =>
+      'Ограничава токена до задачите, които може да поеме, или до възложените му. Не се променя след издаването.';
+
+  @override
+  String accountCeilingElsewhere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'други тавани в $count проекта',
+      one: 'друг таван в 1 проект',
+    );
+    return '$_temp0';
+  }
 }

@@ -481,4 +481,34 @@ void main() {
       });
     }
   }
+
+  group('access level', () {
+    Future<void> row(WidgetTester tester, String level, bool shown) =>
+        pumpComponent(
+          tester,
+          TaskRow(
+            task: task.copyWith(level: level),
+            facts: TaskFacts(projectKey: 'ops', showLevel: shown),
+            now: fixedNow,
+            onTap: () {},
+          ),
+        );
+
+    testWidgets('is not marked while the tenant has levels off', (
+      tester,
+    ) async {
+      await row(tester, 'restricted', false);
+      expect(inRow(find.byType(LevelMark)), findsNothing);
+    });
+
+    testWidgets('marks a level above public, and never public', (tester) async {
+      await row(tester, 'confidential', true);
+      expect(
+        inRow(find.byKey(const Key('mark.level.confidential'))),
+        findsOneWidget,
+      );
+      await row(tester, 'public', true);
+      expect(inRow(find.byType(LevelMark)), findsNothing);
+    });
+  });
 }

@@ -53,6 +53,41 @@ Future<int?> pickPriority(BuildContext context, int current) =>
       ),
     );
 
+/// Asks for an access level from [allowed], the levels at or below the
+/// reader's ceiling, marking [current].
+Future<AccessLevel?> pickLevel(
+  BuildContext context, {
+  required AccessLevel current,
+  required List<AccessLevel> allowed,
+}) => showTixSheet<AccessLevel>(
+  context,
+  builder: (context) => TixSheetBody(
+    title: context.l10n.levelPickTitle,
+    actions: [_cancel(context)],
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          context.l10n.levelPickHelp,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: TixSpace.s2),
+        for (final l in allowed)
+          _ChoiceTile(
+            key: Key('level.${l.value}'),
+            selected: l == current,
+            onTap: () => Navigator.of(context).pop(l),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LevelMark(l, showPublic: true),
+            ),
+          ),
+      ],
+    ),
+  ),
+);
+
 /// Asks for one of the tenant's actors; `Choice('')` unassigns.
 Future<Choice<String>?> pickActor(
   BuildContext context, {

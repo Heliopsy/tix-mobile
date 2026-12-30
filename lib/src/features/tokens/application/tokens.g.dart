@@ -64,7 +64,7 @@ final class TokensProvider
   }
 }
 
-String _$tokensHash() => r'b455fb8b057fd21cf3eb4a5395c0037e9b949a6f';
+String _$tokensHash() => r'6db797bdde417a237fb810e47766f319f830c788';
 
 /// The tokens of [actorId], or the whole tenant's when null, newest first.
 ///

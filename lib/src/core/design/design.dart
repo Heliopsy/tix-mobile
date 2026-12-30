@@ -6,6 +6,7 @@ library;
 
 export '../keyboard/keyboard_setting.dart';
 export 'accent.dart';
+export 'components/access.dart';
 export 'components/avatar.dart';
 export 'components/buttons.dart';
 export 'components/commands.dart';

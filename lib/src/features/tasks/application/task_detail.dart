@@ -13,12 +13,14 @@ import 'package:tix_mobile/src/core/quick/quick_add.dart'
 import 'package:tix_mobile/src/core/session/session.dart';
 import 'package:tix_mobile/src/core/time/time_style.dart';
 import 'package:tix_mobile/src/data/events/tix_event.dart';
+import 'package:tix_mobile/src/data/models/access_level.dart';
 import 'package:tix_mobile/src/data/models/actor.dart';
 import 'package:tix_mobile/src/data/models/project.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
 import 'package:tix_mobile/src/data/offline/sync_store.dart' show isDraftRef;
 import 'package:tix_mobile/src/data/repositories/task_detail_repository.dart';
 
+export 'package:tix_mobile/src/data/models/access_level.dart';
 export 'package:tix_mobile/src/data/repositories/task_detail_repository.dart';
 
 part 'task_detail.g.dart';
@@ -66,6 +68,12 @@ class TaskChange {
       await repo.setStar(server.ref, starred: starred);
       return null;
     },
+  );
+
+  /// Gives the task the access level [level].
+  factory TaskChange.level(AccessLevel level) => TaskChange(
+    apply: (t) => t.copyWith(level: level.value),
+    send: (repo, server) => repo.setLevel(server.ref, level),
   );
 
   /// Snoozes the task until [until], or wakes it when null.
@@ -594,6 +602,18 @@ Future<List<String>> taskTags(Ref ref, String taskRef) =>
 @riverpod
 Future<List<Tag>> tagDirectory(Ref ref) =>
     ref.watch(taskDetailRepositoryProvider).tags();
+
+/// Whether the credential in use may [action] [target], a task reference or
+/// project key, and why, as tix explains it; an empty [action] asks about
+/// reading.
+@riverpod
+Future<AccessExplanation> accessExplanation(
+  Ref ref,
+  String target,
+  String action,
+) => ref
+    .watch(taskDetailRepositoryProvider)
+    .explain(target, action: action.isEmpty ? null : action);
 
 /// Whether the tenant keeps a trash.
 @riverpod

@@ -40,6 +40,7 @@ TaskFacts factsFor(
   String handle = '',
   String holder = '',
   bool showProject = true,
+  bool showLevel = false,
   SyncMarkKind? sync,
 }) {
   final project = context?.projectOf(task);
@@ -54,8 +55,13 @@ TaskFacts factsFor(
     holderHandle: holder,
     statusCategory: category == null ? null : statusCategoryOf(category),
     sync: sync,
+    showLevel: showLevel,
   );
 }
+
+/// Whether rows mark access levels: the tenant has them on.
+bool levelsShown(WidgetRef ref) =>
+    ref.watch(currentAccessProvider.select((a) => a.value?.levelsOn ?? false));
 
 /// What the outbox says about [task], for its row or card.
 SyncMarkKind? syncMarkOf(WidgetRef ref, Task task) {

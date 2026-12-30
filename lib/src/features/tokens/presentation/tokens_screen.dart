@@ -142,6 +142,10 @@ class TokenTile extends ConsumerWidget {
     final used = token.lastUsedAt;
     final stops = state == TokenState.retiring ? token.revokedAt : null;
     final small = Theme.of(context).textTheme.bodySmall;
+    final visibility =
+        ref.watch(currentAccessProvider).value?.visibilityOn ?? false
+        ? VisibilityMode.parse(token.visibility)
+        : null;
     return Container(
       key: Key('token.${token.id}'),
       padding: const EdgeInsets.all(TixSpace.s4),
@@ -180,6 +184,13 @@ class TokenTile extends ConsumerWidget {
                         TokenState.retiring => TixTone.warn,
                       },
                     ),
+                    if (visibility != null &&
+                        visibility != VisibilityMode.grant)
+                      TixBadge(
+                        visibilityModeLabel(l10n, visibility),
+                        key: Key('token.${token.id}.visibility'),
+                        tone: TixTone.accent,
+                      ),
                   ],
                 ),
               ),

@@ -84,7 +84,7 @@ final class FilterSuggestDataProvider
   }
 }
 
-String _$filterSuggestDataHash() => r'bb89a23ca122a18733dbfb52fb5024a1602d8232';
+String _$filterSuggestDataHash() => r'9dacb67a23e07f814eff50063d3d3a69a8283a77';
 
 /// What the filter field over [scope] suggests from: the projects, tags,
 /// people and workflow states loaded so far. A list still loading or failed

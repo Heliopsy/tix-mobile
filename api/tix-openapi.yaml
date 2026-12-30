@@ -10,6 +10,7 @@ info:
   title: tix
   version: "1"
 tags:
+  - name: access
   - name: account
   - name: actor
   - name: agent
@@ -58,6 +59,67 @@ tags:
   - name: webhook
   - name: workflow
 paths:
+  /api/v1/access/explain:
+    get:
+      description: |-
+        ExplainAccess answers whether a subject may perform an action on a task or a project, and why: the verdict the real request would get (allowed, refused, or hidden as not found) and every factor the decision read, in order, from the tenant role, restricted project and deciding grant to the ceiling, task level, visibility modes, token scopes and pin, and require_claim. Subject is a handle, token:NAME or a token identifier, empty for the caller; target is a task reference or a project key; action defaults to reading the target. Explaining somebody else needs a tenant admin, a manager of the target's project, or the agent's owner, and is audited; a target the caller cannot read answers not found.
+
+        Command line: `tix access explain`.
+      operationId: access.explain
+      parameters:
+        - description: Subject is a handle, token:NAME or a token identifier; absent
+            is the caller.
+          in: query
+          name: subject
+          schema:
+            type: string
+        - description: Target is a task reference or a project key.
+          in: query
+          name: target
+          schema:
+            type: string
+        - description: Action is an authorization action such as task.update; absent
+            reads the target.
+          in: query
+          name: action
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessExplanation'
+          description: AccessExplanation is whether a subject may perform an action
+            on a target, and why.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer: []
+        - session: []
+      summary: 'ExplainAccess answers whether a subject may perform an action on a
+        task or a project, and why: the verdict the real request would get (allowed,
+        refused, or hidden as not found) and every factor the decision read, in order,
+        from the tenant role, restricted project and deciding grant to the ceiling,
+        task level, visibility modes, token scopes and pin, and require_claim'
+      tags:
+        - access
   /api/v1/account/log:
     get:
       description: |-
@@ -1004,6 +1066,77 @@ paths:
             - token:admin
       summary: SetAgentOwner gives an agent to another person of the tenant, or with
         an empty owner leaves it to the admins
+      tags:
+        - agent
+  /api/v1/actors/{id}/visibility:
+    put:
+      description: |-
+        SetAgentVisibility holds an agent to a visibility mode: grant sees what its grants and ceilings allow, claimable only the tasks open to a claim now, assigned only the tasks assigned to it; under either it also sees what it holds a claim on and what it created. Its owner or a tenant admin may; it needs the agent-visibility flag.
+
+        Command line: `tix actor edit`.
+      operationId: agent.visibility
+      parameters:
+        - description: Actor ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetAgentVisibilityInput'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Actor'
+          description: Actor is the authenticated identity performing an operation.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - task:write
+        - session:
+            - task:write
+      summary: 'SetAgentVisibility holds an agent to a visibility mode: grant sees
+        what its grants and ceilings allow, claimable only the tasks open to a claim
+        now, assigned only the tasks assigned to it; under either it also sees what
+        it holds a claim on and what it created'
       tags:
         - agent
   /api/v1/artifact-limits:
@@ -5893,6 +6026,308 @@ paths:
         - inbox
       x-tix-openspec:
         - http-api
+  /api/v1/instance/sso/providers:
+    get:
+      description: |-
+        ListInstanceSSOProviders lists the instance sign-in providers, defined once for the installation, that tenants may opt in to. Global admins only.
+
+        Command line: `tix global-admin sso ls`.
+      operationId: sso.instance.list
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                properties:
+                  items:
+                    items:
+                      $ref: '#/components/schemas/InstanceSSOProvider'
+                    type:
+                      - array
+                      - "null"
+                  next_cursor:
+                    type: string
+                  page:
+                    type: integer
+                  tally:
+                    $ref: '#/components/schemas/TaskTally'
+                  total:
+                    type:
+                      - "null"
+                      - integer
+                  total_capped:
+                    type: boolean
+                type: object
+            application/x-ndjson:
+              schema:
+                $ref: '#/components/schemas/InstanceSSOProvider'
+              x-tix-stream: one item per line, no envelope and no cursor
+          description: OK
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - global:admin
+        - session:
+            - global:admin
+      summary: ListInstanceSSOProviders lists the instance sign-in providers, defined
+        once for the installation, that tenants may opt in to
+      tags:
+        - sso
+    post:
+      description: |-
+        CreateInstanceSSOProvider adds an instance sign-in provider, an OIDC or GitHub client that tenants opt in to. Global admins only. The client secret is sealed and never returned.
+
+        Command line: `tix global-admin sso add`.
+      operationId: sso.instance.create
+      parameters:
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInstanceSSOProviderInput'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstanceSSOProvider'
+          description: InstanceSSOProvider is a sign-in provider the instance operator
+            defines once and tenants opt into. It holds the protocol and the client;
+            what the provider's groups mean stays with each tenant.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - global:admin
+        - session:
+            - global:admin
+      summary: CreateInstanceSSOProvider adds an instance sign-in provider, an OIDC
+        or GitHub client that tenants opt in to
+      tags:
+        - sso
+  /api/v1/instance/sso/providers/{id}:
+    delete:
+      description: |-
+        DeleteInstanceSSOProvider removes an instance sign-in provider, opting every tenant out of it first. Global admins only.
+
+        Command line: `tix global-admin sso rm`.
+      operationId: sso.instance.delete
+      parameters:
+        - description: Single sign-on provider key, such as kc, or its ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - global:admin
+        - session:
+            - global:admin
+      summary: DeleteInstanceSSOProvider removes an instance sign-in provider, opting
+        every tenant out of it first
+      tags:
+        - sso
+    get:
+      description: |-
+        GetInstanceSSOProvider returns one instance sign-in provider by key or identifier. Global admins only.
+
+        Command line: `tix global-admin sso show`.
+      operationId: sso.instance.show
+      parameters:
+        - description: Single sign-on provider key, such as kc, or its ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstanceSSOProvider'
+          description: InstanceSSOProvider is a sign-in provider the instance operator
+            defines once and tenants opt into. It holds the protocol and the client;
+            what the provider's groups mean stays with each tenant.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - global:admin
+        - session:
+            - global:admin
+      summary: GetInstanceSSOProvider returns one instance sign-in provider by key
+        or identifier
+      tags:
+        - sso
+    patch:
+      description: |-
+        UpdateInstanceSSOProvider changes an instance sign-in provider for every tenant that opted in to it. Global admins only.
+
+        Command line: `tix global-admin sso edit`.
+      operationId: sso.instance.update
+      parameters:
+        - description: Single sign-on provider key, such as kc, or its ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateInstanceSSOProviderInput'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstanceSSOProvider'
+          description: InstanceSSOProvider is a sign-in provider the instance operator
+            defines once and tenants opt into. It holds the protocol and the client;
+            what the provider's groups mean stays with each tenant.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - global:admin
+        - session:
+            - global:admin
+      summary: UpdateInstanceSSOProvider changes an instance sign-in provider for
+        every tenant that opted in to it
+      tags:
+        - sso
   /api/v1/invites:
     get:
       description: |-
@@ -6511,6 +6946,75 @@ paths:
             - tenant:admin
       summary: RemoveMember revokes an actor's membership of the current tenant, and
         the SSH keys it holds there
+      tags:
+        - member
+  /api/v1/members/{actorID}/ceiling:
+    put:
+      description: |-
+        SetMemberCeiling sets or clears the highest task access level one member, a person or an agent named by handle or ID, reaches in place of their role's. It is refused while task access levels are off.
+
+        Command line: `tix member ceiling`.
+      operationId: member.ceiling
+      parameters:
+        - description: Actor ID of the member.
+          in: path
+          name: actorID
+          required: true
+          schema:
+            type: string
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberCeilingInput'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: Membership grants a human a role within one tenant.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - tenant:admin
+        - session:
+            - tenant:admin
+      summary: SetMemberCeiling sets or clears the highest task access level one member,
+        a person or an agent named by handle or ID, reaches in place of their role's
       tags:
         - member
   /api/v1/openapi.json:
@@ -8669,6 +9173,203 @@ paths:
       summary: RevokeSSHKey stops a key authenticating
       tags:
         - sshkey
+  /api/v1/sso/instance:
+    get:
+      description: |-
+        ListSSOOptIns lists the instance sign-in providers this tenant may opt in to, each with the tenant's own opt-in and group mapping and nothing about any other tenant. Needs the instance-sso flag.
+
+        Command line: `tix tenant sso instance ls`.
+      operationId: sso.optin.list
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                properties:
+                  items:
+                    items:
+                      $ref: '#/components/schemas/SSOOptIn'
+                    type:
+                      - array
+                      - "null"
+                  next_cursor:
+                    type: string
+                  page:
+                    type: integer
+                  tally:
+                    $ref: '#/components/schemas/TaskTally'
+                  total:
+                    type:
+                      - "null"
+                      - integer
+                  total_capped:
+                    type: boolean
+                type: object
+            application/x-ndjson:
+              schema:
+                $ref: '#/components/schemas/SSOOptIn'
+              x-tix-stream: one item per line, no envelope and no cursor
+          description: OK
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - sso:admin
+        - session:
+            - sso:admin
+      summary: ListSSOOptIns lists the instance sign-in providers this tenant may
+        opt in to, each with the tenant's own opt-in and group mapping and nothing
+        about any other tenant
+      tags:
+        - sso
+  /api/v1/sso/instance/{id}:
+    delete:
+      description: |-
+        DeleteSSOOptIn opts this tenant out of an instance sign-in provider: sign-ins through it stop, and the roles, ceilings and project grants its mapping wrote are put back or cleared. The answer counts them.
+
+        Command line: `tix tenant sso instance opt-out`.
+      operationId: sso.optin.delete
+      parameters:
+        - description: Instance sign-in provider key, such as corp, or its ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SSOOptOut'
+          description: SSOOptOut reports what opting out of an instance provider cleared.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - sso:admin
+        - session:
+            - sso:admin
+      summary: 'DeleteSSOOptIn opts this tenant out of an instance sign-in provider:
+        sign-ins through it stop, and the roles, ceilings and project grants its mapping
+        wrote are put back or cleared'
+      tags:
+        - sso
+    put:
+      description: |-
+        SetSSOOptIn opts this tenant in to an instance sign-in provider, or changes its opt-in: whether it is offered, just-in-time creation, the default role, trusting the second factor, allowed domains, and the mapping of its groups to the tenant role, a ceiling and project grants. An omitted field keeps its value. Needs the instance-sso flag.
+
+        Command line: `tix tenant sso instance opt-in`.
+      operationId: sso.optin.set
+      parameters:
+        - description: Instance sign-in provider key, such as corp, or its ID.
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetSSOOptInInput'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SSOOptIn'
+          description: 'SSOOptIn is one instance provider as a tenant sees it: what
+            the operator set that the tenant needs to know, and the tenant''s own
+            opt-in and mapping.'
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - sso:admin
+        - session:
+            - sso:admin
+      summary: 'SetSSOOptIn opts this tenant in to an instance sign-in provider, or
+        changes its opt-in: whether it is offered, just-in-time creation, the default
+        role, trusting the second factor, allowed domains, and the mapping of its
+        groups to the tenant role, a ceiling and project grants'
+      tags:
+        - sso
   /api/v1/sso/providers:
     get:
       description: |-
@@ -9713,6 +10414,23 @@ paths:
           schema:
             items:
               type: integer
+            type: array
+        - description: Level keeps tasks at an access level, public, internal, confidential
+            or restricted; repeat it for several. Ignored while the tenant has task
+            access levels off.
+          in: query
+          name: level
+          schema:
+            items:
+              type: string
+            type: array
+        - description: NotLevel leaves out tasks at an access level; repeat it for
+            several.
+          in: query
+          name: not_level
+          schema:
+            items:
+              type: string
             type: array
         - description: 'Text is a title or body predicate: title, body or any, then
             : for the whole field or ~ for a substring, then the value, as in title~api.
@@ -11314,6 +12032,76 @@ paths:
         - task
       x-tix-openspec:
         - http-api
+  /api/v1/tasks/{ref}/level:
+    put:
+      description: |-
+        SetTaskLevel changes a task's access level, which decides who reads it. It needs a project manager or a tenant admin, refuses a level above the caller's own ceiling in the project, lets an agent lower a level but never raise it, and is refused while task access levels are off.
+
+        Command line: `tix task level`.
+      operationId: task.level
+      parameters:
+        - description: 'Task reference: the project key and number, such as INFRA-42,
+            with the key not case sensitive, or the task''s ID.'
+          in: path
+          name: ref
+          required: true
+          schema:
+            type: string
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskLevelInput'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+          description: Task is the central record.
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - project:write
+        - session:
+            - project:write
+      summary: SetTaskLevel changes a task's access level, which decides who reads
+        it
+      tags:
+        - task
   /api/v1/tasks/{ref}/move:
     post:
       description: |-
@@ -13016,6 +13804,220 @@ paths:
         - tenant
       x-tix-openspec:
         - http-api
+  /api/v1/tenants/{ref}/features:
+    get:
+      description: |-
+        ListTenantFeatures lists every declared feature flag as it stands for a tenant: its declared default, the instance default, the tenant's override when it has one, and whether it is on. An empty reference means the caller's tenant; a global admin may name any tenant. Needs tenant:admin.
+
+        Command line: `tix tenant feature ls`.
+      operationId: tenant.feature.list
+      parameters:
+        - description: Tenant key or ID. Only the caller's own tenant is found, unless
+            the caller is a global admin, who finds any; a tenant's icon is found
+            by any member of it.
+          in: path
+          name: ref
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                properties:
+                  items:
+                    items:
+                      $ref: '#/components/schemas/TenantFeature'
+                    type:
+                      - array
+                      - "null"
+                  next_cursor:
+                    type: string
+                  page:
+                    type: integer
+                  tally:
+                    $ref: '#/components/schemas/TaskTally'
+                  total:
+                    type:
+                      - "null"
+                      - integer
+                  total_capped:
+                    type: boolean
+                type: object
+            application/x-ndjson:
+              schema:
+                $ref: '#/components/schemas/TenantFeature'
+              x-tix-stream: one item per line, no envelope and no cursor
+          description: OK
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - tenant:admin
+        - session:
+            - tenant:admin
+      summary: 'ListTenantFeatures lists every declared feature flag as it stands
+        for a tenant: its declared default, the instance default, the tenant''s override
+        when it has one, and whether it is on'
+      tags:
+        - tenant
+  /api/v1/tenants/{ref}/features/{name}:
+    delete:
+      description: |-
+        UnsetTenantFeature clears a tenant's override of a feature flag, so the tenant follows the instance default again. Clearing a flag with no override succeeds. Needs tenant:admin; a global admin may name any tenant.
+
+        Command line: `tix tenant feature unset`.
+      operationId: tenant.feature.unset
+      parameters:
+        - description: Tenant key or ID. Only the caller's own tenant is found, unless
+            the caller is a global admin, who finds any; a tenant's icon is found
+            by any member of it.
+          in: path
+          name: ref
+          required: true
+          schema:
+            type: string
+        - description: Tag name.
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - tenant:admin
+        - session:
+            - tenant:admin
+      summary: UnsetTenantFeature clears a tenant's override of a feature flag, so
+        the tenant follows the instance default again
+      tags:
+        - tenant
+    put:
+      description: |-
+        SetTenantFeature turns a declared feature flag on or off for a tenant, overriding the instance default, and returns the flag as it now stands. An undeclared name is invalid. Needs tenant:admin; a global admin may name any tenant.
+
+        Command line: `tix tenant feature set`.
+      operationId: tenant.feature.set
+      parameters:
+        - description: Tenant key or ID. Only the caller's own tenant is found, unless
+            the caller is a global admin, who finds any; a tenant's icon is found
+            by any member of it.
+          in: path
+          name: ref
+          required: true
+          schema:
+            type: string
+        - description: Tag name.
+          in: path
+          name: name
+          required: true
+          schema:
+            type: string
+        - description: 'Client-chosen key, such as a UUID, that makes retrying this
+            write safe: a repeat of the same request replays the first answer. See
+            Retrying safely in docs/api.md.'
+          in: header
+          name: Idempotency-Key
+          required: false
+          schema:
+            maxLength: 200
+            minLength: 1
+            pattern: ^[ -~]+$
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetTenantFeatureInput'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantFeature'
+          description: 'TenantFeature is one declared flag as it stands for a tenant:
+            what the code and the server say, what the tenant chose, and the result.'
+        "400":
+          $ref: '#/components/responses/Error400'
+        "401":
+          $ref: '#/components/responses/Error401'
+        "403":
+          $ref: '#/components/responses/Error403'
+        "404":
+          $ref: '#/components/responses/Error404'
+        "409":
+          $ref: '#/components/responses/Error409'
+        "413":
+          $ref: '#/components/responses/Error413'
+        "415":
+          $ref: '#/components/responses/Error415'
+        "422":
+          $ref: '#/components/responses/Error422'
+        "500":
+          $ref: '#/components/responses/Error500'
+        "502":
+          $ref: '#/components/responses/Error502'
+        "504":
+          $ref: '#/components/responses/Error504'
+      security:
+        - bearer:
+            - tenant:admin
+        - session:
+            - tenant:admin
+      summary: SetTenantFeature turns a declared feature flag on or off for a tenant,
+        overriding the instance default, and returns the flag as it now stands
+      tags:
+        - tenant
   /api/v1/tenants/{ref}/icon:
     get:
       description: |-
@@ -15527,6 +16529,10 @@ components:
         actor_id:
           description: ActorID is the actor the token acts as.
           type: string
+        ceiling:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
+          type: string
         created_at:
           description: CreatedAt is when the token was issued, RFC 3339.
           format: date-time
@@ -15585,6 +16591,10 @@ components:
         tenant_id:
           description: TenantID is the tenant the token authenticates to.
           type: string
+        visibility:
+          description: VisibilityMode narrows which tasks an agent or a token sees,
+            inside what its grants and ceilings already allow.
+          type: string
       type: object
     AcceptInviteInput:
       description: AcceptInviteInput accepts an invite.
@@ -15606,6 +16616,105 @@ components:
           $ref: '#/components/schemas/Surface'
           description: Surface is the sign-in path the session is for, which decides
             whether a second factor is required; omitted means the command line.
+      type: object
+    AccessExplanation:
+      description: AccessExplanation is whether a subject may perform an action on
+        a target, and why.
+      properties:
+        action:
+          description: Action is the authorization action explained.
+          type: string
+        allowed:
+          description: Allowed is true when the verdict is allowed.
+          type: boolean
+        factors:
+          description: Factors are every factor read, in the order the decision reads
+            them.
+          items:
+            $ref: '#/components/schemas/AccessFactor'
+          type:
+            - array
+            - "null"
+        refusal:
+          $ref: '#/components/schemas/AccessFactor'
+          description: Refusal is the first factor that refused, on a refusal.
+        subject:
+          $ref: '#/components/schemas/AccessSubject'
+        target:
+          $ref: '#/components/schemas/AccessTarget'
+        verdict:
+          description: AccessVerdict is what the request an explanation explains would
+            get.
+          type: string
+      type: object
+    AccessFactor:
+      description: AccessFactor is one thing an access decision read, and what it
+        found.
+      properties:
+        factor:
+          description: 'Factor names what was read: feature, standing, tenant_role,
+            token, restricted, grant, ceiling, level, visibility, token_project, every_project,
+            project, project_role, scope or require_claim.'
+          type: string
+        fix:
+          description: Fix is, on a refusal, what would change it.
+          type: string
+        outcome:
+          description: FactorOutcome is what one factor of an explanation did to the
+            decision.
+          type: string
+        source:
+          description: Source is where the value came from, such as a grant to a group
+            and the provider that named the group.
+          type: string
+        summary:
+          description: Summary says what was found, in a sentence.
+          type: string
+        value:
+          description: Value is the value read, such as a role, a level or a mode.
+          type: string
+      type: object
+    AccessSubject:
+      description: AccessSubject is who an explanation is about.
+      properties:
+        actor_id:
+          description: ActorID and Handle name the actor, the token's actor for a
+            token.
+          type: string
+        credential:
+          description: 'Credential says what the subject was explained as: a session,
+            the named token, or for an agent named by handle the widest token it could
+            hold.'
+          type: string
+        handle:
+          type: string
+        kind:
+          description: Kind is person, agent or token.
+          type: string
+        token_id:
+          description: TokenID and TokenName name the token, for a token.
+          type: string
+        token_name:
+          type: string
+      type: object
+    AccessTarget:
+      description: AccessTarget is what an explanation is about.
+      properties:
+        kind:
+          description: Kind is task or project.
+          type: string
+        level:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
+          type: string
+        project_id:
+          description: ProjectID and ProjectKey name the project.
+          type: string
+        project_key:
+          type: string
+        ref:
+          description: Ref is the task's reference or the project's key.
+          type: string
       type: object
     AccountLogEntry:
       description: 'AccountLogEntry is one change to an account, recorded in the same
@@ -15703,12 +16812,29 @@ components:
           description: AvatarImage is the digest of the actor's picture, when one
             is set; the picture is read from GET /api/v1/actors/{id}/avatar.
           type: string
+        ceilings:
+          $ref: '#/components/schemas/LevelCeilingReport'
+          description: Ceilings are the highest task access levels the caller reads,
+            on the answer to WhoAmI while the tenant has task access levels on.
         display_name:
           description: DisplayName is the human-readable name, when one is set.
+          type: string
+        effective_visibility:
+          description: 'EffectiveVisibility is, on the answer to WhoAmI while the
+            tenant has agent visibility on, what the caller''s agent and token modes
+            leave it: grant, claimable, assigned or claimable+assigned.'
           type: string
         email:
           description: Email is that account's sign-in address, on the answer to WhoAmI.
           type: string
+        features:
+          description: Features are the feature flags on for the actor's tenant, sorted,
+            on the answer to WhoAmI, so a client can hide what is off.
+          items:
+            description: Feature names one feature flag. Only names a FeatureRegistry
+              declares exist; the service refuses any other.
+            type: string
+          type: array
         global_admin:
           description: GlobalAdmin reports, on the answer to WhoAmI, that the actor
             may act as a global admin right now. It is a report for interfaces deciding
@@ -15795,6 +16921,10 @@ components:
         token_id:
           description: TokenID is the API token the request authenticated with, if
             any.
+          type: string
+        visibility:
+          description: VisibilityMode narrows which tasks an agent or a token sees,
+            inside what its grants and ceilings already allow.
           type: string
       type: object
     ActorKind:
@@ -16884,6 +18014,10 @@ components:
           description: 'Handle is the agent''s unique short name in the tenant, lowercased:
             letters, digits, ''.'', ''_'' and ''-'', starting with a letter or digit.'
           type: string
+        visibility:
+          description: VisibilityMode narrows which tasks an agent or a token sees,
+            inside what its grants and ceilings already allow.
+          type: string
       type: object
     CreateDAVPasswordInput:
       description: CreateDAVPasswordInput names a new app password and what it exposes.
@@ -16907,6 +18041,73 @@ components:
           description: ReadOnly keeps the password from changing tasks, whatever the
             role allows.
           type: boolean
+      type: object
+    CreateInstanceSSOProviderInput:
+      description: CreateInstanceSSOProviderInput configures a new instance provider.
+      properties:
+        allowed_domains:
+          description: AllowedDomains restricts sign-in to emails at these domains.
+          items:
+            type: string
+          type: array
+        allowed_orgs:
+          description: AllowedOrgs restricts a GitHub provider to these organisations.
+          items:
+            type: string
+          type: array
+        api_url:
+          description: APIURL is a GitHub Enterprise Server API address.
+          type: string
+        client_id:
+          description: ClientID is the client registered with the provider.
+          type: string
+        client_secret:
+          description: ClientSecret is the client's secret. It is sealed and never
+            returned.
+          type: string
+        disabled:
+          description: Disabled creates the provider switched off.
+          type: boolean
+        display_name:
+          description: DisplayName is the name on the sign-in button; empty is the
+            key.
+          type: string
+        email_claim:
+          description: EmailClaim names the claim read as the email.
+          type: string
+        groups_claim:
+          description: GroupsClaim names the claim read as the groups.
+          type: string
+        issuer:
+          description: Issuer is the OIDC issuer.
+          type: string
+        key:
+          description: 'Key is the provider''s short name: lowercase letters, digits
+            and dashes.'
+          type: string
+        kind:
+          description: SSOKind is the protocol a sign-in provider speaks.
+          type: string
+        mfa_values:
+          description: MFAValues are the amr or acr values that count as a second
+            factor.
+          items:
+            type: string
+          type: array
+        name_claim:
+          description: NameClaim names the claim read as the display name.
+          type: string
+        scopes:
+          description: Scopes are the OAuth scopes requested.
+          items:
+            type: string
+          type: array
+        username_claim:
+          description: UsernameClaim names the claim read as the handle.
+          type: string
+        web_url:
+          description: WebURL is a GitHub Enterprise Server address.
+          type: string
       type: object
     CreateInviteInput:
       description: CreateInviteInput invites an email address to this tenant.
@@ -17028,6 +18229,14 @@ components:
         auto_create:
           description: AutoCreate creates an account for a verified email nobody holds.
           type: boolean
+        ceiling_mapping:
+          additionalProperties:
+            description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+              a reader whose ceiling is a level reads every task at or below it.'
+            type: string
+          description: CeilingMapping maps a group to a task access level ceiling,
+            written as the member ceiling at sign-in. Refused while levels are off.
+          type: object
         client_id:
           description: ClientID is the client registered with an oidc or oauth_github
             provider.
@@ -17148,6 +18357,10 @@ components:
           description: Lease is how long a claim on the task holds; zero inherits
             the project's.
           type: string
+        level:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
+          type: string
         parent_ref:
           description: ParentRef makes the task a subtask of this task reference.
           type: string
@@ -17209,6 +18422,10 @@ components:
           description: ActorID is the actor the token acts as, by identifier or handle;
             empty means the caller.
           type: string
+        ceiling:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
+          type: string
         expires_at:
           description: ExpiresAt is when the token stops working, an RFC 3339 timestamp;
             omitted means it does not expire.
@@ -17237,6 +18454,10 @@ components:
           type:
             - array
             - "null"
+        visibility:
+          description: VisibilityMode narrows which tasks an agent or a token sees,
+            inside what its grants and ceilings already allow.
+          type: string
       type: object
     CreateUserInput:
       description: CreateUserInput creates a user.
@@ -17386,6 +18607,15 @@ components:
             the browser interface. Each surface is set independently and defaults
             to false.
           type: boolean
+        role_ceilings:
+          additionalProperties:
+            description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+              a reader whose ceiling is a level reads every task at or below it.'
+            type: string
+          description: RoleCeilings are the task access level ceilings of the viewer
+            and member roles, the tenant's own or the defaults, present while the
+            tenant has task access levels on. An admin reaches every level.
+          type: object
         session_idle_timeout:
           description: SessionIdleTimeout ends a session unused for this long. It
             can only be shorter than the server's session.idle_timeout; zero inherits.
@@ -18412,6 +19642,91 @@ components:
           description: Version is the tix version that produced the report.
           type: string
       type: object
+    InstanceSSOProvider:
+      description: InstanceSSOProvider is a sign-in provider the instance operator
+        defines once and tenants opt into. It holds the protocol and the client; what
+        the provider's groups mean stays with each tenant.
+      properties:
+        allowed_domains:
+          description: AllowedDomains restricts sign-in to emails at these domains
+            in every tenant; empty is any.
+          items:
+            type: string
+          type: array
+        allowed_orgs:
+          description: AllowedOrgs restricts a GitHub provider to members of these
+            organisations.
+          items:
+            type: string
+          type: array
+        api_url:
+          type: string
+        client_id:
+          description: ClientID is the client registered with the provider.
+          type: string
+        created_at:
+          format: date-time
+          type: string
+        display_name:
+          description: DisplayName is the name on the "Sign in with" button.
+          type: string
+        email_claim:
+          description: EmailClaim, NameClaim, UsernameClaim and GroupsClaim name the
+            ID token claims read; empty is email, name, preferred_username and groups.
+          type: string
+        enabled:
+          description: Enabled reports whether tenants may opt in and sign in through
+            it.
+          type: boolean
+        groups_claim:
+          type: string
+        id:
+          description: ID is the instance provider's identifier.
+          type: string
+        issuer:
+          description: Issuer is the OIDC issuer, whose discovery document is read.
+          type: string
+        key:
+          description: Key is the provider's short name, used as its key in every
+            tenant that opts in.
+          type: string
+        kind:
+          description: SSOKind is the protocol a sign-in provider speaks.
+          type: string
+        mfa_values:
+          description: MFAValues are the amr or acr values a tenant trusting the provider's
+            second factor accepts.
+          items:
+            type: string
+          type: array
+        name_claim:
+          type: string
+        redirect_url:
+          description: RedirectURL is the address to register with the provider, when
+            the server knows its public address.
+          type: string
+        scopes:
+          description: Scopes are the OAuth scopes requested.
+          items:
+            type: string
+          type: array
+        secret_hint:
+          description: SecretHint is the stored secret's last four characters, for
+            a long one.
+          type: string
+        secret_set:
+          description: SecretSet reports that a client secret is stored.
+          type: boolean
+        updated_at:
+          format: date-time
+          type: string
+        username_claim:
+          type: string
+        web_url:
+          description: WebURL and APIURL point a GitHub provider at GitHub Enterprise
+            Server.
+          type: string
+      type: object
     Invite:
       description: 'Invite is a pending or finished invitation to sign in to this
         tenant. The secret that accepts it is never part of it: only IssuedInvite
@@ -18807,6 +20122,10 @@ components:
         actor_id:
           description: ActorID is the actor the token acts as.
           type: string
+        ceiling:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
+          type: string
         created_at:
           description: CreatedAt is when the token was issued, RFC 3339.
           format: date-time
@@ -18869,6 +20188,10 @@ components:
           description: Token is the secret bearer value. It is returned only when
             the token is issued and cannot be read again.
           type: string
+        visibility:
+          description: VisibilityMode narrows which tasks an agent or a token sees,
+            inside what its grants and ceilings already allow.
+          type: string
       type: object
     IssuedWebhook:
       description: 'IssuedWebhook is an endpoint as PutWebhook answers it: the only
@@ -18878,9 +20201,18 @@ components:
         active:
           description: Active turns deliveries on. An inactive endpoint receives nothing.
           type: boolean
+        ceiling:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
+          type: string
         created_at:
           description: CreatedAt is when the endpoint was registered, RFC 3339.
           format: date-time
+          type: string
+        created_by:
+          description: CreatedBy is the endpoint's owner, the actor who registered
+            it or one a tenant admin assigned, whose sight decides which task events
+            it is sent. Empty on an endpoint registered before it was recorded.
           type: string
         event_types:
           description: EventTypes are the event types delivered, exact or with a trailing
@@ -18954,6 +20286,22 @@ components:
         - deployment
         - builtin
       type: string
+    LevelCeilingReport:
+      description: LevelCeilingReport is the caller's own ceilings as WhoAmI answers
+        them.
+      properties:
+        default:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
+          type: string
+        projects:
+          additionalProperties:
+            description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+              a reader whose ceiling is a level reads every task at or below it.'
+            type: string
+          description: Projects are the projects, by identifier, whose ceiling differs.
+          type: object
+      type: object
     LoginRequest:
       description: LoginRequest carries one step of an interactive sign-in. The first
         step sends the address, the password and the surface; the second sends the
@@ -19022,11 +20370,24 @@ components:
           $ref: '#/components/schemas/Session'
           description: Session is the new session, set when sign-in is complete.
       type: object
+    MemberCeilingInput:
+      description: MemberCeilingInput sets or clears a member's own task access level
+        ceiling.
+      properties:
+        ceiling:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
+          type: string
+      type: object
     Membership:
       description: Membership grants a human a role within one tenant.
       properties:
         actor_id:
           description: ActorID is the member's actor ID.
+          type: string
+        ceiling:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
           type: string
         created_at:
           description: CreatedAt is when the membership was granted, RFC 3339.
@@ -19151,6 +20512,10 @@ components:
         created_at:
           description: CreatedAt is when the project was created, RFC 3339.
           format: date-time
+          type: string
+        default_level:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
           type: string
         description:
           description: Description is free text about the project.
@@ -19278,6 +20643,10 @@ components:
           description: ActorID is the actor a grant to one actor is for. Empty for
             a group.
           type: string
+        ceiling:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
+          type: string
         created_by:
           description: CreatedBy is the actor who last set the grant.
           type: string
@@ -19291,6 +20660,11 @@ components:
         role:
           description: ProjectRole is what a grant lets its subject do in one project.
           type: string
+        source:
+          description: 'Source is what wrote the grant: empty when it was put by hand,
+            else sso:<provider id> for one a provider''s project mapping wrote at
+            sign-in.'
+          type: string
         subject:
           description: 'Subject names who the grant is for: an actor''s handle, or
             group:NAME.'
@@ -19303,6 +20677,12 @@ components:
     ProjectGrantInput:
       description: ProjectGrantInput sets the role of one subject in a project.
       properties:
+        ceiling:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
+          type:
+            - "null"
+            - string
         role:
           description: ProjectRole is what a grant lets its subject do in one project.
           type: string
@@ -19728,6 +21108,10 @@ components:
     SCIMGroupRole:
       description: SCIMGroupRole maps a SCIM group, by display name, to a tenant role.
       properties:
+        ceiling:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
+          type: string
         created_at:
           description: CreatedAt is when the mapping was made, RFC 3339.
           format: date-time
@@ -19742,6 +21126,10 @@ components:
     SCIMGroupRoleInput:
       description: SCIMGroupRoleInput maps a SCIM group to a role.
       properties:
+        ceiling:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
+          type: string
         group:
           description: Group is the SCIM group's display name. Required.
           type: string
@@ -19921,6 +21309,138 @@ components:
             the sign-in.
           type: string
       type: object
+    SSOInstanceLink:
+      description: SSOInstanceLink names the instance provider a tenant's provider
+        row opted in to.
+      properties:
+        allowed_domains:
+          description: AllowedDomains are the instance's own allowed domains, which
+            apply beside the tenant's.
+          items:
+            type: string
+          type: array
+        id:
+          description: ID is the instance provider's identifier.
+          type: string
+        key:
+          description: Key is the instance provider's key.
+          type: string
+        tenant_enabled:
+          description: TenantEnabled is the tenant's own switch; the provider is on
+            only while the instance operator's is on too.
+          type: boolean
+      type: object
+    SSOOptIn:
+      description: 'SSOOptIn is one instance provider as a tenant sees it: what the
+        operator set that the tenant needs to know, and the tenant''s own opt-in and
+        mapping.'
+      properties:
+        allowed_domains:
+          description: AllowedDomains are the tenant's own allowed domains, beside
+            the instance's.
+          items:
+            type: string
+          type: array
+        auto_create:
+          description: AutoCreate creates an account for a verified email nobody holds.
+          type: boolean
+        ceiling_mapping:
+          additionalProperties:
+            description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+              a reader whose ceiling is a level reads every task at or below it.'
+            type: string
+          description: CeilingMapping maps a group to a member ceiling.
+          type: object
+        default_role:
+          $ref: '#/components/schemas/Role'
+          description: DefaultRole is the role a created person gets when no group
+            maps.
+        display_name:
+          description: DisplayName is the name on the sign-in button.
+          type: string
+        enabled:
+          description: Enabled reports whether the tenant offers the provider at sign-in.
+          type: boolean
+        instance_domains:
+          description: InstanceDomains are the domains the operator admits; empty
+            is any.
+          items:
+            type: string
+          type: array
+        issuer:
+          description: Issuer is the OIDC issuer.
+          type: string
+        key:
+          description: Key is the instance provider's key, also its key in the tenant.
+          type: string
+        kind:
+          description: SSOKind is the protocol a sign-in provider speaks.
+          type: string
+        opted_in:
+          description: OptedIn reports whether the tenant has opted in.
+          type: boolean
+        project_mapping:
+          description: ProjectMapping maps a group to direct project grants.
+          items:
+            $ref: '#/components/schemas/SSOProjectMapping'
+          type: array
+        provider_id:
+          description: ProviderID is the tenant's provider row for the opt-in, the
+            source its mapping writes as sso:ID.
+          type: string
+        redirect_url:
+          description: RedirectURL is the address to register with the provider for
+            this tenant, when the server knows it.
+          type: string
+        role_mapping:
+          additionalProperties:
+            $ref: '#/components/schemas/Role'
+          description: RoleMapping maps a group to a tenant role.
+          type: object
+        trust_mfa:
+          description: TrustMFA skips the tenant's second factor when the provider
+            asserts one.
+          type: boolean
+      type: object
+    SSOOptOut:
+      description: SSOOptOut reports what opting out of an instance provider cleared.
+      properties:
+        ceilings_cleared:
+          description: CeilingsCleared counts the member ceilings the mapping wrote.
+          type: integer
+        grants_removed:
+          description: GrantsRemoved counts the project grants the mapping wrote.
+          type: integer
+        key:
+          description: Key is the provider opted out of.
+          type: string
+        roles_restored:
+          description: RolesRestored counts the members whose mapped role went back
+            to the one they held before.
+          type: integer
+      type: object
+    SSOProjectMapping:
+      description: SSOProjectMapping gives the people in a group a direct grant on
+        a project at every sign-in through the provider.
+      properties:
+        ceiling:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
+          type: string
+        group:
+          description: Group is the group, matched ignoring case.
+          type: string
+        project:
+          description: Project is the project's key.
+          type: string
+        project_id:
+          description: ProjectID is the project's identifier, which the mapping is
+            kept by.
+          type: string
+        role:
+          description: ProjectRole is what a grant lets its subject do in one project.
+          type: string
+      type: object
     SSOProvider:
       description: 'SSOProvider is a tenant''s sign-in provider. The client secret
         is never part of it once stored: SecretSet and SecretHint say what a screen
@@ -19946,6 +21466,15 @@ components:
         auto_create:
           description: AutoCreate creates an account for a verified email nobody holds.
           type: boolean
+        ceiling_mapping:
+          additionalProperties:
+            description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+              a reader whose ceiling is a level reads every task at or below it.'
+            type: string
+          description: CeilingMapping gives the people in a mapped group a task access
+            level ceiling as well, written as their member ceiling at sign-in. It
+            is left out while the tenant has task access levels off.
+          type: object
         client_id:
           description: ClientID is the client registered with the provider.
           type: string
@@ -19999,6 +21528,10 @@ components:
         idp_sso_url:
           description: IdPSSOURL is the SAML IdP's HTTP-Redirect sign-in address.
           type: string
+        instance:
+          $ref: '#/components/schemas/SSOInstanceLink'
+          description: Instance names the instance provider this row opted in to,
+            whose settings fill it. Nil for the tenant's own provider.
         issuer:
           description: Issuer is the OIDC issuer, whose discovery document is read.
           type: string
@@ -20027,6 +21560,12 @@ components:
           description: NameIDFormat is the NameID format requested; empty lets the
             IdP choose.
           type: string
+        project_mapping:
+          description: ProjectMapping gives the people in a mapped group direct project
+            grants, written at sign-in with the provider as their source.
+          items:
+            $ref: '#/components/schemas/SSOProjectMapping'
+          type: array
         redirect_url:
           description: RedirectURL is the address to register with the provider, when
             the server knows its public address. For a SAML provider it is the assertion
@@ -20415,6 +21954,76 @@ components:
           description: Owner is the person who will own the agent, by handle or identifier.
             Empty leaves the agent to the tenant's admins.
           type: string
+      type: object
+    SetAgentVisibilityInput:
+      description: SetAgentVisibilityInput changes an agent's visibility mode.
+      properties:
+        visibility:
+          description: VisibilityMode narrows which tasks an agent or a token sees,
+            inside what its grants and ceilings already allow.
+          type: string
+      type: object
+    SetSSOOptInInput:
+      description: SetSSOOptInInput opts a tenant in to an instance provider, or changes
+        its opt-in; an omitted field keeps its value, or its default on opting in.
+      properties:
+        allowed_domains:
+          description: AllowedDomains replaces the tenant's own allowed domains.
+          items:
+            type: string
+          type:
+            - "null"
+            - array
+        auto_create:
+          description: AutoCreate creates an account for a verified email nobody holds.
+          type:
+            - "null"
+            - boolean
+        ceiling_mapping:
+          additionalProperties:
+            description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+              a reader whose ceiling is a level reads every task at or below it.'
+            type: string
+          description: CeilingMapping replaces the group to ceiling mapping.
+          type:
+            - "null"
+            - object
+        default_role:
+          $ref: '#/components/schemas/Role'
+          description: DefaultRole is the role a created person gets; member by default.
+        enabled:
+          description: Enabled offers the provider at sign-in; on by default.
+          type:
+            - "null"
+            - boolean
+        project_mapping:
+          description: ProjectMapping replaces the group to project grant mapping.
+          items:
+            $ref: '#/components/schemas/SSOProjectMapping'
+          type:
+            - "null"
+            - array
+        role_mapping:
+          additionalProperties:
+            $ref: '#/components/schemas/Role'
+          description: RoleMapping replaces the group to role mapping.
+          type:
+            - "null"
+            - object
+        trust_mfa:
+          description: TrustMFA skips the tenant's second factor when the provider
+            asserts one.
+          type:
+            - "null"
+            - boolean
+      type: object
+    SetTenantFeatureInput:
+      description: SetTenantFeatureInput turns a flag on or off for a tenant.
+      properties:
+        enabled:
+          description: Enabled turns the flag on for the tenant when true and off
+            when false.
+          type: boolean
       type: object
     SignInOptions:
       description: SignInOptions is what a sign-in screen offers on this tenant.
@@ -21341,6 +22950,10 @@ components:
           type:
             - "null"
             - string
+        level:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
+          type: string
         open_dependencies:
           description: OpenDependencies names the tasks this one still depends on
             that are neither finished nor deleted, when a move has just put it in
@@ -21686,6 +23299,14 @@ components:
           description: Value is the value as the file spells it.
           type: string
       type: object
+    TaskLevelInput:
+      description: TaskLevelInput changes a task's access level.
+      properties:
+        level:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
+          type: string
+      type: object
     TaskMove:
       description: 'TaskMove is what moving a task did: the task as it landed and
         what changed on the way.'
@@ -21906,6 +23527,15 @@ components:
             the browser interface. Each surface is set independently and defaults
             to false.
           type: boolean
+        role_ceilings:
+          additionalProperties:
+            description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+              a reader whose ceiling is a level reads every task at or below it.'
+            type: string
+          description: RoleCeilings are the task access level ceilings of the viewer
+            and member roles, the tenant's own or the defaults, present while the
+            tenant has task access levels on. An admin reaches every level.
+          type: object
         session_idle_timeout:
           description: SessionIdleTimeout ends a session unused for this long. It
             can only be shorter than the server's session.idle_timeout; zero inherits.
@@ -21988,6 +23618,52 @@ components:
           description: Password is at least 12 characters. Empty generates a random
             one, which the response carries once in initial_credentials and nothing
             stores.
+          type: string
+      type: object
+    TenantFeature:
+      description: 'TenantFeature is one declared flag as it stands for a tenant:
+        what the code and the server say, what the tenant chose, and the result.'
+      properties:
+        default:
+          description: Default is whether the flag is on where neither the server
+            nor the tenant says otherwise.
+          type: boolean
+        description:
+          description: Description says what turning the flag on changes.
+          type: string
+        enabled:
+          description: Enabled is whether the flag is on for the tenant.
+          type: boolean
+        instance_default:
+          description: 'InstanceDefault is the value a tenant without an override
+            gets: the server''s configuration when it names the flag, the declared
+            default otherwise.'
+          type: boolean
+        name:
+          description: Feature names one feature flag. Only names a FeatureRegistry
+            declares exist; the service refuses any other.
+          type: string
+        override:
+          description: Override is the tenant's own choice, absent when it has made
+            none.
+          type:
+            - "null"
+            - boolean
+        source:
+          description: FeatureSource says which layer decided a flag's value for a
+            tenant.
+          type: string
+        stage:
+          description: FeatureStage says how settled a flagged feature is.
+          type: string
+        updated_at:
+          description: UpdatedAt is when the override was set.
+          format: date-time
+          type:
+            - "null"
+            - string
+        updated_by:
+          description: UpdatedBy is the actor who set the override.
           type: string
       type: object
     TenantUser:
@@ -22224,6 +23900,96 @@ components:
             - "null"
             - boolean
       type: object
+    UpdateInstanceSSOProviderInput:
+      description: UpdateInstanceSSOProviderInput changes an instance provider; an
+        omitted field is unchanged.
+      properties:
+        allowed_domains:
+          description: AllowedDomains replaces the allowed email domains; empty clears
+            them.
+          items:
+            type: string
+          type:
+            - "null"
+            - array
+        allowed_orgs:
+          description: AllowedOrgs replaces the allowed GitHub organisations.
+          items:
+            type: string
+          type:
+            - "null"
+            - array
+        api_url:
+          description: APIURL is a GitHub Enterprise Server API address.
+          type:
+            - "null"
+            - string
+        client_id:
+          description: ClientID is the client registered with the provider.
+          type:
+            - "null"
+            - string
+        client_secret:
+          description: ClientSecret replaces the stored secret; empty clears it.
+          type:
+            - "null"
+            - string
+        display_name:
+          description: DisplayName is the name on the sign-in button.
+          type:
+            - "null"
+            - string
+        email_claim:
+          description: EmailClaim names the claim read as the email.
+          type:
+            - "null"
+            - string
+        enabled:
+          description: Enabled switches the provider on or off in every tenant.
+          type:
+            - "null"
+            - boolean
+        groups_claim:
+          description: GroupsClaim names the claim read as the groups.
+          type:
+            - "null"
+            - string
+        issuer:
+          description: Issuer is the OIDC issuer.
+          type:
+            - "null"
+            - string
+        mfa_values:
+          description: MFAValues replaces the amr or acr values that count as a second
+            factor.
+          items:
+            type: string
+          type:
+            - "null"
+            - array
+        name_claim:
+          description: NameClaim names the claim read as the display name.
+          type:
+            - "null"
+            - string
+        scopes:
+          description: Scopes replaces the requested scopes; empty is the default.
+          items:
+            type: string
+          type:
+            - "null"
+            - array
+        username_claim:
+          description: UsernameClaim names the claim read as the handle.
+          type:
+            - "null"
+            - string
+        web_url:
+          description: WebURL is a GitHub Enterprise Server address.
+          type:
+            - "null"
+            - string
+      type: object
     UpdateProjectInput:
       description: UpdateProjectInput changes a project. A pointer to an empty colour
         clears it. Naming any icon field replaces the whole icon with that kind, and
@@ -22233,6 +23999,12 @@ components:
         color:
           description: Color is a palette colour name or "#rrggbb"; empty clears it
             and omitted leaves it.
+          type:
+            - "null"
+            - string
+        default_level:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
           type:
             - "null"
             - string
@@ -22323,6 +24095,16 @@ components:
           type:
             - "null"
             - boolean
+        ceiling_mapping:
+          additionalProperties:
+            description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+              a reader whose ceiling is a level reads every task at or below it.'
+            type: string
+          description: CeilingMapping replaces the group to ceiling mapping; empty
+            clears it.
+          type:
+            - "null"
+            - object
         client_id:
           description: ClientID is the client registered with the provider.
           type:
@@ -22663,6 +24445,15 @@ components:
           type:
             - "null"
             - boolean
+        role_ceilings:
+          additionalProperties:
+            description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+              a reader whose ceiling is a level reads every task at or below it.'
+            type: string
+          description: RoleCeilings sets the task access level ceiling of the viewer
+            or member role; an empty level returns the role to its default, and a
+            role left out keeps its own. Refused while task access levels are off.
+          type: object
         session_idle_timeout:
           description: SessionIdleTimeout ends sessions unused for this long, such
             as "30m". Zero inherits the server's session.idle_timeout and omitted
@@ -22920,9 +24711,18 @@ components:
         active:
           description: Active turns deliveries on. An inactive endpoint receives nothing.
           type: boolean
+        ceiling:
+          description: 'AccessLevel is how sensitive a task is. Levels are ordered:
+            a reader whose ceiling is a level reads every task at or below it.'
+          type: string
         created_at:
           description: CreatedAt is when the endpoint was registered, RFC 3339.
           format: date-time
+          type: string
+        created_by:
+          description: CreatedBy is the endpoint's owner, the actor who registered
+            it or one a tenant admin assigned, whose sight decides which task events
+            it is sent. Empty on an endpoint registered before it was recorded.
           type: string
         event_types:
           description: EventTypes are the event types delivered, exact or with a trailing
@@ -22956,6 +24756,11 @@ components:
           type: array
         id:
           description: ID names the endpoint to update; empty registers a new one.
+          type: string
+        owner:
+          description: Owner is the actor, by handle or identifier, whose sight decides
+            which task events the endpoint is sent. Empty keeps an existing endpoint's
+            owner and makes the caller the owner of a new one.
           type: string
         secret:
           description: Secret signs each delivery. Empty keeps an existing endpoint's

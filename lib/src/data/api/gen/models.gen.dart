@@ -17,6 +17,10 @@ abstract class APIToken with _$APIToken {
     /// ActorID is the actor the token acts as.
     @JsonKey(name: 'actor_id') @Default('') String actorId,
 
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'ceiling') @Default('') String ceiling,
+
     /// CreatedAt is when the token was issued, RFC 3339.
     @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
 
@@ -59,6 +63,10 @@ abstract class APIToken with _$APIToken {
 
     /// TenantID is the tenant the token authenticates to.
     @JsonKey(name: 'tenant_id') @Default('') String tenantId,
+
+    /// VisibilityMode narrows which tasks an agent or a token sees, inside what its
+    /// grants and ceilings already allow.
+    @JsonKey(name: 'visibility') @Default('') String visibility,
   }) = _APIToken;
 
   /// Reads a [APIToken] from its JSON object.
@@ -96,6 +104,120 @@ abstract class AcceptInviteInput with _$AcceptInviteInput {
   /// Reads a [AcceptInviteInput] from its JSON object.
   factory AcceptInviteInput.fromJson(Map<String, dynamic> json) =>
       _$AcceptInviteInputFromJson(json);
+}
+
+/// AccessExplanation is whether a subject may perform an action on a target,
+/// and why.
+@freezed
+abstract class AccessExplanation with _$AccessExplanation {
+  /// Creates a [AccessExplanation].
+  const factory AccessExplanation({
+    /// Action is the authorization action explained.
+    @JsonKey(name: 'action') @Default('') String action,
+
+    /// Allowed is true when the verdict is allowed.
+    @JsonKey(name: 'allowed') @Default(false) bool allowed,
+
+    /// Factors are every factor read, in the order the decision reads them.
+    @JsonKey(name: 'factors')
+    @Default(<AccessFactor>[])
+    List<AccessFactor> factors,
+
+    /// Refusal is the first factor that refused, on a refusal.
+    @JsonKey(name: 'refusal') AccessFactor? refusal,
+    @JsonKey(name: 'subject') AccessSubject? subject,
+    @JsonKey(name: 'target') AccessTarget? target,
+
+    /// AccessVerdict is what the request an explanation explains would get.
+    @JsonKey(name: 'verdict') @Default('') String verdict,
+  }) = _AccessExplanation;
+
+  /// Reads a [AccessExplanation] from its JSON object.
+  factory AccessExplanation.fromJson(Map<String, dynamic> json) =>
+      _$AccessExplanationFromJson(json);
+}
+
+/// AccessFactor is one thing an access decision read, and what it found.
+@freezed
+abstract class AccessFactor with _$AccessFactor {
+  /// Creates a [AccessFactor].
+  const factory AccessFactor({
+    /// Factor names what was read: feature, standing, tenant_role, token,
+    /// restricted, grant, ceiling, level, visibility, token_project, every_project,
+    /// project, project_role, scope or require_claim.
+    @JsonKey(name: 'factor') @Default('') String factor,
+
+    /// Fix is, on a refusal, what would change it.
+    @JsonKey(name: 'fix') @Default('') String fix,
+
+    /// FactorOutcome is what one factor of an explanation did to the decision.
+    @JsonKey(name: 'outcome') @Default('') String outcome,
+
+    /// Source is where the value came from, such as a grant to a group and the
+    /// provider that named the group.
+    @JsonKey(name: 'source') @Default('') String source,
+
+    /// Summary says what was found, in a sentence.
+    @JsonKey(name: 'summary') @Default('') String summary,
+
+    /// Value is the value read, such as a role, a level or a mode.
+    @JsonKey(name: 'value') @Default('') String value,
+  }) = _AccessFactor;
+
+  /// Reads a [AccessFactor] from its JSON object.
+  factory AccessFactor.fromJson(Map<String, dynamic> json) =>
+      _$AccessFactorFromJson(json);
+}
+
+/// AccessSubject is who an explanation is about.
+@freezed
+abstract class AccessSubject with _$AccessSubject {
+  /// Creates a [AccessSubject].
+  const factory AccessSubject({
+    /// ActorID and Handle name the actor, the token's actor for a token.
+    @JsonKey(name: 'actor_id') @Default('') String actorId,
+
+    /// Credential says what the subject was explained as: a session, the named
+    /// token, or for an agent named by handle the widest token it could hold.
+    @JsonKey(name: 'credential') @Default('') String credential,
+    @JsonKey(name: 'handle') @Default('') String handle,
+
+    /// Kind is person, agent or token.
+    @JsonKey(name: 'kind') @Default('') String kind,
+
+    /// TokenID and TokenName name the token, for a token.
+    @JsonKey(name: 'token_id') @Default('') String tokenId,
+    @JsonKey(name: 'token_name') @Default('') String tokenName,
+  }) = _AccessSubject;
+
+  /// Reads a [AccessSubject] from its JSON object.
+  factory AccessSubject.fromJson(Map<String, dynamic> json) =>
+      _$AccessSubjectFromJson(json);
+}
+
+/// AccessTarget is what an explanation is about.
+@freezed
+abstract class AccessTarget with _$AccessTarget {
+  /// Creates a [AccessTarget].
+  const factory AccessTarget({
+    /// Kind is task or project.
+    @JsonKey(name: 'kind') @Default('') String kind,
+
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'level') @Default('') String level,
+
+    /// ProjectID and ProjectKey name the project.
+    @JsonKey(name: 'project_id') @Default('') String projectId,
+    @JsonKey(name: 'project_key') @Default('') String projectKey,
+
+    /// Ref is the task's reference or the project's key.
+    @JsonKey(name: 'ref') @Default('') String ref,
+  }) = _AccessTarget;
+
+  /// Reads a [AccessTarget] from its JSON object.
+  factory AccessTarget.fromJson(Map<String, dynamic> json) =>
+      _$AccessTargetFromJson(json);
 }
 
 /// AccountLogEntry is one change to an account, recorded in the same
@@ -205,11 +327,26 @@ abstract class Actor with _$Actor {
     /// picture is read from GET /api/v1/actors/{id}/avatar.
     @JsonKey(name: 'avatar_image') @Default('') String avatarImage,
 
+    /// Ceilings are the highest task access levels the caller reads, on the answer
+    /// to WhoAmI while the tenant has task access levels on.
+    @JsonKey(name: 'ceilings') LevelCeilingReport? ceilings,
+
     /// DisplayName is the human-readable name, when one is set.
     @JsonKey(name: 'display_name') @Default('') String displayName,
 
+    /// EffectiveVisibility is, on the answer to WhoAmI while the tenant has agent
+    /// visibility on, what the caller's agent and token modes leave it: grant,
+    /// claimable, assigned or claimable+assigned.
+    @JsonKey(name: 'effective_visibility')
+    @Default('')
+    String effectiveVisibility,
+
     /// Email is that account's sign-in address, on the answer to WhoAmI.
     @JsonKey(name: 'email') @Default('') String email,
+
+    /// Features are the feature flags on for the actor's tenant, sorted, on the
+    /// answer to WhoAmI, so a client can hide what is off.
+    @JsonKey(name: 'features') @Default(<String>[]) List<String> features,
 
     /// GlobalAdmin reports, on the answer to WhoAmI, that the actor may act as a
     /// global admin right now. It is a report for interfaces deciding what to
@@ -293,6 +430,10 @@ abstract class Actor with _$Actor {
 
     /// TokenID is the API token the request authenticated with, if any.
     @JsonKey(name: 'token_id') @Default('') String tokenId,
+
+    /// VisibilityMode narrows which tasks an agent or a token sees, inside what its
+    /// grants and ceilings already allow.
+    @JsonKey(name: 'visibility') @Default('') String visibility,
   }) = _Actor;
 
   /// Reads a [Actor] from its JSON object.
@@ -1649,6 +1790,10 @@ abstract class CreateAgentInput with _$CreateAgentInput {
     /// Handle is the agent's unique short name in the tenant, lowercased: letters,
     /// digits, '.', '_' and '-', starting with a letter or digit.
     @JsonKey(name: 'handle') String? handle,
+
+    /// VisibilityMode narrows which tasks an agent or a token sees, inside what its
+    /// grants and ceilings already allow.
+    @JsonKey(name: 'visibility') String? visibility,
   }) = _CreateAgentInput;
 
   /// Reads a [CreateAgentInput] from its JSON object.
@@ -1679,6 +1824,69 @@ abstract class CreateDAVPasswordInput with _$CreateDAVPasswordInput {
   /// Reads a [CreateDAVPasswordInput] from its JSON object.
   factory CreateDAVPasswordInput.fromJson(Map<String, dynamic> json) =>
       _$CreateDAVPasswordInputFromJson(json);
+}
+
+/// CreateInstanceSSOProviderInput configures a new instance provider.
+@freezed
+abstract class CreateInstanceSSOProviderInput
+    with _$CreateInstanceSSOProviderInput {
+  /// Creates a [CreateInstanceSSOProviderInput].
+  const factory CreateInstanceSSOProviderInput({
+    /// AllowedDomains restricts sign-in to emails at these domains.
+    @JsonKey(name: 'allowed_domains') List<String>? allowedDomains,
+
+    /// AllowedOrgs restricts a GitHub provider to these organisations.
+    @JsonKey(name: 'allowed_orgs') List<String>? allowedOrgs,
+
+    /// APIURL is a GitHub Enterprise Server API address.
+    @JsonKey(name: 'api_url') String? apiUrl,
+
+    /// ClientID is the client registered with the provider.
+    @JsonKey(name: 'client_id') String? clientId,
+
+    /// ClientSecret is the client's secret. It is sealed and never returned.
+    @JsonKey(name: 'client_secret') String? clientSecret,
+
+    /// Disabled creates the provider switched off.
+    @JsonKey(name: 'disabled') bool? disabled,
+
+    /// DisplayName is the name on the sign-in button; empty is the key.
+    @JsonKey(name: 'display_name') String? displayName,
+
+    /// EmailClaim names the claim read as the email.
+    @JsonKey(name: 'email_claim') String? emailClaim,
+
+    /// GroupsClaim names the claim read as the groups.
+    @JsonKey(name: 'groups_claim') String? groupsClaim,
+
+    /// Issuer is the OIDC issuer.
+    @JsonKey(name: 'issuer') String? issuer,
+
+    /// Key is the provider's short name: lowercase letters, digits and dashes.
+    @JsonKey(name: 'key') String? key,
+
+    /// SSOKind is the protocol a sign-in provider speaks.
+    @JsonKey(name: 'kind') String? kind,
+
+    /// MFAValues are the amr or acr values that count as a second factor.
+    @JsonKey(name: 'mfa_values') List<String>? mfaValues,
+
+    /// NameClaim names the claim read as the display name.
+    @JsonKey(name: 'name_claim') String? nameClaim,
+
+    /// Scopes are the OAuth scopes requested.
+    @JsonKey(name: 'scopes') List<String>? scopes,
+
+    /// UsernameClaim names the claim read as the handle.
+    @JsonKey(name: 'username_claim') String? usernameClaim,
+
+    /// WebURL is a GitHub Enterprise Server address.
+    @JsonKey(name: 'web_url') String? webUrl,
+  }) = _CreateInstanceSSOProviderInput;
+
+  /// Reads a [CreateInstanceSSOProviderInput] from its JSON object.
+  factory CreateInstanceSSOProviderInput.fromJson(Map<String, dynamic> json) =>
+      _$CreateInstanceSSOProviderInputFromJson(json);
 }
 
 /// CreateInviteInput invites an email address to this tenant.
@@ -1813,6 +2021,10 @@ abstract class CreateSSOProviderInput with _$CreateSSOProviderInput {
     /// AutoCreate creates an account for a verified email nobody holds.
     @JsonKey(name: 'auto_create') bool? autoCreate,
 
+    /// CeilingMapping maps a group to a task access level ceiling, written as the
+    /// member ceiling at sign-in. Refused while levels are off.
+    @JsonKey(name: 'ceiling_mapping') Map<String, String>? ceilingMapping,
+
     /// ClientID is the client registered with an oidc or oauth_github provider.
     @JsonKey(name: 'client_id') String? clientId,
 
@@ -1921,6 +2133,10 @@ abstract class CreateTaskRequest with _$CreateTaskRequest {
     /// Lease is how long a claim on the task holds; zero inherits the project's.
     @JsonKey(name: 'lease') String? lease,
 
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'level') String? level,
+
     /// ParentRef makes the task a subtask of this task reference.
     @JsonKey(name: 'parent_ref') String? parentRef,
 
@@ -1992,6 +2208,10 @@ abstract class CreateTokenInput with _$CreateTokenInput {
     /// the caller.
     @JsonKey(name: 'actor_id') String? actorId,
 
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'ceiling') String? ceiling,
+
     /// ExpiresAt is when the token stops working, an RFC 3339 timestamp; omitted
     /// means it does not expire.
     @JsonKey(name: 'expires_at') @TixDateTime() DateTime? expiresAt,
@@ -2010,6 +2230,10 @@ abstract class CreateTokenInput with _$CreateTokenInput {
     /// Scopes are the permissions the token carries, each one the creator must
     /// hold. At least one is required.
     @JsonKey(name: 'scopes') List<String>? scopes,
+
+    /// VisibilityMode narrows which tasks an agent or a token sees, inside what its
+    /// grants and ceilings already allow.
+    @JsonKey(name: 'visibility') String? visibility,
   }) = _CreateTokenInput;
 
   /// Reads a [CreateTokenInput] from its JSON object.
@@ -2167,6 +2391,13 @@ abstract class CreatedTenant with _$CreatedTenant {
     /// RequireTOTPWeb requires a second factor when signing in to the browser
     /// interface. Each surface is set independently and defaults to false.
     @JsonKey(name: 'require_totp_web') @Default(false) bool requireTotpWeb,
+
+    /// RoleCeilings are the task access level ceilings of the viewer and member
+    /// roles, the tenant's own or the defaults, present while the tenant has task
+    /// access levels on. An admin reaches every level.
+    @JsonKey(name: 'role_ceilings')
+    @Default(<String, String>{})
+    Map<String, String> roleCeilings,
 
     /// SessionIdleTimeout ends a session unused for this long. It can only be
     /// shorter than the server's session.idle_timeout; zero inherits.
@@ -3420,6 +3651,82 @@ abstract class Installation with _$Installation {
       _$InstallationFromJson(json);
 }
 
+/// InstanceSSOProvider is a sign-in provider the instance operator defines once
+/// and tenants opt into. It holds the protocol and the client; what the
+/// provider's groups mean stays with each tenant.
+@freezed
+abstract class InstanceSSOProvider with _$InstanceSSOProvider {
+  /// Creates a [InstanceSSOProvider].
+  const factory InstanceSSOProvider({
+    /// AllowedDomains restricts sign-in to emails at these domains in every tenant;
+    /// empty is any.
+    @JsonKey(name: 'allowed_domains')
+    @Default(<String>[])
+    List<String> allowedDomains,
+
+    /// AllowedOrgs restricts a GitHub provider to members of these organisations.
+    @JsonKey(name: 'allowed_orgs')
+    @Default(<String>[])
+    List<String> allowedOrgs,
+    @JsonKey(name: 'api_url') @Default('') String apiUrl,
+
+    /// ClientID is the client registered with the provider.
+    @JsonKey(name: 'client_id') @Default('') String clientId,
+    @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
+
+    /// DisplayName is the name on the "Sign in with" button.
+    @JsonKey(name: 'display_name') @Default('') String displayName,
+
+    /// EmailClaim, NameClaim, UsernameClaim and GroupsClaim name the ID token
+    /// claims read; empty is email, name, preferred_username and groups.
+    @JsonKey(name: 'email_claim') @Default('') String emailClaim,
+
+    /// Enabled reports whether tenants may opt in and sign in through it.
+    @JsonKey(name: 'enabled') @Default(false) bool enabled,
+    @JsonKey(name: 'groups_claim') @Default('') String groupsClaim,
+
+    /// ID is the instance provider's identifier.
+    @JsonKey(name: 'id') @Default('') String id,
+
+    /// Issuer is the OIDC issuer, whose discovery document is read.
+    @JsonKey(name: 'issuer') @Default('') String issuer,
+
+    /// Key is the provider's short name, used as its key in every tenant that opts
+    /// in.
+    @JsonKey(name: 'key') @Default('') String key,
+
+    /// SSOKind is the protocol a sign-in provider speaks.
+    @JsonKey(name: 'kind') @Default('') String kind,
+
+    /// MFAValues are the amr or acr values a tenant trusting the provider's second
+    /// factor accepts.
+    @JsonKey(name: 'mfa_values') @Default(<String>[]) List<String> mfaValues,
+    @JsonKey(name: 'name_claim') @Default('') String nameClaim,
+
+    /// RedirectURL is the address to register with the provider, when the server
+    /// knows its public address.
+    @JsonKey(name: 'redirect_url') @Default('') String redirectUrl,
+
+    /// Scopes are the OAuth scopes requested.
+    @JsonKey(name: 'scopes') @Default(<String>[]) List<String> scopes,
+
+    /// SecretHint is the stored secret's last four characters, for a long one.
+    @JsonKey(name: 'secret_hint') @Default('') String secretHint,
+
+    /// SecretSet reports that a client secret is stored.
+    @JsonKey(name: 'secret_set') @Default(false) bool secretSet,
+    @JsonKey(name: 'updated_at') @TixDateTime() DateTime? updatedAt,
+    @JsonKey(name: 'username_claim') @Default('') String usernameClaim,
+
+    /// WebURL and APIURL point a GitHub provider at GitHub Enterprise Server.
+    @JsonKey(name: 'web_url') @Default('') String webUrl,
+  }) = _InstanceSSOProvider;
+
+  /// Reads a [InstanceSSOProvider] from its JSON object.
+  factory InstanceSSOProvider.fromJson(Map<String, dynamic> json) =>
+      _$InstanceSSOProviderFromJson(json);
+}
+
 /// Invite is a pending or finished invitation to sign in to this tenant. The
 /// secret that accepts it is never part of it: only IssuedInvite carries that,
 /// and only on the call that minted it.
@@ -3800,6 +4107,10 @@ abstract class IssuedToken with _$IssuedToken {
     /// ActorID is the actor the token acts as.
     @JsonKey(name: 'actor_id') @Default('') String actorId,
 
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'ceiling') @Default('') String ceiling,
+
     /// CreatedAt is when the token was issued, RFC 3339.
     @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
 
@@ -3846,6 +4157,10 @@ abstract class IssuedToken with _$IssuedToken {
     /// Token is the secret bearer value. It is returned only when the token is
     /// issued and cannot be read again.
     @JsonKey(name: 'token') @Default('') String token,
+
+    /// VisibilityMode narrows which tasks an agent or a token sees, inside what its
+    /// grants and ceilings already allow.
+    @JsonKey(name: 'visibility') @Default('') String visibility,
   }) = _IssuedToken;
 
   /// Reads a [IssuedToken] from its JSON object.
@@ -3862,8 +4177,17 @@ abstract class IssuedWebhook with _$IssuedWebhook {
     /// Active turns deliveries on. An inactive endpoint receives nothing.
     @JsonKey(name: 'active') @Default(false) bool active,
 
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'ceiling') @Default('') String ceiling,
+
     /// CreatedAt is when the endpoint was registered, RFC 3339.
     @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
+
+    /// CreatedBy is the endpoint's owner, the actor who registered it or one a
+    /// tenant admin assigned, whose sight decides which task events it is sent.
+    /// Empty on an endpoint registered before it was recorded.
+    @JsonKey(name: 'created_by') @Default('') String createdBy,
 
     /// EventTypes are the event types delivered, exact or with a trailing "*" such
     /// as "task.*". Empty delivers every event.
@@ -3977,6 +4301,26 @@ enum LeaseSource {
   final String value;
 }
 
+/// LevelCeilingReport is the caller's own ceilings as WhoAmI answers them.
+@freezed
+abstract class LevelCeilingReport with _$LevelCeilingReport {
+  /// Creates a [LevelCeilingReport].
+  const factory LevelCeilingReport({
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'default') @Default('') String defaultValue,
+
+    /// Projects are the projects, by identifier, whose ceiling differs.
+    @JsonKey(name: 'projects')
+    @Default(<String, String>{})
+    Map<String, String> projects,
+  }) = _LevelCeilingReport;
+
+  /// Reads a [LevelCeilingReport] from its JSON object.
+  factory LevelCeilingReport.fromJson(Map<String, dynamic> json) =>
+      _$LevelCeilingReportFromJson(json);
+}
+
 /// LoginRequest carries one step of an interactive sign-in. The first step
 /// sends the address, the password and the surface; the second sends the ticket
 /// the challenge answered with and the code.
@@ -4059,6 +4403,21 @@ abstract class LoginResult with _$LoginResult {
       _$LoginResultFromJson(json);
 }
 
+/// MemberCeilingInput sets or clears a member's own task access level ceiling.
+@freezed
+abstract class MemberCeilingInput with _$MemberCeilingInput {
+  /// Creates a [MemberCeilingInput].
+  const factory MemberCeilingInput({
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'ceiling') String? ceiling,
+  }) = _MemberCeilingInput;
+
+  /// Reads a [MemberCeilingInput] from its JSON object.
+  factory MemberCeilingInput.fromJson(Map<String, dynamic> json) =>
+      _$MemberCeilingInputFromJson(json);
+}
+
 /// Membership grants a human a role within one tenant.
 @freezed
 abstract class TenantMembership with _$TenantMembership {
@@ -4066,6 +4425,10 @@ abstract class TenantMembership with _$TenantMembership {
   const factory TenantMembership({
     /// ActorID is the member's actor ID.
     @JsonKey(name: 'actor_id') @Default('') String actorId,
+
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'ceiling') @Default('') String ceiling,
 
     /// CreatedAt is when the membership was granted, RFC 3339.
     @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
@@ -4214,6 +4577,10 @@ abstract class Project with _$Project {
     /// CreatedAt is when the project was created, RFC 3339.
     @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
 
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'default_level') @Default('') String defaultLevel,
+
     /// Description is free text about the project.
     @JsonKey(name: 'description') @Default('') String description,
 
@@ -4349,6 +4716,10 @@ abstract class ProjectGrant with _$ProjectGrant {
     /// ActorID is the actor a grant to one actor is for. Empty for a group.
     @JsonKey(name: 'actor_id') @Default('') String actorId,
 
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'ceiling') @Default('') String ceiling,
+
     /// CreatedBy is the actor who last set the grant.
     @JsonKey(name: 'created_by') @Default('') String createdBy,
 
@@ -4361,6 +4732,10 @@ abstract class ProjectGrant with _$ProjectGrant {
 
     /// ProjectRole is what a grant lets its subject do in one project.
     @JsonKey(name: 'role') @Default('') String role,
+
+    /// Source is what wrote the grant: empty when it was put by hand, else
+    /// sso:<provider id> for one a provider's project mapping wrote at sign-in.
+    @JsonKey(name: 'source') @Default('') String source,
 
     /// Subject names who the grant is for: an actor's handle, or group:NAME.
     @JsonKey(name: 'subject') @Default('') String subject,
@@ -4379,6 +4754,10 @@ abstract class ProjectGrant with _$ProjectGrant {
 abstract class ProjectGrantInput with _$ProjectGrantInput {
   /// Creates a [ProjectGrantInput].
   const factory ProjectGrantInput({
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'ceiling') String? ceiling,
+
     /// ProjectRole is what a grant lets its subject do in one project.
     @JsonKey(name: 'role') String? role,
 
@@ -4921,6 +5300,10 @@ abstract class SAMLMetadataRefresh with _$SAMLMetadataRefresh {
 abstract class SCIMGroupRole with _$SCIMGroupRole {
   /// Creates a [SCIMGroupRole].
   const factory SCIMGroupRole({
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'ceiling') @Default('') String ceiling,
+
     /// CreatedAt is when the mapping was made, RFC 3339.
     @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
 
@@ -4942,6 +5325,10 @@ abstract class SCIMGroupRole with _$SCIMGroupRole {
 abstract class SCIMGroupRoleInput with _$SCIMGroupRoleInput {
   /// Creates a [SCIMGroupRoleInput].
   const factory SCIMGroupRoleInput({
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'ceiling') String? ceiling,
+
     /// Group is the SCIM group's display name. Required.
     @JsonKey(name: 'group') String? group,
 
@@ -5140,6 +5527,162 @@ abstract class SSOExchangeInput with _$SSOExchangeInput {
       _$SSOExchangeInputFromJson(json);
 }
 
+/// SSOInstanceLink names the instance provider a tenant's provider row opted in
+/// to.
+@freezed
+abstract class SSOInstanceLink with _$SSOInstanceLink {
+  /// Creates a [SSOInstanceLink].
+  const factory SSOInstanceLink({
+    /// AllowedDomains are the instance's own allowed domains, which apply beside
+    /// the tenant's.
+    @JsonKey(name: 'allowed_domains')
+    @Default(<String>[])
+    List<String> allowedDomains,
+
+    /// ID is the instance provider's identifier.
+    @JsonKey(name: 'id') @Default('') String id,
+
+    /// Key is the instance provider's key.
+    @JsonKey(name: 'key') @Default('') String key,
+
+    /// TenantEnabled is the tenant's own switch; the provider is on only while the
+    /// instance operator's is on too.
+    @JsonKey(name: 'tenant_enabled') @Default(false) bool tenantEnabled,
+  }) = _SSOInstanceLink;
+
+  /// Reads a [SSOInstanceLink] from its JSON object.
+  factory SSOInstanceLink.fromJson(Map<String, dynamic> json) =>
+      _$SSOInstanceLinkFromJson(json);
+}
+
+/// SSOOptIn is one instance provider as a tenant sees it: what the operator set
+/// that the tenant needs to know, and the tenant's own opt-in and mapping.
+@freezed
+abstract class SSOOptIn with _$SSOOptIn {
+  /// Creates a [SSOOptIn].
+  const factory SSOOptIn({
+    /// AllowedDomains are the tenant's own allowed domains, beside the instance's.
+    @JsonKey(name: 'allowed_domains')
+    @Default(<String>[])
+    List<String> allowedDomains,
+
+    /// AutoCreate creates an account for a verified email nobody holds.
+    @JsonKey(name: 'auto_create') @Default(false) bool autoCreate,
+
+    /// CeilingMapping maps a group to a member ceiling.
+    @JsonKey(name: 'ceiling_mapping')
+    @Default(<String, String>{})
+    Map<String, String> ceilingMapping,
+
+    /// DefaultRole is the role a created person gets when no group maps.
+    @JsonKey(
+      name: 'default_role',
+      unknownEnumValue: JsonKey.nullForUndefinedEnumValue,
+    )
+    Role? defaultRole,
+
+    /// DisplayName is the name on the sign-in button.
+    @JsonKey(name: 'display_name') @Default('') String displayName,
+
+    /// Enabled reports whether the tenant offers the provider at sign-in.
+    @JsonKey(name: 'enabled') @Default(false) bool enabled,
+
+    /// InstanceDomains are the domains the operator admits; empty is any.
+    @JsonKey(name: 'instance_domains')
+    @Default(<String>[])
+    List<String> instanceDomains,
+
+    /// Issuer is the OIDC issuer.
+    @JsonKey(name: 'issuer') @Default('') String issuer,
+
+    /// Key is the instance provider's key, also its key in the tenant.
+    @JsonKey(name: 'key') @Default('') String key,
+
+    /// SSOKind is the protocol a sign-in provider speaks.
+    @JsonKey(name: 'kind') @Default('') String kind,
+
+    /// OptedIn reports whether the tenant has opted in.
+    @JsonKey(name: 'opted_in') @Default(false) bool optedIn,
+
+    /// ProjectMapping maps a group to direct project grants.
+    @JsonKey(name: 'project_mapping')
+    @Default(<SSOProjectMapping>[])
+    List<SSOProjectMapping> projectMapping,
+
+    /// ProviderID is the tenant's provider row for the opt-in, the source its
+    /// mapping writes as sso:ID.
+    @JsonKey(name: 'provider_id') @Default('') String providerId,
+
+    /// RedirectURL is the address to register with the provider for this tenant,
+    /// when the server knows it.
+    @JsonKey(name: 'redirect_url') @Default('') String redirectUrl,
+
+    /// RoleMapping maps a group to a tenant role.
+    @JsonKey(name: 'role_mapping')
+    @Default(<String, String>{})
+    Map<String, String> roleMapping,
+
+    /// TrustMFA skips the tenant's second factor when the provider asserts one.
+    @JsonKey(name: 'trust_mfa') @Default(false) bool trustMfa,
+  }) = _SSOOptIn;
+
+  /// Reads a [SSOOptIn] from its JSON object.
+  factory SSOOptIn.fromJson(Map<String, dynamic> json) =>
+      _$SSOOptInFromJson(json);
+}
+
+/// SSOOptOut reports what opting out of an instance provider cleared.
+@freezed
+abstract class SSOOptOut with _$SSOOptOut {
+  /// Creates a [SSOOptOut].
+  const factory SSOOptOut({
+    /// CeilingsCleared counts the member ceilings the mapping wrote.
+    @JsonKey(name: 'ceilings_cleared') @Default(0) int ceilingsCleared,
+
+    /// GrantsRemoved counts the project grants the mapping wrote.
+    @JsonKey(name: 'grants_removed') @Default(0) int grantsRemoved,
+
+    /// Key is the provider opted out of.
+    @JsonKey(name: 'key') @Default('') String key,
+
+    /// RolesRestored counts the members whose mapped role went back to the one they
+    /// held before.
+    @JsonKey(name: 'roles_restored') @Default(0) int rolesRestored,
+  }) = _SSOOptOut;
+
+  /// Reads a [SSOOptOut] from its JSON object.
+  factory SSOOptOut.fromJson(Map<String, dynamic> json) =>
+      _$SSOOptOutFromJson(json);
+}
+
+/// SSOProjectMapping gives the people in a group a direct grant on a project at
+/// every sign-in through the provider.
+@freezed
+abstract class SSOProjectMapping with _$SSOProjectMapping {
+  /// Creates a [SSOProjectMapping].
+  const factory SSOProjectMapping({
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'ceiling') String? ceiling,
+
+    /// Group is the group, matched ignoring case.
+    @JsonKey(name: 'group') String? group,
+
+    /// Project is the project's key.
+    @JsonKey(name: 'project') String? project,
+
+    /// ProjectID is the project's identifier, which the mapping is kept by.
+    @JsonKey(name: 'project_id') String? projectId,
+
+    /// ProjectRole is what a grant lets its subject do in one project.
+    @JsonKey(name: 'role') String? role,
+  }) = _SSOProjectMapping;
+
+  /// Reads a [SSOProjectMapping] from its JSON object.
+  factory SSOProjectMapping.fromJson(Map<String, dynamic> json) =>
+      _$SSOProjectMappingFromJson(json);
+}
+
 /// SSOProvider is a tenant's sign-in provider. The client secret is never part
 /// of it once stored: SecretSet and SecretHint say what a screen may show.
 @freezed
@@ -5164,6 +5707,13 @@ abstract class SSOProvider with _$SSOProvider {
 
     /// AutoCreate creates an account for a verified email nobody holds.
     @JsonKey(name: 'auto_create') @Default(false) bool autoCreate,
+
+    /// CeilingMapping gives the people in a mapped group a task access level
+    /// ceiling as well, written as their member ceiling at sign-in. It is left out
+    /// while the tenant has task access levels off.
+    @JsonKey(name: 'ceiling_mapping')
+    @Default(<String, String>{})
+    Map<String, String> ceilingMapping,
 
     /// ClientID is the client registered with the provider.
     @JsonKey(name: 'client_id') @Default('') String clientId,
@@ -5214,6 +5764,10 @@ abstract class SSOProvider with _$SSOProvider {
     /// IdPSSOURL is the SAML IdP's HTTP-Redirect sign-in address.
     @JsonKey(name: 'idp_sso_url') @Default('') String idpSsoUrl,
 
+    /// Instance names the instance provider this row opted in to, whose settings
+    /// fill it. Nil for the tenant's own provider.
+    @JsonKey(name: 'instance') SSOInstanceLink? instance,
+
     /// Issuer is the OIDC issuer, whose discovery document is read.
     @JsonKey(name: 'issuer') @Default('') String issuer,
 
@@ -5236,6 +5790,12 @@ abstract class SSOProvider with _$SSOProvider {
 
     /// NameIDFormat is the NameID format requested; empty lets the IdP choose.
     @JsonKey(name: 'name_id_format') @Default('') String nameIdFormat,
+
+    /// ProjectMapping gives the people in a mapped group direct project grants,
+    /// written at sign-in with the provider as their source.
+    @JsonKey(name: 'project_mapping')
+    @Default(<SSOProjectMapping>[])
+    List<SSOProjectMapping> projectMapping,
 
     /// RedirectURL is the address to register with the provider, when the server
     /// knows its public address. For a SAML provider it is the assertion consumer
@@ -5686,6 +6246,75 @@ abstract class SetAgentOwnerInput with _$SetAgentOwnerInput {
   /// Reads a [SetAgentOwnerInput] from its JSON object.
   factory SetAgentOwnerInput.fromJson(Map<String, dynamic> json) =>
       _$SetAgentOwnerInputFromJson(json);
+}
+
+/// SetAgentVisibilityInput changes an agent's visibility mode.
+@freezed
+abstract class SetAgentVisibilityInput with _$SetAgentVisibilityInput {
+  /// Creates a [SetAgentVisibilityInput].
+  const factory SetAgentVisibilityInput({
+    /// VisibilityMode narrows which tasks an agent or a token sees, inside what its
+    /// grants and ceilings already allow.
+    @JsonKey(name: 'visibility') String? visibility,
+  }) = _SetAgentVisibilityInput;
+
+  /// Reads a [SetAgentVisibilityInput] from its JSON object.
+  factory SetAgentVisibilityInput.fromJson(Map<String, dynamic> json) =>
+      _$SetAgentVisibilityInputFromJson(json);
+}
+
+/// SetSSOOptInInput opts a tenant in to an instance provider, or changes its
+/// opt-in; an omitted field keeps its value, or its default on opting in.
+@freezed
+abstract class SetSSOOptInInput with _$SetSSOOptInInput {
+  /// Creates a [SetSSOOptInInput].
+  const factory SetSSOOptInInput({
+    /// AllowedDomains replaces the tenant's own allowed domains.
+    @JsonKey(name: 'allowed_domains') List<String>? allowedDomains,
+
+    /// AutoCreate creates an account for a verified email nobody holds.
+    @JsonKey(name: 'auto_create') bool? autoCreate,
+
+    /// CeilingMapping replaces the group to ceiling mapping.
+    @JsonKey(name: 'ceiling_mapping') Map<String, String>? ceilingMapping,
+
+    /// DefaultRole is the role a created person gets; member by default.
+    @JsonKey(
+      name: 'default_role',
+      unknownEnumValue: JsonKey.nullForUndefinedEnumValue,
+    )
+    Role? defaultRole,
+
+    /// Enabled offers the provider at sign-in; on by default.
+    @JsonKey(name: 'enabled') bool? enabled,
+
+    /// ProjectMapping replaces the group to project grant mapping.
+    @JsonKey(name: 'project_mapping') List<SSOProjectMapping>? projectMapping,
+
+    /// RoleMapping replaces the group to role mapping.
+    @JsonKey(name: 'role_mapping') Map<String, String>? roleMapping,
+
+    /// TrustMFA skips the tenant's second factor when the provider asserts one.
+    @JsonKey(name: 'trust_mfa') bool? trustMfa,
+  }) = _SetSSOOptInInput;
+
+  /// Reads a [SetSSOOptInInput] from its JSON object.
+  factory SetSSOOptInInput.fromJson(Map<String, dynamic> json) =>
+      _$SetSSOOptInInputFromJson(json);
+}
+
+/// SetTenantFeatureInput turns a flag on or off for a tenant.
+@freezed
+abstract class SetTenantFeatureInput with _$SetTenantFeatureInput {
+  /// Creates a [SetTenantFeatureInput].
+  const factory SetTenantFeatureInput({
+    /// Enabled turns the flag on for the tenant when true and off when false.
+    @JsonKey(name: 'enabled') bool? enabled,
+  }) = _SetTenantFeatureInput;
+
+  /// Reads a [SetTenantFeatureInput] from its JSON object.
+  factory SetTenantFeatureInput.fromJson(Map<String, dynamic> json) =>
+      _$SetTenantFeatureInputFromJson(json);
 }
 
 /// SignInOptions is what a sign-in screen offers on this tenant.
@@ -6797,6 +7426,10 @@ abstract class Task with _$Task {
     /// LeaseExpiresAt is when the current claim runs out unless renewed, RFC 3339.
     @JsonKey(name: 'lease_expires_at') @TixDateTime() DateTime? leaseExpiresAt,
 
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'level') @Default('') String level,
+
     /// OpenDependencies names the tasks this one still depends on that are neither
     /// finished nor deleted, when a move has just put it in a state that completes
     /// work. Only the answer to that move sets it, so it is absent from reads,
@@ -7148,6 +7781,21 @@ abstract class TaskImportValue with _$TaskImportValue {
       _$TaskImportValueFromJson(json);
 }
 
+/// TaskLevelInput changes a task's access level.
+@freezed
+abstract class TaskLevelInput with _$TaskLevelInput {
+  /// Creates a [TaskLevelInput].
+  const factory TaskLevelInput({
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'level') String? level,
+  }) = _TaskLevelInput;
+
+  /// Reads a [TaskLevelInput] from its JSON object.
+  factory TaskLevelInput.fromJson(Map<String, dynamic> json) =>
+      _$TaskLevelInputFromJson(json);
+}
+
 /// TaskMove is what moving a task did: the task as it landed and what changed
 /// on the way.
 @freezed
@@ -7376,6 +8024,13 @@ abstract class Tenant with _$Tenant {
     /// interface. Each surface is set independently and defaults to false.
     @JsonKey(name: 'require_totp_web') @Default(false) bool requireTotpWeb,
 
+    /// RoleCeilings are the task access level ceilings of the viewer and member
+    /// roles, the tenant's own or the defaults, present while the tenant has task
+    /// access levels on. An admin reaches every level.
+    @JsonKey(name: 'role_ceilings')
+    @Default(<String, String>{})
+    Map<String, String> roleCeilings,
+
     /// SessionIdleTimeout ends a session unused for this long. It can only be
     /// shorter than the server's session.idle_timeout; zero inherits.
     @JsonKey(name: 'session_idle_timeout')
@@ -7480,6 +8135,51 @@ abstract class TenantAdminInput with _$TenantAdminInput {
   /// Reads a [TenantAdminInput] from its JSON object.
   factory TenantAdminInput.fromJson(Map<String, dynamic> json) =>
       _$TenantAdminInputFromJson(json);
+}
+
+/// TenantFeature is one declared flag as it stands for a tenant: what the code
+/// and the server say, what the tenant chose, and the result.
+@freezed
+abstract class TenantFeature with _$TenantFeature {
+  /// Creates a [TenantFeature].
+  const factory TenantFeature({
+    /// Default is whether the flag is on where neither the server nor the tenant
+    /// says otherwise.
+    @JsonKey(name: 'default') @Default(false) bool defaultValue,
+
+    /// Description says what turning the flag on changes.
+    @JsonKey(name: 'description') @Default('') String description,
+
+    /// Enabled is whether the flag is on for the tenant.
+    @JsonKey(name: 'enabled') @Default(false) bool enabled,
+
+    /// InstanceDefault is the value a tenant without an override gets: the server's
+    /// configuration when it names the flag, the declared default otherwise.
+    @JsonKey(name: 'instance_default') @Default(false) bool instanceDefault,
+
+    /// Feature names one feature flag. Only names a FeatureRegistry declares exist;
+    /// the service refuses any other.
+    @JsonKey(name: 'name') @Default('') String name,
+
+    /// Override is the tenant's own choice, absent when it has made none.
+    @JsonKey(name: 'override') bool? overrideValue,
+
+    /// FeatureSource says which layer decided a flag's value for a tenant.
+    @JsonKey(name: 'source') @Default('') String source,
+
+    /// FeatureStage says how settled a flagged feature is.
+    @JsonKey(name: 'stage') @Default('') String stage,
+
+    /// UpdatedAt is when the override was set.
+    @JsonKey(name: 'updated_at') @TixDateTime() DateTime? updatedAt,
+
+    /// UpdatedBy is the actor who set the override.
+    @JsonKey(name: 'updated_by') @Default('') String updatedBy,
+  }) = _TenantFeature;
+
+  /// Reads a [TenantFeature] from its JSON object.
+  factory TenantFeature.fromJson(Map<String, dynamic> json) =>
+      _$TenantFeatureFromJson(json);
 }
 
 /// TenantUser is a user of some tenant together with their role there.
@@ -7764,6 +8464,64 @@ abstract class UpdateDomainInput with _$UpdateDomainInput {
       _$UpdateDomainInputFromJson(json);
 }
 
+/// UpdateInstanceSSOProviderInput changes an instance provider; an omitted
+/// field is unchanged.
+@freezed
+abstract class UpdateInstanceSSOProviderInput
+    with _$UpdateInstanceSSOProviderInput {
+  /// Creates a [UpdateInstanceSSOProviderInput].
+  const factory UpdateInstanceSSOProviderInput({
+    /// AllowedDomains replaces the allowed email domains; empty clears them.
+    @JsonKey(name: 'allowed_domains') List<String>? allowedDomains,
+
+    /// AllowedOrgs replaces the allowed GitHub organisations.
+    @JsonKey(name: 'allowed_orgs') List<String>? allowedOrgs,
+
+    /// APIURL is a GitHub Enterprise Server API address.
+    @JsonKey(name: 'api_url') String? apiUrl,
+
+    /// ClientID is the client registered with the provider.
+    @JsonKey(name: 'client_id') String? clientId,
+
+    /// ClientSecret replaces the stored secret; empty clears it.
+    @JsonKey(name: 'client_secret') String? clientSecret,
+
+    /// DisplayName is the name on the sign-in button.
+    @JsonKey(name: 'display_name') String? displayName,
+
+    /// EmailClaim names the claim read as the email.
+    @JsonKey(name: 'email_claim') String? emailClaim,
+
+    /// Enabled switches the provider on or off in every tenant.
+    @JsonKey(name: 'enabled') bool? enabled,
+
+    /// GroupsClaim names the claim read as the groups.
+    @JsonKey(name: 'groups_claim') String? groupsClaim,
+
+    /// Issuer is the OIDC issuer.
+    @JsonKey(name: 'issuer') String? issuer,
+
+    /// MFAValues replaces the amr or acr values that count as a second factor.
+    @JsonKey(name: 'mfa_values') List<String>? mfaValues,
+
+    /// NameClaim names the claim read as the display name.
+    @JsonKey(name: 'name_claim') String? nameClaim,
+
+    /// Scopes replaces the requested scopes; empty is the default.
+    @JsonKey(name: 'scopes') List<String>? scopes,
+
+    /// UsernameClaim names the claim read as the handle.
+    @JsonKey(name: 'username_claim') String? usernameClaim,
+
+    /// WebURL is a GitHub Enterprise Server address.
+    @JsonKey(name: 'web_url') String? webUrl,
+  }) = _UpdateInstanceSSOProviderInput;
+
+  /// Reads a [UpdateInstanceSSOProviderInput] from its JSON object.
+  factory UpdateInstanceSSOProviderInput.fromJson(Map<String, dynamic> json) =>
+      _$UpdateInstanceSSOProviderInputFromJson(json);
+}
+
 /// UpdateProjectInput changes a project. A pointer to an empty colour clears
 /// it. Naming any icon field replaces the whole icon with that kind, and an
 /// empty one clears it. A new key renames every task reference and keeps the
@@ -7775,6 +8533,10 @@ abstract class UpdateProjectInput with _$UpdateProjectInput {
     /// Color is a palette colour name or "#rrggbb"; empty clears it and omitted
     /// leaves it.
     @JsonKey(name: 'color') String? color,
+
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'default_level') String? defaultLevel,
 
     /// Description replaces the description; omitted leaves it.
     @JsonKey(name: 'description') String? description,
@@ -7836,6 +8598,9 @@ abstract class UpdateSSOProviderInput with _$UpdateSSOProviderInput {
 
     /// AutoCreate creates an account for a verified email nobody holds.
     @JsonKey(name: 'auto_create') bool? autoCreate,
+
+    /// CeilingMapping replaces the group to ceiling mapping; empty clears it.
+    @JsonKey(name: 'ceiling_mapping') Map<String, String>? ceilingMapping,
 
     /// ClientID is the client registered with the provider.
     @JsonKey(name: 'client_id') String? clientId,
@@ -8084,6 +8849,11 @@ abstract class UpdateTenantInput with _$UpdateTenantInput {
     /// subject to it who holds no enrolment is taken through enrolment at sign-in
     /// rather than refused.
     @JsonKey(name: 'require_totp_web') bool? requireTotpWeb,
+
+    /// RoleCeilings sets the task access level ceiling of the viewer or member
+    /// role; an empty level returns the role to its default, and a role left out
+    /// keeps its own. Refused while task access levels are off.
+    @JsonKey(name: 'role_ceilings') Map<String, String>? roleCeilings,
 
     /// SessionIdleTimeout ends sessions unused for this long, such as "30m". Zero
     /// inherits the server's session.idle_timeout and omitted leaves it; a value
@@ -8355,8 +9125,17 @@ abstract class WebhookEndpoint with _$WebhookEndpoint {
     /// Active turns deliveries on. An inactive endpoint receives nothing.
     @JsonKey(name: 'active') @Default(false) bool active,
 
+    /// AccessLevel is how sensitive a task is. Levels are ordered: a reader whose
+    /// ceiling is a level reads every task at or below it.
+    @JsonKey(name: 'ceiling') @Default('') String ceiling,
+
     /// CreatedAt is when the endpoint was registered, RFC 3339.
     @JsonKey(name: 'created_at') @TixDateTime() DateTime? createdAt,
+
+    /// CreatedBy is the endpoint's owner, the actor who registered it or one a
+    /// tenant admin assigned, whose sight decides which task events it is sent.
+    /// Empty on an endpoint registered before it was recorded.
+    @JsonKey(name: 'created_by') @Default('') String createdBy,
 
     /// EventTypes are the event types delivered, exact or with a trailing "*" such
     /// as "task.*". Empty delivers every event.
@@ -8391,6 +9170,11 @@ abstract class WebhookInput with _$WebhookInput {
 
     /// ID names the endpoint to update; empty registers a new one.
     @JsonKey(name: 'id') String? id,
+
+    /// Owner is the actor, by handle or identifier, whose sight decides which task
+    /// events the endpoint is sent. Empty keeps an existing endpoint's owner and
+    /// makes the caller the owner of a new one.
+    @JsonKey(name: 'owner') String? owner,
 
     /// Secret signs each delivery. Empty keeps an existing endpoint's secret, or
     /// generates one that the response returns once.

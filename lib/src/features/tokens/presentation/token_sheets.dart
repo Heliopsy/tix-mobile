@@ -232,6 +232,7 @@ class _IssueTokenSheetState extends ConsumerState<IssueTokenSheet> {
   late final _name = TextEditingController(text: widget.initialName);
   late final _scopes = <String>{...widget.initialScopes};
   String _expiry = defaultTokenExpiry;
+  VisibilityMode _visibility = VisibilityMode.grant;
   var _busy = false;
   String? _error;
 
@@ -255,6 +256,9 @@ class _IssueTokenSheetState extends ConsumerState<IssueTokenSheet> {
             name: _name.text,
             scopes: [..._scopes],
             expiresAt: choice.from(now),
+            visibility: _visibility == VisibilityMode.grant
+                ? null
+                : _visibility,
           );
       if (mounted) Navigator.of(context).pop(issued);
     } on TixException catch (e) {
@@ -385,6 +389,25 @@ class _IssueTokenSheetState extends ConsumerState<IssueTokenSheet> {
                 ),
             ],
           ),
+          if (access?.visibilityOn ?? false) ...[
+            const SizedBox(height: TixSpace.s3),
+            Row(
+              children: [
+                Text(l10n.tokensVisibility, style: theme.textTheme.titleMedium),
+                InfoTip(l10n.tokensVisibilityInfo, size: 32),
+              ],
+            ),
+            const SizedBox(height: TixSpace.s2),
+            TixChoices<VisibilityMode>(
+              key: const Key('tokens.visibility'),
+              choices: [
+                for (final m in VisibilityMode.values)
+                  TixChoice(m, visibilityModeLabel(l10n, m)),
+              ],
+              selected: _visibility,
+              onSelected: (m) => setState(() => _visibility = m),
+            ),
+          ],
           if (_error != null) ...[
             const SizedBox(height: TixSpace.s3),
             Text(_error!, style: TextStyle(color: context.tix.danger)),

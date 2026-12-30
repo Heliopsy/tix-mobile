@@ -128,6 +128,7 @@ class _BoardViewState extends ConsumerState<BoardView> {
             handle: assigneeHandle(ref, task),
             holder: holderHandle(ref, task),
             sync: syncMarkOf(ref, task),
+            showLevel: levelsShown(ref),
             showProject: widget.query.scope is! ProjectScope,
           ),
           now: ref.watch(clockProvider)(),

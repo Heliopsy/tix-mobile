@@ -18371,6 +18371,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Activity'**
   String get activityOpen;
+
+  /// Access level name: anyone with the project reads it
+  ///
+  /// In en, this message translates to:
+  /// **'public'**
+  String get levelPublic;
+
+  /// Access level name: ordinary work
+  ///
+  /// In en, this message translates to:
+  /// **'internal'**
+  String get levelInternal;
+
+  /// Access level name: kept from viewers and low agents
+  ///
+  /// In en, this message translates to:
+  /// **'confidential'**
+  String get levelConfidential;
+
+  /// Access level name: only admins and explicit grants
+  ///
+  /// In en, this message translates to:
+  /// **'restricted'**
+  String get levelRestricted;
+
+  /// Tooltip and screen reader label of a task's access level mark
+  ///
+  /// In en, this message translates to:
+  /// **'Access level: {level}'**
+  String levelMarkTip(String level);
+
+  /// Visibility mode grant: sees what its grants and ceilings allow
+  ///
+  /// In en, this message translates to:
+  /// **'by grants'**
+  String get visibilityGrant;
+
+  /// Visibility mode claimable: only tasks open to a claim
+  ///
+  /// In en, this message translates to:
+  /// **'claimable only'**
+  String get visibilityClaimable;
+
+  /// Visibility mode assigned: only tasks assigned to it
+  ///
+  /// In en, this message translates to:
+  /// **'assigned only'**
+  String get visibilityAssigned;
+
+  /// Access explanation verdict: the request would go through
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get verdictAllowed;
+
+  /// Access explanation verdict: the request would answer 403
+  ///
+  /// In en, this message translates to:
+  /// **'Refused'**
+  String get verdictRefused;
+
+  /// Access explanation verdict: the task reads as missing
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get verdictHidden;
+
+  /// Screen reader label of the verdict heading
+  ///
+  /// In en, this message translates to:
+  /// **'{verdict}: {question}'**
+  String verdictSays(String verdict, String question);
+
+  /// What one factor did: let the request through
+  ///
+  /// In en, this message translates to:
+  /// **'allows'**
+  String get outcomeAllows;
+
+  /// What one factor did: a check that passed
+  ///
+  /// In en, this message translates to:
+  /// **'passes'**
+  String get outcomePasses;
+
+  /// What one factor did: refused the request
+  ///
+  /// In en, this message translates to:
+  /// **'refuses'**
+  String get outcomeRefuses;
+
+  /// What one factor did: context that decides nothing alone
+  ///
+  /// In en, this message translates to:
+  /// **'notes'**
+  String get outcomeNotes;
+
+  /// What one factor did: its feature flag is off
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get outcomeOff;
+
+  /// Where a factor's value came from
+  ///
+  /// In en, this message translates to:
+  /// **'from {source}'**
+  String factorFrom(String source);
+
+  /// Heading of the refusal block, naming the factor
+  ///
+  /// In en, this message translates to:
+  /// **'Refused by {factor}'**
+  String refusedBy(String factor);
+
+  /// Heading over what would change a refusal
+  ///
+  /// In en, this message translates to:
+  /// **'Would change it'**
+  String get wouldChangeIt;
+
+  /// Toast action after a refusal: opens the access explanation
+  ///
+  /// In en, this message translates to:
+  /// **'Why?'**
+  String get explainWhy;
+
+  /// Opens the access explanation for reading a task; its title
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see this?'**
+  String get explainWhoCanSee;
+
+  /// Title of the access explanation asking about a change
+  ///
+  /// In en, this message translates to:
+  /// **'Why can\'t I…?'**
+  String get explainWhyCant;
+
+  /// Explanation at the top of the access sheet
+  ///
+  /// In en, this message translates to:
+  /// **'tix answers as the real request would, with every grant, ceiling, mode and token setting that decided it.'**
+  String get explainIntro;
+
+  /// Label over the action choices of the access sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Can I'**
+  String get explainAction;
+
+  /// Access sheet action: read the task
+  ///
+  /// In en, this message translates to:
+  /// **'see it'**
+  String get explainActionRead;
+
+  /// Access sheet action: change the task
+  ///
+  /// In en, this message translates to:
+  /// **'edit it'**
+  String get explainActionUpdate;
+
+  /// Access sheet action: move the task to another status
+  ///
+  /// In en, this message translates to:
+  /// **'move it'**
+  String get explainActionTransition;
+
+  /// Access sheet action: claim the task
+  ///
+  /// In en, this message translates to:
+  /// **'claim it'**
+  String get explainActionClaim;
+
+  /// Access sheet action: comment on the task
+  ///
+  /// In en, this message translates to:
+  /// **'comment'**
+  String get explainActionComment;
+
+  /// Access sheet action: delete the task
+  ///
+  /// In en, this message translates to:
+  /// **'delete it'**
+  String get explainActionDelete;
+
+  /// Access sheet action: change the task's access level
+  ///
+  /// In en, this message translates to:
+  /// **'change its level'**
+  String get explainActionLevel;
+
+  /// Which credential the explanation is about, in the server's words
+  ///
+  /// In en, this message translates to:
+  /// **'Explained as {credential}.'**
+  String explainedAs(String credential);
+
+  /// Heading over the factors of an access explanation
+  ///
+  /// In en, this message translates to:
+  /// **'What decided it'**
+  String get explainFactors;
+
+  /// Task property row label leading to the access explanation
+  ///
+  /// In en, this message translates to:
+  /// **'Access'**
+  String get explainAccess;
+
+  /// Task field: its access level
+  ///
+  /// In en, this message translates to:
+  /// **'Access level'**
+  String get fieldLevel;
+
+  /// Info on the task's access level row
+  ///
+  /// In en, this message translates to:
+  /// **'Who reads this task. A reader whose ceiling is below its level does not find it at all.'**
+  String get levelInfo;
+
+  /// Title of the access level picker
+  ///
+  /// In en, this message translates to:
+  /// **'Set access level'**
+  String get levelPickTitle;
+
+  /// Help in the access level picker
+  ///
+  /// In en, this message translates to:
+  /// **'Levels above your own ceiling in this project are not offered.'**
+  String get levelPickHelp;
+
+  /// Toast after changing a task's access level
+  ///
+  /// In en, this message translates to:
+  /// **'Access level set to {level}'**
+  String levelSaved(String level);
+
+  /// A ceiling: reads tasks up to this level
+  ///
+  /// In en, this message translates to:
+  /// **'up to {level}'**
+  String levelUpTo(String level);
+
+  /// Help under the access level field of Add with details
+  ///
+  /// In en, this message translates to:
+  /// **'Only levels up to your ceiling in this project'**
+  String get addDetailsLevelHelp;
+
+  /// Access level option: the project's default
+  ///
+  /// In en, this message translates to:
+  /// **'Project default'**
+  String get addDetailsLevelDefault;
+
+  /// Access level option: the project's default, named
+  ///
+  /// In en, this message translates to:
+  /// **'Project default ({level})'**
+  String addDetailsLevelDefaultIs(String level);
+
+  /// Account row: the highest access level this credential reads
+  ///
+  /// In en, this message translates to:
+  /// **'Reads tasks'**
+  String get accountCeiling;
+
+  /// Info on the account's ceiling row
+  ///
+  /// In en, this message translates to:
+  /// **'The highest access level you read. A project grant can set another ceiling in one project.'**
+  String get accountCeilingInfo;
+
+  /// Account row: the visibility mode the credential is held to
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility'**
+  String get accountVisibility;
+
+  /// Info on the account's visibility row
+  ///
+  /// In en, this message translates to:
+  /// **'What this credential is held to. Under a narrow mode it still sees the tasks it holds a claim on and those it created.'**
+  String get accountVisibilityInfo;
+
+  /// Section on an agent's page: its visibility mode
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility'**
+  String get agentVisibility;
+
+  /// Info on an agent's visibility section
+  ///
+  /// In en, this message translates to:
+  /// **'By grants sees whatever its grants and ceilings allow. Claimable only sees the tasks open to a claim right now, assigned only the tasks assigned to it. Under either narrow mode it also sees the tasks it holds a claim on and those it created. Only its owner or a tenant admin changes it.'**
+  String get agentVisibilityInfo;
+
+  /// Toast after changing an agent's visibility mode
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility saved'**
+  String get visibilitySaved;
+
+  /// Token form: the visibility mode the new token is held to
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility'**
+  String get tokensVisibility;
+
+  /// Info on the token form's visibility choice
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the token to the tasks it could claim, or to those assigned to it. Fixed once the token is issued.'**
+  String get tokensVisibilityInfo;
+
+  /// Account ceiling: how many projects have a ceiling of their own
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{another ceiling in 1 project} other{other ceilings in {count} projects}}'**
+  String accountCeilingElsewhere(int count);
 }
 
 class _AppLocalizationsDelegate

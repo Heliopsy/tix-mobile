@@ -2,7 +2,10 @@
 
 import 'package:tix_mobile/src/data/api/gen/models.gen.dart';
 import 'package:tix_mobile/src/data/api/tix_api.dart';
+import 'package:tix_mobile/src/data/models/access_level.dart';
 
+export 'package:tix_mobile/src/data/models/access_level.dart'
+    show VisibilityMode;
 export 'package:tix_mobile/src/data/models/people.dart';
 
 /// API tokens: listed, issued, rotated and revoked.
@@ -22,18 +25,21 @@ class TokenRepository {
       (await _api.token.list(actorId: actorId)).items;
 
   /// Issues a token called [name] with [scopes], ending at [expiresAt] or
-  /// never (`token.create`). Its value is in the answer and nowhere else.
+  /// never (`token.create`), held to [visibility] when given. Its value is
+  /// in the answer and nowhere else.
   Future<IssuedToken> issue({
     required String name,
     required List<String> scopes,
     DateTime? expiresAt,
     String? actorId,
+    VisibilityMode? visibility,
   }) => _api.token.create(
     CreateTokenInput(
       name: name.trim(),
       scopes: scopes,
       expiresAt: expiresAt,
       actorId: actorId,
+      visibility: visibility?.value,
     ),
   );
 

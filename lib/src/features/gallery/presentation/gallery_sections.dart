@@ -1136,6 +1136,69 @@ class GalleryActivity extends StatelessWidget {
   );
 }
 
+/// Access levels and the parts of an access explanation.
+class GalleryAccess extends StatelessWidget {
+  /// Creates the examples.
+  const GalleryAccess({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Wrap(
+        spacing: TixSpace.s2,
+        runSpacing: TixSpace.s1,
+        children: [
+          LevelMark(AccessLevel.public, showPublic: true),
+          LevelMark(AccessLevel.internal),
+          LevelMark(AccessLevel.confidential),
+          LevelMark(AccessLevel.restricted),
+        ],
+      ),
+      SizedBox(height: TixSpace.s3),
+      VerdictHeading(verdict: TixVerdict.allowed, question: 'task.read ops-3'),
+      SizedBox(height: TixSpace.s2),
+      VerdictHeading(
+        verdict: TixVerdict.refused,
+        question: 'task.update ops-3',
+      ),
+      SizedBox(height: TixSpace.s2),
+      VerdictHeading(verdict: TixVerdict.hidden, question: 'task.read ops-9'),
+      SizedBox(height: TixSpace.s3),
+      RefusalBlock(
+        factor: 'ceiling',
+        summary: 'ops-3 is confidential and the ceiling on ops is internal',
+        fix:
+            'a grant with ceiling confidential on project ops, or a member '
+            'ceiling of confidential',
+      ),
+      SizedBox(height: TixSpace.s2),
+      FactorRow(
+        name: 'tenant_role',
+        outcome: TixFactorOutcome.passes,
+        summary: 'member of the tenant',
+      ),
+      FactorRow(
+        name: 'grant',
+        outcome: TixFactorOutcome.allows,
+        summary: 'member on ops',
+        source: 'a grant to group engineering',
+      ),
+      FactorRow(
+        name: 'ceiling',
+        outcome: TixFactorOutcome.refuses,
+        summary: 'internal on ops',
+        source: 'the member role default',
+      ),
+      FactorRow(
+        name: 'visibility',
+        outcome: TixFactorOutcome.off,
+        summary: 'agent-visibility is off',
+      ),
+    ],
+  );
+}
+
 /// The marks and banners that say a change has not synced yet.
 class GallerySync extends StatelessWidget {
   /// Creates the samples.

@@ -2,9 +2,11 @@
 
 import 'package:meta/meta.dart';
 import 'package:tix_mobile/src/data/api/gen/models.gen.dart' show Scope;
+import 'package:tix_mobile/src/data/models/access_level.dart';
 import 'package:tix_mobile/src/data/models/actor.dart';
 
 export 'package:tix_mobile/src/data/api/gen/models.gen.dart' show Scope;
+export 'package:tix_mobile/src/data/models/access_level.dart';
 
 /// What the active credential may do, read from `whoami`.
 ///
@@ -75,6 +77,51 @@ class Access {
 
   /// The project a project-scoped token is confined to, or empty.
   String get projectId => actor.projectId;
+
+  /// Whether the feature flag [name] is on for the tenant, as `whoami`'s
+  /// `features` lists them.
+  bool feature(String name) => actor.features.contains(name);
+
+  /// Whether task access levels are on.
+  bool get levelsOn => feature(levelsFlag);
+
+  /// Whether visibility modes are on.
+  bool get visibilityOn => feature(visibilityFlag);
+
+  /// Whether any flag `access.explain` reports on is on, so explaining
+  /// access has something to say beyond grants and scopes.
+  bool get explainOn => levelsOn || visibilityOn;
+
+  /// The highest level the credential reads in the project [projectId]:
+  /// its entry in `ceilings`, else the default. Every level when levels are
+  /// on and the server sends no ceilings, as for an admin; null while off.
+  AccessLevel? ceilingIn(String projectId) {
+    if (!levelsOn) return null;
+    final c = actor.ceilings;
+    if (c == null) return AccessLevel.restricted;
+    return AccessLevel.parse(c.projects[projectId]) ??
+        AccessLevel.parse(c.defaultValue) ??
+        AccessLevel.restricted;
+  }
+
+  /// The levels the credential may give a task in [projectId], least
+  /// sensitive first; empty while levels are off.
+  List<AccessLevel> levelsIn(String projectId) {
+    final ceiling = ceilingIn(projectId);
+    return ceiling == null ? const [] : AccessLevel.upTo(ceiling);
+  }
+
+  /// What the credential in use is held to, as `whoami`'s
+  /// `effective_visibility` says (`grant`, `claimable`, `assigned` or
+  /// `claimable+assigned`); null while visibility modes are off.
+  List<VisibilityMode>? get effectiveVisibility {
+    if (!visibilityOn) return null;
+    final modes = [
+      for (final part in actor.effectiveVisibility.split('+'))
+        ?VisibilityMode.parse(part),
+    ];
+    return modes.isEmpty ? const [VisibilityMode.grant] : modes;
+  }
 
   @override
   bool operator ==(Object other) => other is Access && other.actor == actor;

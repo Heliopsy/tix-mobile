@@ -343,6 +343,7 @@ class TaskDetails {
     this.dependsOn = '',
     this.lease = '',
     this.status = '',
+    this.level = '',
   });
 
   /// The project's key.
@@ -381,6 +382,9 @@ class TaskDetails {
   /// The state to start in; empty starts in the workflow's initial state.
   final String status;
 
+  /// The access level; empty takes the project's default.
+  final String level;
+
   /// The create request: structured fields, never parsed, and every empty
   /// one left out so the server applies its default.
   CreateTaskRequest get request {
@@ -406,6 +410,7 @@ class TaskDetails {
       dependsOn: list(dependsOn),
       lease: text(lease),
       status: text(status),
+      level: text(level),
     );
   }
 }

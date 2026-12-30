@@ -7783,5 +7783,278 @@
     }
   },
   "activityAll": "All activity",
-  "activityOpen": "Activity"
+  "activityOpen": "Activity",
+  "levelPublic": "public",
+  "@levelPublic": {
+    "description": "Access level name: anyone with the project reads it"
+  },
+  "levelInternal": "internal",
+  "@levelInternal": {
+    "description": "Access level name: ordinary work"
+  },
+  "levelConfidential": "confidential",
+  "@levelConfidential": {
+    "description": "Access level name: kept from viewers and low agents"
+  },
+  "levelRestricted": "restricted",
+  "@levelRestricted": {
+    "description": "Access level name: only admins and explicit grants"
+  },
+  "levelMarkTip": "Access level: {level}",
+  "@levelMarkTip": {
+    "description": "Tooltip and screen reader label of a task's access level mark",
+    "placeholders": {
+      "level": {
+        "type": "String",
+        "example": "confidential"
+      }
+    }
+  },
+  "visibilityGrant": "by grants",
+  "@visibilityGrant": {
+    "description": "Visibility mode grant: sees what its grants and ceilings allow"
+  },
+  "visibilityClaimable": "claimable only",
+  "@visibilityClaimable": {
+    "description": "Visibility mode claimable: only tasks open to a claim"
+  },
+  "visibilityAssigned": "assigned only",
+  "@visibilityAssigned": {
+    "description": "Visibility mode assigned: only tasks assigned to it"
+  },
+  "verdictAllowed": "Allowed",
+  "@verdictAllowed": {
+    "description": "Access explanation verdict: the request would go through"
+  },
+  "verdictRefused": "Refused",
+  "@verdictRefused": {
+    "description": "Access explanation verdict: the request would answer 403"
+  },
+  "verdictHidden": "Hidden",
+  "@verdictHidden": {
+    "description": "Access explanation verdict: the task reads as missing"
+  },
+  "verdictSays": "{verdict}: {question}",
+  "@verdictSays": {
+    "description": "Screen reader label of the verdict heading",
+    "placeholders": {
+      "verdict": {
+        "type": "String",
+        "example": "Refused"
+      },
+      "question": {
+        "type": "String",
+        "example": "task.update ops-3"
+      }
+    }
+  },
+  "outcomeAllows": "allows",
+  "@outcomeAllows": {
+    "description": "What one factor did: let the request through"
+  },
+  "outcomePasses": "passes",
+  "@outcomePasses": {
+    "description": "What one factor did: a check that passed"
+  },
+  "outcomeRefuses": "refuses",
+  "@outcomeRefuses": {
+    "description": "What one factor did: refused the request"
+  },
+  "outcomeNotes": "notes",
+  "@outcomeNotes": {
+    "description": "What one factor did: context that decides nothing alone"
+  },
+  "outcomeOff": "off",
+  "@outcomeOff": {
+    "description": "What one factor did: its feature flag is off"
+  },
+  "factorFrom": "from {source}",
+  "@factorFrom": {
+    "description": "Where a factor's value came from",
+    "placeholders": {
+      "source": {
+        "type": "String",
+        "example": "a grant to group ops"
+      }
+    }
+  },
+  "refusedBy": "Refused by {factor}",
+  "@refusedBy": {
+    "description": "Heading of the refusal block, naming the factor",
+    "placeholders": {
+      "factor": {
+        "type": "String",
+        "example": "ceiling"
+      }
+    }
+  },
+  "wouldChangeIt": "Would change it",
+  "@wouldChangeIt": {
+    "description": "Heading over what would change a refusal"
+  },
+  "explainWhy": "Why?",
+  "@explainWhy": {
+    "description": "Toast action after a refusal: opens the access explanation"
+  },
+  "explainWhoCanSee": "Who can see this?",
+  "@explainWhoCanSee": {
+    "description": "Opens the access explanation for reading a task; its title"
+  },
+  "explainWhyCant": "Why can't I…?",
+  "@explainWhyCant": {
+    "description": "Title of the access explanation asking about a change"
+  },
+  "explainIntro": "tix answers as the real request would, with every grant, ceiling, mode and token setting that decided it.",
+  "@explainIntro": {
+    "description": "Explanation at the top of the access sheet"
+  },
+  "explainAction": "Can I",
+  "@explainAction": {
+    "description": "Label over the action choices of the access sheet"
+  },
+  "explainActionRead": "see it",
+  "@explainActionRead": {
+    "description": "Access sheet action: read the task"
+  },
+  "explainActionUpdate": "edit it",
+  "@explainActionUpdate": {
+    "description": "Access sheet action: change the task"
+  },
+  "explainActionTransition": "move it",
+  "@explainActionTransition": {
+    "description": "Access sheet action: move the task to another status"
+  },
+  "explainActionClaim": "claim it",
+  "@explainActionClaim": {
+    "description": "Access sheet action: claim the task"
+  },
+  "explainActionComment": "comment",
+  "@explainActionComment": {
+    "description": "Access sheet action: comment on the task"
+  },
+  "explainActionDelete": "delete it",
+  "@explainActionDelete": {
+    "description": "Access sheet action: delete the task"
+  },
+  "explainActionLevel": "change its level",
+  "@explainActionLevel": {
+    "description": "Access sheet action: change the task's access level"
+  },
+  "explainedAs": "Explained as {credential}.",
+  "@explainedAs": {
+    "description": "Which credential the explanation is about, in the server's words",
+    "placeholders": {
+      "credential": {
+        "type": "String",
+        "example": "a sign-in"
+      }
+    }
+  },
+  "explainFactors": "What decided it",
+  "@explainFactors": {
+    "description": "Heading over the factors of an access explanation"
+  },
+  "explainAccess": "Access",
+  "@explainAccess": {
+    "description": "Task property row label leading to the access explanation"
+  },
+  "fieldLevel": "Access level",
+  "@fieldLevel": {
+    "description": "Task field: its access level"
+  },
+  "levelInfo": "Who reads this task. A reader whose ceiling is below its level does not find it at all.",
+  "@levelInfo": {
+    "description": "Info on the task's access level row"
+  },
+  "levelPickTitle": "Set access level",
+  "@levelPickTitle": {
+    "description": "Title of the access level picker"
+  },
+  "levelPickHelp": "Levels above your own ceiling in this project are not offered.",
+  "@levelPickHelp": {
+    "description": "Help in the access level picker"
+  },
+  "levelSaved": "Access level set to {level}",
+  "@levelSaved": {
+    "description": "Toast after changing a task's access level",
+    "placeholders": {
+      "level": {
+        "type": "String",
+        "example": "confidential"
+      }
+    }
+  },
+  "levelUpTo": "up to {level}",
+  "@levelUpTo": {
+    "description": "A ceiling: reads tasks up to this level",
+    "placeholders": {
+      "level": {
+        "type": "String",
+        "example": "confidential"
+      }
+    }
+  },
+  "addDetailsLevelHelp": "Only levels up to your ceiling in this project",
+  "@addDetailsLevelHelp": {
+    "description": "Help under the access level field of Add with details"
+  },
+  "addDetailsLevelDefault": "Project default",
+  "@addDetailsLevelDefault": {
+    "description": "Access level option: the project's default"
+  },
+  "addDetailsLevelDefaultIs": "Project default ({level})",
+  "@addDetailsLevelDefaultIs": {
+    "description": "Access level option: the project's default, named",
+    "placeholders": {
+      "level": {
+        "type": "String",
+        "example": "internal"
+      }
+    }
+  },
+  "accountCeiling": "Reads tasks",
+  "@accountCeiling": {
+    "description": "Account row: the highest access level this credential reads"
+  },
+  "accountCeilingInfo": "The highest access level you read. A project grant can set another ceiling in one project.",
+  "@accountCeilingInfo": {
+    "description": "Info on the account's ceiling row"
+  },
+  "accountVisibility": "Visibility",
+  "@accountVisibility": {
+    "description": "Account row: the visibility mode the credential is held to"
+  },
+  "accountVisibilityInfo": "What this credential is held to. Under a narrow mode it still sees the tasks it holds a claim on and those it created.",
+  "@accountVisibilityInfo": {
+    "description": "Info on the account's visibility row"
+  },
+  "agentVisibility": "Visibility",
+  "@agentVisibility": {
+    "description": "Section on an agent's page: its visibility mode"
+  },
+  "agentVisibilityInfo": "By grants sees whatever its grants and ceilings allow. Claimable only sees the tasks open to a claim right now, assigned only the tasks assigned to it. Under either narrow mode it also sees the tasks it holds a claim on and those it created. Only its owner or a tenant admin changes it.",
+  "@agentVisibilityInfo": {
+    "description": "Info on an agent's visibility section"
+  },
+  "visibilitySaved": "Visibility saved",
+  "@visibilitySaved": {
+    "description": "Toast after changing an agent's visibility mode"
+  },
+  "tokensVisibility": "Visibility",
+  "@tokensVisibility": {
+    "description": "Token form: the visibility mode the new token is held to"
+  },
+  "tokensVisibilityInfo": "Keeps the token to the tasks it could claim, or to those assigned to it. Fixed once the token is issued.",
+  "@tokensVisibilityInfo": {
+    "description": "Info on the token form's visibility choice"
+  },
+  "accountCeilingElsewhere": "{count, plural, =1{another ceiling in 1 project} other{other ceilings in {count} projects}}",
+  "@accountCeilingElsewhere": {
+    "description": "Account ceiling: how many projects have a ceiling of their own",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

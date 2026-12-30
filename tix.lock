@@ -5,5 +5,5 @@
 # stamped into it. hook/build.dart, `just engine-*` and the CI cache keys all
 # read this file; bump the engine here and nowhere else, then run
 # `just engine-notices` and commit what it changes.
-commit = d61b06f2aeea466d2f182af256b6830dc8cc1792
-version = v0.79.0
+commit = 3f6c97aa552385cb0253221c0ea57b480857d25a
+version = v0.80.0

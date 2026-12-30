@@ -73,6 +73,18 @@ pending:
   # Wave 3, admin: tenants, global admin, domains, webhooks, sync, retention, audit, second factor, SSH keys.
   wave3:
     - account.list.any
+    - member.ceiling
+    - sso.instance.create
+    - sso.instance.delete
+    - sso.instance.list
+    - sso.instance.show
+    - sso.instance.update
+    - sso.optin.delete
+    - sso.optin.list
+    - sso.optin.set
+    - tenant.feature.list
+    - tenant.feature.set
+    - tenant.feature.unset
     - scim.disable
     - scim.enable
     - scim.get

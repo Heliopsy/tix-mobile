@@ -231,4 +231,68 @@ void main() {
       expect(find.byKey(const Key('avatar.section')), findsOneWidget);
     });
   });
+
+  group('visibility', () {
+    final sent = <Map<String, dynamic>>[];
+
+    setUp(() {
+      sent.clear();
+      server.actors['bot'] = {
+        'id': 'bot',
+        'handle': 'atlas',
+        'kind': 'agent',
+        'owner_id': 'me',
+        'visibility': 'claimable',
+      };
+      server.routes.add((o, path, _) {
+        if (o.method == 'GET' && path == '/api/v1/actors/bot') {
+          return FakeResponse(200, server.actors['bot']);
+        }
+        if (o.method == 'PUT' && path == '/api/v1/actors/bot/visibility') {
+          final body = o.data as Map<String, dynamic>;
+          sent.add(body);
+          server.actors['bot']!['visibility'] = body['visibility'];
+          return FakeResponse(200, server.actors['bot']);
+        }
+        return null;
+      });
+    });
+
+    testWidgets('is not drawn while agent-visibility is off', (tester) async {
+      await pump(tester, actor: 'bot', size: const Size(400, 2400));
+      expect(find.byKey(const Key('actor.visibility')), findsNothing);
+    });
+
+    testWidgets('its owner sets it', (tester) async {
+      server.identity = {
+        'scopes': ['*'],
+        'role': 'member',
+        'features': ['agent-visibility'],
+      };
+      await pump(tester, actor: 'bot', size: const Size(400, 2400));
+      await tester.tap(find.text('assigned only'));
+      await tester.pumpAndSettle();
+      expect(sent, [
+        {'visibility': 'assigned'},
+      ]);
+      expect(find.text('Visibility saved'), findsOneWidget);
+    });
+
+    testWidgets('anybody else reads it', (tester) async {
+      server.identity = {
+        'scopes': ['*'],
+        'role': 'member',
+        'features': ['agent-visibility'],
+      };
+      server.actors['bot']!['owner_id'] = 'a1';
+      await pump(tester, actor: 'bot', size: const Size(400, 2400));
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('actor.visibility.value')))
+            .data,
+        'claimable only',
+      );
+      expect(find.byKey(const Key('actor.visibility.choices')), findsNothing);
+    });
+  });
 }
