@@ -269,7 +269,7 @@ void main() {
         'features': ['agent-visibility'],
       };
       await pump(tester, actor: 'bot');
-      await reveal(tester, find.byKey(const Key('actor.visibility')));
+      await reveal(tester, find.text('assigned only'));
       await tester.tap(find.text('assigned only'));
       await tester.pumpAndSettle();
       expect(sent, [
@@ -285,7 +285,7 @@ void main() {
       };
       server.actors['bot']!['owner_id'] = 'a1';
       await pump(tester, actor: 'bot');
-      await reveal(tester, find.byKey(const Key('actor.visibility')));
+      await reveal(tester, find.byKey(const Key('actor.visibility.value')));
       expect(
         find.descendant(
           of: find.byKey(const Key('actor.visibility.value')),

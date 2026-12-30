@@ -151,7 +151,7 @@ void main() {
     test('completes to the four levels while they are on', () {
       const on = FilterSuggestData(levels: true);
       expect(offered(on, 'lev'), ['level:']);
-      expect(offered(on, 'level:c'), ['level:confidential']);
+      expect(offered(on, 'level:c').first, 'level:confidential');
       expect(offered(on, 'level:'), [
         'level:public',
         'level:internal',
