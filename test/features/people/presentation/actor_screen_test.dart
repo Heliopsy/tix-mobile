@@ -266,6 +266,7 @@ void main() {
     testWidgets('its owner sets it', (tester) async {
       server.identity = {
         'scopes': ['*'],
+        'role': 'member',
         'features': ['agent-visibility'],
       };
       await pump(tester, actor: 'bot', size: const Size(400, 2400));
@@ -280,6 +281,7 @@ void main() {
     testWidgets('anybody else reads it', (tester) async {
       server.identity = {
         'scopes': ['*'],
+        'role': 'member',
         'features': ['agent-visibility'],
       };
       server.actors['bot']!['owner_id'] = 'a1';

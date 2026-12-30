@@ -30,11 +30,10 @@ class ActorEdits extends _$ActorEdits {
   @override
   void build() {}
 
-  /// Holds the agent [actorId] to [mode], then reads its page again.
-  Future<void> setVisibility(String actorId, VisibilityMode mode) async {
-    await ref.read(actorRepositoryProvider).setVisibility(actorId, mode);
-    ref.invalidate(actorProfileProvider);
-  }
+  /// Holds the agent [actorId] to [mode]; the agent as the server now has
+  /// it.
+  Future<Actor> setVisibility(String actorId, VisibilityMode mode) =>
+      ref.read(actorRepositoryProvider).setVisibility(actorId, mode);
 }
 
 /// The first tasks assigned to the actor [actorId].

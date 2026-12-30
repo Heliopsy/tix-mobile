@@ -250,15 +250,18 @@ class _Visibility extends ConsumerStatefulWidget {
 
 class _VisibilityState extends ConsumerState<_Visibility> {
   VisibilityMode? _saving;
+  VisibilityMode? _saved;
 
   Future<void> _set(VisibilityMode mode) async {
     final l10n = context.l10n;
     setState(() => _saving = mode);
     try {
-      await ref
+      final agent = await ref
           .read(actorEditsProvider.notifier)
           .setVisibility(widget.actor.id, mode);
-      if (mounted) showTixToast(context, l10n.visibilitySaved);
+      if (!mounted) return;
+      setState(() => _saved = VisibilityMode.parse(agent.visibility) ?? mode);
+      showTixToast(context, l10n.visibilitySaved);
     } on Object catch (e) {
       if (mounted) {
         showTixToast(context, errorMessage(l10n, e), tone: TixTone.danger);
@@ -273,6 +276,7 @@ class _VisibilityState extends ConsumerState<_Visibility> {
     final l10n = context.l10n;
     final current =
         _saving ??
+        _saved ??
         VisibilityMode.parse(widget.actor.visibility) ??
         VisibilityMode.grant;
     return TixSection(

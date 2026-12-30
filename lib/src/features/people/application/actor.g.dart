@@ -170,7 +170,7 @@ final class ActorEditsProvider extends $NotifierProvider<ActorEdits, void> {
   }
 }
 
-String _$actorEditsHash() => r'1da86e2746f5ad7df127dadb073a7e7e639e2843';
+String _$actorEditsHash() => r'ce31db5bcda05b0ea5884e36bd3a6c1525029711';
 
 /// Changes to one actor from its page.
 
