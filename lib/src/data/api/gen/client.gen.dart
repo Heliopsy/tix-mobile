@@ -17,6 +17,9 @@ class TixClient {
   /// The connection every request goes through.
   final TixTransport transport;
 
+  /// The `access` operations.
+  late final access = AccessOps(transport);
+
   /// The `account` operations.
   late final account = AccountOps(transport);
 
@@ -157,6 +160,35 @@ class TixClient {
 
   /// The `workflow` operations.
   late final workflow = WorkflowOps(transport);
+}
+
+/// The `access` operations.
+class AccessOps {
+  /// Sends through [_t].
+  const AccessOps(this._t);
+
+  final TixTransport _t;
+
+  /// ExplainAccess answers whether a subject may perform an action on a task or a
+  /// project, and why: the verdict the real request would get (allowed, refused,
+  /// or hidden as not found) and every factor the decision read, in order, from
+  /// the tenant role, restricted project and deciding grant to the ceiling, task
+  /// level, visibility modes, token scopes and pin, and require_claim.
+  ///
+  /// `GET /api/v1/access/explain` (`access.explain`).
+  Future<AccessExplanation> explain({
+    String? subject,
+    String? target,
+    String? action,
+  }) async {
+    return AccessExplanation.fromJson(
+      await _t.json(
+        'GET',
+        '/api/v1/access/explain',
+        query: {'subject': subject, 'target': target, 'action': action},
+      ),
+    );
+  }
 }
 
 /// The `account` operations.
@@ -452,6 +484,27 @@ class AgentOps {
       await _t.json(
         'PUT',
         '/api/v1/actors/${_t.segment(id)}/owner',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
+  /// SetAgentVisibility holds an agent to a visibility mode: grant sees what its
+  /// grants and ceilings allow, claimable only the tasks open to a claim now,
+  /// assigned only the tasks assigned to it; under either it also sees what it
+  /// holds a claim on and what it created.
+  ///
+  /// `PUT /api/v1/actors/{id}/visibility` (`agent.visibility`), scope `task:write`.
+  Future<Actor> visibility(
+    String id,
+    SetAgentVisibilityInput body, {
+    String? idempotencyKey,
+  }) async {
+    return Actor.fromJson(
+      await _t.json(
+        'PUT',
+        '/api/v1/actors/${_t.segment(id)}/visibility',
         body: body.toJson(),
         headers: {'Idempotency-Key': idempotencyKey},
       ),
@@ -1958,6 +2011,25 @@ class MemberOps {
     );
   }
 
+  /// SetMemberCeiling sets or clears the highest task access level one member, a
+  /// person or an agent named by handle or ID, reaches in place of their role's.
+  ///
+  /// `PUT /api/v1/members/{actorID}/ceiling` (`member.ceiling`), scope `tenant:admin`.
+  Future<TenantMembership> ceiling(
+    String actorId,
+    MemberCeilingInput body, {
+    String? idempotencyKey,
+  }) async {
+    return TenantMembership.fromJson(
+      await _t.json(
+        'PUT',
+        '/api/v1/members/${_t.segment(actorId)}/ceiling',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
   /// ListMembers lists every membership of the current tenant with its role.
   ///
   /// `GET /api/v1/members` (`member.list`), scope `tenant:admin`.
@@ -2731,6 +2803,141 @@ class SsoOps {
     );
   }
 
+  /// CreateInstanceSSOProvider adds an instance sign-in provider, an OIDC or
+  /// GitHub client that tenants opt in to.
+  ///
+  /// `POST /api/v1/instance/sso/providers` (`sso.instance.create`), scope `global:admin`.
+  Future<InstanceSSOProvider> instanceCreate(
+    CreateInstanceSSOProviderInput body, {
+    String? idempotencyKey,
+  }) async {
+    return InstanceSSOProvider.fromJson(
+      await _t.json(
+        'POST',
+        '/api/v1/instance/sso/providers',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
+  /// DeleteInstanceSSOProvider removes an instance sign-in provider, opting every
+  /// tenant out of it first.
+  ///
+  /// `DELETE /api/v1/instance/sso/providers/{id}` (`sso.instance.delete`), scope `global:admin`.
+  Future<void> instanceDelete(String id, {String? idempotencyKey}) async {
+    await _t.empty(
+      'DELETE',
+      '/api/v1/instance/sso/providers/${_t.segment(id)}',
+      headers: {'Idempotency-Key': idempotencyKey},
+    );
+  }
+
+  /// ListInstanceSSOProviders lists the instance sign-in providers, defined once
+  /// for the installation, that tenants may opt in to.
+  ///
+  /// `GET /api/v1/instance/sso/providers` (`sso.instance.list`), scope `global:admin`.
+  Future<Page<InstanceSSOProvider>> instanceList() async {
+    return Page.fromJson(
+      await _t.json('GET', '/api/v1/instance/sso/providers'),
+      (e) => InstanceSSOProvider.fromJson(e! as Map<String, dynamic>),
+    );
+  }
+
+  /// ListInstanceSSOProviders lists the instance sign-in providers, defined once
+  /// for the installation, that tenants may opt in to.
+  ///
+  /// `GET /api/v1/instance/sso/providers` (`sso.instance.list`) as NDJSON, one item per line, scope `global:admin`.
+  Stream<InstanceSSOProvider> instanceListStream() => _t
+      .ndjson('GET', '/api/v1/instance/sso/providers')
+      .map((e) => InstanceSSOProvider.fromJson(e! as Map<String, dynamic>));
+
+  /// GetInstanceSSOProvider returns one instance sign-in provider by key or
+  /// identifier.
+  ///
+  /// `GET /api/v1/instance/sso/providers/{id}` (`sso.instance.show`), scope `global:admin`.
+  Future<InstanceSSOProvider> instanceShow(String id) async {
+    return InstanceSSOProvider.fromJson(
+      await _t.json('GET', '/api/v1/instance/sso/providers/${_t.segment(id)}'),
+    );
+  }
+
+  /// UpdateInstanceSSOProvider changes an instance sign-in provider for every
+  /// tenant that opted in to it.
+  ///
+  /// `PATCH /api/v1/instance/sso/providers/{id}` (`sso.instance.update`), scope `global:admin`.
+  Future<InstanceSSOProvider> instanceUpdate(
+    String id,
+    UpdateInstanceSSOProviderInput body, {
+    String? idempotencyKey,
+  }) async {
+    return InstanceSSOProvider.fromJson(
+      await _t.json(
+        'PATCH',
+        '/api/v1/instance/sso/providers/${_t.segment(id)}',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
+  /// DeleteSSOOptIn opts this tenant out of an instance sign-in provider:
+  /// sign-ins through it stop, and the roles, ceilings and project grants its
+  /// mapping wrote are put back or cleared.
+  ///
+  /// `DELETE /api/v1/sso/instance/{id}` (`sso.optin.delete`), scope `sso:admin`.
+  Future<SSOOptOut> optinDelete(String id, {String? idempotencyKey}) async {
+    return SSOOptOut.fromJson(
+      await _t.json(
+        'DELETE',
+        '/api/v1/sso/instance/${_t.segment(id)}',
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
+  /// ListSSOOptIns lists the instance sign-in providers this tenant may opt in
+  /// to, each with the tenant's own opt-in and group mapping and nothing about
+  /// any other tenant.
+  ///
+  /// `GET /api/v1/sso/instance` (`sso.optin.list`), scope `sso:admin`.
+  Future<Page<SSOOptIn>> optinList() async {
+    return Page.fromJson(
+      await _t.json('GET', '/api/v1/sso/instance'),
+      (e) => SSOOptIn.fromJson(e! as Map<String, dynamic>),
+    );
+  }
+
+  /// ListSSOOptIns lists the instance sign-in providers this tenant may opt in
+  /// to, each with the tenant's own opt-in and group mapping and nothing about
+  /// any other tenant.
+  ///
+  /// `GET /api/v1/sso/instance` (`sso.optin.list`) as NDJSON, one item per line, scope `sso:admin`.
+  Stream<SSOOptIn> optinListStream() => _t
+      .ndjson('GET', '/api/v1/sso/instance')
+      .map((e) => SSOOptIn.fromJson(e! as Map<String, dynamic>));
+
+  /// SetSSOOptIn opts this tenant in to an instance sign-in provider, or changes
+  /// its opt-in: whether it is offered, just-in-time creation, the default role,
+  /// trusting the second factor, allowed domains, and the mapping of its groups
+  /// to the tenant role, a ceiling and project grants.
+  ///
+  /// `PUT /api/v1/sso/instance/{id}` (`sso.optin.set`), scope `sso:admin`.
+  Future<SSOOptIn> optinSet(
+    String id,
+    SetSSOOptInInput body, {
+    String? idempotencyKey,
+  }) async {
+    return SSOOptIn.fromJson(
+      await _t.json(
+        'PUT',
+        '/api/v1/sso/instance/${_t.segment(id)}',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
   /// SignInOptions reports, without a credential, whether this tenant takes
   /// passwords and which providers its sign-in screen offers.
   ///
@@ -3250,6 +3457,24 @@ class TaskOps {
     );
   }
 
+  /// SetTaskLevel changes a task's access level, which decides who reads it.
+  ///
+  /// `PUT /api/v1/tasks/{ref}/level` (`task.level`), scope `project:write`.
+  Future<Task> level(
+    String ref,
+    TaskLevelInput body, {
+    String? idempotencyKey,
+  }) async {
+    return Task.fromJson(
+      await _t.json(
+        'PUT',
+        '/api/v1/tasks/${_t.segment(ref)}/level',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
   /// ListTasks lists tasks matching the filter, one keyset-paginated page at a
   /// time, with the cursor for the next page.
   ///
@@ -3288,6 +3513,8 @@ class TaskOps {
     List<String>? notCreator,
     List<String>? notClaimedBy,
     List<int>? notPriority,
+    List<String>? level,
+    List<String>? notLevel,
     List<String>? text,
     DateTime? dueBefore,
     DateTime? dueAfter,
@@ -3332,6 +3559,8 @@ class TaskOps {
           'not_creator': notCreator,
           'not_claimed_by': notClaimedBy,
           'not_priority': notPriority,
+          'level': level,
+          'not_level': notLevel,
           'text': text,
           'due_before': dueBefore,
           'due_after': dueAfter,
@@ -3381,6 +3610,8 @@ class TaskOps {
     List<String>? notCreator,
     List<String>? notClaimedBy,
     List<int>? notPriority,
+    List<String>? level,
+    List<String>? notLevel,
     List<String>? text,
     DateTime? dueBefore,
     DateTime? dueAfter,
@@ -3423,6 +3654,8 @@ class TaskOps {
           'not_creator': notCreator,
           'not_claimed_by': notClaimedBy,
           'not_priority': notPriority,
+          'level': level,
+          'not_level': notLevel,
           'text': text,
           'due_before': dueBefore,
           'due_after': dueAfter,
@@ -3471,6 +3704,8 @@ class TaskOps {
     List<String>? notCreator,
     List<String>? notClaimedBy,
     List<int>? notPriority,
+    List<String>? level,
+    List<String>? notLevel,
     List<String>? text,
     DateTime? dueBefore,
     DateTime? dueAfter,
@@ -3514,6 +3749,8 @@ class TaskOps {
         'not_creator': notCreator,
         'not_claimed_by': notClaimedBy,
         'not_priority': notPriority,
+        'level': level,
+        'not_level': notLevel,
         'text': text,
         'due_before': dueBefore,
         'due_after': dueAfter,
@@ -3930,6 +4167,63 @@ class TenantOps {
   Stream<Domain> domainListStream(String ref) => _t
       .ndjson('GET', '/api/v1/tenants/${_t.segment(ref)}/domains')
       .map((e) => Domain.fromJson(e! as Map<String, dynamic>));
+
+  /// ListTenantFeatures lists every declared feature flag as it stands for a
+  /// tenant: its declared default, the instance default, the tenant's override
+  /// when it has one, and whether it is on.
+  ///
+  /// `GET /api/v1/tenants/{ref}/features` (`tenant.feature.list`), scope `tenant:admin`.
+  Future<Page<TenantFeature>> featureList(String ref) async {
+    return Page.fromJson(
+      await _t.json('GET', '/api/v1/tenants/${_t.segment(ref)}/features'),
+      (e) => TenantFeature.fromJson(e! as Map<String, dynamic>),
+    );
+  }
+
+  /// ListTenantFeatures lists every declared feature flag as it stands for a
+  /// tenant: its declared default, the instance default, the tenant's override
+  /// when it has one, and whether it is on.
+  ///
+  /// `GET /api/v1/tenants/{ref}/features` (`tenant.feature.list`) as NDJSON, one item per line, scope `tenant:admin`.
+  Stream<TenantFeature> featureListStream(String ref) => _t
+      .ndjson('GET', '/api/v1/tenants/${_t.segment(ref)}/features')
+      .map((e) => TenantFeature.fromJson(e! as Map<String, dynamic>));
+
+  /// SetTenantFeature turns a declared feature flag on or off for a tenant,
+  /// overriding the instance default, and returns the flag as it now stands.
+  ///
+  /// `PUT /api/v1/tenants/{ref}/features/{name}` (`tenant.feature.set`), scope `tenant:admin`.
+  Future<TenantFeature> featureSet(
+    String ref,
+    String name,
+    SetTenantFeatureInput body, {
+    String? idempotencyKey,
+  }) async {
+    return TenantFeature.fromJson(
+      await _t.json(
+        'PUT',
+        '/api/v1/tenants/${_t.segment(ref)}/features/${_t.segment(name)}',
+        body: body.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey},
+      ),
+    );
+  }
+
+  /// UnsetTenantFeature clears a tenant's override of a feature flag, so the
+  /// tenant follows the instance default again.
+  ///
+  /// `DELETE /api/v1/tenants/{ref}/features/{name}` (`tenant.feature.unset`), scope `tenant:admin`.
+  Future<void> featureUnset(
+    String ref,
+    String name, {
+    String? idempotencyKey,
+  }) async {
+    await _t.empty(
+      'DELETE',
+      '/api/v1/tenants/${_t.segment(ref)}/features/${_t.segment(name)}',
+      headers: {'Idempotency-Key': idempotencyKey},
+    );
+  }
 
   /// GetTenantIcon returns a tenant's uploaded icon image, by identifier or key;
   /// an empty reference means the caller's tenant.

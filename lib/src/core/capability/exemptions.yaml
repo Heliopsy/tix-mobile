@@ -63,16 +63,31 @@ pending:
   # time, views, filters, inbox, search, stars, snooze, templates, bulk.
   wave1:
     - artifact.limits
+    - access.explain
+    - task.level
   # Wave 2, team: projects, workflows, fields, users, members, invites, tokens, calendar, export.
   wave2:
     - actor.rename
     - agent.create
     - agent.owner
+    - agent.visibility
     - workflow.template.list
     - workflow.template.apply
   # Wave 3, admin: tenants, global admin, domains, webhooks, sync, retention, audit, second factor, SSH keys.
   wave3:
     - account.list.any
+    - member.ceiling
+    - sso.instance.create
+    - sso.instance.delete
+    - sso.instance.list
+    - sso.instance.show
+    - sso.instance.update
+    - sso.optin.delete
+    - sso.optin.list
+    - sso.optin.set
+    - tenant.feature.list
+    - tenant.feature.set
+    - tenant.feature.unset
     - scim.disable
     - scim.enable
     - scim.get

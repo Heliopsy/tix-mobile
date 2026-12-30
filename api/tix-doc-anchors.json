@@ -1,5 +1,5 @@
 {
-  "commit": "d61b06f2aeea466d2f182af256b6830dc8cc1792",
+  "commit": "3f6c97aa552385cb0253221c0ea57b480857d25a",
   "pages": {
     "README.md": [
       "documentation",
@@ -35,6 +35,10 @@
       "dry-runs",
       "watching-instead-of-polling",
       "handing-one-task-over-from-the-browser",
+      "access-levels",
+      "visibility-modes",
+      "setting-a-mode",
+      "why-an-agent-cannot-see-a-task",
       "related"
     ],
     "api.md": [
@@ -49,6 +53,7 @@
       "caldav",
       "calendar-feed",
       "project-appearance",
+      "feature-flags",
       "tenant-icons",
       "actor-pictures",
       "deleting-a-project",
@@ -133,6 +138,7 @@
       "housekeeping",
       "password-hashing",
       "the-public-web-address",
+      "feature-flags",
       "scim-provisioning",
       "saml-metadata-refresh",
       "signing-in-from-an-app",
@@ -382,6 +388,7 @@
       "members-and-roles",
       "renaming-a-handle",
       "project-access",
+      "access-levels-and-ceilings",
       "invites-and-first-passwords",
       "one-person-in-several-tenants",
       "account-history",
@@ -500,6 +507,8 @@
       "mentioning-someone",
       "starring-a-task",
       "snoozing-a-task",
+      "access-levels",
+      "why-can-they-see-this",
       "moving-a-task-through-its-workflow",
       "walking-a-listing",
       "keys-in-upper-case",
