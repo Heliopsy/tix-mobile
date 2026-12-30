@@ -105,6 +105,11 @@ Owner, once:
    | `RELEASE_APP_CLIENT_ID` | The Client ID (`Iv23...`), not the numeric App ID |
    | `RELEASE_APP_PRIVATE_KEY` | The whole `.pem` file, header and footer lines included |
 
+The same App lets the `CI retry` workflow put a pull request back in the merge queue after a runner shortage
+dropped it (see [When a release goes wrong](#when-a-release-goes-wrong)). An entry enqueued with `GITHUB_TOKEN`
+gets no `merge_group` run and waits in the queue until it times out, so without the App that workflow only
+comments. The permissions above are enough for it.
+
 Verify: push anything to `main`. The `release-please` run no longer prints "No release App credentials", the
 release pull request's author is `<app-name>[bot]`, and its checks start without an approval button. Enqueue it;
 it merges without an admin. The `cla` check passes on its own because the CLA workflow skips release branches.
@@ -231,9 +236,14 @@ API instead and updates through Play; F-Droid installs never check.
   current commit (approving a stale run replays it with the workflow file it was created against), then enqueue
   it. Setting up the App ends this.
 - **A build on `main` shows as cancelled with no steps.** No hosted runner picked the job up, which happens
-  to macOS arm64 when GitHub is short of capacity. The `CI retry` workflow reruns a failed CI run once when
-  every failure is of that kind or a failed tool download; a failing test, lint or build is never retried, and
-  merge-queue runs are left to the queue. If the rerun fails the same way, rerun it by hand later.
+  to macOS arm64 when GitHub is short of capacity (the job's annotation reads "The job was not acquired by
+  Runner of type hosted even after multiple attempts", about 15 minutes in). The `CI retry` workflow reruns a
+  failed CI run once when every failure is of that kind or a failed tool download; a failing test, lint or build
+  is never retried. If the rerun fails the same way, rerun it by hand later.
+- **The merge queue dropped a pull request for the same reason.** A merge-queue run cannot be rerun, so with the
+  [release App](#the-release-github-app) set up `CI retry` enqueues the pull request again, at most twice per
+  head commit, and comments saying so. It leaves alone a pull request that was closed, re-queued already, or
+  pushed to since. Without the App, or past the limit, the comment asks for a re-queue by hand.
 - **The release pull request predates a workflow fix.** release-please does not rebase its branch when the release
   content has not changed. Close it and let the next push to `main` open a fresh one.
 
