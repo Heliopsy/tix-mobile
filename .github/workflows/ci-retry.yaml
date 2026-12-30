@@ -1,10 +1,17 @@
 name: CI retry
 
-# Reruns a failed CI run once when every failure came from the platform
-# rather than the code: a job no runner picked up (hosted macOS capacity),
-# or a job that died while downloading its tools. A failing test, lint or
-# build is never retried. Merge-queue runs are left alone, since the queue
-# has already dropped the entry by the time this runs.
+# Recovers a failed CI run once when every failure came from the platform
+# rather than the code: a job no runner picked up (hosted macOS capacity), or
+# a job that died while downloading its tools. A failing test, lint or build
+# is never retried.
+#
+# A pull request or push run is rerun in place. A merge-queue run cannot be:
+# the queue drops the entry as soon as `CI ok` fails, so the pull request is
+# put back in the queue instead, at most twice per head commit, with a comment
+# saying why. That needs the release GitHub App (RELEASE_APP_CLIENT_ID /
+# RELEASE_APP_PRIVATE_KEY): an entry enqueued with GITHUB_TOKEN gets no
+# merge_group run and sits in the queue until it times out. Without the App
+# the comment asks for a re-queue by hand. docs/releasing.md has the setup.
 on:
   workflow_run:
     workflows: [CI]
@@ -13,23 +20,27 @@ on:
 permissions: read-all
 
 jobs:
-  retry:
-    name: Retry platform failures
+  classify:
+    name: Only platform failures?
     if: >-
       github.event.workflow_run.conclusion == 'failure' &&
-      github.event.workflow_run.run_attempt == 1 &&
-      github.event.workflow_run.event != 'merge_group'
+      github.event.workflow_run.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      actions: write
+      actions: read
+    outputs:
+      platform: ${{ steps.judge.outputs.platform }}
+      failed: ${{ steps.judge.outputs.failed }}
     steps:
-      - name: Rerun if only the platform failed
+      - name: Judge the failed jobs
+        id: judge
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
+          set -euo pipefail
           jobs=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" --jq '.jobs[]')
           # The roll-up job fails whenever anything else does; judge the rest.
           bad=$(jq -c 'select(.name != "CI ok")
@@ -52,4 +63,184 @@ jobs:
           fi
           echo "Only platform failures:"
           jq -r '"\(.name) (\(.conclusion))"' <<<"$bad"
-          gh run rerun "$RUN_ID" --repo "$REPO" --failed
+          echo "platform=true" >> "$GITHUB_OUTPUT"
+          echo "failed=$(jq -rs 'map("\(.name) (\(.conclusion))") | join(", ")' <<<"$bad")" >> "$GITHUB_OUTPUT"
+
+  rerun:
+    name: Rerun platform failures
+    needs: classify
+    if: >-
+      needs.classify.outputs.platform == 'true' &&
+      github.event.workflow_run.event != 'merge_group'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Rerun the failed jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: gh run rerun "$RUN_ID" --repo "$REPO" --failed
+
+  requeue:
+    name: Re-queue a dropped merge-queue entry
+    needs: classify
+    if: >-
+      needs.classify.outputs.platform == 'true' &&
+      github.event.workflow_run.event == 'merge_group'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      pull-requests: write
+    env:
+      REPO: ${{ github.repository }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      GROUP_SHA: ${{ github.event.workflow_run.head_sha }}
+      RUN_CREATED: ${{ github.event.workflow_run.created_at }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+      FAILED: ${{ needs.classify.outputs.failed }}
+      MAX_REQUEUES: 2
+    steps:
+      # The queue removes the entry a few seconds after `CI ok` fails, which
+      # may be after this job starts, so wait for the removal that names this
+      # run's merge-group commit before deciding anything.
+      - name: Find the pull request the queue dropped
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$HEAD_BRANCH" =~ ^gh-readonly-queue/.+/pr-([0-9]+)-[0-9a-f]{40}$ ]]; then
+            echo "::notice::$HEAD_BRANCH is not a merge-queue branch; nothing to re-queue."
+            exit 0
+          fi
+          pr=${BASH_REMATCH[1]}
+          owner=${REPO%/*} name=${REPO#*/}
+          # shellcheck disable=SC2016  # GraphQL variables, not shell ones
+          query='query($owner: String!, $name: String!, $pr: Int!) {
+            repository(owner: $owner, name: $name) {
+              pullRequest(number: $pr) {
+                id state isDraft headRefOid mergeQueueEntry { id }
+                timelineItems(last: 20, itemTypes: [REMOVED_FROM_MERGE_QUEUE_EVENT]) {
+                  nodes { ... on RemovedFromMergeQueueEvent { reason beforeCommit { oid } } }
+                }
+              }
+            }
+          }'
+          removal=''
+          for _ in $(seq 20); do
+            data=$(gh api graphql -f query="$query" -f owner="$owner" -f name="$name" -F pr="$pr" \
+              --jq '.data.repository.pullRequest')
+            removal=$(jq -r --arg sha "$GROUP_SHA" \
+              '[.timelineItems.nodes[] | select(.beforeCommit.oid == $sha)][-1].reason // ""' <<<"$data")
+            [ -n "$removal" ] && break
+            sleep 15
+          done
+          if [ -z "$removal" ]; then
+            echo "::notice::The queue has not removed #$pr for $GROUP_SHA; nothing to re-queue."
+            exit 0
+          fi
+          if ! grep -Eqi 'fail|time' <<<"$removal"; then
+            echo "::notice::#$pr left the queue as '$removal', not for failed checks; leaving it."
+            exit 0
+          fi
+          state=$(jq -r '.state' <<<"$data")
+          if [ "$state" != OPEN ] || [ "$(jq -r '.isDraft' <<<"$data")" = true ]; then
+            echo "::notice::#$pr is $state or a draft; leaving it."
+            exit 0
+          fi
+          if [ "$(jq -r '.mergeQueueEntry != null' <<<"$data")" = true ]; then
+            echo "::notice::#$pr is already back in the queue."
+            exit 0
+          fi
+          # The pull request's own CI run for its head predates the merge
+          # group only if nothing was pushed since it was queued.
+          head=$(jq -r '.headRefOid' <<<"$data")
+          first=$(gh api "repos/$REPO/actions/runs?head_sha=$head&event=pull_request&per_page=100" \
+            --jq '[.workflow_runs[].created_at] | min // ""')
+          if [ -z "$first" ] || [[ "$first" > "$RUN_CREATED" ]]; then
+            echo "::notice::#$pr has new commits since it was queued; leaving it."
+            exit 0
+          fi
+          done_already=$(gh api --paginate "repos/$REPO/issues/$pr/comments?per_page=100" \
+            --jq "[.[] | select(.body | contains(\"<!-- ci-retry:requeue $head -->\"))] | length" | jq -s add)
+          {
+            echo "pr=$pr"
+            echo "id=$(jq -r '.id' <<<"$data")"
+            echo "head=$head"
+            echo "count=$done_already"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Decide which token enqueues
+        id: creds
+        if: steps.pr.outputs.pr != '' && steps.pr.outputs.count < env.MAX_REQUEUES
+        env:
+          CLIENT_ID: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+        run: |
+          if [ -n "$CLIENT_ID" ] && [ -n "$PRIVATE_KEY" ]; then
+            echo 'app=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No release App credentials; a GITHUB_TOKEN enqueue starts no CI, so not re-queueing."
+          fi
+
+      - name: Mint an App token
+        id: app-token
+        if: steps.creds.outputs.app == 'true'
+        continue-on-error: true
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      # expectedHeadOid makes GitHub refuse the enqueue if a push landed
+      # between the checks above and this call.
+      - name: Put it back in the queue
+        id: enqueue
+        if: steps.app-token.outputs.token != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_ID: ${{ steps.pr.outputs.id }}
+          HEAD: ${{ steps.pr.outputs.head }}
+        run: |
+          # shellcheck disable=SC2016  # GraphQL variables, not shell ones
+          gh api graphql -f id="$PR_ID" -f head="$HEAD" -f query='
+            mutation($id: ID!, $head: GitObjectID!) {
+              enqueuePullRequest(input: {pullRequestId: $id, expectedHeadOid: $head}) {
+                mergeQueueEntry { position }
+              }
+            }'
+
+      - name: Say so on the pull request
+        if: steps.pr.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.pr.outputs.pr }}
+          HEAD: ${{ steps.pr.outputs.head }}
+          COUNT: ${{ steps.pr.outputs.count }}
+          APP: ${{ steps.creds.outputs.app }}
+          TOKEN_OUTCOME: ${{ steps.app-token.outcome }}
+          ENQUEUED: ${{ steps.enqueue.outcome }}
+        run: |
+          set -euo pipefail
+          why="The merge queue dropped this because [CI]($RUN_URL) failed only for platform reasons: $FAILED."
+          if [ "$ENQUEUED" = success ]; then
+            n=$((COUNT + 1))
+            body="$why Re-queued it automatically ($n of $MAX_REQUEUES for ${HEAD:0:7}).
+          <!-- ci-retry:requeue $HEAD -->"
+          elif [ "$COUNT" -ge "$MAX_REQUEUES" ]; then
+            body="$why It was already re-queued $COUNT times for ${HEAD:0:7}, so it is left for a person to re-queue."
+          elif [ "$APP" != true ]; then
+            body="$why Re-queue it by hand: without the release App this workflow cannot start CI for a queued entry."
+          elif [ "$TOKEN_OUTCOME" != success ]; then
+            body="$why The release App token could not be minted, so re-queue it by hand."
+          else
+            body="$why Re-queueing it failed (see the run log), so re-queue it by hand."
+          fi
+          gh pr comment "$PR" --repo "$REPO" --body "$body"
