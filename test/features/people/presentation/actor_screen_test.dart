@@ -259,7 +259,7 @@ void main() {
     });
 
     testWidgets('is not drawn while agent-visibility is off', (tester) async {
-      await pump(tester, actor: 'bot');
+      await pump(tester, actor: 'bot', size: const Size(400, 2400));
       expect(find.byKey(const Key('actor.visibility')), findsNothing);
     });
 
@@ -268,8 +268,7 @@ void main() {
         'scopes': ['*'],
         'features': ['agent-visibility'],
       };
-      await pump(tester, actor: 'bot');
-      await reveal(tester, find.text('assigned only'));
+      await pump(tester, actor: 'bot', size: const Size(400, 2400));
       await tester.tap(find.text('assigned only'));
       await tester.pumpAndSettle();
       expect(sent, [
@@ -284,8 +283,7 @@ void main() {
         'features': ['agent-visibility'],
       };
       server.actors['bot']!['owner_id'] = 'a1';
-      await pump(tester, actor: 'bot');
-      await reveal(tester, find.byKey(const Key('actor.visibility.value')));
+      await pump(tester, actor: 'bot', size: const Size(400, 2400));
       expect(
         find.descendant(
           of: find.byKey(const Key('actor.visibility.value')),
