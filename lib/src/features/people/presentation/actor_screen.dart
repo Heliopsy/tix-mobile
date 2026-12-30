@@ -90,6 +90,15 @@ class _ActorBody extends ConsumerWidget {
                 ..invalidate(actorProfileProvider)
                 ..invalidate(currentAccessProvider),
             ),
+          if (actor.kind == ActorKind.agent &&
+              access != null &&
+              access.visibilityOn)
+            _Visibility(
+              actor: actor,
+              editable:
+                  access.me.role == Role.admin ||
+                  (actor.ownerId.isNotEmpty && actor.ownerId == access.me.id),
+            ),
           _AssignedTasks(actor: actor),
           if (canCredentials) ...[
             _Tokens(actorId: actor.id),
@@ -225,6 +234,74 @@ class _About extends StatelessWidget {
     ActorKind.system => l10n.actorKindSystem,
     _ => l10n.actorKindUser,
   };
+}
+
+/// What the agent sees of what its grants and ceilings allow, set by its
+/// owner or a tenant admin.
+class _Visibility extends ConsumerStatefulWidget {
+  const _Visibility({required this.actor, required this.editable});
+
+  final Actor actor;
+  final bool editable;
+
+  @override
+  ConsumerState<_Visibility> createState() => _VisibilityState();
+}
+
+class _VisibilityState extends ConsumerState<_Visibility> {
+  VisibilityMode? _saving;
+
+  Future<void> _set(VisibilityMode mode) async {
+    final l10n = context.l10n;
+    setState(() => _saving = mode);
+    try {
+      await ref
+          .read(actorEditsProvider.notifier)
+          .setVisibility(widget.actor.id, mode);
+      if (mounted) showTixToast(context, l10n.visibilitySaved);
+    } on Object catch (e) {
+      if (mounted) {
+        showTixToast(context, errorMessage(l10n, e), tone: TixTone.danger);
+      }
+    } finally {
+      if (mounted) setState(() => _saving = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final current =
+        _saving ??
+        VisibilityMode.parse(widget.actor.visibility) ??
+        VisibilityMode.grant;
+    return TixSection(
+      key: const Key('actor.visibility'),
+      title: l10n.agentVisibility,
+      info: l10n.agentVisibilityInfo,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(TixSpace.s3),
+          child: widget.editable
+              ? TixChoices<VisibilityMode>(
+                  key: const Key('actor.visibility.choices'),
+                  choices: [
+                    for (final m in VisibilityMode.values)
+                      TixChoice(m, visibilityModeLabel(l10n, m)),
+                  ],
+                  selected: current,
+                  onSelected: (m) {
+                    if (_saving == null && m != current) unawaited(_set(m));
+                  },
+                )
+              : Text(
+                  visibilityModeLabel(l10n, current),
+                  key: const Key('actor.visibility.value'),
+                ),
+        ),
+      ],
+    );
+  }
 }
 
 /// A section whose rows load: a skeleton, the error with Retry, an empty

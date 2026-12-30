@@ -5,9 +5,15 @@ import 'package:tix_mobile/src/core/errors/tix_exception.dart';
 import 'package:tix_mobile/src/core/markdown/checklist.dart';
 import 'package:tix_mobile/src/data/api/answer.dart';
 import 'package:tix_mobile/src/data/api/gen/models.gen.dart'
-    show ForceReclaimInput, MoveTaskInput, TaskMove;
+    show
+        AccessExplanation,
+        ForceReclaimInput,
+        MoveTaskInput,
+        TaskLevelInput,
+        TaskMove;
 import 'package:tix_mobile/src/data/api/tix_api.dart';
 import 'package:tix_mobile/src/data/cache/response_cache.dart';
+import 'package:tix_mobile/src/data/models/access_level.dart';
 import 'package:tix_mobile/src/data/models/actor.dart';
 import 'package:tix_mobile/src/data/models/dependency.dart';
 import 'package:tix_mobile/src/data/models/page.dart';
@@ -19,7 +25,8 @@ import 'package:tix_mobile/src/data/models/task_patch.dart';
 import 'package:tix_mobile/src/data/models/wire.dart';
 import 'package:tix_mobile/src/data/offline/outbox.dart';
 
-export 'package:tix_mobile/src/data/api/gen/models.gen.dart' show TaskMove;
+export 'package:tix_mobile/src/data/api/gen/models.gen.dart'
+    show AccessExplanation, AccessFactor, TaskMove;
 export 'package:tix_mobile/src/data/models/dependency.dart';
 export 'package:tix_mobile/src/data/models/subtask_tree.dart';
 export 'package:tix_mobile/src/data/models/task_detail.dart';
@@ -239,6 +246,15 @@ class TaskDetailRepository {
 
   /// Brings [ref] back from the trash (`task.restore`).
   Future<Task> restore(String ref) => _api.task.restore(ref);
+
+  /// Gives [ref] the access level [level] (`task.level`).
+  Future<Task> setLevel(String ref, AccessLevel level) =>
+      _api.task.level(ref, TaskLevelInput(level: level.value));
+
+  /// Whether the credential in use may [action] [target], a task reference
+  /// or project key, and every factor that decided it (`access.explain`).
+  Future<AccessExplanation> explain(String target, {String? action}) =>
+      _api.access.explain(target: target, action: action);
 
   /// The subtask tree under [ref] (`task.tree`), read one level deeper than
   /// it is drawn. A tree the server refuses as too large to walk is read one

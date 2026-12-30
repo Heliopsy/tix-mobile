@@ -72,6 +72,13 @@ const bindings = <String, Binding>{
     wave: 1,
   ),
   'task.update': Binding(feature: 'tasks', action: 'edit', wave: 1),
+  'task.level': Binding(feature: 'tasks', action: 'set-level', wave: 1),
+  'access.explain': Binding(feature: 'tasks', action: 'explain', wave: 1),
+  'agent.visibility': Binding(
+    feature: 'people',
+    action: 'agent-visibility',
+    wave: 2,
+  ),
   'task.check': Binding(feature: 'tasks', action: 'tick-checklist', wave: 1),
   'task.route': Binding(feature: 'tasks', action: 'move', wave: 1),
   // Wave 1: board, lists, filters and bulk actions.

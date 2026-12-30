@@ -179,6 +179,31 @@ class _Profile extends ConsumerWidget {
                   label: l10n.tokensScopes,
                   child: Text(me.scopes.join(' '), style: tixMono(context)),
                 ),
+              if (access.ceilingIn('') case final ceiling?)
+                TixPropertyRow(
+                  key: const Key('account.ceiling'),
+                  label: l10n.accountCeiling,
+                  info: l10n.accountCeilingInfo,
+                  child: Text(
+                    [
+                      l10n.levelUpTo(accessLevelLabel(l10n, ceiling)),
+                      if (me.ceilings?.projects.isNotEmpty ?? false)
+                        l10n.accountCeilingElsewhere(
+                          me.ceilings!.projects.length,
+                        ),
+                    ].join(' · '),
+                  ),
+                ),
+              if (access.effectiveVisibility case final modes?)
+                TixPropertyRow(
+                  key: const Key('account.visibility'),
+                  label: l10n.accountVisibility,
+                  info: l10n.accountVisibilityInfo,
+                  child: Text(
+                    [for (final m in modes) visibilityModeLabel(l10n, m)]
+                        .join(' + '),
+                  ),
+                ),
               if (me.globalAdmin)
                 TixPropertyRow(
                   label: l10n.accountGlobalAdmin,

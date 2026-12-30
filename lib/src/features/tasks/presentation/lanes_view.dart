@@ -243,6 +243,7 @@ class LanesView extends ConsumerWidget {
                                     handle: assigneeHandle(ref, task),
                                     holder: holderHandle(ref, task),
                                     sync: syncMarkOf(ref, task),
+                                    showLevel: levelsShown(ref),
                                     showProject:
                                         by != LaneGrouping.project &&
                                         scope is! ProjectScope,

@@ -89,4 +89,49 @@ void main() {
     expect(find.byKey(const Key('account.noHistory')), findsOneWidget);
     expect(rig.server.requestsTo('/api/v1/account/log'), isEmpty);
   });
+
+  testWidgets('without access flags there is no ceiling or visibility row', (
+    tester,
+  ) async {
+    final rig = PeopleRig();
+    rig.people.me = {
+      ...rig.people.me,
+      'token_id': 'tk',
+      'ceilings': {'default': 'internal'},
+      'effective_visibility': 'assigned',
+    };
+    await rig.pump(tester, const AccountScreen(), size: const Size(400, 2000));
+    expect(find.byKey(const Key('account.ceiling')), findsNothing);
+    expect(find.byKey(const Key('account.visibility')), findsNothing);
+  });
+
+  testWidgets('with them on, the ceiling and the visibility read from '
+      'whoami', (tester) async {
+    final rig = PeopleRig();
+    rig.people.me = {
+      ...rig.people.me,
+      'token_id': 'tk',
+      'features': ['agent-visibility', 'task-access-levels'],
+      'ceilings': {
+        'default': 'internal',
+        'projects': {'p1': 'confidential'},
+      },
+      'effective_visibility': 'claimable+assigned',
+    };
+    await rig.pump(tester, const AccountScreen(), size: const Size(400, 2000));
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('account.ceiling')),
+        matching: find.text('up to internal · another ceiling in 1 project'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('account.visibility')),
+        matching: find.text('claimable only + assigned only'),
+      ),
+      findsOneWidget,
+    );
+  });
 }

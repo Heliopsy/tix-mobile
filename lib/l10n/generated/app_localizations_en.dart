@@ -11202,4 +11202,198 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activityOpen => 'Activity';
+
+  @override
+  String get levelPublic => 'public';
+
+  @override
+  String get levelInternal => 'internal';
+
+  @override
+  String get levelConfidential => 'confidential';
+
+  @override
+  String get levelRestricted => 'restricted';
+
+  @override
+  String levelMarkTip(String level) {
+    return 'Access level: $level';
+  }
+
+  @override
+  String get visibilityGrant => 'by grants';
+
+  @override
+  String get visibilityClaimable => 'claimable only';
+
+  @override
+  String get visibilityAssigned => 'assigned only';
+
+  @override
+  String get verdictAllowed => 'Allowed';
+
+  @override
+  String get verdictRefused => 'Refused';
+
+  @override
+  String get verdictHidden => 'Hidden';
+
+  @override
+  String verdictSays(String verdict, String question) {
+    return '$verdict: $question';
+  }
+
+  @override
+  String get outcomeAllows => 'allows';
+
+  @override
+  String get outcomePasses => 'passes';
+
+  @override
+  String get outcomeRefuses => 'refuses';
+
+  @override
+  String get outcomeNotes => 'notes';
+
+  @override
+  String get outcomeOff => 'off';
+
+  @override
+  String factorFrom(String source) {
+    return 'from $source';
+  }
+
+  @override
+  String refusedBy(String factor) {
+    return 'Refused by $factor';
+  }
+
+  @override
+  String get wouldChangeIt => 'Would change it';
+
+  @override
+  String get explainWhy => 'Why?';
+
+  @override
+  String get explainWhoCanSee => 'Who can see this?';
+
+  @override
+  String get explainWhyCant => 'Why can\'t I…?';
+
+  @override
+  String get explainIntro =>
+      'tix answers as the real request would, with every grant, ceiling, mode and token setting that decided it.';
+
+  @override
+  String get explainAction => 'Can I';
+
+  @override
+  String get explainActionRead => 'see it';
+
+  @override
+  String get explainActionUpdate => 'edit it';
+
+  @override
+  String get explainActionTransition => 'move it';
+
+  @override
+  String get explainActionClaim => 'claim it';
+
+  @override
+  String get explainActionComment => 'comment';
+
+  @override
+  String get explainActionDelete => 'delete it';
+
+  @override
+  String get explainActionLevel => 'change its level';
+
+  @override
+  String explainedAs(String credential) {
+    return 'Explained as $credential.';
+  }
+
+  @override
+  String get explainFactors => 'What decided it';
+
+  @override
+  String get explainAccess => 'Access';
+
+  @override
+  String get fieldLevel => 'Access level';
+
+  @override
+  String get levelInfo =>
+      'Who reads this task. A reader whose ceiling is below its level does not find it at all.';
+
+  @override
+  String get levelPickTitle => 'Set access level';
+
+  @override
+  String get levelPickHelp =>
+      'Levels above your own ceiling in this project are not offered.';
+
+  @override
+  String levelSaved(String level) {
+    return 'Access level set to $level';
+  }
+
+  @override
+  String levelUpTo(String level) {
+    return 'up to $level';
+  }
+
+  @override
+  String get addDetailsLevelHelp =>
+      'Only levels up to your ceiling in this project';
+
+  @override
+  String get addDetailsLevelDefault => 'Project default';
+
+  @override
+  String addDetailsLevelDefaultIs(String level) {
+    return 'Project default ($level)';
+  }
+
+  @override
+  String get accountCeiling => 'Reads tasks';
+
+  @override
+  String get accountCeilingInfo =>
+      'The highest access level you read. A project grant can set another ceiling in one project.';
+
+  @override
+  String get accountVisibility => 'Visibility';
+
+  @override
+  String get accountVisibilityInfo =>
+      'What this credential is held to. Under a narrow mode it still sees the tasks it holds a claim on and those it created.';
+
+  @override
+  String get agentVisibility => 'Visibility';
+
+  @override
+  String get agentVisibilityInfo =>
+      'By grants sees whatever its grants and ceilings allow. Claimable only sees the tasks open to a claim right now, assigned only the tasks assigned to it. Under either narrow mode it also sees the tasks it holds a claim on and those it created. Only its owner or a tenant admin changes it.';
+
+  @override
+  String get visibilitySaved => 'Visibility saved';
+
+  @override
+  String get tokensVisibility => 'Visibility';
+
+  @override
+  String get tokensVisibilityInfo =>
+      'Keeps the token to the tasks it could claim, or to those assigned to it. Fixed once the token is issued.';
+
+  @override
+  String accountCeilingElsewhere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'other ceilings in $count projects',
+      one: 'another ceiling in 1 project',
+    );
+    return '$_temp0';
+  }
 }

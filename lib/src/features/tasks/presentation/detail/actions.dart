@@ -9,10 +9,12 @@ import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/platform/attachments.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
 import 'package:tix_mobile/src/features/tasks/application/task_detail.dart';
+import 'package:tix_mobile/src/features/tasks/presentation/detail/access_sheet.dart';
 
 /// Applies [change] to [task] at once and sends it, through
 /// [runOptimistic]: a refusal rolls back with the reason, a success says
-/// [success] and offers Undo, which sends [undo].
+/// [success] and offers Undo, which sends [undo]. A `403` to [action]
+/// offers Why? while access levels or visibility modes are on.
 Future<bool> changeTask(
   BuildContext context,
   WidgetRef ref,
@@ -20,6 +22,7 @@ Future<bool> changeTask(
   TaskChange change, {
   TaskChange? undo,
   String? success,
+  String action = 'update',
 }) {
   final controller = ref.read(taskDetailControllerProvider(task.ref).notifier);
   final l10n = context.l10n;
@@ -42,6 +45,18 @@ Future<bool> changeTask(
     describe: (e) => errorMessage(l10n, e),
     success: success,
     undo: undo == null ? null : () => controller.commit(undo),
+    onRefused: (e) => explainable(ref, e)
+        ? (
+            label: l10n.explainWhy,
+            onTap: () {
+              if (context.mounted) {
+                unawaited(
+                  showAccessSheet(context, taskRef: task.ref, action: action),
+                );
+              }
+            },
+          )
+        : null,
   );
 }
 

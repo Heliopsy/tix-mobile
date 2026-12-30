@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:tix_mobile/src/core/design/components/access.dart';
 import 'package:tix_mobile/src/core/design/components/marks.dart';
 import 'package:tix_mobile/src/core/design/components/motion.dart';
 import 'package:tix_mobile/src/core/design/components/sync.dart';
@@ -26,6 +27,7 @@ class TaskFacts {
     this.holderHandle = '',
     this.statusCategory,
     this.sync,
+    this.showLevel = false,
   });
 
   /// The project's key, empty to leave the project off.
@@ -61,6 +63,10 @@ class TaskFacts {
 
   /// What the outbox says about the task, null when it is in sync.
   final SyncMarkKind? sync;
+
+  /// Whether the tenant has access levels on, so a level above public is
+  /// marked.
+  final bool showLevel;
 }
 
 /// How long a lapsed claim keeps showing on a row: tix's
@@ -94,7 +100,8 @@ ClaimState claimStateOf(Task task, DateTime now) {
 }
 
 /// The marks a row and a card carry after the deadline, in tix's order:
-/// the claim, waiting on a dependency, the repeat rule and the checklist.
+/// the access level above public, the claim, waiting on a dependency, the
+/// repeat rule and the checklist.
 List<Widget> taskFlagMarks(
   Task task,
   TaskFacts facts,
@@ -102,7 +109,9 @@ List<Widget> taskFlagMarks(
   ValueChanged<String>? onOpenRef,
 }) {
   final checklist = task.checklist;
+  final level = facts.showLevel ? AccessLevel.parse(task.level) : null;
   return [
+    if (level != null && level != AccessLevel.public) LevelMark(level),
     switch (claimStateOf(task, now)) {
       ClaimState.held => HeldMark(
         holder: facts.holderHandle,

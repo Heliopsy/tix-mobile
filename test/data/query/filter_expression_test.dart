@@ -139,4 +139,17 @@ void main() {
       'ops',
     ]);
   });
+
+  test('level terms become level and not_level, by name', () {
+    expect(parse('level:Restricted -level:public'), {
+      'level': ['restricted'],
+      'not_level': ['public'],
+    });
+    expect(
+      () => parse('level:secret'),
+      throwsA(
+        isA<TixException>().having((e) => e.kind, 'kind', TixErrorKind.invalid),
+      ),
+    );
+  });
 }

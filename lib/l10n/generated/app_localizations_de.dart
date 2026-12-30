@@ -11298,4 +11298,198 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get activityOpen => 'Aktivität';
+
+  @override
+  String get levelPublic => 'öffentlich';
+
+  @override
+  String get levelInternal => 'intern';
+
+  @override
+  String get levelConfidential => 'vertraulich';
+
+  @override
+  String get levelRestricted => 'eingeschränkt';
+
+  @override
+  String levelMarkTip(String level) {
+    return 'Zugriffsstufe: $level';
+  }
+
+  @override
+  String get visibilityGrant => 'nach Berechtigungen';
+
+  @override
+  String get visibilityClaimable => 'nur übernehmbare';
+
+  @override
+  String get visibilityAssigned => 'nur zugewiesene';
+
+  @override
+  String get verdictAllowed => 'Erlaubt';
+
+  @override
+  String get verdictRefused => 'Abgelehnt';
+
+  @override
+  String get verdictHidden => 'Verborgen';
+
+  @override
+  String verdictSays(String verdict, String question) {
+    return '$verdict: $question';
+  }
+
+  @override
+  String get outcomeAllows => 'erlaubt';
+
+  @override
+  String get outcomePasses => 'bestanden';
+
+  @override
+  String get outcomeRefuses => 'lehnt ab';
+
+  @override
+  String get outcomeNotes => 'Hinweis';
+
+  @override
+  String get outcomeOff => 'aus';
+
+  @override
+  String factorFrom(String source) {
+    return 'aus $source';
+  }
+
+  @override
+  String refusedBy(String factor) {
+    return 'Abgelehnt durch $factor';
+  }
+
+  @override
+  String get wouldChangeIt => 'Würde es ändern';
+
+  @override
+  String get explainWhy => 'Warum?';
+
+  @override
+  String get explainWhoCanSee => 'Wer sieht das?';
+
+  @override
+  String get explainWhyCant => 'Warum kann ich nicht…?';
+
+  @override
+  String get explainIntro =>
+      'tix antwortet wie die echte Anfrage, mit jeder Berechtigung, Obergrenze, jedem Modus und jeder Token-Einstellung, die es entschieden haben.';
+
+  @override
+  String get explainAction => 'Kann ich';
+
+  @override
+  String get explainActionRead => 'sie sehen';
+
+  @override
+  String get explainActionUpdate => 'sie bearbeiten';
+
+  @override
+  String get explainActionTransition => 'sie verschieben';
+
+  @override
+  String get explainActionClaim => 'sie übernehmen';
+
+  @override
+  String get explainActionComment => 'kommentieren';
+
+  @override
+  String get explainActionDelete => 'sie löschen';
+
+  @override
+  String get explainActionLevel => 'ihre Stufe ändern';
+
+  @override
+  String explainedAs(String credential) {
+    return 'Erklärt als $credential.';
+  }
+
+  @override
+  String get explainFactors => 'Was entschieden hat';
+
+  @override
+  String get explainAccess => 'Zugriff';
+
+  @override
+  String get fieldLevel => 'Zugriffsstufe';
+
+  @override
+  String get levelInfo =>
+      'Wer diese Aufgabe liest. Wessen Obergrenze unter ihrer Stufe liegt, findet sie gar nicht.';
+
+  @override
+  String get levelPickTitle => 'Zugriffsstufe festlegen';
+
+  @override
+  String get levelPickHelp =>
+      'Stufen über Ihrer eigenen Obergrenze in diesem Projekt werden nicht angeboten.';
+
+  @override
+  String levelSaved(String level) {
+    return 'Zugriffsstufe ist jetzt $level';
+  }
+
+  @override
+  String levelUpTo(String level) {
+    return 'bis $level';
+  }
+
+  @override
+  String get addDetailsLevelHelp =>
+      'Nur Stufen bis zu Ihrer Obergrenze in diesem Projekt';
+
+  @override
+  String get addDetailsLevelDefault => 'Projektstandard';
+
+  @override
+  String addDetailsLevelDefaultIs(String level) {
+    return 'Projektstandard ($level)';
+  }
+
+  @override
+  String get accountCeiling => 'Liest Aufgaben';
+
+  @override
+  String get accountCeilingInfo =>
+      'Die höchste Zugriffsstufe, die Sie lesen. Eine Projektfreigabe kann in einem Projekt eine andere Obergrenze setzen.';
+
+  @override
+  String get accountVisibility => 'Sichtbarkeit';
+
+  @override
+  String get accountVisibilityInfo =>
+      'Worauf diese Anmeldung beschränkt ist. In einem engen Modus sieht sie weiterhin übernommene und selbst erstellte Aufgaben.';
+
+  @override
+  String get agentVisibility => 'Sichtbarkeit';
+
+  @override
+  String get agentVisibilityInfo =>
+      'Nach Berechtigungen sieht alles, was Berechtigungen und Obergrenzen erlauben. Nur übernehmbare sieht nur gerade übernehmbare Aufgaben, nur zugewiesene nur die ihm zugewiesenen. In beiden engen Modi sieht er auch übernommene und selbst erstellte Aufgaben. Nur sein Besitzer oder ein Mandanten-Admin ändert das.';
+
+  @override
+  String get visibilitySaved => 'Sichtbarkeit gespeichert';
+
+  @override
+  String get tokensVisibility => 'Sichtbarkeit';
+
+  @override
+  String get tokensVisibilityInfo =>
+      'Beschränkt das Token auf übernehmbare oder ihm zugewiesene Aufgaben. Nach dem Ausstellen fest.';
+
+  @override
+  String accountCeilingElsewhere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'andere Obergrenzen in $count Projekten',
+      one: 'andere Obergrenze in 1 Projekt',
+    );
+    return '$_temp0';
+  }
 }

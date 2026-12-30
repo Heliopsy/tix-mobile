@@ -10,6 +10,7 @@ import 'package:tix_mobile/src/core/design/design.dart';
 import 'package:tix_mobile/src/core/l10n/durations.dart';
 import 'package:tix_mobile/src/core/l10n/l10n.dart';
 import 'package:tix_mobile/src/core/router/routes.dart';
+import 'package:tix_mobile/src/core/session/access.dart';
 import 'package:tix_mobile/src/core/session/project_rights.dart';
 import 'package:tix_mobile/src/core/time/times.dart';
 import 'package:tix_mobile/src/core/widgets/actor_avatar.dart';
@@ -17,6 +18,7 @@ import 'package:tix_mobile/src/data/models/actor.dart';
 import 'package:tix_mobile/src/data/models/task.dart';
 import 'package:tix_mobile/src/features/tasks/application/task_detail.dart';
 import 'package:tix_mobile/src/features/tasks/application/tasks.dart';
+import 'package:tix_mobile/src/features/tasks/presentation/detail/access_sheet.dart';
 import 'package:tix_mobile/src/features/tasks/presentation/detail/actions.dart';
 import 'package:tix_mobile/src/features/tasks/presentation/detail/editors.dart';
 
@@ -127,9 +129,30 @@ extension TaskEdits on WidgetRef {
     } on Object catch (e) {
       unawaited(TixHaptics.refuse());
       if (context.mounted) {
-        showTixToast(context, errorMessage(l10n, e), tone: TixTone.danger);
+        showRefusal(context, this, e, taskRef: task.ref, action: 'transition');
       }
     }
+  }
+
+  /// Asks for an access level at or below the reader's ceiling in the
+  /// task's project and gives it to [task].
+  Future<void> setLevel(BuildContext context, Task task) async {
+    final l10n = context.l10n;
+    final allowed =
+        read(currentAccessProvider).value?.levelsIn(task.projectId) ??
+        const <AccessLevel>[];
+    final current = AccessLevel.parse(task.level) ?? AccessLevel.public;
+    final picked = await pickLevel(context, current: current, allowed: allowed);
+    if (picked == null || picked == current || !context.mounted) return;
+    await changeTask(
+      context,
+      this,
+      task,
+      TaskChange.level(picked),
+      undo: TaskChange.level(current),
+      success: l10n.levelSaved(accessLevelLabel(l10n, picked)),
+      action: 'level',
+    );
   }
 
   /// Asks for a priority and sets it.
@@ -286,8 +309,13 @@ class TaskProperties extends ConsumerWidget {
     final project = ref.watch(projectByIdProvider(task.projectId)).value;
     final lease = ref.watch(taskLeaseProvider(task.ref)).value;
     final rights = ref.watch(projectRightsNowProvider(projectKeyOf(task.ref)));
+    final access = ref.watch(currentAccessProvider).value;
     final write = rights.canWrite;
     final due = task.dueAt;
+    final levels = access?.levelsOn ?? false;
+    final level = AccessLevel.parse(task.level) ?? AccessLevel.public;
+    final canLevel =
+        rights.canManage && (access?.levelsIn(task.projectId).length ?? 0) > 1;
     final muted = TextStyle(color: t.muted);
     return TixPropertyList(
       children: [
@@ -399,6 +427,33 @@ class TaskProperties extends ConsumerWidget {
                 : project.name,
           ),
         ),
+        if (levels)
+          TixPropertyRow(
+            key: const Key('prop.level'),
+            label: l10n.fieldLevel,
+            info: l10n.levelInfo,
+            editLabel: l10n.levelPickTitle,
+            onTap: canLevel ? () => ref.setLevel(context, task) : null,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LevelMark(level, showPublic: true),
+            ),
+          ),
+        if (access?.explainOn ?? false)
+          TixPropertyRow(
+            key: const Key('prop.access'),
+            label: l10n.explainAccess,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TixButton.quiet(
+                key: const Key('access.open'),
+                label: l10n.explainWhoCanSee,
+                icon: Icons.visibility_outlined,
+                size: TixButtonSize.small,
+                onPressed: () => showAccessSheet(context, taskRef: task.ref),
+              ),
+            ),
+          ),
         if (lease != null && lease.ttl.isNotEmpty)
           TixPropertyRow(
             key: const Key('prop.lease'),

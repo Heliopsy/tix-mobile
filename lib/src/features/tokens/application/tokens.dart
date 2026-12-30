@@ -34,6 +34,7 @@ class Tokens extends _$Tokens {
     required String name,
     required List<String> scopes,
     DateTime? expiresAt,
+    VisibilityMode? visibility,
   }) async {
     final issued = await ref
         .read(tokenRepositoryProvider)
@@ -42,6 +43,7 @@ class Tokens extends _$Tokens {
           scopes: scopes,
           expiresAt: expiresAt,
           actorId: actorId,
+          visibility: visibility,
         );
     if (ref.mounted) ref.invalidateSelf();
     return issued;

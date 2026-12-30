@@ -98,6 +98,7 @@ class _SwipeDownToHideState extends State<_SwipeDownToHide> {
 /// When it agrees, [success] is shown with Undo, which rolls back locally
 /// and calls [undo] on the server. A [notice] that answers once the server
 /// agreed, such as an open-dependencies sentence, is shown in its place.
+/// [onRefused] may name an action for the error toast, such as Why?.
 /// Returns whether the change stuck.
 Future<bool> runOptimistic(
   BuildContext context, {
@@ -108,6 +109,7 @@ Future<bool> runOptimistic(
   String? success,
   String? Function()? notice,
   Future<void> Function()? undo,
+  ({String label, VoidCallback onTap})? Function(Object error)? onRefused,
 }) async {
   apply();
   try {
@@ -116,7 +118,14 @@ Future<bool> runOptimistic(
     rollback();
     unawaited(TixHaptics.refuse());
     if (context.mounted) {
-      showTixToast(context, describe(e), tone: TixTone.danger);
+      final extra = onRefused?.call(e);
+      showTixToast(
+        context,
+        describe(e),
+        tone: TixTone.danger,
+        actionLabel: extra?.label,
+        onAction: extra?.onTap,
+      );
     }
     return false;
   }

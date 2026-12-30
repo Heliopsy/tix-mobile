@@ -509,6 +509,7 @@ class _TaskListViewState extends ConsumerState<TaskListView> {
                   handle: assigneeHandle(ref, task),
                   holder: holderHandle(ref, task),
                   sync: syncMarkOf(ref, task),
+                  showLevel: levelsShown(ref),
                   showProject: query.scope is! ProjectScope,
                 ),
                 now: now,

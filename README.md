@@ -119,6 +119,10 @@ App Store, F-Droid, Flathub) are on the [roadmap](ROADMAP.md), not available tod
   (viewer, member, maintainer or manager), change it or take it away. Every screen follows your role in the
   project: a viewer reads and is told so, and a project no longer shared with you drops out of the lists, the
   saved copies and the offline selection.
+- **Access levels and visibility** (tix v0.80.0 and later, where the tenant turns them on): a level mark on
+  sensitive tasks, a level picker capped at your ceiling on the task screen and in Add with details, `level:` in
+  filters, your ceiling and visibility mode on Account, agent and token visibility modes, and "Who can see this?",
+  tix's explanation of every grant, ceiling and mode behind an answer, also one tap away from a refused change.
 - **Manage**: every management area the credential can use, grouped, nothing offered that the server would refuse.
   Server status, bundles of workflows, fields, tags and webhooks out and in after a preview, and snapshot imports
   after a dry run.

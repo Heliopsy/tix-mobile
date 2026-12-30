@@ -11289,4 +11289,198 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get activityOpen => 'Activité';
+
+  @override
+  String get levelPublic => 'public';
+
+  @override
+  String get levelInternal => 'interne';
+
+  @override
+  String get levelConfidential => 'confidentiel';
+
+  @override
+  String get levelRestricted => 'restreint';
+
+  @override
+  String levelMarkTip(String level) {
+    return 'Niveau d\'accès : $level';
+  }
+
+  @override
+  String get visibilityGrant => 'selon les droits';
+
+  @override
+  String get visibilityClaimable => 'prenables seulement';
+
+  @override
+  String get visibilityAssigned => 'assignées seulement';
+
+  @override
+  String get verdictAllowed => 'Autorisé';
+
+  @override
+  String get verdictRefused => 'Refusé';
+
+  @override
+  String get verdictHidden => 'Masqué';
+
+  @override
+  String verdictSays(String verdict, String question) {
+    return '$verdict : $question';
+  }
+
+  @override
+  String get outcomeAllows => 'autorise';
+
+  @override
+  String get outcomePasses => 'passe';
+
+  @override
+  String get outcomeRefuses => 'refuse';
+
+  @override
+  String get outcomeNotes => 'note';
+
+  @override
+  String get outcomeOff => 'désactivé';
+
+  @override
+  String factorFrom(String source) {
+    return 'de $source';
+  }
+
+  @override
+  String refusedBy(String factor) {
+    return 'Refusé par $factor';
+  }
+
+  @override
+  String get wouldChangeIt => 'Changerait la donne';
+
+  @override
+  String get explainWhy => 'Pourquoi ?';
+
+  @override
+  String get explainWhoCanSee => 'Qui voit ceci ?';
+
+  @override
+  String get explainWhyCant => 'Pourquoi je ne peux pas… ?';
+
+  @override
+  String get explainIntro =>
+      'tix répond comme le ferait la vraie requête, avec chaque droit, plafond, mode et réglage du jeton qui en a décidé.';
+
+  @override
+  String get explainAction => 'Puis-je';
+
+  @override
+  String get explainActionRead => 'la voir';
+
+  @override
+  String get explainActionUpdate => 'la modifier';
+
+  @override
+  String get explainActionTransition => 'la déplacer';
+
+  @override
+  String get explainActionClaim => 'la prendre';
+
+  @override
+  String get explainActionComment => 'commenter';
+
+  @override
+  String get explainActionDelete => 'la supprimer';
+
+  @override
+  String get explainActionLevel => 'changer son niveau';
+
+  @override
+  String explainedAs(String credential) {
+    return 'Expliqué comme $credential.';
+  }
+
+  @override
+  String get explainFactors => 'Ce qui a décidé';
+
+  @override
+  String get explainAccess => 'Accès';
+
+  @override
+  String get fieldLevel => 'Niveau d\'accès';
+
+  @override
+  String get levelInfo =>
+      'Qui lit cette tâche. Un lecteur dont le plafond est sous son niveau ne la trouve pas du tout.';
+
+  @override
+  String get levelPickTitle => 'Définir le niveau d\'accès';
+
+  @override
+  String get levelPickHelp =>
+      'Les niveaux au-dessus de votre plafond dans ce projet ne sont pas proposés.';
+
+  @override
+  String levelSaved(String level) {
+    return 'Niveau d\'accès : $level';
+  }
+
+  @override
+  String levelUpTo(String level) {
+    return 'jusqu\'à $level';
+  }
+
+  @override
+  String get addDetailsLevelHelp =>
+      'Seulement les niveaux jusqu\'à votre plafond dans ce projet';
+
+  @override
+  String get addDetailsLevelDefault => 'Par défaut du projet';
+
+  @override
+  String addDetailsLevelDefaultIs(String level) {
+    return 'Par défaut du projet ($level)';
+  }
+
+  @override
+  String get accountCeiling => 'Lit les tâches';
+
+  @override
+  String get accountCeilingInfo =>
+      'Le niveau d\'accès le plus élevé que vous lisez. Un droit sur un projet peut y fixer un autre plafond.';
+
+  @override
+  String get accountVisibility => 'Visibilité';
+
+  @override
+  String get accountVisibilityInfo =>
+      'Ce à quoi cet accès est limité. En mode restreint, il voit toujours les tâches qu\'il a prises et celles qu\'il a créées.';
+
+  @override
+  String get agentVisibility => 'Visibilité';
+
+  @override
+  String get agentVisibilityInfo =>
+      'Selon les droits voit tout ce que ses droits et plafonds permettent. Prenables seulement ne voit que les tâches qu\'on peut prendre maintenant, assignées seulement celles qui lui sont assignées. Dans les deux modes restreints, il voit aussi les tâches qu\'il a prises et celles qu\'il a créées. Seul son propriétaire ou un admin du tenant le change.';
+
+  @override
+  String get visibilitySaved => 'Visibilité enregistrée';
+
+  @override
+  String get tokensVisibility => 'Visibilité';
+
+  @override
+  String get tokensVisibilityInfo =>
+      'Limite le jeton aux tâches qu\'il peut prendre ou à celles qui lui sont assignées. Fixé une fois le jeton émis.';
+
+  @override
+  String accountCeilingElsewhere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'd\'autres plafonds dans $count projets',
+      one: 'un autre plafond dans 1 projet',
+    );
+    return '$_temp0';
+  }
 }

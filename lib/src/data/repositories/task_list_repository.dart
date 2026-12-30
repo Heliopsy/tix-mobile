@@ -214,6 +214,8 @@ class TaskListRepository {
       notCreator: all('not_creator'),
       notClaimedBy: all('not_claimed_by'),
       notPriority: ints('not_priority'),
+      level: all('level'),
+      notLevel: all('not_level'),
       text: all('text'),
       dueBefore: time('due_before'),
       dueAfter: time('due_after'),

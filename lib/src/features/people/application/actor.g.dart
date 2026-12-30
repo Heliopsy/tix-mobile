@@ -135,6 +135,63 @@ final class ActorProfileFamily extends $Family
   String toString() => r'actorProfileProvider';
 }
 
+/// Changes to one actor from its page.
+
+@ProviderFor(ActorEdits)
+final actorEditsProvider = ActorEditsProvider._();
+
+/// Changes to one actor from its page.
+final class ActorEditsProvider extends $NotifierProvider<ActorEdits, void> {
+  /// Changes to one actor from its page.
+  ActorEditsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'actorEditsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$actorEditsHash();
+
+  @$internal
+  @override
+  ActorEdits create() => ActorEdits();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
+}
+
+String _$actorEditsHash() => r'1da86e2746f5ad7df127dadb073a7e7e639e2843';
+
+/// Changes to one actor from its page.
+
+abstract class _$ActorEdits extends $Notifier<void> {
+  void build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<void, void>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<void, void>,
+              void,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The first tasks assigned to the actor [actorId].
 
 @ProviderFor(actorTasks)

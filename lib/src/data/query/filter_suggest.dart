@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:tix_mobile/src/data/models/access_level.dart';
 import 'package:tix_mobile/src/data/query/filter_expression.dart';
 
 /// The keys the filter field offers for a bare word, most typed first, as
@@ -51,6 +52,7 @@ class FilterSuggestData {
     this.people = const [],
     this.statuses = const [],
     this.scoped = false,
+    this.levels = false,
   });
 
   /// The projects, by key and name.
@@ -68,13 +70,15 @@ class FilterSuggestData {
   /// Whether the screen is one project's, so `project:` is not offered.
   final bool scoped;
 
+  /// Whether the tenant has access levels on, so `level:` is offered.
+  final bool levels;
+
   /// The keys offered for a bare word.
-  List<String> get keys => scoped
-      ? [
-          for (final k in suggestKeys)
-            if (k != 'project') k,
-        ]
-      : suggestKeys;
+  List<String> get keys => [
+    for (final k in suggestKeys)
+      if (!scoped || k != 'project') k,
+    if (levels) 'level',
+  ];
 }
 
 /// The word of a filter expression the caret is in: its span, a leading
@@ -167,6 +171,9 @@ List<FilterSuggestion> filterSuggest(
         'due' => dueWindows,
         'is' => suggestIs,
         'has' => const ['checklist'],
+        'level' when data.levels => [
+          for (final l in AccessLevel.values) l.value,
+        ],
         _ => null,
       };
       if (values == null) return const [];

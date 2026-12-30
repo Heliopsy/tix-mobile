@@ -1585,6 +1585,106 @@ final class TagDirectoryProvider
 
 String _$tagDirectoryHash() => r'ff34c8ae93abc52f8de19ed6f8641e3e67ccc380';
 
+/// Whether the credential in use may [action] [target], a task reference or
+/// project key, and why, as tix explains it; an empty [action] asks about
+/// reading.
+
+@ProviderFor(accessExplanation)
+final accessExplanationProvider = AccessExplanationFamily._();
+
+/// Whether the credential in use may [action] [target], a task reference or
+/// project key, and why, as tix explains it; an empty [action] asks about
+/// reading.
+
+final class AccessExplanationProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<AccessExplanation>,
+          AccessExplanation,
+          FutureOr<AccessExplanation>
+        >
+    with
+        $FutureModifier<AccessExplanation>,
+        $FutureProvider<AccessExplanation> {
+  /// Whether the credential in use may [action] [target], a task reference or
+  /// project key, and why, as tix explains it; an empty [action] asks about
+  /// reading.
+  AccessExplanationProvider._({
+    required AccessExplanationFamily super.from,
+    required (String, String) super.argument,
+  }) : super(
+         retry: null,
+         name: r'accessExplanationProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$accessExplanationHash();
+
+  @override
+  String toString() {
+    return r'accessExplanationProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<AccessExplanation> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<AccessExplanation> create(Ref ref) {
+    final argument = this.argument as (String, String);
+    return accessExplanation(ref, argument.$1, argument.$2);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is AccessExplanationProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$accessExplanationHash() => r'1b6e0a2a002e28c250dd9d3634a6d51bab0dc35a';
+
+/// Whether the credential in use may [action] [target], a task reference or
+/// project key, and why, as tix explains it; an empty [action] asks about
+/// reading.
+
+final class AccessExplanationFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<AccessExplanation>,
+          (String, String)
+        > {
+  AccessExplanationFamily._()
+    : super(
+        retry: null,
+        name: r'accessExplanationProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Whether the credential in use may [action] [target], a task reference or
+  /// project key, and why, as tix explains it; an empty [action] asks about
+  /// reading.
+
+  AccessExplanationProvider call(String target, String action) =>
+      AccessExplanationProvider._(argument: (target, action), from: this);
+
+  @override
+  String toString() => r'accessExplanationProvider';
+}
+
 /// Whether the tenant keeps a trash.
 
 @ProviderFor(trashStatus)

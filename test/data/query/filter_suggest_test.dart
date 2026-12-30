@@ -136,4 +136,28 @@ void main() {
       expect(selectingValues('@raj', 'assignee'), ['raj']);
     });
   });
+
+  group('level:', () {
+    List<String> offered(FilterSuggestData d, String text) => [
+      for (final s in filterSuggest(d, filterWordAt(text, text.length)!))
+        s.label,
+    ];
+
+    test('is not offered while access levels are off', () {
+      expect(offered(data, 'lev'), isEmpty);
+      expect(offered(data, 'level:'), isEmpty);
+    });
+
+    test('completes to the four levels while they are on', () {
+      const on = FilterSuggestData(levels: true);
+      expect(offered(on, 'lev'), ['level:']);
+      expect(offered(on, 'level:c'), ['level:confidential']);
+      expect(offered(on, 'level:'), [
+        'level:public',
+        'level:internal',
+        'level:confidential',
+        'level:restricted',
+      ]);
+    });
+  });
 }
