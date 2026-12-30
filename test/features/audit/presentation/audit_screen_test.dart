@@ -283,7 +283,7 @@ void main() {
     await pump(tester);
     final row = find.byKey(const Key('audit.3'));
     await tester.tap(
-      find.descendant(of: row, matching: find.text('Webhook')).first,
+      find.descendant(of: row, matching: find.text('Webhooks')).first,
     );
     await tester.pumpAndSettle();
     expect(lastFilter(), 'kind:webhook');
