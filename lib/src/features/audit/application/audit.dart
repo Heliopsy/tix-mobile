@@ -13,7 +13,7 @@ import 'package:tix_mobile/src/data/repositories/audit_repository.dart';
 import 'package:tix_mobile/src/features/audit/application/activity_filter.dart';
 
 export 'package:tix_mobile/src/core/session/integrations.dart'
-    show activityFilterSupportedProvider;
+    show activityFilterSupportedProvider, activityRunsSupportedProvider;
 export 'package:tix_mobile/src/data/repositories/audit_repository.dart'
     show AuditQuery;
 export 'package:tix_mobile/src/features/audit/application/activity_feed.dart';
@@ -87,22 +87,28 @@ class ActivityExpression extends _$ActivityExpression {
 }
 
 /// The entries matching the activity filter [filter], newest first, each
-/// with tix's display words, a page at a time. Any live event may mean a
-/// new entry, so each reloads the first page.
+/// with tix's display words and, from a server that marks them, its runs,
+/// a page at a time. Any live event may mean a new entry, so each reloads
+/// the first page.
 @riverpod
 class ActivityFeed extends _$ActivityFeed {
+  var _fold = false;
+
   @override
   Future<Paged<AuditEntry>> build(String filter) async {
     refreshOn(ref, const {'*'}, debounce: const Duration(seconds: 1));
-    final page = await ref.watch(auditRepositoryProvider).feed(filter);
+    final repo = ref.watch(auditRepositoryProvider);
+    _fold = await ref.watch(activityRunsSupportedProvider.future);
+    final page = await repo.feed(filter, fold: _fold);
     return Paged(items: page.items, cursor: page.nextCursor);
   }
 
   /// Fetches the next page, if there is one and none is in flight.
   Future<void> loadMore() => loadNextPage(
     current: state.value,
-    fetch: (cursor) =>
-        ref.read(auditRepositoryProvider).feed(filter, cursor: cursor),
+    fetch: (cursor) => ref
+        .read(auditRepositoryProvider)
+        .feed(filter, cursor: cursor, fold: _fold),
     emit: (next) => state = AsyncData(next),
     idOf: (e) => e.seq,
   );

@@ -14,6 +14,7 @@ export 'package:tix_mobile/src/data/api/gen/models.gen.dart'
         AuditFacets,
         AuditKind,
         AuditProject,
+        AuditRun,
         AuditTask,
         DeliveryStatus,
         HousekeepingCounts,

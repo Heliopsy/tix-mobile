@@ -168,6 +168,7 @@ class _ActivityViewState extends ConsumerState<ActivityView> {
       facets: ref.watch(activityFacetsProvider).value,
       projects: ref.watch(activityProjectsProvider).value ?? const [],
       me: ref.watch(currentAccessProvider).value?.actor,
+      localFacets: ref.watch(activityRunsSupportedProvider).value ?? false,
     );
     final twoPane = context.isTwoPane;
     final refused = switch (value.error) {

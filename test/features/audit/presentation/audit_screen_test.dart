@@ -52,7 +52,7 @@ void main() {
 
   Finder pill(int i) => find.byKey(Key('activity.pill.$i'));
 
-  void seed() => fake.audit.addAll([
+  void seed({bool runs = true}) => fake.audit.addAll([
     auditJson(
       5,
       action: 'task.update',
@@ -64,6 +64,9 @@ void main() {
         taskId: 't5',
         projectKey: 'infra',
         verb: 'update',
+        run: runs
+            ? runJson(4, 5, 'ana commented on INFRA-5 and updated it')
+            : null,
       ),
     ),
     auditJson(
@@ -77,6 +80,9 @@ void main() {
         taskRef: 'INFRA-5',
         taskId: 't5',
         projectKey: 'infra',
+        run: runs
+            ? runJson(4, 5, 'ana commented on INFRA-5 and updated it')
+            : null,
       ),
     ),
     auditJson(
@@ -109,6 +115,7 @@ void main() {
         expect(find.byKey(const Key('audit.4')), findsNothing);
         expect(find.byKey(const Key('audit.3')), findsOneWidget);
         expect(lastFeed().uri.queryParameters['filter'], isNull);
+        expect(lastFeed().uri.queryParameters['fold'], 'true');
         final run = find.byKey(const Key('audit.5'));
         expect(
           find.descendant(
@@ -276,7 +283,7 @@ void main() {
     await pump(tester);
     final row = find.byKey(const Key('audit.3'));
     await tester.tap(
-      find.descendant(of: row, matching: find.text('Webhook')).first,
+      find.descendant(of: row, matching: find.text('Webhooks')).first,
     );
     await tester.pumpAndSettle();
     expect(lastFilter(), 'kind:webhook');
@@ -312,6 +319,18 @@ void main() {
     await tester.tap(find.byKey(const Key('activity.widen')));
     await tester.pumpAndSettle();
     expect(lastFilter(), 'via:web');
+  });
+
+  testWidgets('a v0.78 server is not asked to fold and rows stand alone', (
+    tester,
+  ) async {
+    server.version = 'v0.78.0';
+    seed(runs: false);
+    await pump(tester);
+    expect(lastFeed().uri.queryParameters.containsKey('fold'), isFalse);
+    expect(find.byKey(const Key('audit.5')), findsOneWidget);
+    expect(find.byKey(const Key('audit.4')), findsOneWidget);
+    expect(find.byKey(const Key('audit.run.5')), findsNothing);
   });
 
   testWidgets('an older server keeps the previous screen', (tester) async {

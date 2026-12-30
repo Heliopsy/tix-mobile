@@ -570,6 +570,7 @@ class AuditOps {
     DateTime? since,
     DateTime? until,
     bool? display,
+    bool? fold,
   }) async {
     return Page.fromJson(
       await _t.json(
@@ -595,6 +596,7 @@ class AuditOps {
           'since': since,
           'until': until,
           'display': display,
+          'fold': fold,
         },
       ),
       (e) => AuditEntry.fromJson(e! as Map<String, dynamic>),
@@ -624,6 +626,7 @@ class AuditOps {
     DateTime? since,
     DateTime? until,
     bool? display,
+    bool? fold,
   }) => _t
       .ndjson(
         'GET',
@@ -647,6 +650,7 @@ class AuditOps {
           'since': since,
           'until': until,
           'display': display,
+          'fold': fold,
         },
       )
       .map((e) => AuditEntry.fromJson(e! as Map<String, dynamic>));

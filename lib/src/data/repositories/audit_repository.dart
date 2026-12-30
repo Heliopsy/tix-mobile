@@ -220,11 +220,13 @@ class AuditRepository {
   /// newest first, each carrying tix's `display` words and keeping the
   /// object tix sent for it. tix reads the expression; a term it cannot
   /// read, or one naming a project, task or person that is not there, comes
-  /// back as an invalid or not-found error.
+  /// back as an invalid or not-found error. With [fold], tix marks each
+  /// run of back-to-back work on its entries' `display.run`.
   Future<Page<AuditEntry>> feed(
     String filter, {
     String? cursor,
     int limit = pageSize,
+    bool fold = false,
   }) async {
     final (page, answer) = await withAnswer(
       _api.transport,
@@ -235,6 +237,7 @@ class AuditRepository {
         direction: 'desc',
         filter: filter.trim().isEmpty ? null : filter.trim(),
         display: true,
+        fold: fold ? true : null,
       ),
     );
     keepWireAll(page.items, answer?['items']);

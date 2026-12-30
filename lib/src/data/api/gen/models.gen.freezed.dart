@@ -4713,7 +4713,9 @@ mixin _$AuditDisplay {
 /// Actor is who made the change, absent for a system change.
 @JsonKey(name: 'actor') AuditActor? get actor;/// KindLabel is the plural label of the entry's subject kind.
 @JsonKey(name: 'kind_label') String get kindLabel;/// Project is the project the record belongs to, when the reader can see it.
-@JsonKey(name: 'project') AuditProject? get project;/// SubjectLabel names the record, such as INFRA-5 or "a comment on INFRA-5".
+@JsonKey(name: 'project') AuditProject? get project;/// Run is the stretch of back-to-back work the entry belongs to, filled in when
+/// a listing asks to fold and the run holds more than one entry.
+@JsonKey(name: 'run') AuditRun? get run;/// SubjectLabel names the record, such as INFRA-5 or "a comment on INFRA-5".
 @JsonKey(name: 'subject_label') String get subjectLabel;/// SubjectLink is the web path of the record, relative to the server.
 @JsonKey(name: 'subject_link') String get subjectLink;/// SubjectRef is the reference of the task the entry is about, for a task, a
 /// comment or an artifact the reader can see.
@@ -4734,20 +4736,20 @@ $AuditDisplayCopyWith<AuditDisplay> get copyWith => _$AuditDisplayCopyWithImpl<A
 @override
 bool operator ==(Object other) {
   final _this = this as AuditDisplay;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuditDisplay&&(identical(other.actor, _this.actor) || other.actor == _this.actor)&&(identical(other.kindLabel, _this.kindLabel) || other.kindLabel == _this.kindLabel)&&(identical(other.project, _this.project) || other.project == _this.project)&&(identical(other.subjectLabel, _this.subjectLabel) || other.subjectLabel == _this.subjectLabel)&&(identical(other.subjectLink, _this.subjectLink) || other.subjectLink == _this.subjectLink)&&(identical(other.subjectRef, _this.subjectRef) || other.subjectRef == _this.subjectRef)&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.task, _this.task) || other.task == _this.task)&&(identical(other.verb, _this.verb) || other.verb == _this.verb));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuditDisplay&&(identical(other.actor, _this.actor) || other.actor == _this.actor)&&(identical(other.kindLabel, _this.kindLabel) || other.kindLabel == _this.kindLabel)&&(identical(other.project, _this.project) || other.project == _this.project)&&(identical(other.run, _this.run) || other.run == _this.run)&&(identical(other.subjectLabel, _this.subjectLabel) || other.subjectLabel == _this.subjectLabel)&&(identical(other.subjectLink, _this.subjectLink) || other.subjectLink == _this.subjectLink)&&(identical(other.subjectRef, _this.subjectRef) || other.subjectRef == _this.subjectRef)&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.task, _this.task) || other.task == _this.task)&&(identical(other.verb, _this.verb) || other.verb == _this.verb));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AuditDisplay;
-  return Object.hash(runtimeType,_this.actor,_this.kindLabel,_this.project,_this.subjectLabel,_this.subjectLink,_this.subjectRef,_this.summary,_this.task,_this.verb);
+  return Object.hash(runtimeType,_this.actor,_this.kindLabel,_this.project,_this.run,_this.subjectLabel,_this.subjectLink,_this.subjectRef,_this.summary,_this.task,_this.verb);
 }
 
 @override
 String toString() {
   final _this = this as AuditDisplay;
-  return 'AuditDisplay(actor: ${_this.actor}, kindLabel: ${_this.kindLabel}, project: ${_this.project}, subjectLabel: ${_this.subjectLabel}, subjectLink: ${_this.subjectLink}, subjectRef: ${_this.subjectRef}, summary: ${_this.summary}, task: ${_this.task}, verb: ${_this.verb})';
+  return 'AuditDisplay(actor: ${_this.actor}, kindLabel: ${_this.kindLabel}, project: ${_this.project}, run: ${_this.run}, subjectLabel: ${_this.subjectLabel}, subjectLink: ${_this.subjectLink}, subjectRef: ${_this.subjectRef}, summary: ${_this.summary}, task: ${_this.task}, verb: ${_this.verb})';
 }
 
 
@@ -4758,11 +4760,11 @@ abstract mixin class $AuditDisplayCopyWith<$Res>  {
   factory $AuditDisplayCopyWith(AuditDisplay value, $Res Function(AuditDisplay) _then) = _$AuditDisplayCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'actor') AuditActor? actor,@JsonKey(name: 'kind_label') String kindLabel,@JsonKey(name: 'project') AuditProject? project,@JsonKey(name: 'subject_label') String subjectLabel,@JsonKey(name: 'subject_link') String subjectLink,@JsonKey(name: 'subject_ref') String subjectRef,@JsonKey(name: 'summary') String summary,@JsonKey(name: 'task') AuditTask? task,@JsonKey(name: 'verb') String verb
+@JsonKey(name: 'actor') AuditActor? actor,@JsonKey(name: 'kind_label') String kindLabel,@JsonKey(name: 'project') AuditProject? project,@JsonKey(name: 'run') AuditRun? run,@JsonKey(name: 'subject_label') String subjectLabel,@JsonKey(name: 'subject_link') String subjectLink,@JsonKey(name: 'subject_ref') String subjectRef,@JsonKey(name: 'summary') String summary,@JsonKey(name: 'task') AuditTask? task,@JsonKey(name: 'verb') String verb
 });
 
 
-$AuditActorCopyWith<$Res>? get actor;$AuditProjectCopyWith<$Res>? get project;$AuditTaskCopyWith<$Res>? get task;
+$AuditActorCopyWith<$Res>? get actor;$AuditProjectCopyWith<$Res>? get project;$AuditRunCopyWith<$Res>? get run;$AuditTaskCopyWith<$Res>? get task;
 
 }
 /// @nodoc
@@ -4775,12 +4777,13 @@ class _$AuditDisplayCopyWithImpl<$Res>
 
 /// Create a copy of AuditDisplay
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? actor = freezed,Object? kindLabel = null,Object? project = freezed,Object? subjectLabel = null,Object? subjectLink = null,Object? subjectRef = null,Object? summary = null,Object? task = freezed,Object? verb = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? actor = freezed,Object? kindLabel = null,Object? project = freezed,Object? run = freezed,Object? subjectLabel = null,Object? subjectLink = null,Object? subjectRef = null,Object? summary = null,Object? task = freezed,Object? verb = null,}) {
   return _then(AuditDisplay(
 actor: freezed == actor ? _self.actor : actor // ignore: cast_nullable_to_non_nullable
 as AuditActor?,kindLabel: null == kindLabel ? _self.kindLabel : kindLabel // ignore: cast_nullable_to_non_nullable
 as String,project: freezed == project ? _self.project : project // ignore: cast_nullable_to_non_nullable
-as AuditProject?,subjectLabel: null == subjectLabel ? _self.subjectLabel : subjectLabel // ignore: cast_nullable_to_non_nullable
+as AuditProject?,run: freezed == run ? _self.run : run // ignore: cast_nullable_to_non_nullable
+as AuditRun?,subjectLabel: null == subjectLabel ? _self.subjectLabel : subjectLabel // ignore: cast_nullable_to_non_nullable
 as String,subjectLink: null == subjectLink ? _self.subjectLink : subjectLink // ignore: cast_nullable_to_non_nullable
 as String,subjectRef: null == subjectRef ? _self.subjectRef : subjectRef // ignore: cast_nullable_to_non_nullable
 as String,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
@@ -4812,6 +4815,18 @@ $AuditProjectCopyWith<$Res>? get project {
 
   return $AuditProjectCopyWith<$Res>(_self.project!, (value) {
     return _then(_self.copyWith(project: value));
+  });
+}/// Create a copy of AuditDisplay
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuditRunCopyWith<$Res>? get run {
+    if (_self.run == null) {
+    return null;
+  }
+
+  return $AuditRunCopyWith<$Res>(_self.run!, (value) {
+    return _then(_self.copyWith(run: value));
   });
 }/// Create a copy of AuditDisplay
 /// with the given fields replaced by the non-null parameter values.
@@ -4907,10 +4922,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor')  AuditActor? actor, @JsonKey(name: 'kind_label')  String kindLabel, @JsonKey(name: 'project')  AuditProject? project, @JsonKey(name: 'subject_label')  String subjectLabel, @JsonKey(name: 'subject_link')  String subjectLink, @JsonKey(name: 'subject_ref')  String subjectRef, @JsonKey(name: 'summary')  String summary, @JsonKey(name: 'task')  AuditTask? task, @JsonKey(name: 'verb')  String verb)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor')  AuditActor? actor, @JsonKey(name: 'kind_label')  String kindLabel, @JsonKey(name: 'project')  AuditProject? project, @JsonKey(name: 'run')  AuditRun? run, @JsonKey(name: 'subject_label')  String subjectLabel, @JsonKey(name: 'subject_link')  String subjectLink, @JsonKey(name: 'subject_ref')  String subjectRef, @JsonKey(name: 'summary')  String summary, @JsonKey(name: 'task')  AuditTask? task, @JsonKey(name: 'verb')  String verb)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuditDisplay() when $default != null:
-return $default(_that.actor,_that.kindLabel,_that.project,_that.subjectLabel,_that.subjectLink,_that.subjectRef,_that.summary,_that.task,_that.verb);case _:
+return $default(_that.actor,_that.kindLabel,_that.project,_that.run,_that.subjectLabel,_that.subjectLink,_that.subjectRef,_that.summary,_that.task,_that.verb);case _:
   return orElse();
 
 }
@@ -4928,10 +4943,10 @@ return $default(_that.actor,_that.kindLabel,_that.project,_that.subjectLabel,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor')  AuditActor? actor, @JsonKey(name: 'kind_label')  String kindLabel, @JsonKey(name: 'project')  AuditProject? project, @JsonKey(name: 'subject_label')  String subjectLabel, @JsonKey(name: 'subject_link')  String subjectLink, @JsonKey(name: 'subject_ref')  String subjectRef, @JsonKey(name: 'summary')  String summary, @JsonKey(name: 'task')  AuditTask? task, @JsonKey(name: 'verb')  String verb)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'actor')  AuditActor? actor, @JsonKey(name: 'kind_label')  String kindLabel, @JsonKey(name: 'project')  AuditProject? project, @JsonKey(name: 'run')  AuditRun? run, @JsonKey(name: 'subject_label')  String subjectLabel, @JsonKey(name: 'subject_link')  String subjectLink, @JsonKey(name: 'subject_ref')  String subjectRef, @JsonKey(name: 'summary')  String summary, @JsonKey(name: 'task')  AuditTask? task, @JsonKey(name: 'verb')  String verb)  $default,) {final _that = this;
 switch (_that) {
 case _AuditDisplay():
-return $default(_that.actor,_that.kindLabel,_that.project,_that.subjectLabel,_that.subjectLink,_that.subjectRef,_that.summary,_that.task,_that.verb);case _:
+return $default(_that.actor,_that.kindLabel,_that.project,_that.run,_that.subjectLabel,_that.subjectLink,_that.subjectRef,_that.summary,_that.task,_that.verb);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -4948,10 +4963,10 @@ return $default(_that.actor,_that.kindLabel,_that.project,_that.subjectLabel,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor')  AuditActor? actor, @JsonKey(name: 'kind_label')  String kindLabel, @JsonKey(name: 'project')  AuditProject? project, @JsonKey(name: 'subject_label')  String subjectLabel, @JsonKey(name: 'subject_link')  String subjectLink, @JsonKey(name: 'subject_ref')  String subjectRef, @JsonKey(name: 'summary')  String summary, @JsonKey(name: 'task')  AuditTask? task, @JsonKey(name: 'verb')  String verb)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'actor')  AuditActor? actor, @JsonKey(name: 'kind_label')  String kindLabel, @JsonKey(name: 'project')  AuditProject? project, @JsonKey(name: 'run')  AuditRun? run, @JsonKey(name: 'subject_label')  String subjectLabel, @JsonKey(name: 'subject_link')  String subjectLink, @JsonKey(name: 'subject_ref')  String subjectRef, @JsonKey(name: 'summary')  String summary, @JsonKey(name: 'task')  AuditTask? task, @JsonKey(name: 'verb')  String verb)?  $default,) {final _that = this;
 switch (_that) {
 case _AuditDisplay() when $default != null:
-return $default(_that.actor,_that.kindLabel,_that.project,_that.subjectLabel,_that.subjectLink,_that.subjectRef,_that.summary,_that.task,_that.verb);case _:
+return $default(_that.actor,_that.kindLabel,_that.project,_that.run,_that.subjectLabel,_that.subjectLink,_that.subjectRef,_that.summary,_that.task,_that.verb);case _:
   return null;
 
 }
@@ -4963,7 +4978,7 @@ return $default(_that.actor,_that.kindLabel,_that.project,_that.subjectLabel,_th
 @JsonSerializable()
 
 class _AuditDisplay implements AuditDisplay {
-  const _AuditDisplay({@JsonKey(name: 'actor') this.actor, @JsonKey(name: 'kind_label') this.kindLabel = '', @JsonKey(name: 'project') this.project, @JsonKey(name: 'subject_label') this.subjectLabel = '', @JsonKey(name: 'subject_link') this.subjectLink = '', @JsonKey(name: 'subject_ref') this.subjectRef = '', @JsonKey(name: 'summary') this.summary = '', @JsonKey(name: 'task') this.task, @JsonKey(name: 'verb') this.verb = ''});
+  const _AuditDisplay({@JsonKey(name: 'actor') this.actor, @JsonKey(name: 'kind_label') this.kindLabel = '', @JsonKey(name: 'project') this.project, @JsonKey(name: 'run') this.run, @JsonKey(name: 'subject_label') this.subjectLabel = '', @JsonKey(name: 'subject_link') this.subjectLink = '', @JsonKey(name: 'subject_ref') this.subjectRef = '', @JsonKey(name: 'summary') this.summary = '', @JsonKey(name: 'task') this.task, @JsonKey(name: 'verb') this.verb = ''});
   factory _AuditDisplay.fromJson(Map<String, dynamic> json) => _$AuditDisplayFromJson(json);
 
 /// Actor is who made the change, absent for a system change.
@@ -4972,6 +4987,9 @@ class _AuditDisplay implements AuditDisplay {
 @override@JsonKey(name: 'kind_label') final  String kindLabel;
 /// Project is the project the record belongs to, when the reader can see it.
 @override@JsonKey(name: 'project') final  AuditProject? project;
+/// Run is the stretch of back-to-back work the entry belongs to, filled in when
+/// a listing asks to fold and the run holds more than one entry.
+@override@JsonKey(name: 'run') final  AuditRun? run;
 /// SubjectLabel names the record, such as INFRA-5 or "a comment on INFRA-5".
 @override@JsonKey(name: 'subject_label') final  String subjectLabel;
 /// SubjectLink is the web path of the record, relative to the server.
@@ -4999,18 +5017,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuditDisplay&&(identical(other.actor, actor) || other.actor == actor)&&(identical(other.kindLabel, kindLabel) || other.kindLabel == kindLabel)&&(identical(other.project, project) || other.project == project)&&(identical(other.subjectLabel, subjectLabel) || other.subjectLabel == subjectLabel)&&(identical(other.subjectLink, subjectLink) || other.subjectLink == subjectLink)&&(identical(other.subjectRef, subjectRef) || other.subjectRef == subjectRef)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.task, task) || other.task == task)&&(identical(other.verb, verb) || other.verb == verb));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuditDisplay&&(identical(other.actor, actor) || other.actor == actor)&&(identical(other.kindLabel, kindLabel) || other.kindLabel == kindLabel)&&(identical(other.project, project) || other.project == project)&&(identical(other.run, run) || other.run == run)&&(identical(other.subjectLabel, subjectLabel) || other.subjectLabel == subjectLabel)&&(identical(other.subjectLink, subjectLink) || other.subjectLink == subjectLink)&&(identical(other.subjectRef, subjectRef) || other.subjectRef == subjectRef)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.task, task) || other.task == task)&&(identical(other.verb, verb) || other.verb == verb));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,actor,kindLabel,project,subjectLabel,subjectLink,subjectRef,summary,task,verb);
+    return Object.hash(runtimeType,actor,kindLabel,project,run,subjectLabel,subjectLink,subjectRef,summary,task,verb);
 }
 
 @override
 String toString() {
-    return 'AuditDisplay(actor: $actor, kindLabel: $kindLabel, project: $project, subjectLabel: $subjectLabel, subjectLink: $subjectLink, subjectRef: $subjectRef, summary: $summary, task: $task, verb: $verb)';
+    return 'AuditDisplay(actor: $actor, kindLabel: $kindLabel, project: $project, run: $run, subjectLabel: $subjectLabel, subjectLink: $subjectLink, subjectRef: $subjectRef, summary: $summary, task: $task, verb: $verb)';
 }
 
 
@@ -5021,11 +5039,11 @@ abstract mixin class _$AuditDisplayCopyWith<$Res> implements $AuditDisplayCopyWi
   factory _$AuditDisplayCopyWith(_AuditDisplay value, $Res Function(_AuditDisplay) _then) = __$AuditDisplayCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'actor') AuditActor? actor,@JsonKey(name: 'kind_label') String kindLabel,@JsonKey(name: 'project') AuditProject? project,@JsonKey(name: 'subject_label') String subjectLabel,@JsonKey(name: 'subject_link') String subjectLink,@JsonKey(name: 'subject_ref') String subjectRef,@JsonKey(name: 'summary') String summary,@JsonKey(name: 'task') AuditTask? task,@JsonKey(name: 'verb') String verb
+@JsonKey(name: 'actor') AuditActor? actor,@JsonKey(name: 'kind_label') String kindLabel,@JsonKey(name: 'project') AuditProject? project,@JsonKey(name: 'run') AuditRun? run,@JsonKey(name: 'subject_label') String subjectLabel,@JsonKey(name: 'subject_link') String subjectLink,@JsonKey(name: 'subject_ref') String subjectRef,@JsonKey(name: 'summary') String summary,@JsonKey(name: 'task') AuditTask? task,@JsonKey(name: 'verb') String verb
 });
 
 
-@override $AuditActorCopyWith<$Res>? get actor;@override $AuditProjectCopyWith<$Res>? get project;@override $AuditTaskCopyWith<$Res>? get task;
+@override $AuditActorCopyWith<$Res>? get actor;@override $AuditProjectCopyWith<$Res>? get project;@override $AuditRunCopyWith<$Res>? get run;@override $AuditTaskCopyWith<$Res>? get task;
 
 }
 /// @nodoc
@@ -5038,12 +5056,13 @@ class __$AuditDisplayCopyWithImpl<$Res>
 
 /// Create a copy of AuditDisplay
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? actor = freezed,Object? kindLabel = null,Object? project = freezed,Object? subjectLabel = null,Object? subjectLink = null,Object? subjectRef = null,Object? summary = null,Object? task = freezed,Object? verb = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? actor = freezed,Object? kindLabel = null,Object? project = freezed,Object? run = freezed,Object? subjectLabel = null,Object? subjectLink = null,Object? subjectRef = null,Object? summary = null,Object? task = freezed,Object? verb = null,}) {
   return _then(_AuditDisplay(
 actor: freezed == actor ? _self.actor : actor // ignore: cast_nullable_to_non_nullable
 as AuditActor?,kindLabel: null == kindLabel ? _self.kindLabel : kindLabel // ignore: cast_nullable_to_non_nullable
 as String,project: freezed == project ? _self.project : project // ignore: cast_nullable_to_non_nullable
-as AuditProject?,subjectLabel: null == subjectLabel ? _self.subjectLabel : subjectLabel // ignore: cast_nullable_to_non_nullable
+as AuditProject?,run: freezed == run ? _self.run : run // ignore: cast_nullable_to_non_nullable
+as AuditRun?,subjectLabel: null == subjectLabel ? _self.subjectLabel : subjectLabel // ignore: cast_nullable_to_non_nullable
 as String,subjectLink: null == subjectLink ? _self.subjectLink : subjectLink // ignore: cast_nullable_to_non_nullable
 as String,subjectRef: null == subjectRef ? _self.subjectRef : subjectRef // ignore: cast_nullable_to_non_nullable
 as String,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
@@ -5076,6 +5095,18 @@ $AuditProjectCopyWith<$Res>? get project {
 
   return $AuditProjectCopyWith<$Res>(_self.project!, (value) {
     return _then(_self.copyWith(project: value));
+  });
+}/// Create a copy of AuditDisplay
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuditRunCopyWith<$Res>? get run {
+    if (_self.run == null) {
+    return null;
+  }
+
+  return $AuditRunCopyWith<$Res>(_self.run!, (value) {
+    return _then(_self.copyWith(run: value));
   });
 }/// Create a copy of AuditDisplay
 /// with the given fields replaced by the non-null parameter values.
@@ -6388,6 +6419,295 @@ color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nulla
 as String,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$AuditRun {
+
+/// Count is how many entries the run holds.
+@JsonKey(name: 'count') int get count;/// FirstSeq and LastSeq are the sequence numbers of the run's oldest and newest
+/// entries. FirstSeq names the run: it stays put as the run grows.
+@JsonKey(name: 'first_seq') int get firstSeq;@JsonKey(name: 'last_seq') int get lastSeq;/// Summary words the whole run as one sentence, such as "nadia updated INFRA-5
+/// 6 times and commented twice".
+@JsonKey(name: 'summary') String get summary;
+/// Create a copy of AuditRun
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuditRunCopyWith<AuditRun> get copyWith => _$AuditRunCopyWithImpl<AuditRun>(this as AuditRun, _$identity);
+
+  /// Serializes this AuditRun to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AuditRun;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuditRun&&(identical(other.count, _this.count) || other.count == _this.count)&&(identical(other.firstSeq, _this.firstSeq) || other.firstSeq == _this.firstSeq)&&(identical(other.lastSeq, _this.lastSeq) || other.lastSeq == _this.lastSeq)&&(identical(other.summary, _this.summary) || other.summary == _this.summary));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AuditRun;
+  return Object.hash(runtimeType,_this.count,_this.firstSeq,_this.lastSeq,_this.summary);
+}
+
+@override
+String toString() {
+  final _this = this as AuditRun;
+  return 'AuditRun(count: ${_this.count}, firstSeq: ${_this.firstSeq}, lastSeq: ${_this.lastSeq}, summary: ${_this.summary})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuditRunCopyWith<$Res>  {
+  factory $AuditRunCopyWith(AuditRun value, $Res Function(AuditRun) _then) = _$AuditRunCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'count') int count,@JsonKey(name: 'first_seq') int firstSeq,@JsonKey(name: 'last_seq') int lastSeq,@JsonKey(name: 'summary') String summary
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuditRunCopyWithImpl<$Res>
+    implements $AuditRunCopyWith<$Res> {
+  _$AuditRunCopyWithImpl(this._self, this._then);
+
+  final AuditRun _self;
+  final $Res Function(AuditRun) _then;
+
+/// Create a copy of AuditRun
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? count = null,Object? firstSeq = null,Object? lastSeq = null,Object? summary = null,}) {
+  return _then(AuditRun(
+count: null == count ? _self.count : count // ignore: cast_nullable_to_non_nullable
+as int,firstSeq: null == firstSeq ? _self.firstSeq : firstSeq // ignore: cast_nullable_to_non_nullable
+as int,lastSeq: null == lastSeq ? _self.lastSeq : lastSeq // ignore: cast_nullable_to_non_nullable
+as int,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AuditRun].
+extension AuditRunPatterns on AuditRun {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AuditRun value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AuditRun() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AuditRun value)  $default,){
+final _that = this;
+switch (_that) {
+case _AuditRun():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AuditRun value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AuditRun() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'count')  int count, @JsonKey(name: 'first_seq')  int firstSeq, @JsonKey(name: 'last_seq')  int lastSeq, @JsonKey(name: 'summary')  String summary)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AuditRun() when $default != null:
+return $default(_that.count,_that.firstSeq,_that.lastSeq,_that.summary);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'count')  int count, @JsonKey(name: 'first_seq')  int firstSeq, @JsonKey(name: 'last_seq')  int lastSeq, @JsonKey(name: 'summary')  String summary)  $default,) {final _that = this;
+switch (_that) {
+case _AuditRun():
+return $default(_that.count,_that.firstSeq,_that.lastSeq,_that.summary);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'count')  int count, @JsonKey(name: 'first_seq')  int firstSeq, @JsonKey(name: 'last_seq')  int lastSeq, @JsonKey(name: 'summary')  String summary)?  $default,) {final _that = this;
+switch (_that) {
+case _AuditRun() when $default != null:
+return $default(_that.count,_that.firstSeq,_that.lastSeq,_that.summary);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _AuditRun implements AuditRun {
+  const _AuditRun({@JsonKey(name: 'count') this.count = 0, @JsonKey(name: 'first_seq') this.firstSeq = 0, @JsonKey(name: 'last_seq') this.lastSeq = 0, @JsonKey(name: 'summary') this.summary = ''});
+  factory _AuditRun.fromJson(Map<String, dynamic> json) => _$AuditRunFromJson(json);
+
+/// Count is how many entries the run holds.
+@override@JsonKey(name: 'count') final  int count;
+/// FirstSeq and LastSeq are the sequence numbers of the run's oldest and newest
+/// entries. FirstSeq names the run: it stays put as the run grows.
+@override@JsonKey(name: 'first_seq') final  int firstSeq;
+@override@JsonKey(name: 'last_seq') final  int lastSeq;
+/// Summary words the whole run as one sentence, such as "nadia updated INFRA-5
+/// 6 times and commented twice".
+@override@JsonKey(name: 'summary') final  String summary;
+
+/// Create a copy of AuditRun
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AuditRunCopyWith<_AuditRun> get copyWith => __$AuditRunCopyWithImpl<_AuditRun>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AuditRunToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuditRun&&(identical(other.count, count) || other.count == count)&&(identical(other.firstSeq, firstSeq) || other.firstSeq == firstSeq)&&(identical(other.lastSeq, lastSeq) || other.lastSeq == lastSeq)&&(identical(other.summary, summary) || other.summary == summary));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,count,firstSeq,lastSeq,summary);
+}
+
+@override
+String toString() {
+    return 'AuditRun(count: $count, firstSeq: $firstSeq, lastSeq: $lastSeq, summary: $summary)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AuditRunCopyWith<$Res> implements $AuditRunCopyWith<$Res> {
+  factory _$AuditRunCopyWith(_AuditRun value, $Res Function(_AuditRun) _then) = __$AuditRunCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'count') int count,@JsonKey(name: 'first_seq') int firstSeq,@JsonKey(name: 'last_seq') int lastSeq,@JsonKey(name: 'summary') String summary
+});
+
+
+
+
+}
+/// @nodoc
+class __$AuditRunCopyWithImpl<$Res>
+    implements _$AuditRunCopyWith<$Res> {
+  __$AuditRunCopyWithImpl(this._self, this._then);
+
+  final _AuditRun _self;
+  final $Res Function(_AuditRun) _then;
+
+/// Create a copy of AuditRun
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? count = null,Object? firstSeq = null,Object? lastSeq = null,Object? summary = null,}) {
+  return _then(_AuditRun(
+count: null == count ? _self.count : count // ignore: cast_nullable_to_non_nullable
+as int,firstSeq: null == firstSeq ? _self.firstSeq : firstSeq // ignore: cast_nullable_to_non_nullable
+as int,lastSeq: null == lastSeq ? _self.lastSeq : lastSeq // ignore: cast_nullable_to_non_nullable
+as int,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

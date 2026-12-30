@@ -1,5 +1,5 @@
 {
-  "commit": "295eddd6bf7b60b739c651ca4edbca17c9b6e1b6",
+  "commit": "d61b06f2aeea466d2f182af256b6830dc8cc1792",
   "pages": {
     "README.md": [
       "documentation",
@@ -101,7 +101,8 @@
       "what-is-stored-and-what-never-is",
       "filtering",
       "what-a-picker-offers",
-      "a-readable-row"
+      "a-readable-row",
+      "runs-of-work"
     ],
     "calendar.md": [
       "calendar-feed",

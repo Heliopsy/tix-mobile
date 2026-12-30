@@ -176,6 +176,7 @@ class _ActivityAddFilterState extends ConsumerState<ActivityAddFilter> {
       facets: facets.value,
       projects: ref.watch(activityProjectsProvider).value ?? const [],
       me: ref.watch(currentAccessProvider).value?.actor,
+      localFacets: ref.watch(activityRunsSupportedProvider).value ?? false,
     );
     final notifier = ref.read(activityExpressionProvider.notifier);
     final q = _query.trim().toLowerCase();

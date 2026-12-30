@@ -521,6 +521,19 @@ Map<String, Object?> auditJson(
   'occurred_at': at ?? '2026-11-01T0${seq % 10}:00:00Z',
 };
 
+/// The run block tix adds to an entry's display with `fold=true`.
+Map<String, Object?> runJson(
+  int firstSeq,
+  int lastSeq,
+  String summary, {
+  int? count,
+}) => {
+  'count': count ?? lastSeq - firstSeq + 1,
+  'first_seq': firstSeq,
+  'last_seq': lastSeq,
+  'summary': summary,
+};
+
 /// The display block tix adds to an audit entry with `display=true`.
 Map<String, Object?> displayJson(
   String summary, {
@@ -531,8 +544,10 @@ Map<String, Object?> displayJson(
   String taskId = '',
   String projectKey = '',
   String verb = 'create',
+  Map<String, Object?>? run,
 }) => {
   'summary': summary,
+  'run': ?run,
   'verb': verb,
   'subject_label': subjectLabel,
   if (taskRef.isNotEmpty) 'subject_ref': taskRef,
