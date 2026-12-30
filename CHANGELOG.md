@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.30.0](https://github.com/Heliopsy/tix-mobile/compare/v0.29.0...v0.30.0) (2026-12-30)
+
+
+### Features
+
+* **api:** send Accept-Language with the app's language ([#209](https://github.com/Heliopsy/tix-mobile/issues/209)) ([db929da](https://github.com/Heliopsy/tix-mobile/commit/db929da36bb3a14397cbcb7809beb8600c69a2f5))
+* **audit:** fold Activity runs on the server and use its localised labels ([#215](https://github.com/Heliopsy/tix-mobile/issues/215)) ([6852f50](https://github.com/Heliopsy/tix-mobile/commit/6852f50ec9275205e8e64d251781c15bbddb0363))
+* pin tix v0.80.0 and show access levels, visibility modes and access explanations ([#217](https://github.com/Heliopsy/tix-mobile/issues/217)) ([1d67693](https://github.com/Heliopsy/tix-mobile/commit/1d67693ee419058b25be16ce4929e7eefa9b5a11))
+* share Activity's filter pills with Live events and complete status: in quick add ([#208](https://github.com/Heliopsy/tix-mobile/issues/208)) ([e958816](https://github.com/Heliopsy/tix-mobile/commit/e958816636bc1e8733952e4eb21c99b5e34be3fb))
+
+
+### Dependencies
+
+* **deps:** bump the pub group with 6 updates ([#213](https://github.com/Heliopsy/tix-mobile/issues/213)) ([44661fe](https://github.com/Heliopsy/tix-mobile/commit/44661feea94ad3666c17abc8be9bf2f6c704ea4a))
+
 ## [0.29.0](https://github.com/Heliopsy/tix-mobile/compare/v0.28.0...v0.29.0) (2026-12-18)
 
 

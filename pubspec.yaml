@@ -1,7 +1,7 @@
 name: tix_mobile
 description: "Mobile and desktop client for tix"
 publish_to: 'none'
-version: 0.29.0+37
+version: 0.30.0+38
 
 environment:
   sdk: ^3.14.0
