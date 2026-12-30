@@ -287,11 +287,10 @@ void main() {
       server.actors['bot']!['owner_id'] = 'a1';
       await pump(tester, actor: 'bot', size: const Size(400, 2400));
       expect(
-        find.descendant(
-          of: find.byKey(const Key('actor.visibility.value')),
-          matching: find.text('claimable only'),
-        ),
-        findsOneWidget,
+        tester
+            .widget<Text>(find.byKey(const Key('actor.visibility.value')))
+            .data,
+        'claimable only',
       );
       expect(find.byKey(const Key('actor.visibility.choices')), findsNothing);
     });
