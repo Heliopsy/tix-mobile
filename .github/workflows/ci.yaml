@@ -238,8 +238,12 @@ jobs:
         with:
           target: ${{ matrix.target }}
 
+      # apt normally takes a minute or two. A stalled mirror has hung this
+      # step for over half an hour, past the merge queue's 30-minute check
+      # timeout, so it gets its own limit; ci-retry counts it as platform.
       - name: Linux build dependencies
         if: matrix.linux
+        timeout-minutes: 10
         run: just setup-linux
 
       # The bundle ships libayatana-appindicator 0.6 for the tray tooltip,

@@ -65,8 +65,8 @@ setup:
 # Install the system packages a Linux desktop build needs (Debian/Ubuntu, uses sudo).
 [group('setup')]
 setup-linux:
-    sudo apt-get update -q
-    sudo apt-get install -y -q --no-install-recommends clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libsecret-1-dev libayatana-appindicator3-dev libdbusmenu-gtk3-dev curl patchelf
+    sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -q
+    sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y -q --no-install-recommends clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev libsecret-1-dev libayatana-appindicator3-dev libdbusmenu-gtk3-dev curl patchelf
 
 # flutter doctor -v.
 [group('setup')]

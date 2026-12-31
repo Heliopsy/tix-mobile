@@ -5,13 +5,18 @@
 ### Requirement: Platform failures are retried once
 
 When a CI run fails and every failed job, besides the `CI ok` roll-up, either ran no step or failed first in job
-set-up or the tool or Flutter download, the CI retry workflow SHALL recover it once. A job that failed in any
-other step SHALL never be retried.
+set-up, the tool or Flutter download, or the Linux build dependencies step, the CI retry workflow SHALL recover it
+once. A job that failed in any other step SHALL never be retried.
 
 #### Scenario: No runner for a pull request build
 
 - **WHEN** a pull request's CI run fails because no hosted macOS runner picked up the iOS build
 - **THEN** the failed jobs are rerun once
+
+#### Scenario: Stalled apt mirror
+
+- **WHEN** the Linux build dependencies step hits its 10-minute limit because a package mirror stalled
+- **THEN** the failed job is recovered like a runner shortage
 
 #### Scenario: A failing build step
 
