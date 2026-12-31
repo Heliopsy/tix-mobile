@@ -2,8 +2,8 @@ name: CI retry
 
 # Recovers a failed CI run once when every failure came from the platform
 # rather than the code: a job no runner picked up (hosted macOS capacity), or
-# a job that died while downloading its tools. A failing test, lint or build
-# is never retried.
+# a job that died while downloading its tools or installing the Linux build
+# packages. A failing test, lint or build is never retried.
 #
 # A pull request or push run is rerun in place. A merge-queue run cannot be:
 # the queue drops the entry as soon as `CI ok` fails, so the pull request is
@@ -50,11 +50,11 @@ jobs:
             exit 0
           fi
           # Platform failure: no runner ever ran a step, or the first failing
-          # step is setup (job set-up, tool or Flutter download).
+          # step is setup (job set-up, tool or Flutter download, apt packages).
           code=$(jq -r '
             (.steps // []) as $steps
             | ([$steps[] | select(.conclusion == "failure" or .conclusion == "cancelled")][0].name // "") as $step
-            | select((($steps | length) == 0 or ($step | test("^(Set up job|Run \\./\\.github/actions/(tools|flutter))$"))) | not)
+            | select((($steps | length) == 0 or ($step | test("^(Set up job|Run \\./\\.github/actions/(tools|flutter)|Linux build dependencies)$"))) | not)
             | "\(.name): \($step)"' <<<"$bad")
           if [ -n "$code" ]; then
             echo "Not retrying, these failed in the code's own steps:"

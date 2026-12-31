@@ -184,7 +184,9 @@ jobs:
       - uses: ./.github/actions/libtix
         with:
           target: linux
-      - run: just setup-linux
+      - name: Linux build dependencies
+        timeout-minutes: 10
+        run: just setup-linux
       # libayatana-appindicator 0.6, for the tray tooltip; Ubuntu 24.04 has
       # 0.5. Main's CI saves the cache this restores; a miss builds it.
       - name: libayatana-appindicator cache key
